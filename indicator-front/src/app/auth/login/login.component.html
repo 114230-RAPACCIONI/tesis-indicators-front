@@ -1,0 +1,91 @@
+<div class="login-page">
+  <div class="login-container">
+    <!-- Sección izquierda: mensaje -->
+    <div class="login-welcome">
+      <h2>Bienvenido</h2>
+      <p>Lorem ipsum dolor sit amet, consectetur adipisicing elit. Accusamus alias delectus, equi temporibus, voluptates! Architecto itaque mollitia non perferendis veniam!</p>
+    </div>
+
+    <!-- Sección derecha: formulario -->
+    <div class="login-form">
+      <div class="card-header">
+        <h2 class="card-title">Iniciar Sesión</h2>
+        <p class="text-muted">Acceda al Sistema de Gestión de Indicadores Hospitalarios</p>
+      </div>
+
+      <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="formulario">
+        <!-- tu formulario completo que ya pasaste va acá -->
+        @if (loginError) {
+          <div class="alert alert-danger alert-dismissible fade show">
+            {{ loginError }}
+            <button type="button" class="btn-close" (click)="clearLoginError()" aria-label="Close"></button>
+          </div>
+        }
+
+        <div class="mb-2">
+          <label for="login-email" class="form-label">Email</label>
+          <div class="input-group">
+            <span class="input-group-text px-2 py-1"><i class="bi bi-envelope-fill"></i></span>
+            <input
+              type="email"
+              formControlName="email"
+              class="form-control form-control"
+              [ngClass]="{ 'is-invalid': submitted && loginForm.get('email')?.invalid }"
+              placeholder="nombre@hospital.com"
+              id="login-email">
+          </div>
+          @if (submitted && loginForm.get('email')?.invalid) {
+            @if (hasError(loginForm, 'email', 'required')) {
+              <div>El email es requerido</div>
+            }
+            @if (hasError(loginForm, 'email', 'email')) {
+              <div>El formato de email es inválido</div>
+            }
+          }
+        </div>
+
+        <div class="mb-2">
+          <label for="login-password" class="form-label">Contraseña</label>
+          <div class="input-group">
+            <span class="input-group-text px-2 py-1"><i class="bi bi-lock-fill"></i></span>
+            <input
+              [type]="showLoginPassword ? 'text' : 'password'"
+              formControlName="password"
+              class="form-control form-control"
+              [ngClass]="{ 'is-invalid': submitted && loginForm.get('password')?.invalid }"
+              placeholder="Ingrese su contraseña"
+              id="login-password">
+            <button class="btn btn-outline-secondary btn-sm px-2 py-1" type="button"
+                    (click)="toggleLoginPasswordVisibility()">
+              <i class="bi small" [ngClass]="showLoginPassword ? 'bi-eye-slash-fill' : 'bi-eye-fill'"></i>
+            </button>
+          </div>
+          @if (submitted && loginForm.get('password')?.invalid) {
+            @if (hasError(loginForm, 'password', 'required')) {
+              <div>La contraseña es requerida</div>
+            }
+            @if (hasError(loginForm, 'password', 'minlength')) {
+              <div>La contraseña debe tener al menos 6 caracteres</div>
+            }
+          }
+        </div>
+
+        <div class="text-end mb-2">
+          <a href="#" class="forgot-password small">¿Olvidó su contraseña?</a>
+        </div>
+
+        <div class="d-grid gap-2">
+          <button type="submit" class="btn boton-iniciar" [disabled]="isLoading">
+            @if (isLoading) {
+              <span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true">Iniciar Sesión</span>
+            }
+            @else {
+              Iniciar Sesión
+            }
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
