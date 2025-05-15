@@ -1,9 +1,9 @@
 import {inject, Injectable} from '@angular/core';
-import {environment} from '../../environmets/environment';
+import {environment} from '../../../environmets/environment';
 import {HttpClient} from '@angular/common/http';
 import {Observable, tap} from 'rxjs';
-import {ApiResponse, UserDto} from '../core/models/user/user.model';
-import {LoginDto, LoginResponseDto, RegisterDto} from '../core/auth/auth.model';
+import {ApiResponse, UserDto} from '../models/user.model';
+import {LoginDto, LoginResponseDto, RegisterDto} from '../models/auth.model';
 
 @Injectable({
   providedIn: 'root'

@@ -1,6 +1,6 @@
 .login-page {
   height: 100vh;
-  background-image: url('/assets/background.png');
+  background-image: url('/indicator-front/src/assets/background.png');
   background-size: cover;
   background-position: center;
   display: flex;

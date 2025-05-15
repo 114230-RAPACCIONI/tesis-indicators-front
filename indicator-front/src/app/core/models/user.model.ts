@@ -1,4 +1,4 @@
-import {RoleDto} from '../roles/role.model';
+import {RoleDto} from './role.model';
 
 export interface UserDto {
   id?: number;

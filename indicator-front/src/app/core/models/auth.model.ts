@@ -1,4 +1,4 @@
-import {Gender, UserDto} from '../models/user/user.model';
+import {Gender, UserDto} from './user.model';
 
 export interface RegisterDto {
   name: string;

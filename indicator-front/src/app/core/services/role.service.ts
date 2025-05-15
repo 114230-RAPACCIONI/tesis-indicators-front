@@ -2,8 +2,8 @@ import {inject, Injectable} from '@angular/core';
 import {environment} from '../../../environmets/environment';
 import {HttpClient} from '@angular/common/http';
 import {Observable} from 'rxjs';
-import {RoleDto} from '../models/roles/role.model';
-import {ApiResponse} from '../models/user/user.model';
+import {RoleDto} from '../models/role.model';
+import {ApiResponse} from '../models/user.model';
 
 @Injectable({
   providedIn: 'root'

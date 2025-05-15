@@ -1,31 +1,4 @@
-# tesis-indicators-front
-
-
-src/
-├── app/
-│   ├── core/                # Servicios globales, guardias, interceptores
-│   │   ├── auth/            # Servicios de autenticación y guardias de ruta
-│   │   ├── interceptors/
-│   │   └── core.module.ts
-│
-│   ├── shared/              # Componentes, pipes y módulos reutilizables
-│   │   ├── components/
-│   │   ├── pipes/
-│   │   └── shared.module.ts
-│
-│   ├── auth/                # Módulo de autenticación (login, register)
-│   │   ├── login/
-│   │   ├── register/
-│   │   └── auth.module.ts
-│
-│   ├── dashboard/           # Dashboard principal
-│   │   ├── admin/           # Vistas para rol ADMIN
-│   │   ├── user/            # Vistas para rol USER
-│   │   └── dashboard.module.ts
-│
-│   ├── app-routing.module.ts
-│   └── app.module.ts
-│
-├── assets/
-├── environments/
-└── main.ts
+1) si el admin crea un usuario, deberia crearlo con una clave y 
+    despues el usuario deberia cambiarla en el primer login, buscar como.
+2) 
+ 

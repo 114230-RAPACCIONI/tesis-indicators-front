@@ -1,11 +1,11 @@
 import {Component, inject, OnInit} from '@angular/core';
-import {AuthService} from '../auth.service';
 import {FormControl, FormGroup, ReactiveFormsModule, Validators} from '@angular/forms';
 import {Router, RouterLink} from '@angular/router';
-import {RegisterDto} from '../../core/auth/auth.model';
-import {Gender} from '../../core/models/user/user.model';
-import {RoleService} from '../../core/services/role.service';
-import {RoleDto} from '../../core/models/roles/role.model';
+import {AuthService} from '../../../core/services/auth.service';
+import {RoleService} from '../../../core/services/role.service';
+import {RoleDto} from '../../../core/models/role.model';
+import {RegisterDto} from '../../../core/models/auth.model';
+import {Gender} from '../../../core/models/user.model';
 
 @Component({
   selector: 'app-register',

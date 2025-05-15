@@ -1,9 +1,9 @@
 import {Component, inject} from '@angular/core';
-import {AuthService} from '../auth.service';
 import {FormControl, FormGroup, ReactiveFormsModule, Validators} from '@angular/forms';
-import {Router, RouterLink} from '@angular/router';
-import {LoginDto} from '../../core/auth/auth.model';
+import {Router} from '@angular/router';
 import {NgClass} from '@angular/common';
+import {AuthService} from '../../../core/services/auth.service';
+import {LoginDto} from '../../../core/models/auth.model';
 
 @Component({
   selector: 'app-login',

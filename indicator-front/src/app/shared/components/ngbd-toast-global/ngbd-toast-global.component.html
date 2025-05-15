@@ -1,0 +1,19 @@
+<!-- app-toast.component.html -->
+<div class="toast-container position-fixed top-0 end-0 p-3" style="z-index: 1200">
+  @for (toast of toastService.toasts; track toast) {
+    <ngb-toast
+      [class.bg-success]="toast.classname === 'bg-success'"
+      [class.bg-danger]="toast.classname === 'bg-danger'"
+      [autohide]="true"
+      [delay]="toast.delay || 5000"
+      (hidden)="toastService.remove(toast)"
+    >
+      @if (isTemplate(toast)) {
+        <ng-template [ngTemplateOutlet]="toast.textOrTpl"></ng-template>
+      } @else {
+        {{ toast.textOrTpl }}
+      }
+    </ngb-toast>
+  }
+
+</div>
