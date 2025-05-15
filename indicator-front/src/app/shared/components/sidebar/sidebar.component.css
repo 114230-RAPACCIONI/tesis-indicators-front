@@ -1,0 +1,15 @@
+.custom-link {
+  color: #4a3c3c;
+  border-radius: 8px;
+  transition: background-color 0.2s ease;
+}
+
+.custom-link i {
+  color: #b23a48;
+}
+
+.custom-link:hover {
+  background-color: #f8d7dd;
+  color: #b23a48 !important;
+  text-decoration: none;
+}

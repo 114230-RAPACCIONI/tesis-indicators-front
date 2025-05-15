@@ -1,0 +1,106 @@
+<div class="container mt-4">
+  <div class="d-flex justify-content-between text-center align-items-center mb-3">
+    <h2 class="mb-0"> Alta de Usuario </h2>
+  </div>
+
+  <div class="card shadow">
+    <div class="card-body">
+      <form [formGroup]="createForm" (ngSubmit)="onSubmit()">
+        <!-- Mensajes -->
+        @if (errorMessage) {
+          <div class="alert alert-danger">{{ errorMessage }}</div>
+        } @else if (successMessage) {
+          <div class="alert alert-success">{{ successMessage }}</div>
+        }
+
+        <!-- Campos agrupados en dos columnas -->
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label">Nombre</label>
+            <input type="text" formControlName="name" class="form-control">
+            @if (getFormControlError('name')) {
+              <div class="text-danger small">{{ getFormControlError('name') }}</div>
+            }
+          </div>
+
+          <div class="col-md-6">
+            <label class="form-label">Apellido</label>
+            <input type="text" formControlName="lastName" class="form-control">
+            @if (getFormControlError('lastName')) {
+              <div class="text-danger small">{{ getFormControlError('lastName') }}</div>
+            }
+          </div>
+
+          <div class="col-md-6">
+            <label class="form-label">Email</label>
+            <input type="email" formControlName="email" class="form-control">
+            @if (getFormControlError('email')) {
+              <div class="text-danger small">{{ getFormControlError('email') }}</div>
+            }
+          </div>
+
+          <div class="col-md-6">
+            <label class="form-label">Contraseña</label>
+            <input type="password" formControlName="password" class="form-control">
+            @if (getFormControlError('password')) {
+              <div class="text-danger small">{{ getFormControlError('password') }}</div>
+            }
+          </div>
+
+          <div class="col-md-6">
+            <label class="form-label">Teléfono</label>
+            <input type="tel" formControlName="phoneNumber" class="form-control">
+            @if (getFormControlError('phoneNumber')) {
+              <div class="text-danger small">{{ getFormControlError('phoneNumber') }}</div>
+            }
+          </div>
+
+          <div class="col-md-6">
+            <label class="form-label">DNI</label>
+            <input type="text" formControlName="dni" class="form-control">
+            @if (getFormControlError('dni')) {
+              <div class="text-danger small">{{ getFormControlError('dni') }}</div>
+            }
+          </div>
+
+          <div class="col-md-6">
+            <label class="form-label">Género</label>
+            <select formControlName="gender" class="form-select">
+              <option value="">Selecciona...</option>
+              @for (option of getGenderOptions(); track $index) {
+                <option [value]="option.value">{{ option.label }}</option>
+              }
+            </select>
+            @if (getFormControlError('gender')) {
+              <div class="text-danger small">{{ getFormControlError('gender') }}</div>
+            }
+          </div>
+
+          <div class="col-md-6">
+            <label class="form-label">Fecha de nacimiento</label>
+            <input type="date" formControlName="birthDate" class="form-control">
+          </div>
+
+          <div class="col-md-6">
+            <label class="form-label">Rol</label>
+            <select formControlName="roleId" class="form-select">
+              <option value="">Seleccione...</option>
+              @for (role of roles; track $index) {
+                <option [value]="role.id">{{ role.name }}</option>
+              }
+            </select>
+            @if (getFormControlError('roleId')) {
+              <div class="text-danger small">{{ getFormControlError('roleId') }}</div>
+            }
+          </div>
+        </div>
+
+        <div class="text-end mt-4">
+          <button type="submit" class="btn btn-primary px-4">
+            <i class="bi bi-save"></i> Guardar
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

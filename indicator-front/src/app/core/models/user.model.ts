@@ -44,9 +44,9 @@ export interface ChangePasswordDto {
 }
 
 export enum Gender {
-  MALE = 'MASCULINO',
-  FEMALE = 'FEMENINO',
-  OTHER = 'OTRO'
+  MALE = 'MALE',
+  FEMALE = 'FEMALE',
+  OTHER = 'OTHER'
 }
 
 export interface ApiResponse<T> {

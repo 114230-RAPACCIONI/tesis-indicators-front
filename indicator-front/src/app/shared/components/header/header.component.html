@@ -1,0 +1,26 @@
+<header class="d-flex justify-content-end align-items-center px-4 py-2 shadow-sm"
+        style="background-color: #ffe5ec; color: #4a3c3c; height: 60px; position: relative;">
+
+  <!-- Icono de información -->
+  <i class="bi bi-info-circle-fill me-3 fs-5"
+     title="¿Cómo funciona esta pantalla?"
+     (click)="toggleHelp()"
+     style="cursor: pointer;"></i>
+
+  <!-- Popup de ayuda -->
+  <div *ngIf="showHelp" class="position-absolute end-0 mt-5 me-4 p-3 rounded shadow-sm"
+       style="background-color: #fff0f5; border-left: 4px solid #b23a48; width: 280px; z-index: 100;">
+    <div class="d-flex justify-content-between align-items-center mb-2">
+      <strong>Ayuda contextual</strong>
+      <i class="bi bi-x-lg" style="cursor: pointer;" (click)="toggleHelp()"></i>
+    </div>
+    <p class="mb-0 small">{{ currentHelpText }}</p>
+  </div>
+
+  <!-- Notificaciones -->
+  <i class="bi bi-bell-fill me-3 fs-5" title="Notificaciones"></i>
+
+  <!-- Perfil -->
+  <i class="bi bi-person-circle fs-5" title="Perfil de usuario"></i>
+
+</header>
