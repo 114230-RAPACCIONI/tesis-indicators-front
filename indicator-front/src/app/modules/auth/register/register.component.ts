@@ -130,24 +130,24 @@ export class RegisterComponent implements OnInit{
     });
   }
 
-  getGenderOptions() {
-    return Object.values(Gender).map(value => ({
-      value: value,
-      label: this.getGenderLabel(value)
-    }));
-  }
-
-  private getGenderLabel(gender: Gender): string {
-    switch (gender) {
-      case Gender.MALE:
-        return 'Masculino';
-      case Gender.FEMALE:
-        return 'Femenino';
-      case Gender.OTHER:
-        return 'Otro';
-      default:
-        return '';
-    }
-  }
+  // getGenderOptions() {
+  //   return Object.values(Gender).map(value => ({
+  //     value: value,
+  //     label: this.getGenderLabel(value)
+  //   }));
+  // }
+  //
+  // private getGenderLabel(gender: Gender): string {
+  //   switch (gender) {
+  //     case Gender.MALE:
+  //       return 'Masculino';
+  //     case Gender.FEMALE:
+  //       return 'Femenino';
+  //     case Gender.OTHER:
+  //       return 'Otro';
+  //     default:
+  //       return '';
+  //   }
+  // }
 
 }

@@ -1,8 +1,8 @@
 <!-- Título y acciones -->
 <div class="container mt-2 mb-4">
   <div class="card shadow-sm m-4">
-    <div>
-      <h3 class="m-3">Listado de Areas</h3>
+    <div class="card-header bg-light text-center py-3">
+      <h3 class="mb-0">Listado de Areas</h3>
     </div>
     <div class="d-flex justify-content-between align-items-center px-3 pt-3">
       <div class="mb-2 col-4">
@@ -17,10 +17,11 @@
         <button type="button" class="btn btn-outline-primary btn-sm me-2" [routerLink]="['/areas', 'nuevo']">
           <i class="bi bi-plus-circle"></i> Nuevo
         </button>
-        <button class="btn btn-outline-danger btn-sm me-2">
+        <button class="btn btn-outline-danger btn-sm me-2" (click)="downloadPDF()">
           <i class="bi bi-file-earmark-pdf"></i>
         </button>
-        <button class="btn btn-outline-success btn-sm">
+
+        <button class="btn btn-outline-success btn-sm" (click)="downloadExcel()">
           <i class="bi bi-file-earmark-excel"></i>
         </button>
       </div>

@@ -1,0 +1,60 @@
+<div class="container mt-4">
+  <div class="card shadow-sm border-0 rounded-4">
+    <div class="card-header bg-light text-center py-3">
+      <h2 class="mb-0">Alta de Área</h2>
+    </div>
+
+    <div class="card-body p-4">
+      <form [formGroup]="createForm" (ngSubmit)="onSubmit()">
+
+        @if (errorMessage) {
+          <div class="alert alert-danger">{{ errorMessage }}</div>
+        } @else if (successMessage) {
+          <div class="alert alert-success">{{ successMessage }}</div>
+        }
+
+        <div class="row g-3">
+          <!-- Nombre -->
+          <div class="col-md-6">
+            <label class="form-label">Nombre del Área</label>
+            <input type="text" formControlName="name" class="form-control"
+                   [ngClass]="{
+                'is-invalid': createForm.get('name')?.invalid &&
+                (createForm.get('name')?.touched || createForm.get('name')?.dirty),
+                'is-valid': createForm.get('name')?.valid
+              }">
+            @if (createForm.get('name')?.errors && (createForm.get('name')?.touched || createForm.get('name')?.dirty)) {
+              @if (createForm.get('name')?.getError('required')) {
+                <div class="invalid-feedback text-danger">El nombre es requerido</div>
+              } @else if (createForm.get('name')?.getError('minlength')) {
+                <div class="invalid-feedback text-danger">Debe tener al menos 3 caracteres</div>
+              }
+            }
+          </div>
+
+          <!-- Descripción -->
+          <div class="col-md-8">
+            <label for="description" class="form-label">Descripción</label>
+            <textarea
+              id="description"
+              formControlName="description"
+              class="form-control"
+              rows="3"
+              placeholder="Ingrese una descripción del área"
+            ></textarea>
+          </div>
+        </div>
+
+        <!-- Botón -->
+        <div class="text-end mt-4">
+          <button type="submit" class="btn btn-primary px-4" [disabled]="createForm.invalid">
+            <i class="bi bi-save"></i> Guardar
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+
+

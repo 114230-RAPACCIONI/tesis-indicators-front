@@ -1,10 +1,12 @@
 import {Component, inject, OnInit} from '@angular/core';
-import {FormControl, FormGroup, ReactiveFormsModule, Validators} from "@angular/forms";
+import {FormArray, FormControl, FormGroup, ReactiveFormsModule, Validators} from "@angular/forms";
 import {RoleService} from '../../../core/services/role.service';
 import {RoleDto} from '../../../core/models/role.model';
 import {Gender, UserCreateDto} from '../../../core/models/user.model';
 import {UserService} from '../../../core/services/user.service';
 import {NgClass} from '@angular/common';
+import {AreaDto} from '../../../core/models/area.model';
+import {AreaService} from '../../../core/services/area.service';
 
 @Component({
   selector: 'app-user-create',
@@ -19,9 +21,11 @@ export class UserCreateComponent implements OnInit{
 
   private readonly userService = inject(UserService);
   private readonly roleService = inject(RoleService);
+  private readonly areaService = inject(AreaService);
   // private readonly router = inject(Router);
 
   roles: RoleDto[] = [];
+  areas: AreaDto[] = [];
   isLoading = false;
   errorMessage = '';
   successMessage = '';
@@ -33,13 +37,17 @@ export class UserCreateComponent implements OnInit{
     password: new FormControl('', [Validators.required, Validators.minLength(6)]),
     phoneNumber: new FormControl('', Validators.required),
     dni: new FormControl('', [Validators.required, Validators.minLength(8)]),
-    gender: new FormControl('', Validators.required),
+    gender: new FormControl(null, Validators.required),
     birthDate: new FormControl(''),
     roleId: new FormControl('', Validators.required),
+    areaIds: new FormControl([], Validators.required),
+
+    addAreas: new FormArray([]),
   });
 
   ngOnInit() {
     this.loadRoles();
+    this.loadAreas();
   }
 
   onSubmit(): void {
@@ -55,9 +63,11 @@ export class UserCreateComponent implements OnInit{
         password: this.createForm.value.password,
         phoneNumber: this.createForm.value.phoneNumber,
         dni: this.createForm.value.dni,
-        gender: this.createForm.value.gender as Gender,
+        gender: Number(this.createForm.value.gender),
         birthDate: this.createForm.value.birthDate || null,
-        roleId: this.createForm.value.roleId
+        roleId: Number(this.createForm.value.roleId),
+        areaIds: this.createForm.value.areaIds ? [Number(this.createForm.value.areaIds)] : [],
+
       };
 
       this.userService.createUser(createData).subscribe({
@@ -66,18 +76,38 @@ export class UserCreateComponent implements OnInit{
           this.successMessage = 'Usuario creado exitosamente.';
           this.createForm.reset();
 
+          console.log('Datos enviados:', createData);
           console.log('Respuesta del registro:', response);
         },
         error: (error) => {
           this.isLoading = false;
           this.errorMessage = error.error?.message || 'Error al crear el usuario.';
           console.error('Error de registro:', error);
+          console.log('Datos enviados:', createData);
         }
       });
     } else {
       this.markFormGroupTouched(this.createForm);
     }
   }
+
+  // formulario reactivo
+  get additionalAreas() {
+    return this.createForm.get('addAreas') as FormArray;
+  }
+
+  addAreas() {
+    const areasGroup = new FormGroup({
+      name: new FormControl('', Validators.required),
+    });
+
+    this.additionalAreas.push(areasGroup);
+  }
+
+  removeArea(index: number){
+    this.additionalAreas.removeAt(index);
+  }
+
 
   private markFormGroupTouched(formGroup: FormGroup): void {
     Object.keys(formGroup.controls).forEach(key => {
@@ -108,23 +138,34 @@ export class UserCreateComponent implements OnInit{
     });
   }
 
-  getGenderOptions() {
-    return Object.values(Gender).map(value => ({
-      value: value,
-      label: this.getGenderLabel(value)
-    }));
+  loadAreas(): void {
+    this.areaService.getAreas().subscribe({
+      next: (response: any) => {
+        console.log('Respuesta completa:', response);
+
+        if (response && response.data && Array.isArray(response.data)) {
+          this.areas = response.data;
+          this.errorMessage = '';
+        } else {
+          console.warn('No se encontró data válida:', response);
+          this.areas = [];
+          this.errorMessage = 'Formato de datos inválido';
+        }
+      },
+      error: (error) => {
+        console.error('Error al cargar roles:', error);
+        this.errorMessage = 'Error al cargar los roles disponibles';
+        this.areas = [];
+      }
+    })
   }
 
-  private getGenderLabel(gender: Gender): string {
-    switch (gender) {
-      case Gender.MALE:
-        return 'Masculino';
-      case Gender.FEMALE:
-        return 'Femenino';
-      case Gender.OTHER:
-        return 'Otro';
-      default:
-        return '';
-    }
+  getGenderOptions() {
+    return [
+      { value: Gender.MALE, label: 'Masculino' },
+      { value: Gender.FEMALE, label: 'Femenino' },
+      { value: Gender.OTHER, label: 'Otro' }
+    ];
   }
+
 }

@@ -1,5 +1,19 @@
 import {RoleDto} from './role.model';
+import {AreaDto} from './area.model';
 
+export interface UserDetailDto {
+  id?: number;
+  name: string;
+  lastName: string;
+  email: string;
+  phoneNumber: string;
+  dni: string;
+  isActive: boolean;
+  gender: Gender;
+  birthDate?: string;
+  role: RoleDto;
+  areas: AreaDto[];
+}
 export interface UserDto {
   id?: number;
   name: string;
@@ -11,6 +25,7 @@ export interface UserDto {
   gender: Gender;
   birthDate?: string;
   role: RoleDto;
+  areas: AreaDto[];
 }
 
 export interface UserCreateDto {
@@ -23,6 +38,7 @@ export interface UserCreateDto {
   gender: Gender;
   birthDate?: string;
   roleId: number;
+  areaIds: number[];
 }
 
 export interface UserUpdateDto {
@@ -35,6 +51,7 @@ export interface UserUpdateDto {
   birthDate?: string;
   roleId: number;
   isActive: boolean;
+  areaIds: number[];
 }
 
 export interface ChangePasswordDto {
@@ -44,10 +61,11 @@ export interface ChangePasswordDto {
 }
 
 export enum Gender {
-  MALE = 'MALE',
-  FEMALE = 'FEMALE',
-  OTHER = 'OTHER'
+  MALE = 0,
+  FEMALE = 1,
+  OTHER = 2
 }
+
 
 export interface ApiResponse<T> {
   success: boolean;

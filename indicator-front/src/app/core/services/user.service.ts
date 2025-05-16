@@ -2,7 +2,7 @@ import {inject, Injectable} from '@angular/core';
 import {environment} from '../../../environmets/environment';
 import {HttpClient} from '@angular/common/http';
 import {Observable} from 'rxjs';
-import {ApiResponse, UserCreateDto, UserDto} from '../models/user.model';
+import {ApiResponse, UserCreateDto, UserDto, UserUpdateDto} from '../models/user.model';
 
 @Injectable({
   providedIn: 'root'
@@ -24,8 +24,13 @@ export class UserService {
     return this.http.post<ApiResponse<UserDto>>(`${this.apiUrl}/`, userDto);
   }
 
-  updateUserStatus(id: number, isActive: boolean) {
-    return this.http.patch(`/api/users/${id}/status`, { isActive });
+  updateUserStatus(id: number, isActive: boolean): Observable<void> {
+    return this.http.patch<void>(`${this.apiUrl}/${id}/status`, { isActive });
   }
+
+  updateUser(idUser: number, userDto: UserUpdateDto): Observable<ApiResponse<UserDto>> {
+    return this.http.put<ApiResponse<UserDto>>(`${this.apiUrl}/${idUser}`, userDto);
+  }
+
 
 }

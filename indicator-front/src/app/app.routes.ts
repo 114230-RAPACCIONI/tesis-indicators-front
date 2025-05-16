@@ -24,7 +24,9 @@ export const routes: Routes = [
       { path: 'usuarios/nuevo', loadComponent: () =>
           import('./business/usuarios/user-create/user-create.component').then(m => m.UserCreateComponent) },
 
-      { path: 'usuarios/:id/ver', loadComponent: () =>
+      { path: 'usuarios/ver/:id', loadComponent: () =>
+          import('./business/usuarios/user-detail/user-detail.component').then(m => m.UserDetailComponent) },
+      { path: 'usuarios/editar/:id', loadComponent: () =>
           import('./business/usuarios/user-update/user-update.component').then(m => m.UserUpdateComponent) },
 
 
@@ -43,9 +45,6 @@ export const routes: Routes = [
       { path: 'profile', loadComponent: () =>
           import('./business/profile/profile.component').then(m => m.ProfileComponent) },
 
-      // Tables (mantener si lo necesitas)
-      { path: 'tables', loadComponent: () =>
-          import('./business/tables/tables.component').then(m => m.TablesComponent) },
 
       // Redirección por defecto
       { path: '', redirectTo: 'dashboard', pathMatch: "full"}

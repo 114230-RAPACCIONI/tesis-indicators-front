@@ -1,0 +1,85 @@
+<div class="container mt-4 mb-4">
+  <div class="card shadow-sm">
+    <div class="card-header bg-light text-center py-3">
+      <h2 class="mb-0">Detalles del Usuario</h2>
+    </div>
+    <div class="card-body">
+      <form>
+
+        <div class="row g-3">
+
+          <!-- Nombre -->
+          <div class="col-md-6">
+            <label class="form-label">Nombre</label>
+            <input type="text" [value]="user.name" class="form-control" readonly>
+          </div>
+
+          <!-- Apellido -->
+          <div class="col-md-6">
+            <label class="form-label">Apellido</label>
+            <input type="text" [value]="user.lastName" class="form-control" readonly>
+          </div>
+
+          <!-- Email -->
+          <div class="col-md-6">
+            <label class="form-label">Email</label>
+            <input type="email" [value]="user.email" class="form-control" readonly>
+          </div>
+
+          <!-- DNI -->
+          <div class="col-md-4">
+            <label class="form-label">DNI</label>
+            <input type="text" [value]="user.dni" class="form-control" readonly>
+          </div>
+
+          <!-- Teléfono -->
+          <div class="col-md-4">
+            <label class="form-label">Teléfono</label>
+            <input type="tel" [value]="user.phoneNumber" class="form-control" readonly>
+          </div>
+
+          <!-- Fecha de nacimiento -->
+          <div class="col-md-4">
+            <label class="form-label">Fecha de nacimiento</label>
+            <input type="date" [value]="user.birthDate | date:'yyyy-MM-dd'" class="form-control" readonly>
+          </div>
+
+          <!-- Género -->
+          <div class="col-md-4">
+            <label class="form-label">Género</label>
+            <select class="form-select" disabled>
+              <option value="">Selecciona...</option>
+              @for (option of getGenderOptions(); track $index) {
+                <option [value]="option.value" @if (option.value == user.gender) { selected }>{{ option.label }}</option>
+              }
+            </select>
+          </div>
+
+          <!-- Áreas -->
+          <div class="col-md-4">
+            <label class="form-label">Áreas</label>
+            <select class="form-select" disabled>
+              <option value="">Seleccione...</option>
+              @for (area of areas; track $index) {
+                <option [value]="area.id" @if (area.id == user.areaId) { selected }>{{ area.name }}</option>
+              }
+            </select>
+          </div>
+
+          <!-- Rol -->
+          <div class="col-md-4">
+            <label class="form-label">Rol</label>
+            <select class="form-select" disabled>
+              <option value="">Seleccione...</option>
+              @for (role of roles; track $index) {
+                <option [value]="role.id" @if (role.id == user.roleId) { selected }>{{ role.name }}</option>
+              }
+            </select>
+          </div>
+
+        </div>
+
+      </form>
+    </div>
+  </div>
+</div>

@@ -3,6 +3,10 @@ import {FormControl, ReactiveFormsModule} from "@angular/forms";
 import {RouterLink} from '@angular/router';
 import {AreaService} from '../../../core/services/area.service';
 import {AreaDto} from '../../../core/models/area.model';
+import jsPDF from 'jspdf';
+import autoTable from 'jspdf-autotable';
+import * as XLSX from 'xlsx';
+import {saveAs} from 'file-saver';
 
 @Component({
   selector: 'app-area-list',
@@ -66,5 +70,34 @@ export class AreaListComponent implements OnInit {
       users.name.toLowerCase().includes(searchTerm) ||
       users.description?.toLowerCase().includes(searchTerm)
     );
+  }
+
+  downloadPDF(): void {
+    const doc = new jsPDF();
+
+    autoTable(doc, {
+      head: [['Nombre', 'Descripcion']],
+      body: this.filteredAreas.map(user => [
+        `${user.name} `,
+        user.description,
+      ]),
+      startY: 10
+    });
+
+    doc.save('areas.pdf');
+  }
+
+  downloadExcel(): void {
+    const data = this.filteredAreas.map(user => ({
+      Nombre: `${user.name} `,
+    }));
+
+    const worksheet = XLSX.utils.json_to_sheet(data);
+    const workbook = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(workbook, worksheet, 'Areas');
+
+    const excelBuffer: any = XLSX.write(workbook, { bookType: 'xlsx', type: 'array' });
+    const blob = new Blob([excelBuffer], { type: 'application/octet-stream' });
+    saveAs(blob, 'areas.xlsx');
   }
 }

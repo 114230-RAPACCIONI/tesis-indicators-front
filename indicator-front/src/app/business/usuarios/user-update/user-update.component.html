@@ -1,1 +1,175 @@
-<p>user-update works!</p>
+<div class="container mt-4 mb-4">
+  <div class="card shadow-sm">
+    <div class="card-header bg-light text-center py-3">
+      <h2 class="mb-0">Actualizar Usuario</h2>
+    </div>
+    <div class="card-body">
+      <form [formGroup]="updateForm" (ngSubmit)="onSubmit()">
+        <!-- Mensajes -->
+        @if (errorMessage) {
+          <div class="alert alert-danger">{{ errorMessage }}</div>
+        } @else if (successMessage) {
+          <div class="alert alert-success">{{ successMessage }}</div>
+        }
+
+        <!-- Campos agrupados en dos columnas -->
+        <div class="row g-3">
+          <!-- Nombre -->
+          <div class="col-md-6">
+            <label class="form-label">Nombre</label>
+            <input type="text" formControlName="name" class="form-control"
+                   [ngClass]="{
+                'is-invalid': updateForm.get('name')?.invalid && (updateForm.get('name')?.touched || updateForm.get('name')?.dirty),
+                'is-valid': updateForm.get('name')?.valid
+              }">
+            @if (updateForm.get('name')?.errors && (updateForm.get('name')?.touched || updateForm.get('name')?.dirty)) {
+              @if (updateForm.get('name')?.getError('required')) {
+                <div class="invalid-feedback text-danger">El nombre es requerido</div>
+              } @else {
+                <div class="text-danger">Verifica el nombre ingresado</div>
+              }
+            }
+          </div>
+
+          <!-- Apellido -->
+          <div class="col-md-6">
+            <label class="form-label">Apellido</label>
+            <input type="text" formControlName="lastName" class="form-control"
+                   [ngClass]="{
+                'is-invalid': updateForm.get('lastName')?.invalid && (updateForm.get('lastName')?.touched || updateForm.get('lastName')?.dirty),
+                'is-valid': updateForm.get('lastName')?.valid
+              }">
+            @if (updateForm.get('lastName')?.errors && (updateForm.get('lastName')?.touched || updateForm.get('lastName')?.dirty)) {
+              @if (updateForm.get('lastName')?.getError('required')) {
+                <div class="invalid-feedback text-danger">El apellido es requerido</div>
+              }
+            }
+          </div>
+
+          <!-- Email -->
+          <div class="col-md-6">
+            <label class="form-label">Email</label>
+            <input type="email" formControlName="email" class="form-control"
+                   [ngClass]="{
+                'is-invalid': updateForm.get('email')?.invalid && (updateForm.get('email')?.touched || updateForm.get('email')?.dirty),
+                'is-valid': updateForm.get('email')?.valid
+              }">
+            @if (updateForm.get('email')?.errors && (updateForm.get('email')?.touched || updateForm.get('email')?.dirty)) {
+              @if (updateForm.get('email')?.getError('required')) {
+                <div class="invalid-feedback text-danger">El email es requerido</div>
+              } @else {
+                <div class="text-danger">Formato de email inválido</div>
+              }
+            }
+          </div>
+
+          <!-- DNI -->
+          <div class="col-md-4">
+            <label class="form-label">DNI</label>
+            <input type="text" formControlName="dni" class="form-control"
+                   [ngClass]="{
+                'is-invalid': updateForm.get('dni')?.invalid && (updateForm.get('dni')?.touched || updateForm.get('dni')?.dirty),
+                'is-valid': updateForm.get('dni')?.valid
+              }">
+            @if (updateForm.get('dni')?.errors && (updateForm.get('dni')?.touched || updateForm.get('dni')?.dirty)) {
+              <div class="invalid-feedback text-danger">El DNI es requerido</div>
+            }
+          </div>
+
+          <!-- Teléfono -->
+          <div class="col-md-4">
+            <label class="form-label">Teléfono</label>
+            <input type="tel" formControlName="phoneNumber" class="form-control"
+                   [ngClass]="{
+                'is-invalid': updateForm.get('phoneNumber')?.invalid && (updateForm.get('phoneNumber')?.touched || updateForm.get('phoneNumber')?.dirty),
+                'is-valid': updateForm.get('phoneNumber')?.valid
+              }">
+            @if (updateForm.get('phoneNumber')?.errors && (updateForm.get('phoneNumber')?.touched || updateForm.get('phoneNumber')?.dirty)) {
+              <div class="invalid-feedback text-danger">El teléfono es requerido</div>
+            }
+          </div>
+
+
+          <!-- Fecha de nacimiento -->
+          <div class="col-md-4">
+            <label class="form-label">Fecha de nacimiento</label>
+            <input
+              type="date"
+              class="form-control"
+              formControlName="birthDate"
+              [ngClass]="{
+                'is-invalid': updateForm.get('birthDate')?.invalid &&
+                (updateForm.get('birthDate')?.touched || updateForm.get('birthDate')?.dirty),
+                'is-valid': updateForm.get('birthDate')?.valid
+              }">
+            @if (updateForm.get('birthDate')?.errors && (updateForm.get('birthDate')?.touched || updateForm.get('birthDate')?.dirty)) {
+              <div class="invalid-feedback text-danger">El DNI es requerido</div>
+            }
+          </div>
+
+          <!-- Género -->
+          <div class="col-md-4">
+            <label class="form-label">Género</label>
+            <select formControlName="gender" class="form-select"
+                    [ngClass]="{
+                'is-invalid': updateForm.get('gender')?.invalid && (updateForm.get('gender')?.touched || updateForm.get('gender')?.dirty),
+                'is-valid': updateForm.get('gender')?.valid
+              }">
+              <option value="">Selecciona...</option>
+              @for (option of getGenderOptions(); track $index) {
+                <option [value]="option.value">{{ option.label }}</option>
+              }
+            </select>
+            @if (updateForm.get('gender')?.errors && (updateForm.get('gender')?.touched || updateForm.get('gender')?.dirty)) {
+              <div class="invalid-feedback text-danger">Debe seleccionar un género</div>
+            }
+          </div>
+
+          <!-- Areas -->
+          <div class="col-md-4">
+            <label class="form-label">Áreas</label>
+            <div class="input-group">
+              <select formControlName="areaIds" class="form-select"
+                      [ngClass]="{
+              'is-invalid': updateForm.get('areaIds')?.invalid && (updateForm.get('areaIds')?.touched || updateForm.get('areaIds')?.dirty),
+              'is-valid': updateForm.get('areaIds')?.valid
+            }">
+                <option value="">Seleccione...</option>
+                @for (area of areas; track $index) {
+                  <option [value]="area.id">{{ area.name }}</option>
+                }
+              </select>
+            </div>
+            @if (updateForm.get('areaIds')?.errors && (updateForm.get('areaIds')?.touched || updateForm.get('areaIds')?.dirty)) {
+              <div class="invalid-feedback text-danger">Debe seleccionar un Área</div>
+            }
+          </div>
+
+          <!-- Rol -->
+          <div class="col-md-4">
+            <label class="form-label">Rol</label>
+            <select formControlName="roleId" class="form-select"
+                    [ngClass]="{
+                'is-invalid': updateForm.get('roleId')?.invalid && (updateForm.get('roleId')?.touched || updateForm.get('roleId')?.dirty),
+                'is-valid': updateForm.get('roleId')?.valid
+              }">
+              <option value="">Seleccione...</option>
+              @for (role of roles; track $index) {
+                <option [value]="role.id">{{ role.name }}</option>
+              }
+            </select>
+            @if (updateForm.get('roleId')?.errors && (updateForm.get('roleId')?.touched || updateForm.get('roleId')?.dirty)) {
+              <div class="invalid-feedback text-danger">Debe seleccionar un rol</div>
+            }
+          </div>
+
+          <div class="text-end mt-4">
+            <button type="submit" class="btn btn-primary px-4" [disabled]="updateForm.invalid">
+              <i class="bi bi-save"></i> Guardar
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

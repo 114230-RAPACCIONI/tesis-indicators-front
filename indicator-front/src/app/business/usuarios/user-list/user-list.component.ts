@@ -5,6 +5,11 @@ import {FormControl, ReactiveFormsModule} from '@angular/forms';
 import {NgClass} from '@angular/common';
 import {RouterLink} from '@angular/router';
 import {NgxPaginationModule} from 'ngx-pagination';
+import * as XLSX from 'xlsx';
+import jsPDF from 'jspdf';
+import autoTable from 'jspdf-autotable';
+import {saveAs} from 'file-saver';
+
 
 @Component({
   selector: 'app-user-list',
@@ -73,4 +78,39 @@ export class UserListComponent implements OnInit {
       users.role.name.toLowerCase().includes(searchTerm)
     );
   }
+
+  downloadPDF(): void {
+    const doc = new jsPDF();
+
+    autoTable(doc, {
+      head: [['Nombre', 'Email', 'Rol', 'Activo']],
+      body: this.filteredUsers.map(user => [
+        `${user.name} ${user.lastName}`,
+        user.email,
+        user.role.name,
+        user.isActive ? 'Sí' : 'No'
+      ]),
+      startY: 10
+    });
+
+    doc.save('usuarios.pdf');
+  }
+
+  downloadExcel(): void {
+    const data = this.filteredUsers.map(user => ({
+      Nombre: `${user.name} ${user.lastName}`,
+      Email: user.email,
+      Rol: user.role.name,
+      Activo: user.isActive ? 'Sí' : 'No'
+    }));
+
+    const worksheet = XLSX.utils.json_to_sheet(data);
+    const workbook = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(workbook, worksheet, 'Usuarios');
+
+    const excelBuffer: any = XLSX.write(workbook, { bookType: 'xlsx', type: 'array' });
+    const blob = new Blob([excelBuffer], { type: 'application/octet-stream' });
+    saveAs(blob, 'usuarios.xlsx'); // ✅
+  }
+
 }
