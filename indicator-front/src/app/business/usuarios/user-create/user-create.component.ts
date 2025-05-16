@@ -1,16 +1,17 @@
 import {Component, inject, OnInit} from '@angular/core';
 import {FormControl, FormGroup, ReactiveFormsModule, Validators} from "@angular/forms";
-import {Router} from "@angular/router";
 import {RoleService} from '../../../core/services/role.service';
 import {RoleDto} from '../../../core/models/role.model';
 import {Gender, UserCreateDto} from '../../../core/models/user.model';
 import {UserService} from '../../../core/services/user.service';
+import {NgClass} from '@angular/common';
 
 @Component({
   selector: 'app-user-create',
-    imports: [
-        ReactiveFormsModule
-    ],
+  imports: [
+    ReactiveFormsModule,
+    NgClass
+  ],
   templateUrl: './user-create.component.html',
   styleUrl: './user-create.component.css'
 })
@@ -83,22 +84,6 @@ export class UserCreateComponent implements OnInit{
       const control = formGroup.get(key);
       control?.markAsTouched();
     });
-  }
-
-  getFormControlError(controlName: string): string {
-    const control = this.createForm.get(controlName);
-    if (control?.errors && control.touched) {
-      if (control.errors['required']) {
-        return `${controlName} es requerido`;
-      }
-      if (control.errors['minlength']) {
-        return `${controlName} debe tener al menos ${control.errors['minlength'].requiredLength} caracteres`;
-      }
-      if (control.errors['email']) {
-        return 'Email inválido';
-      }
-    }
-    return '';
   }
 
   private loadRoles(): void {

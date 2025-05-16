@@ -33,6 +33,11 @@ export const routes: Routes = [
           import('./business/areas/area-list/area-list.component').then(m => m.AreaListComponent) },
 
 
+      { path: 'areas/nuevo', loadComponent: () =>
+          import('./business/areas/area-create/area-create.component').then(m => m.AreaCreateComponent) },
+
+      { path: 'areas/:id/ver', loadComponent: () =>
+          import('./business/areas/area-update/area-update.component').then(m => m.AreaUpdateComponent) },
 
       // Profile (mantener si lo necesitas)
       { path: 'profile', loadComponent: () =>

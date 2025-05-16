@@ -1,13 +1,10 @@
 import { Component } from '@angular/core';
 import {NavigationEnd, Router} from '@angular/router';
 import {filter} from 'rxjs';
-import {NgIf} from '@angular/common';
 
 @Component({
   selector: 'app-header',
-  imports: [
-    NgIf
-  ],
+  imports: [],
   templateUrl: './header.component.html',
   styleUrl: './header.component.css'
 })

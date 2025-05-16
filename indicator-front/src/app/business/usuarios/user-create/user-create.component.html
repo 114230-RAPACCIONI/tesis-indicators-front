@@ -1,9 +1,8 @@
-<div class="container mt-4">
-  <div class="d-flex justify-content-between text-center align-items-center mb-3">
-    <h2 class="mb-0"> Alta de Usuario </h2>
-  </div>
-
-  <div class="card shadow">
+<div class="container mt-4 mb-4">
+  <div class="card shadow-sm border-0 rounded-4">
+    <div class="card-header bg-light text-center py-3">
+      <h2 class="mb-0">Alta de Usuario</h2>
+    </div>
     <div class="card-body">
       <form [formGroup]="createForm" (ngSubmit)="onSubmit()">
         <!-- Mensajes -->
@@ -15,88 +14,144 @@
 
         <!-- Campos agrupados en dos columnas -->
         <div class="row g-3">
+          <!-- Nombre -->
           <div class="col-md-6">
             <label class="form-label">Nombre</label>
-            <input type="text" formControlName="name" class="form-control">
-            @if (getFormControlError('name')) {
-              <div class="text-danger small">{{ getFormControlError('name') }}</div>
+            <input type="text" formControlName="name" class="form-control"
+                   [ngClass]="{
+                'is-invalid': createForm.get('name')?.invalid && (createForm.get('name')?.touched || createForm.get('name')?.dirty),
+                'is-valid': createForm.get('name')?.valid
+              }">
+            @if (createForm.get('name')?.errors && (createForm.get('name')?.touched || createForm.get('name')?.dirty)) {
+              @if (createForm.get('name')?.getError('required')) {
+                <div class="invalid-feedback text-danger">El nombre es requerido</div>
+              } @else {
+                <div class="text-danger">Verifica el nombre ingresado</div>
+              }
             }
           </div>
 
+          <!-- Apellido -->
           <div class="col-md-6">
             <label class="form-label">Apellido</label>
-            <input type="text" formControlName="lastName" class="form-control">
-            @if (getFormControlError('lastName')) {
-              <div class="text-danger small">{{ getFormControlError('lastName') }}</div>
+            <input type="text" formControlName="lastName" class="form-control"
+                   [ngClass]="{
+                'is-invalid': createForm.get('lastName')?.invalid && (createForm.get('lastName')?.touched || createForm.get('lastName')?.dirty),
+                'is-valid': createForm.get('lastName')?.valid
+              }">
+            @if (createForm.get('lastName')?.errors && (createForm.get('lastName')?.touched || createForm.get('lastName')?.dirty)) {
+              @if (createForm.get('lastName')?.getError('required')) {
+                <div class="invalid-feedback text-danger">El apellido es requerido</div>
+              }
             }
           </div>
 
+          <!-- Email -->
           <div class="col-md-6">
             <label class="form-label">Email</label>
-            <input type="email" formControlName="email" class="form-control">
-            @if (getFormControlError('email')) {
-              <div class="text-danger small">{{ getFormControlError('email') }}</div>
+            <input type="email" formControlName="email" class="form-control"
+                   [ngClass]="{
+                'is-invalid': createForm.get('email')?.invalid && (createForm.get('email')?.touched || createForm.get('email')?.dirty),
+                'is-valid': createForm.get('email')?.valid
+              }">
+            @if (createForm.get('email')?.errors && (createForm.get('email')?.touched || createForm.get('email')?.dirty)) {
+              @if (createForm.get('email')?.getError('required')) {
+                <div class="invalid-feedback text-danger">El email es requerido</div>
+              } @else {
+                <div class="text-danger">Formato de email inválido</div>
+              }
             }
           </div>
 
+          <!-- Contraseña -->
           <div class="col-md-6">
             <label class="form-label">Contraseña</label>
-            <input type="password" formControlName="password" class="form-control">
-            @if (getFormControlError('password')) {
-              <div class="text-danger small">{{ getFormControlError('password') }}</div>
+            <input type="password" formControlName="password" class="form-control"
+                   [ngClass]="{
+                    'is-invalid': createForm.get('password')?.invalid
+                     && (createForm.get('password')?.touched || createForm.get('password')?.dirty),
+                    'is-valid': createForm.get('password')?.valid
+                     }">
+            @if (createForm.get('password')?.errors && (createForm.get('password')?.touched || createForm.get('password')?.dirty)) {
+              @if (createForm.get('password')?.getError('required')) {
+                <div class="invalid-feedback text-danger">La contraseña es requerida</div>
+              } @else if (createForm.get('password')?.getError('minlength')) {
+                <div class="invalid-feedback text-danger">Debe tener al menos 6 caracteres</div>
+              }
             }
           </div>
 
-          <div class="col-md-6">
+          <!-- Teléfono -->
+          <div class="col-md-4">
             <label class="form-label">Teléfono</label>
-            <input type="tel" formControlName="phoneNumber" class="form-control">
-            @if (getFormControlError('phoneNumber')) {
-              <div class="text-danger small">{{ getFormControlError('phoneNumber') }}</div>
+            <input type="tel" formControlName="phoneNumber" class="form-control"
+                   [ngClass]="{
+                'is-invalid': createForm.get('phoneNumber')?.invalid && (createForm.get('phoneNumber')?.touched || createForm.get('phoneNumber')?.dirty),
+                'is-valid': createForm.get('phoneNumber')?.valid
+              }">
+            @if (createForm.get('phoneNumber')?.errors && (createForm.get('phoneNumber')?.touched || createForm.get('phoneNumber')?.dirty)) {
+              <div class="invalid-feedback text-danger">El teléfono es requerido</div>
             }
           </div>
 
-          <div class="col-md-6">
+          <!-- DNI -->
+          <div class="col-md-4">
             <label class="form-label">DNI</label>
-            <input type="text" formControlName="dni" class="form-control">
-            @if (getFormControlError('dni')) {
-              <div class="text-danger small">{{ getFormControlError('dni') }}</div>
+            <input type="text" formControlName="dni" class="form-control"
+                   [ngClass]="{
+                'is-invalid': createForm.get('dni')?.invalid && (createForm.get('dni')?.touched || createForm.get('dni')?.dirty),
+                'is-valid': createForm.get('dni')?.valid
+              }">
+            @if (createForm.get('dni')?.errors && (createForm.get('dni')?.touched || createForm.get('dni')?.dirty)) {
+              <div class="invalid-feedback text-danger">El DNI es requerido</div>
             }
           </div>
 
+          <!-- Fecha de nacimiento -->
+          <div class="col-md-4">
+            <label class="form-label">Fecha de nacimiento</label>
+            <input type="date" formControlName="birthDate" class="form-control">
+          </div>
+
+          <!-- Género -->
           <div class="col-md-6">
             <label class="form-label">Género</label>
-            <select formControlName="gender" class="form-select">
+            <select formControlName="gender" class="form-select"
+                    [ngClass]="{
+                'is-invalid': createForm.get('gender')?.invalid && (createForm.get('gender')?.touched || createForm.get('gender')?.dirty),
+                'is-valid': createForm.get('gender')?.valid
+              }">
               <option value="">Selecciona...</option>
               @for (option of getGenderOptions(); track $index) {
                 <option [value]="option.value">{{ option.label }}</option>
               }
             </select>
-            @if (getFormControlError('gender')) {
-              <div class="text-danger small">{{ getFormControlError('gender') }}</div>
+            @if (createForm.get('gender')?.errors && (createForm.get('gender')?.touched || createForm.get('gender')?.dirty)) {
+              <div class="invalid-feedback text-danger">Debe seleccionar un género</div>
             }
           </div>
 
-          <div class="col-md-6">
-            <label class="form-label">Fecha de nacimiento</label>
-            <input type="date" formControlName="birthDate" class="form-control">
-          </div>
-
+          <!-- Rol -->
           <div class="col-md-6">
             <label class="form-label">Rol</label>
-            <select formControlName="roleId" class="form-select">
+            <select formControlName="roleId" class="form-select"
+                    [ngClass]="{
+                'is-invalid': createForm.get('roleId')?.invalid && (createForm.get('roleId')?.touched || createForm.get('roleId')?.dirty),
+                'is-valid': createForm.get('roleId')?.valid
+              }">
               <option value="">Seleccione...</option>
               @for (role of roles; track $index) {
                 <option [value]="role.id">{{ role.name }}</option>
               }
             </select>
-            @if (getFormControlError('roleId')) {
-              <div class="text-danger small">{{ getFormControlError('roleId') }}</div>
+            @if (createForm.get('roleId')?.errors && (createForm.get('roleId')?.touched || createForm.get('roleId')?.dirty)) {
+              <div class="invalid-feedback text-danger">Debe seleccionar un rol</div>
             }
           </div>
         </div>
 
         <div class="text-end mt-4">
-          <button type="submit" class="btn btn-primary px-4">
+          <button type="submit" class="btn btn-primary px-4" [disabled]="createForm.invalid">
             <i class="bi bi-save"></i> Guardar
           </button>
         </div>
