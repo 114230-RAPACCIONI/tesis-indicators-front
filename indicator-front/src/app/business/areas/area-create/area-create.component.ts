@@ -44,7 +44,7 @@ export class AreaCreateComponent {
       this.areaService.createArea(createData).subscribe({
         next: (response) => {
           this.isLoading = false;
-          this.successMessage = 'Área creado exitosamente.';
+          this.successMessage = 'Área creada exitosamente.';
           this.createForm.reset();
 
           console.log('Respuesta del registro:', response);

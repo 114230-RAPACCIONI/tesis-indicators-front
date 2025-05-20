@@ -1,10 +1,28 @@
 <!-- Título y acciones -->
 
-@if (successMessage) {
-  <div class="alert alert-success mt-2 mx-4">
-    Área eliminada con éxito.
-  </div>
-}
+<div class="toast-container position-fixed top-20 end-0 translate-middle-y p-3" style="z-index: 1055;">
+  @if (successMessage) {
+    <div class="toast show text-bg-success" role="alert" aria-live="assertive" aria-atomic="true">
+      <div class="toast-header bg-success text-white">
+        <strong class="me-auto">Éxito</strong>
+        <button type="button" class="btn-close btn-close-white ms-2 mb-1" aria-label="Cerrar" (click)="successMessage = false"></button>
+      </div>
+      <div class="toast-body">
+        {{ message }}
+      </div>
+    </div>
+  } @else if (errorMessage) {
+    <div class="toast show text-bg-danger" role="alert" aria-live="assertive" aria-atomic="true">
+      <div class="toast-header bg-danger text-white">
+        <strong class="me-auto">Error</strong>
+        <button type="button" class="btn-close btn-close-white ms-2 mb-1" aria-label="Cerrar" (click)="errorMessage = ''"></button>
+      </div>
+      <div class="toast-body">
+        {{ message }}
+      </div>
+    </div>
+  }
+</div>
 <div class="container mt-2 mb-4">
   <div class="card shadow-sm m-4">
     <div class="card-header bg-light position-relative py-3">
@@ -106,7 +124,7 @@
   <div class="modal-dialog modal-dialog-centered">
     <div class="modal-content">
       <div class="modal-header bg-danger text-white">
-        <h5 class="modal-title" id="confirmDeleteLabel">Confirmar eliminación</h5>
+        <p class="modal-title" id="confirmDeleteLabel">Confirmar eliminación</p>
         <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
       </div>
       <div class="modal-body">

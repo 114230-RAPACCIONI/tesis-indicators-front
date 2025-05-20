@@ -1,3 +1,129 @@
 /* You can add global styles to this file, and also import other style files */
 @import 'bootstrap-icons/font/bootstrap-icons.css';
 @import url("https://fonts.googleapis.com/css2?family=Aboreto&family=Exo:wght@100;200;300;400;500;600;700;800;900&family=Poppins:wght@100;200;300;400;500;600;700;800;900&family=Roboto:wght@100;300;400;500;700;900&display=swap");
+
+/* 🎨 Paleta de colores */
+:root {
+  --color-primario: #1b43b2;
+  --color-secundario: #91c8ff;
+  --color-hover: #e0efff;
+  --color-fondo-claro: #f8f9fa;
+  --color-éxito: #198754;
+  --color-peligro: #dc3545;
+  --color-texto: #212529;
+}
+
+/* 🧭 Aside lateral */
+aside {
+  background-color: var(--color-secundario);
+  color: var(--color-primario);
+}
+
+aside h4 {
+  font-weight: bold;
+  border-bottom: 2px solid var(--color-hover);
+  padding-bottom: 8px;
+}
+
+aside .nav-link {
+  color: var(--color-primario);
+  border-radius: 0.375rem;
+  margin-bottom: 4px;
+  transition: background-color 0.2s ease;
+}
+
+aside .nav-link:hover,
+aside .nav-link.active {
+  background-color: var(--color-hover);
+  font-weight: bold;
+}
+
+/* 🧢 Encabezado */
+header {
+  background-color: var(--color-secundario);
+  color: var(--color-primario);
+  border-bottom: 1px solid var(--color-hover);
+}
+
+/* 📦 Tarjetas */
+.card {
+  border-radius: 0.5rem;
+}
+
+.card-header {
+  background-color: var(--color-fondo-claro);
+  border-bottom: 1px solid var(--color-hover);
+  font-weight: bold;
+}
+
+/* 📊 Tabla */
+.table thead {
+  background-color: var(--color-hover);
+}
+
+.table tbody tr:hover {
+  background-color: #f1f7ff;
+}
+
+.table th,
+.table td {
+  vertical-align: middle;
+}
+
+/* ✅ Alertas */
+.alert-success {
+  background-color: #d1e7dd;
+  color: #0f5132;
+}
+
+/* 🔘 Botones */
+.btn-outline-primary {
+  border-color: var(--color-primario);
+  color: var(--color-primario);
+}
+
+.btn-outline-primary:hover {
+  background-color: var(--color-primario);
+  color: white;
+}
+
+.btn-outline-success {
+  border-color: var(--color-éxito);
+  color: var(--color-éxito);
+}
+
+.btn-outline-success:hover {
+  background-color: var(--color-éxito);
+  color: white;
+}
+
+.btn-outline-danger {
+  border-color: var(--color-peligro);
+  color: var(--color-peligro);
+}
+
+.btn-outline-danger:hover {
+  background-color: var(--color-peligro);
+  color: white;
+}
+
+/* 🪟 Modal */
+.modal-content {
+  border-radius: 0.5rem;
+}
+
+.modal-header.bg-danger {
+  background-color: var(--color-peligro);
+  color: white;
+}
+
+/* 🔄 General */
+body {
+  background-color: white;
+  color: var(--color-texto);
+  font-family: "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+}
+
+h1, h2, h3, h4, h5 {
+  color: var(--color-primario);
+}

@@ -27,6 +27,7 @@ export class AreaListComponent implements OnInit {
 
   areas: AreaDto[] = [];
   successMessage: boolean = false;
+  message: string = '';
   areaIdToDelete?: number;
   confirmModal: any;
   errorMessage = '';
@@ -94,6 +95,7 @@ export class AreaListComponent implements OnInit {
       this.confirmModal = new bootstrap.Modal(modalElement);
       this.confirmModal.show();
     }
+
   }
 
   confirmDelete() {
@@ -104,11 +106,14 @@ export class AreaListComponent implements OnInit {
         this.loadAreas();
         this.successMessage = true;
         this.confirmModal.hide();
+        this.message = 'El Área se elimino correctamente.';
         setTimeout(() => (this.successMessage = false), 3000);
       },
       error: () => {
         alert('Error al eliminar el área');
+
         this.confirmModal.hide();
+        this.message = 'Error al eliminar el área.';
       }
     });
   }
