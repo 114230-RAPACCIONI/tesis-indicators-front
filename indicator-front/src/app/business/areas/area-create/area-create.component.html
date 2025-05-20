@@ -1,22 +1,47 @@
-<div class="container mt-4">
-  <div class="card shadow-sm border-0 rounded-4">
-    <div class="card-header bg-light text-center py-3">
-      <h2 class="mb-0">Alta de Área</h2>
+<!-- TOASTS -->
+<div class="toast-container position-fixed top-20 end-0 translate-middle-y p-3" style="z-index: 1055;">
+  @if (successMessage) {
+    <div class="toast show text-bg-success" role="alert" aria-live="assertive" aria-atomic="true">
+      <div class="toast-header bg-success text-white">
+        <strong class="me-auto">Éxito</strong>
+        <button type="button" class="btn-close btn-close-white ms-2 mb-1" aria-label="Cerrar" (click)="successMessage = ''"></button>
+      </div>
+      <div class="toast-body">
+        {{ successMessage }}
+      </div>
     </div>
+  } @else if (errorMessage) {
+    <div class="toast show text-bg-danger" role="alert" aria-live="assertive" aria-atomic="true">
+      <div class="toast-header bg-danger text-white">
+        <strong class="me-auto">Error</strong>
+        <button type="button" class="btn-close btn-close-white ms-2 mb-1" aria-label="Cerrar" (click)="errorMessage = ''"></button>
+      </div>
+      <div class="toast-body">
+        {{ errorMessage }}
+      </div>
+    </div>
+  }
+</div>
+
+<div class="container mt-4">
+  <div class="card shadow-sm m-4">
+    <div class="card-header bg-light position-relative py-3">
+      <i
+        class="bi bi-arrow-left-circle position-absolute start-0 top-50 translate-middle-y ms-3 fs-4 text-primary"
+        style="cursor: pointer;"
+        (click)="goBack()"
+      ></i>
+      <h2 class="mb-0 text-center">Alta de Área</h2>
+    </div>
+
 
     <div class="card-body p-4">
       <form [formGroup]="createForm" (ngSubmit)="onSubmit()">
 
-        @if (errorMessage) {
-          <div class="alert alert-danger">{{ errorMessage }}</div>
-        } @else if (successMessage) {
-          <div class="alert alert-success">{{ successMessage }}</div>
-        }
-
         <div class="row g-3">
           <!-- Nombre -->
           <div class="col-md-6">
-            <label class="form-label">Nombre del Área</label>
+            <label class="form-label">Nombre:</label>
             <input type="text" formControlName="name" class="form-control"
                    [ngClass]="{
                 'is-invalid': createForm.get('name')?.invalid &&
@@ -27,14 +52,14 @@
               @if (createForm.get('name')?.getError('required')) {
                 <div class="invalid-feedback text-danger">El nombre es requerido</div>
               } @else if (createForm.get('name')?.getError('minlength')) {
-                <div class="invalid-feedback text-danger">Debe tener al menos 3 caracteres</div>
+                <div class="invalid-feedback text-danger">Debe tener al menos 4 caracteres</div>
               }
             }
           </div>
 
           <!-- Descripción -->
           <div class="col-md-8">
-            <label for="description" class="form-label">Descripción</label>
+            <label for="description" class="form-label">Descripción:</label>
             <textarea
               id="description"
               formControlName="description"

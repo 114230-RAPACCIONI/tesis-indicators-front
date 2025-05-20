@@ -2,7 +2,8 @@ import {Component, inject} from '@angular/core';
 import {FormControl, FormGroup, ReactiveFormsModule, Validators} from '@angular/forms';
 import {AreaCreateDto} from '../../../core/models/area.model';
 import {AreaService} from '../../../core/services/area.service';
-import {NgClass} from '@angular/common';
+import {Location, NgClass} from '@angular/common';
+import {Router} from '@angular/router';
 
 @Component({
   selector: 'app-area-create',
@@ -16,13 +17,17 @@ import {NgClass} from '@angular/common';
 export class AreaCreateComponent {
 
   private readonly areaService = inject(AreaService);
+  private readonly router = inject(Router);
+  private location = inject(Location);
+
 
   isLoading = false;
   errorMessage = '';
   successMessage = '';
 
   createForm: FormGroup = new FormGroup({
-    name: new FormControl('', Validators.required)
+    name: new FormControl('', [Validators.required, Validators.minLength(4)]),
+    description: new FormControl(''),
   });
 
   onSubmit(): void {
@@ -33,20 +38,24 @@ export class AreaCreateComponent {
 
       const createData: AreaCreateDto = {
         name: this.createForm.value.name,
-        description: this.createForm.value.lastName
+        description: this.createForm.value.description,
       };
 
       this.areaService.createArea(createData).subscribe({
         next: (response) => {
           this.isLoading = false;
-          this.successMessage = 'Area creado exitosamente.';
+          this.successMessage = 'Área creado exitosamente.';
           this.createForm.reset();
 
           console.log('Respuesta del registro:', response);
+
+          setTimeout(() => {
+            this.router.navigate(['/areas']);
+          }, 2000);
         },
         error: (error) => {
           this.isLoading = false;
-          this.errorMessage = error.error?.message || 'Error al crear el area.';
+          this.errorMessage = error.error?.message || 'Error al crear el área.';
           console.error('Error de registro:', error);
         }
       });
@@ -62,4 +71,7 @@ export class AreaCreateComponent {
     });
   }
 
+  goBack(): void {
+    this.location.back();
+  }
 }

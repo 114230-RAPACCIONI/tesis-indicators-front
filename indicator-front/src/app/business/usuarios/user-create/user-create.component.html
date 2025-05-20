@@ -1,3 +1,27 @@
+<div class="toast-container position-fixed top-20 end-0 translate-middle-y p-3" style="z-index: 1055;">
+  @if (successMessage) {
+    <div class="toast show text-bg-success" role="alert" aria-live="assertive" aria-atomic="true">
+      <div class="toast-header bg-success text-white">
+        <strong class="me-auto">Éxito</strong>
+        <button type="button" class="btn-close btn-close-white ms-2 mb-1" aria-label="Cerrar" (click)="successMessage = ''"></button>
+      </div>
+      <div class="toast-body">
+        {{ successMessage }}
+      </div>
+    </div>
+  } @else if (errorMessage) {
+    <div class="toast show text-bg-danger" role="alert" aria-live="assertive" aria-atomic="true">
+      <div class="toast-header bg-danger text-white">
+        <strong class="me-auto">Error</strong>
+        <button type="button" class="btn-close btn-close-white ms-2 mb-1" aria-label="Cerrar" (click)="errorMessage = ''"></button>
+      </div>
+      <div class="toast-body">
+        {{ errorMessage }}
+      </div>
+    </div>
+  }
+</div>
+
 <div class="container mt-4 mb-4">
   <div class="card shadow-sm">
     <div class="card-header bg-light text-center py-3">
@@ -5,12 +29,6 @@
     </div>
     <div class="card-body">
       <form [formGroup]="createForm" (ngSubmit)="onSubmit()">
-        <!-- Mensajes -->
-        @if (errorMessage) {
-          <div class="alert alert-danger">{{ errorMessage }}</div>
-        } @else if (successMessage) {
-          <div class="alert alert-success">{{ successMessage }}</div>
-        }
 
         <!-- Campos agrupados en dos columnas -->
         <div class="row g-3">

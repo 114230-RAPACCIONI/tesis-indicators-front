@@ -1,8 +1,5 @@
-header i {
-  color: #b23a48;
-  transition: opacity 0.2s ease;
-}
-
-header i:hover {
-  opacity: 0.75;
+header {
+  background-color: #91c8ff;
+  color: #1b43b2;
+  border-bottom: 1px solid #e0efff;
 }

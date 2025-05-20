@@ -51,9 +51,13 @@
                 <td>{{ user.role.name }}</td>
                 <td>{{ user.gender.toString() }}</td>
                 <td>
-                <span class="badge" [ngClass]="user.isActive ? 'bg-success' : 'bg-danger'">
-                  {{ user.isActive ? 'Activo' : 'Inactivo' }}
-                </span>
+                  <span class="badge"
+                        [ngStyle]="{
+                        'background-color': user.isActive ? '#b7e1cd' : '#f8d7da',
+                        'color': user.isActive ? '#1b5e20' : '#721c24'
+                        }">
+                    {{ user.isActive ? 'Activo' : 'Inactivo' }}
+                  </span>
                 </td>
                 <td>
                   <button class="btn btn-outline-primary btn-sm me-1" [routerLink]="['/usuarios', 'ver', user.id]">

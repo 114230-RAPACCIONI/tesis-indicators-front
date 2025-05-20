@@ -1,84 +1,102 @@
 <div class="container mt-4 mb-4">
   <div class="card shadow-sm">
     <div class="card-header bg-light text-center py-3">
-      <h2 class="mb-0">Detalles del Usuario</h2>
+      <h2 class="mb-0">Actualizar Usuario</h2>
     </div>
     <div class="card-body">
-      <form>
+      <form [formGroup]="updateForm" (ngSubmit)="onSubmit()">
+        <!-- Mensajes -->
+        @if (errorMessage) {
+          <div class="alert alert-danger">{{ errorMessage }}</div>
+        } @else if (successMessage) {
+          <div class="alert alert-success">{{ successMessage }}</div>
+        }
 
+        <!-- Campos agrupados en dos columnas -->
         <div class="row g-3">
+          <!-- ID -->
+          <div class="col-md-6">
+            <label class="form-label">Identificador</label>
+            <input type="number" formControlName="id" class="form-control">
+          </div>
 
           <!-- Nombre -->
           <div class="col-md-6">
             <label class="form-label">Nombre</label>
-            <input type="text" [value]="user.name" class="form-control" readonly>
+            <input type="text" formControlName="name" class="form-control">
           </div>
 
           <!-- Apellido -->
           <div class="col-md-6">
             <label class="form-label">Apellido</label>
-            <input type="text" [value]="user.lastName" class="form-control" readonly>
+            <input type="text" formControlName="lastName" class="form-control">
           </div>
 
           <!-- Email -->
           <div class="col-md-6">
             <label class="form-label">Email</label>
-            <input type="email" [value]="user.email" class="form-control" readonly>
+            <input type="email" formControlName="email" class="form-control">
           </div>
 
           <!-- DNI -->
           <div class="col-md-4">
             <label class="form-label">DNI</label>
-            <input type="text" [value]="user.dni" class="form-control" readonly>
+            <input type="text" formControlName="dni" class="form-control">
           </div>
 
           <!-- Teléfono -->
           <div class="col-md-4">
             <label class="form-label">Teléfono</label>
-            <input type="tel" [value]="user.phoneNumber" class="form-control" readonly>
+            <input type="tel" formControlName="phoneNumber" class="form-control">
           </div>
 
           <!-- Fecha de nacimiento -->
           <div class="col-md-4">
             <label class="form-label">Fecha de nacimiento</label>
-            <input type="date" [value]="user.birthDate | date:'yyyy-MM-dd'" class="form-control" readonly>
+            <input type="date" class="form-control" formControlName="birthDate">
           </div>
 
           <!-- Género -->
           <div class="col-md-4">
             <label class="form-label">Género</label>
-            <select class="form-select" disabled>
+            <select formControlName="gender" class="form-select">
               <option value="">Selecciona...</option>
               @for (option of getGenderOptions(); track $index) {
-                <option [value]="option.value" @if (option.value == user.gender) { selected }>{{ option.label }}</option>
+                <option [value]="option.value">{{ option.label }}</option>
               }
             </select>
           </div>
 
-          <!-- Áreas -->
+          <!-- Areas -->
           <div class="col-md-4">
             <label class="form-label">Áreas</label>
-            <select class="form-select" disabled>
-              <option value="">Seleccione...</option>
-              @for (area of areas; track $index) {
-                <option [value]="area.id" @if (area.id == user.areaId) { selected }>{{ area.name }}</option>
-              }
-            </select>
+            <div class="input-group">
+              <select formControlName="areaIds" class="form-select">
+                <option value="">Seleccione...</option>
+                @for (area of areas; track $index) {
+                  <option [value]="area.id">{{ area.name }}</option>
+                }
+              </select>
+            </div>
           </div>
 
           <!-- Rol -->
           <div class="col-md-4">
             <label class="form-label">Rol</label>
-            <select class="form-select" disabled>
+            <select formControlName="roleId" class="form-select">
               <option value="">Seleccione...</option>
               @for (role of roles; track $index) {
-                <option [value]="role.id" @if (role.id == user.roleId) { selected }>{{ role.name }}</option>
+                <option [value]="role.id">{{ role.name }}</option>
               }
             </select>
           </div>
 
+          <div class="text-end mt-4">
+            <button type="submit" class="btn btn-warning px-4">
+              <i class="bi bi-save"></i> Editar
+            </button>
+          </div>
         </div>
-
       </form>
     </div>
   </div>

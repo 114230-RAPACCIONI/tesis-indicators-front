@@ -1,12 +1,15 @@
 import {Component, inject, OnInit} from '@angular/core';
 import {FormControl, ReactiveFormsModule} from "@angular/forms";
-import {RouterLink} from '@angular/router';
+import {ActivatedRoute, RouterLink} from '@angular/router';
 import {AreaService} from '../../../core/services/area.service';
 import {AreaDto} from '../../../core/models/area.model';
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import * as XLSX from 'xlsx';
 import {saveAs} from 'file-saver';
+import {Location} from '@angular/common';
+declare var bootstrap: any;
+
 
 @Component({
   selector: 'app-area-list',
@@ -20,13 +23,22 @@ import {saveAs} from 'file-saver';
 export class AreaListComponent implements OnInit {
 
   private readonly areaService = inject(AreaService);
+  private location = inject(Location);
 
   areas: AreaDto[] = [];
+  successMessage: boolean = false;
+  areaIdToDelete?: number;
+  confirmModal: any;
   errorMessage = '';
   filteredAreas: AreaDto[] = [];
   searchTerm = new FormControl('');
   currentPage = 1;
-  itemsPerPage = 5;
+  pageSize = 10;
+  totalCount = 0;
+
+  goBack(): void {
+    this.location.back();
+  }
 
   ngOnInit(): void {
     this.loadAreas();
@@ -36,27 +48,29 @@ export class AreaListComponent implements OnInit {
   }
 
   loadAreas(): void {
-    this.areaService.getAreas().subscribe({
-      next: (response: any) => {
-        console.log('Respuesta completa:', response);
-
-        if (response && response.data && Array.isArray(response.data)) {
-          this.areas = response.data;
-          this.filteredAreas = response.data;
-          this.errorMessage = '';
-        } else {
-          console.warn('No se encontró data válida:', response);
-          this.areas = [];
-          this.filteredAreas = response.data;
-          this.errorMessage = 'Formato de datos inválido';
-        }
+    this.areaService.getPagedAreas(this.currentPage, this.pageSize).subscribe({
+      next: (response) => {
+        this.areas = response.items;
+        this.filteredAreas = response.items; // para búsqueda
+        this.totalCount = response.totalCount;
+        this.errorMessage = '';
       },
       error: (error) => {
-        console.error('Error al cargar roles:', error);
-        this.errorMessage = 'Error al cargar los roles disponibles';
+        console.error('Error al cargar áreas:', error);
+        this.errorMessage = 'Error al cargar las áreas';
         this.areas = [];
       }
-    })
+    });
+  }
+
+  changePage(page: number) {
+    if (page < 1 || page > this.totalPages()) return;
+    this.currentPage = page;
+    this.loadAreas();
+  }
+
+  totalPages(): number {
+    return Math.ceil(this.totalCount / this.pageSize);
   }
 
   filterAreas(searchTerm: string): void {
@@ -71,6 +85,34 @@ export class AreaListComponent implements OnInit {
       users.description?.toLowerCase().includes(searchTerm)
     );
   }
+
+  openDeleteModal(areaId: number) {
+    this.areaIdToDelete = areaId;
+
+    const modalElement = document.getElementById('confirmDeleteModal');
+    if (modalElement) {
+      this.confirmModal = new bootstrap.Modal(modalElement);
+      this.confirmModal.show();
+    }
+  }
+
+  confirmDelete() {
+    if (!this.areaIdToDelete) return;
+
+    this.areaService.deleteArea(this.areaIdToDelete).subscribe({
+      next: () => {
+        this.loadAreas();
+        this.successMessage = true;
+        this.confirmModal.hide();
+        setTimeout(() => (this.successMessage = false), 3000);
+      },
+      error: () => {
+        alert('Error al eliminar el área');
+        this.confirmModal.hide();
+      }
+    });
+  }
+
 
   downloadPDF(): void {
     const doc = new jsPDF();

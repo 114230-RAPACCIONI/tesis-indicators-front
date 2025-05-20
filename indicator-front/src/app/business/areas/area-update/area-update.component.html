@@ -1,1 +1,85 @@
-<p>area-update works!</p>
+<!-- TOASTS -->
+<div class="toast-container position-fixed top-20 end-0 translate-middle-y p-3" style="z-index: 1055;">
+  @if (successMessage) {
+    <div class="toast show text-bg-success" role="alert" aria-live="assertive" aria-atomic="true">
+      <div class="toast-header bg-success text-white">
+        <strong class="me-auto">Éxito</strong>
+        <button type="button" class="btn-close btn-close-white ms-2 mb-1" aria-label="Cerrar" (click)="successMessage = ''"></button>
+      </div>
+      <div class="toast-body">
+        {{ successMessage }}
+      </div>
+    </div>
+  } @else if (errorMessage) {
+    <div class="toast show text-bg-danger" role="alert" aria-live="assertive" aria-atomic="true">
+      <div class="toast-header bg-danger text-white">
+        <strong class="me-auto">Error</strong>
+        <button type="button" class="btn-close btn-close-white ms-2 mb-1" aria-label="Cerrar" (click)="errorMessage = ''"></button>
+      </div>
+      <div class="toast-body">
+        {{ errorMessage }}
+      </div>
+    </div>
+  }
+</div>
+
+<div class="container mt-4">
+  <div class="card shadow-sm m-4">
+    <div class="card-header bg-light position-relative py-3">
+      <i
+        class="bi bi-arrow-left-circle position-absolute start-0 top-50 translate-middle-y ms-3 fs-4 text-primary"
+        style="cursor: pointer;"
+        (click)="goBack()"
+      ></i>
+      <h2 class="mb-0 text-center">Actualización de un Área</h2>
+    </div>
+
+    <div class="card-body p-4">
+      <form [formGroup]="updateForm" (ngSubmit)="onSubmit()">
+
+        <div class="row g-3">
+          <!-- Nombre -->
+          <div class="col-md-6">
+            <label class="form-label">Nombre:</label>
+            <input type="text" formControlName="name" class="form-control"
+                   placeholder="Ingrese un nombre de área"
+                   [ngClass]="{
+                'is-invalid': updateForm.get('name')?.invalid &&
+                (updateForm.get('name')?.touched || updateForm.get('name')?.dirty),
+                'is-valid': updateForm.get('name')?.valid
+              }">
+            @if (updateForm.get('name')?.errors && (updateForm.get('name')?.touched || updateForm.get('name')?.dirty)) {
+              @if (updateForm.get('name')?.getError('required')) {
+                <div class="invalid-feedback text-danger">El nombre es requerido</div>
+              } @else if (updateForm.get('name')?.getError('minlength')) {
+                <div class="invalid-feedback text-danger">Debe tener al menos 4 caracteres</div>
+              }
+            }
+          </div>
+
+          <!-- Descripción -->
+          <div class="col-md-8">
+            <label for="description" class="form-label">Descripción:</label>
+            <textarea
+              id="description"
+              formControlName="description"
+              class="form-control"
+              rows="3"
+              placeholder="Ingrese una descripción del área"
+            ></textarea>
+          </div>
+        </div>
+
+        <!-- Botón -->
+        <div class="text-end mt-4">
+          <button type="submit" class="btn btn-primary px-4" [disabled]="updateForm.invalid">
+            <i class="bi bi-save"></i> Guardar
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+
+

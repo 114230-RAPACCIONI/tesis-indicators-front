@@ -1,19 +1,6 @@
 import {RoleDto} from './role.model';
 import {AreaDto} from './area.model';
 
-export interface UserDetailDto {
-  id?: number;
-  name: string;
-  lastName: string;
-  email: string;
-  phoneNumber: string;
-  dni: string;
-  isActive: boolean;
-  gender: Gender;
-  birthDate?: string;
-  role: RoleDto;
-  areas: AreaDto[];
-}
 export interface UserDto {
   id?: number;
   name: string;
@@ -61,9 +48,9 @@ export interface ChangePasswordDto {
 }
 
 export enum Gender {
-  MALE = 0,
-  FEMALE = 1,
-  OTHER = 2
+  MALE ,
+  FEMALE ,
+  OTHER
 }
 
 

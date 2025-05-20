@@ -2,7 +2,7 @@ import {Component, inject, OnInit} from '@angular/core';
 import {UserService} from '../../../core/services/user.service';
 import {UserDto} from '../../../core/models/user.model';
 import {FormControl, ReactiveFormsModule} from '@angular/forms';
-import {NgClass} from '@angular/common';
+import {NgClass, NgStyle} from '@angular/common';
 import {RouterLink} from '@angular/router';
 import {NgxPaginationModule} from 'ngx-pagination';
 import * as XLSX from 'xlsx';
@@ -14,10 +14,10 @@ import {saveAs} from 'file-saver';
 @Component({
   selector: 'app-user-list',
   imports: [
-    NgClass,
     RouterLink,
     ReactiveFormsModule,
-    NgxPaginationModule
+    NgxPaginationModule,
+    NgStyle
   ],
   templateUrl: './user-list.component.html',
   styleUrl: './user-list.component.css'

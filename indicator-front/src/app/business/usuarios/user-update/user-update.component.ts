@@ -18,12 +18,12 @@ import {ActivatedRoute} from '@angular/router';
   templateUrl: './user-update.component.html',
   styleUrl: './user-update.component.css'
 })
-export class UserUpdateComponent implements OnInit{
+export class UserUpdateComponent implements OnInit {
 
   private readonly userService = inject(UserService);
   private readonly roleService = inject(RoleService);
   private readonly areaService = inject(AreaService);
-  private readonly  route = inject(ActivatedRoute)
+  private readonly route = inject(ActivatedRoute)
 
   roles: RoleDto[] = [];
   areas: AreaDto[] = [];
@@ -77,7 +77,7 @@ export class UserUpdateComponent implements OnInit{
         });
       },
       error: (err) => {
-        console.error('Error al cargar usuario', err);
+        console.error('Error al cargar el usuario', err);
       }
     });
   }
@@ -171,9 +171,9 @@ export class UserUpdateComponent implements OnInit{
 
   getGenderOptions() {
     return [
-      { value: Gender.MALE, label: 'Masculino' },
-      { value: Gender.FEMALE, label: 'Femenino' },
-      { value: Gender.OTHER, label: 'Otro' }
+      {value: Gender.MALE, label: 'Masculino'},
+      {value: Gender.FEMALE, label: 'Femenino'},
+      {value: Gender.OTHER, label: 'Otro'}
     ];
   }
 

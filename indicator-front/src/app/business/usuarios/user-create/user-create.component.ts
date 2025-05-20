@@ -7,6 +7,7 @@ import {UserService} from '../../../core/services/user.service';
 import {NgClass} from '@angular/common';
 import {AreaDto} from '../../../core/models/area.model';
 import {AreaService} from '../../../core/services/area.service';
+import {Router} from '@angular/router';
 
 @Component({
   selector: 'app-user-create',
@@ -22,7 +23,7 @@ export class UserCreateComponent implements OnInit{
   private readonly userService = inject(UserService);
   private readonly roleService = inject(RoleService);
   private readonly areaService = inject(AreaService);
-  // private readonly router = inject(Router);
+  private readonly router = inject(Router);
 
   roles: RoleDto[] = [];
   areas: AreaDto[] = [];
@@ -78,6 +79,10 @@ export class UserCreateComponent implements OnInit{
 
           console.log('Datos enviados:', createData);
           console.log('Respuesta del registro:', response);
+
+          setTimeout(() => {
+            this.router.navigate(['/usuarios']);
+          }, 2000);
         },
         error: (error) => {
           this.isLoading = false;
