@@ -1,7 +1,8 @@
 import {RoleDto} from './role.model';
 import {AreaDto} from './area.model';
+import {BaseModel} from './base.model';
 
-export interface UserDto {
+export interface UserDto  extends BaseModel {
   id?: number;
   name: string;
   lastName: string;

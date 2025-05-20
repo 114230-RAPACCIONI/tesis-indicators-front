@@ -1,57 +1,107 @@
-import { Routes } from '@angular/router';
+import {Routes} from '@angular/router';
 
 export const routes: Routes = [
   // Login
-  { path: 'login', loadComponent: () =>
-      import('./modules/auth/login/login.component').then(m => m.LoginComponent) },
+  {
+    path: 'login', loadComponent: () =>
+      import('./modules/auth/login/login.component').then(m => m.LoginComponent)
+  },
 
   // Registro
-  { path: 'register', loadComponent: () =>
-      import('./modules/auth/register/register.component').then(m => m.RegisterComponent) },
+  {
+    path: 'register', loadComponent: () =>
+      import('./modules/auth/register/register.component').then(m => m.RegisterComponent)
+  },
 
   // Rutas protegidas
-  { path: '', loadComponent: () =>
+  {
+    path: '', loadComponent: () =>
       import('./shared/components/layout/layout.component').then(m => m.LayoutComponent),
     children: [
       // Dashboard
-      { path: 'dashboard', loadComponent: () =>
-          import('./business/dashboard/dashboard.component').then(m => m.DashboardComponent) },
+      {
+        path: 'dashboard', loadComponent: () =>
+          import('./business/dashboard/dashboard.component').then(m => m.DashboardComponent)
+      },
 
       // Usuarios
-      { path: 'usuarios', loadComponent: () =>
-          import('./business/usuarios/user-list/user-list.component').then(m => m.UserListComponent) },
+      {
+        path: 'usuarios', loadComponent: () =>
+          import('./business/usuarios/user-list/user-list.component').then(m => m.UserListComponent)
+      },
 
-      { path: 'usuarios/nuevo', loadComponent: () =>
-          import('./business/usuarios/user-create/user-create.component').then(m => m.UserCreateComponent) },
+      {
+        path: 'usuarios/nuevo', loadComponent: () =>
+          import('./business/usuarios/user-create/user-create.component').then(m => m.UserCreateComponent)
+      },
 
-      { path: 'usuarios/ver/:id', loadComponent: () =>
-          import('./business/usuarios/user-detail/user-detail.component').then(m => m.UserDetailComponent) },
-      { path: 'usuarios/editar/:id', loadComponent: () =>
-          import('./business/usuarios/user-update/user-update.component').then(m => m.UserUpdateComponent) },
+      {
+        path: 'usuarios/ver/:id', loadComponent: () =>
+          import('./business/usuarios/user-detail/user-detail.component').then(m => m.UserDetailComponent)
+      },
+      {
+        path: 'usuarios/editar/:id', loadComponent: () =>
+          import('./business/usuarios/user-update/user-update.component').then(m => m.UserUpdateComponent)
+      },
 
 
       // Áreas
-      { path: 'areas', loadComponent: () =>
-          import('./business/areas/area-list/area-list.component').then(m => m.AreaListComponent) },
+      {
+        path: 'areas', loadComponent: () =>
+          import('./business/areas/area-list/area-list.component').then(m => m.AreaListComponent)
+      },
 
-      { path: 'areas/nuevo', loadComponent: () =>
-          import('./business/areas/area-create/area-create.component').then(m => m.AreaCreateComponent) },
+      {
+        path: 'areas/nuevo', loadComponent: () =>
+          import('./business/areas/area-create/area-create.component').then(m => m.AreaCreateComponent)
+      },
 
-      { path: 'areas/ver/:id', loadComponent: () =>
-          import('./business/areas/area-detail/area-detail.component').then(m => m.AreaDetailComponent) },
-      { path: 'areas/editar/:id', loadComponent: () =>
-          import('./business/areas/area-update/area-update.component').then(m => m.AreaUpdateComponent) },
-      { path: 'areas/:id/edit', loadComponent: () =>
-          import('./business/areas/area-update/area-update.component').then(m => m.AreaUpdateComponent) },
+      {
+        path: 'areas/ver/:id', loadComponent: () =>
+          import('./business/areas/area-detail/area-detail.component').then(m => m.AreaDetailComponent)
+      },
+      {
+        path: 'areas/editar/:id', loadComponent: () =>
+          import('./business/areas/area-update/area-update.component').then(m => m.AreaUpdateComponent)
+      },
+      {
+        path: 'areas/:id/edit', loadComponent: () =>
+          import('./business/areas/area-update/area-update.component').then(m => m.AreaUpdateComponent)
+      },
 
+
+      // Indicadores
+      {
+        path: 'indicadores', loadComponent: () =>
+          import('./business/indicadores/indicator-list/indicator-list.component').then(m => m.IndicatorListComponent)
+      },
+      {
+        path: 'indicadores/nuevo', loadComponent: () =>
+          import('./business/indicadores/indicator-create/indicator-create.component').then(m => m.IndicatorCreateComponent)
+      },
+
+      {
+        path: 'indicadores/ver/:id', loadComponent: () =>
+          import('./business/indicadores/indicator-detail/indicator-detail.component').then(m => m.IndicatorDetailComponent)
+      },
+      {
+        path: 'indicadores/editar/:id', loadComponent: () =>
+          import('./business/indicadores/indicator-update/indicator-update.component').then(m => m.IndicatorUpdateComponent)
+      },
+      {
+        path: 'indicadores/:id/edit', loadComponent: () =>
+          import('./business/indicadores/indicator-update/indicator-update.component').then(m => m.IndicatorUpdateComponent)
+      },
 
       // Profile (mantener si lo necesitas)
-      { path: 'profile', loadComponent: () =>
-          import('./business/profile/profile.component').then(m => m.ProfileComponent) },
+      {
+        path: 'profile', loadComponent: () =>
+          import('./business/profile/profile.component').then(m => m.ProfileComponent)
+      },
 
 
       // Redirección por defecto
-      { path: '', redirectTo: 'dashboard', pathMatch: "full"}
+      {path: '', redirectTo: 'dashboard', pathMatch: "full"}
     ]
   },
 

@@ -1,6 +1,6 @@
 import {Component, inject, OnInit} from '@angular/core';
 import {FormControl, ReactiveFormsModule} from "@angular/forms";
-import {ActivatedRoute, RouterLink} from '@angular/router';
+import { RouterLink} from '@angular/router';
 import {AreaService} from '../../../core/services/area.service';
 import {AreaDto} from '../../../core/models/area.model';
 import jsPDF from 'jspdf';
@@ -46,6 +46,8 @@ export class AreaListComponent implements OnInit {
     this.searchTerm.valueChanges.subscribe(term => {
       this.filterAreas(term || '');
     })
+
+    this.getAllAreas()
   }
 
   loadAreas(): void {
@@ -81,9 +83,9 @@ export class AreaListComponent implements OnInit {
     }
 
     searchTerm = searchTerm.toLowerCase().trim();
-    this.filteredAreas = this.areas.filter(users =>
-      users.name.toLowerCase().includes(searchTerm) ||
-      users.description?.toLowerCase().includes(searchTerm)
+    this.filteredAreas = this.areas.filter(areas =>
+      areas.name.toLowerCase().includes(searchTerm) ||
+      areas.description?.toLowerCase().includes(searchTerm)
     );
   }
 
@@ -120,31 +122,58 @@ export class AreaListComponent implements OnInit {
 
 
   downloadPDF(): void {
-    const doc = new jsPDF();
-
-    autoTable(doc, {
-      head: [['Nombre', 'Descripcion']],
-      body: this.filteredAreas.map(user => [
-        `${user.name} `,
-        user.description,
-      ]),
-      startY: 10
+    this.areaService.getAreas().subscribe({
+      next: (response) => {
+        const allAreas = response.data;
+        const doc = new jsPDF();
+        autoTable(doc, {
+          head: [['Nombre', 'Descripción']],
+          body: allAreas.map(indicador => [
+            indicador.name,
+            indicador.description,
+          ]),
+          startY: 10
+        });
+        doc.save('areas.pdf');
+      },
+      error: (error) => {
+        console.error('Error al descargar PDF:', error);
+      }
     });
-
-    doc.save('areas.pdf');
   }
 
   downloadExcel(): void {
-    const data = this.filteredAreas.map(user => ({
-      Nombre: `${user.name} `,
-    }));
+    this.areaService.getAreas().subscribe({
+      next: (response) => {
+        const allAreas = response.data;
 
-    const worksheet = XLSX.utils.json_to_sheet(data);
-    const workbook = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(workbook, worksheet, 'Areas');
+        const data = allAreas.map(indicador => ({
+          Nombre: indicador.name,
+          Descripcion: indicador.description,
+        }));
 
-    const excelBuffer: any = XLSX.write(workbook, { bookType: 'xlsx', type: 'array' });
-    const blob = new Blob([excelBuffer], { type: 'application/octet-stream' });
-    saveAs(blob, 'areas.xlsx');
+        const worksheet = XLSX.utils.json_to_sheet(data);
+        const workbook = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(workbook, worksheet, 'Areas');
+
+        const excelBuffer: any = XLSX.write(workbook, { bookType: 'xlsx', type: 'array' });
+        const blob = new Blob([excelBuffer], { type: 'application/octet-stream' });
+        saveAs(blob, 'areas.xlsx');
+      },
+      error: (error) => {
+        console.error('Error al descargar Excel:', error);
+      }
+    });
+  }
+
+  private getAllAreas() {
+    this.areaService.getAreas().subscribe({
+      next: (response) => {
+        this.areas = response.data;
+      },
+      error: (err) => {
+        console.error('Error al cargar área:', err);
+      }
+    })
   }
 }

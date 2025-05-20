@@ -1,0 +1,142 @@
+<!-- Título y acciones -->
+
+<div class="toast-container position-fixed top-20 end-0 translate-middle-y p-3" style="z-index: 1055;">
+  @if (successMessage) {
+    <div class="toast show text-bg-success" role="alert" aria-live="assertive" aria-atomic="true">
+      <div class="toast-header bg-success text-white">
+        <strong class="me-auto">Éxito</strong>
+        <button type="button" class="btn-close btn-close-white ms-2 mb-1" aria-label="Cerrar" (click)="successMessage = false"></button>
+      </div>
+      <div class="toast-body">
+        {{ message }}
+      </div>
+    </div>
+  } @else if (errorMessage) {
+    <div class="toast show text-bg-danger" role="alert" aria-live="assertive" aria-atomic="true">
+      <div class="toast-header bg-danger text-white">
+        <strong class="me-auto">Error</strong>
+        <button type="button" class="btn-close btn-close-white ms-2 mb-1" aria-label="Cerrar" (click)="errorMessage = ''"></button>
+      </div>
+      <div class="toast-body">
+        {{ errorMessage }}
+      </div>
+    </div>
+  }
+</div>
+<div class="container mt-2 mb-4">
+  <div class="card shadow-sm m-4">
+    <div class="card-header bg-light position-relative py-3">
+      <i
+        class="bi bi-arrow-left-circle position-absolute start-0 top-50 translate-middle-y ms-3 fs-4 text-primary"
+        style="cursor: pointer;"
+        (click)="goBack()"
+      ></i>
+      <h2 class="mb-0 text-center">Listado de Indicadores</h2>
+    </div>
+
+    <div class="d-flex justify-content-between align-items-center px-3 pt-3">
+      <div class="mb-2 col-4">
+        <input
+          type="text"
+          class="form-control form-control-sm"
+          placeholder="Buscar indicador..."
+          [formControl]="searchTerm">
+      </div>
+
+      <div class="text-end">
+        <button type="button" class="btn btn-outline-primary btn-sm me-2" [routerLink]="['/indicadores', 'nuevo']">
+          <i class="bi bi-plus-circle"></i> Nuevo
+        </button>
+        <button class="btn btn-outline-danger btn-sm me-2" (click)="downloadPDF()">
+          <i class="bi bi-file-earmark-pdf"></i>
+        </button>
+
+        <button class="btn btn-outline-success btn-sm" (click)="downloadExcel()">
+          <i class="bi bi-file-earmark-excel"></i>
+        </button>
+      </div>
+    </div>
+
+    <div class="card-body row">
+      <div class="table-responsive">
+        <table class="table table-sm table-hover align-middle">
+          <thead class="table-light">
+          <tr class="bg">
+            <th>#</th>
+            <th>Nombre</th>
+            <th>Descripción</th>
+            <th>Area</th>
+            <th style="width: 130px;">Acciones</th>
+          </tr>
+          </thead>
+          <tbody>
+            @for (indicator of filteredIndicators; track $index) {
+              <tr>
+                <th scope="row">{{ $index + 1 }}</th>
+                <td>{{ indicator.name }}</td>
+                <td>{{ indicator.description }}</td>
+                <td>{{ indicator.area.name }}</td>
+                <td style="width: 130px;">
+                  <button class="btn btn-outline-primary btn-sm me-1" [routerLink]="['/indicadores','ver', indicator.id, ]">
+                    <i class="bi bi-eye"></i>
+                  </button>
+                  <button class="btn btn-outline-success btn-sm me-1" [routerLink]="['/indicadores', 'editar', indicator.id, ]">
+                    <i class="bi bi-pencil"></i>
+                  </button>
+                  <button class="btn btn-outline-danger btn-sm me-1" (click)="openDeleteModal(indicator.id!)">
+                    <i class="bi bi-trash3"></i>
+                  </button>
+                </td>
+              </tr>
+            }
+            @if (filteredIndicators.length === 0) {
+              <tr>
+                <td colspan="6" class="text-center text-muted">No se encontraron Indicadores.</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="d-flex justify-content-center align-items-center p-1 border-top bg-light rounded-bottom">
+      <button
+        class="btn btn-outline-secondary btn-sm"
+        (click)="changePage(currentPage - 1)"
+        [disabled]="currentPage === 1">
+        <i class="bi bi-chevron-left"></i>
+      </button>
+
+      <span class="text-muted small m-3">
+    Página <strong>{{ currentPage }}</strong> de <strong>{{ totalPages() }}</strong>
+  </span>
+
+      <button
+        class="btn btn-outline-secondary btn-sm"
+        (click)="changePage(currentPage + 1)"
+        [disabled]="currentPage >= totalPages()">
+        <i class="bi bi-chevron-right"></i>
+      </button>
+    </div>
+
+  </div>
+</div>
+
+
+<div class="modal fade" id="confirmDeleteModal" tabindex="-1" aria-labelledby="confirmDeleteLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header bg-danger text-white">
+        <p class="modal-title" id="confirmDeleteLabel">Confirmar eliminación</p>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+      </div>
+      <div class="modal-body">
+        ¿Estás seguro de que deseas eliminar este indicador?
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancelar</button>
+        <button type="button" class="btn btn-danger btn-sm" (click)="confirmDelete()">Eliminar</button>
+      </div>
+    </div>
+  </div>
+</div>
+

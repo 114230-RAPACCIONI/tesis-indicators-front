@@ -65,7 +65,7 @@
             <th>#</th>
             <th>Nombre</th>
             <th>Descripción</th>
-            <th>Acciones</th>
+            <th style="width: 130px;">Acciones</th>
           </tr>
           </thead>
           <tbody>
@@ -74,7 +74,7 @@
                 <th scope="row">{{ $index + 1 }}</th>
                 <td>{{ area.name }}</td>
                 <td>{{ area.description }}</td>
-                <td>
+                <td style="width: 130px;">
                   <button class="btn btn-outline-primary btn-sm me-1" [routerLink]="['/areas','ver', area.id, ]">
                     <i class="bi bi-eye"></i>
                   </button>
