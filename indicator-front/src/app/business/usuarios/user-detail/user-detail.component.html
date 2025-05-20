@@ -1,7 +1,37 @@
-<div class="container mt-4 mb-4">
-  <div class="card shadow-sm">
-    <div class="card-header bg-light text-center py-3">
-      <h2 class="mb-0">Actualizar Usuario</h2>
+<!-- TOASTS -->
+<div class="toast-container position-fixed top-20 end-0 translate-middle-y p-3" style="z-index: 1055;">
+  @if (successMessage) {
+    <div class="toast show text-bg-success" role="alert" aria-live="assertive" aria-atomic="true">
+      <div class="toast-header bg-success text-white">
+        <strong class="me-auto">Éxito</strong>
+        <button type="button" class="btn-close btn-close-white ms-2 mb-1" aria-label="Cerrar" (click)="successMessage = ''"></button>
+      </div>
+      <div class="toast-body">
+        {{ successMessage }}
+      </div>
+    </div>
+  } @else if (errorMessage) {
+    <div class="toast show text-bg-danger" role="alert" aria-live="assertive" aria-atomic="true">
+      <div class="toast-header bg-danger text-white">
+        <strong class="me-auto">Error</strong>
+        <button type="button" class="btn-close btn-close-white ms-2 mb-1" aria-label="Cerrar" (click)="errorMessage = ''"></button>
+      </div>
+      <div class="toast-body">
+        {{ errorMessage }}
+      </div>
+    </div>
+  }
+</div>
+
+<div class="container mt-4">
+  <div class="card shadow-sm m-4">
+    <div class="card-header bg-light position-relative py-3">
+      <i
+        class="bi bi-arrow-left-circle position-absolute start-0 top-50 translate-middle-y ms-3 fs-4 text-primary"
+        style="cursor: pointer;"
+        (click)="goBack()"
+      ></i>
+      <h2 class="mb-0 text-center">Detalles del usuario</h2>
     </div>
     <div class="card-body">
       <form [formGroup]="updateForm" (ngSubmit)="onSubmit()">

@@ -3,6 +3,8 @@ import {environment} from '../../../environmets/environment';
 import {HttpClient} from '@angular/common/http';
 import {Observable} from 'rxjs';
 import {ApiResponse, UserCreateDto, UserDto, UserUpdateDto} from '../models/user.model';
+import {PagedResult} from '../models/area.model';
+import {IndicatorDto} from '../models/indicator.model';
 
 @Injectable({
   providedIn: 'root'
@@ -32,5 +34,12 @@ export class UserService {
     return this.http.put<ApiResponse<UserDto>>(`${this.apiUrl}/${idUser}`, userDto);
   }
 
+  deleteUser(id: number): Observable<any> {
+    return this.http.delete(`${this.apiUrl}/${id}`);
+  }
+
+  getPagedUser(pageNumber: number = 1, pageSize: number = 10): Observable<PagedResult<UserDto>> {
+    return this.http.get<PagedResult<UserDto>>(`${this.apiUrl}/paged?pageNumber=${pageNumber}&pageSize=${pageSize}`);
+  }
 
 }

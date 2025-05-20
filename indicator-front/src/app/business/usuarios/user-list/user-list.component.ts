@@ -2,14 +2,14 @@ import {Component, inject, OnInit} from '@angular/core';
 import {UserService} from '../../../core/services/user.service';
 import {UserDto} from '../../../core/models/user.model';
 import {FormControl, ReactiveFormsModule} from '@angular/forms';
-import {NgClass, NgStyle} from '@angular/common';
+import {Location, NgClass, NgStyle} from '@angular/common';
 import {RouterLink} from '@angular/router';
 import {NgxPaginationModule} from 'ngx-pagination';
 import * as XLSX from 'xlsx';
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import {saveAs} from 'file-saver';
-
+declare var bootstrap: any;
 
 @Component({
   selector: 'app-user-list',
@@ -25,22 +25,59 @@ import {saveAs} from 'file-saver';
 export class UserListComponent implements OnInit {
 
   private readonly userService = inject(UserService)
+  private location = inject(Location);
 
   users: UserDto[] = [];
+  successMessage: boolean = false;
+  message: string = '';
   errorMessage = '';
+  userIdToDelete?: number;
+  confirmModal: any;
   filteredUsers: UserDto[] = [];
   searchTerm = new FormControl('');
   currentPage = 1;
-  itemsPerPage = 5;
+  pageSize = 10;
+  totalCount = 0;
 
   ngOnInit(): void {
+    this.getAllUsers();
     this.loadUsers();
     this.searchTerm.valueChanges.subscribe(term => {
       this.filterUsers(term || '');
     })
   }
 
+  goBack(): void {
+    this.location.back();
+  }
+
+  changePage(page: number) {
+    if (page < 1 || page > this.totalPages()) return;
+    this.currentPage = page;
+    this.loadUsers();
+  }
+
+  totalPages(): number {
+    return Math.ceil(this.totalCount / this.pageSize);
+  }
+
   loadUsers(): void {
+    this.userService.getPagedUser(this.currentPage, this.pageSize).subscribe({
+      next: (response) => {
+        this.users = response.items;
+        this.filteredUsers = response.items;
+        this.totalCount = response.totalCount;
+        this.errorMessage = '';
+      },
+      error: (error) => {
+        console.error('Error al cargar el usuario:', error);
+        this.errorMessage = 'Error al cargar los usuarios';
+        this.users = [];
+      }
+    });
+  }
+
+  getAllUsers(): void {
     this.userService.getUsers().subscribe({
       next: (response: any) => {
         console.log('Respuesta completa:', response);
@@ -57,8 +94,8 @@ export class UserListComponent implements OnInit {
         }
       },
       error: (error) => {
-        console.error('Error al cargar roles:', error);
-        this.errorMessage = 'Error al cargar los roles disponibles';
+        console.error('Error al cargar los usuarios:', error);
+        this.errorMessage = 'Error al cargar los usuarios disponibles';
         this.users = [];
       }
     })
@@ -79,38 +116,84 @@ export class UserListComponent implements OnInit {
     );
   }
 
-  downloadPDF(): void {
-    const doc = new jsPDF();
+  openDeleteModal(areaId: number) {
+    this.userIdToDelete = areaId;
 
-    autoTable(doc, {
-      head: [['Nombre', 'Email', 'Rol', 'Activo']],
-      body: this.filteredUsers.map(user => [
-        `${user.name} ${user.lastName}`,
-        user.email,
-        user.role.name,
-        user.isActive ? 'Sí' : 'No'
-      ]),
-      startY: 10
+    const modalElement = document.getElementById('confirmDeleteModal');
+    if (modalElement) {
+      this.confirmModal = new bootstrap.Modal(modalElement);
+      this.confirmModal.show();
+    }
+
+  }
+
+  confirmDelete() {
+    if (!this.userIdToDelete) return;
+
+    this.userService.deleteUser(this.userIdToDelete).subscribe({
+      next: () => {
+        this.loadUsers();
+        this.successMessage = true;
+        this.confirmModal.hide();
+        this.message = 'El Usuario se elimino correctamente.';
+        setTimeout(() => (this.successMessage = false), 3000);
+      },
+      error: () => {
+        alert('Error al eliminar el Usuario');
+
+        this.confirmModal.hide();
+        this.message = 'Error al eliminar el Usuario.';
+      }
     });
+  }
 
-    doc.save('usuarios.pdf');
+  downloadPDF(): void {
+    this.userService.getUsers().subscribe({
+      next: (response) => {
+        const allUsers = response.data;
+        const doc = new jsPDF();
+        autoTable(doc, {
+          head: [['Nombre', 'Email', 'Rol', 'Activo',]],
+          body: allUsers.map(user => [
+            user.name,
+            user.email,
+            user.role.name,
+            user.isActive,
+          ]),
+          startY: 10
+        });
+        doc.save('usuarios.pdf');
+      },
+      error: (error) => {
+        console.error('Error al descargar PDF:', error);
+      }
+    });
   }
 
   downloadExcel(): void {
-    const data = this.filteredUsers.map(user => ({
-      Nombre: `${user.name} ${user.lastName}`,
-      Email: user.email,
-      Rol: user.role.name,
-      Activo: user.isActive ? 'Sí' : 'No'
-    }));
+    this.userService.getUsers().subscribe({
+      next: (response) => {
+        const allUser = response.data;
 
-    const worksheet = XLSX.utils.json_to_sheet(data);
-    const workbook = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(workbook, worksheet, 'Usuarios');
+        const data = allUser.map(user => ({
+          Nombre: user.name,
+          Email: user.email,
+          Rol: user.role.name,
+          Activo: user.isActive,
+        }));
 
-    const excelBuffer: any = XLSX.write(workbook, { bookType: 'xlsx', type: 'array' });
-    const blob = new Blob([excelBuffer], { type: 'application/octet-stream' });
-    saveAs(blob, 'usuarios.xlsx'); // ✅
+        const worksheet = XLSX.utils.json_to_sheet(data);
+        const workbook = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(workbook, worksheet, 'Areas');
+
+        const excelBuffer: any = XLSX.write(workbook, { bookType: 'xlsx', type: 'array' });
+        const blob = new Blob([excelBuffer], { type: 'application/octet-stream' });
+        saveAs(blob, 'usuarios.xlsx');
+      },
+      error: (error) => {
+        console.error('Error al descargar Excel:', error);
+      }
+    });
   }
 
 }

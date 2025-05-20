@@ -6,7 +6,7 @@ import {AreaService} from '../../../core/services/area.service';
 import {RoleDto} from '../../../core/models/role.model';
 import {AreaDto} from '../../../core/models/area.model';
 import {Gender, UserUpdateDto} from '../../../core/models/user.model';
-import {DatePipe, NgClass} from '@angular/common';
+import {DatePipe, Location, NgClass} from '@angular/common';
 import {ActivatedRoute} from '@angular/router';
 
 @Component({
@@ -24,6 +24,7 @@ export class UserUpdateComponent implements OnInit {
   private readonly roleService = inject(RoleService);
   private readonly areaService = inject(AreaService);
   private readonly route = inject(ActivatedRoute)
+  private location = inject(Location);
 
   roles: RoleDto[] = [];
   areas: AreaDto[] = [];
@@ -45,6 +46,10 @@ export class UserUpdateComponent implements OnInit {
     areaIds: new FormControl([], Validators.required),
 
   });
+
+  goBack(): void {
+    this.location.back();
+  }
 
 
   ngOnInit() {

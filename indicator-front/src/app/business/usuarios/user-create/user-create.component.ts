@@ -4,7 +4,7 @@ import {RoleService} from '../../../core/services/role.service';
 import {RoleDto} from '../../../core/models/role.model';
 import {Gender, UserCreateDto} from '../../../core/models/user.model';
 import {UserService} from '../../../core/services/user.service';
-import {NgClass} from '@angular/common';
+import {Location, NgClass} from '@angular/common';
 import {AreaDto} from '../../../core/models/area.model';
 import {AreaService} from '../../../core/services/area.service';
 import {Router} from '@angular/router';
@@ -26,6 +26,7 @@ export class UserCreateComponent implements OnInit{
   private readonly roleService = inject(RoleService);
   private readonly areaService = inject(AreaService);
   private readonly router = inject(Router);
+  private location = inject(Location);
 
   roles: RoleDto[] = [];
   areas: AreaDto[] = [];
@@ -51,6 +52,10 @@ export class UserCreateComponent implements OnInit{
   ngOnInit() {
     this.loadRoles();
     this.loadAreas();
+  }
+
+  goBack(): void {
+    this.location.back();
   }
 
   onSubmit(): void {

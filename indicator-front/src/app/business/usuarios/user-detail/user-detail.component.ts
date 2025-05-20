@@ -1,6 +1,6 @@
 import {Component, inject, OnInit} from '@angular/core';
 import {FormBuilder, FormControl, FormGroup, ReactiveFormsModule, Validators} from '@angular/forms';
-import {NgClass, NgForOf} from '@angular/common';
+import {Location, NgClass, NgForOf} from '@angular/common';
 import {UserService} from '../../../core/services/user.service';
 import {RoleService} from '../../../core/services/role.service';
 import {AreaService} from '../../../core/services/area.service';
@@ -23,6 +23,7 @@ export class UserDetailComponent  implements OnInit {
   private readonly roleService = inject(RoleService);
   private readonly areaService = inject(AreaService);
   private readonly  route = inject(ActivatedRoute)
+  private location = inject(Location);
 
   roles: RoleDto[] = [];
   areas: AreaDto[] = [];
@@ -100,6 +101,10 @@ export class UserDetailComponent  implements OnInit {
       const control = formGroup.get(key);
       control?.markAsTouched();
     });
+  }
+
+  goBack(): void {
+    this.location.back();
   }
 
   private loadRoles(): void {
