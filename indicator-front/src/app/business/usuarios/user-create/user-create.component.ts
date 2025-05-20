@@ -8,12 +8,14 @@ import {NgClass} from '@angular/common';
 import {AreaDto} from '../../../core/models/area.model';
 import {AreaService} from '../../../core/services/area.service';
 import {Router} from '@angular/router';
+import {NgSelectComponent} from '@ng-select/ng-select';
 
 @Component({
   selector: 'app-user-create',
   imports: [
     ReactiveFormsModule,
-    NgClass
+    NgClass,
+    NgSelectComponent
   ],
   templateUrl: './user-create.component.html',
   styleUrl: './user-create.component.css'
@@ -57,6 +59,21 @@ export class UserCreateComponent implements OnInit{
       this.errorMessage = '';
       this.successMessage = '';
 
+      const birthDateRaw = this.createForm.value.birthDate;
+      const birthDate = birthDateRaw
+        ? new Date(birthDateRaw).toISOString().split('T')[0]  // Para solo la fecha (yyyy-MM-dd)
+        : null;
+
+      // Áreas principales (array de IDs)
+      const areaIds: number[] = Array.isArray(this.createForm.value.areaIds)
+        ? this.createForm.value.areaIds.map((id: any) => Number(id))
+        : [];
+
+      // Áreas adicionales desde el formArray
+      const additionalAreaIds: number[] = (this.createForm.value.addAreas || [])
+        .map((group: any) => Number(group.areaId))
+        .filter((id: number) => !isNaN(id));
+
       const createData: UserCreateDto = {
         name: this.createForm.value.name,
         lastName: this.createForm.value.lastName,
@@ -65,9 +82,10 @@ export class UserCreateComponent implements OnInit{
         phoneNumber: this.createForm.value.phoneNumber,
         dni: this.createForm.value.dni,
         gender: Number(this.createForm.value.gender),
-        birthDate: this.createForm.value.birthDate || null,
+        birthDate: birthDate || undefined,
         roleId: Number(this.createForm.value.roleId),
-        areaIds: this.createForm.value.areaIds ? [Number(this.createForm.value.areaIds)] : [],
+        areaIds: Array.from(new Set([...areaIds, ...additionalAreaIds]))
+
 
       };
 
@@ -103,7 +121,7 @@ export class UserCreateComponent implements OnInit{
 
   addAreas() {
     const areasGroup = new FormGroup({
-      name: new FormControl('', Validators.required),
+      areaId: new FormControl('', Validators.required),
     });
 
     this.additionalAreas.push(areasGroup);

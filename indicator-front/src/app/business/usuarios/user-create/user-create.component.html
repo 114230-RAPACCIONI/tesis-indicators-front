@@ -153,20 +153,17 @@
           <div class="col-md-4">
             <label class="form-label">Áreas</label>
             <div class="input-group">
-              <select formControlName="areaIds" class="form-select"
-                      [ngClass]="{
-              'is-invalid': createForm.get('areaIds')?.invalid && (createForm.get('areaIds')?.touched || createForm.get('areaIds')?.dirty),
-              'is-valid': createForm.get('areaIds')?.valid
-            }">
-                <option value="">Seleccione...</option>
-                @for (area of areas; track $index) {
-                  <option [value]="area.id">{{ area.name }}</option>
-                }
-              </select>
-              <button type="button" class="btn btn-outline-info" (click)="addAreas()"
-                      title="Agregar usuario a otra área">
-                <i class="bi bi-plus-circle"></i>
-              </button>
+              <ng-select [items]="areas"
+                         bindLabel="name"
+                         bindValue="id"
+                         [multiple]="true"
+                         formControlName="areaIds"
+                         placeholder="Seleccione una o más áreas"
+                         [ngClass]="{
+             'is-invalid': createForm.get('areaIds')?.invalid && (createForm.get('areaIds')?.touched || createForm.get('areaIds')?.dirty),
+             'is-valid': createForm.get('areaIds')?.valid
+           }">
+              </ng-select>
             </div>
             @if (createForm.get('areaIds')?.errors && (createForm.get('areaIds')?.touched || createForm.get('areaIds')?.dirty)) {
               <div class="invalid-feedback text-danger">Debe seleccionar un Área</div>
