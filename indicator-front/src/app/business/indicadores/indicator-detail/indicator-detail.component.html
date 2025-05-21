@@ -10,7 +10,7 @@
     </div>
 
     <div class="card-body p-4">
-      <form [formGroup]="detailForm">
+      <form [formGroup]="form">
 
         <div class="row g-3">
           <!-- Nombre -->
@@ -18,9 +18,9 @@
             <label class="form-label">Nombre:</label>
             <input type="text" formControlName="name" class="form-control"
                    [ngClass]="{
-                'is-invalid': detailForm.get('name')?.invalid &&
-                (detailForm.get('name')?.touched || detailForm.get('name')?.dirty),
-                'is-valid': detailForm.get('name')?.valid
+                'is-invalid': form.get('name')?.invalid &&
+                (form.get('name')?.touched || form.get('name')?.dirty),
+                'is-valid': form.get('name')?.valid
               }">
           </div>
 
@@ -29,9 +29,9 @@
             <label class="form-label">Area:</label>
             <input type="text" formControlName="area" class="form-control"
                    [ngClass]="{
-                'is-invalid': detailForm.get('area')?.invalid &&
-                (detailForm.get('area')?.touched || detailForm.get('area')?.dirty),
-                'is-valid': detailForm.get('area')?.valid
+                'is-invalid': form.get('area')?.invalid &&
+                (form.get('area')?.touched || form.get('area')?.dirty),
+                'is-valid': form.get('area')?.valid
               }">
           </div>
 

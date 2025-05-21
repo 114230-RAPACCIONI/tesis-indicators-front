@@ -43,7 +43,10 @@ export const routes: Routes = [
         path: 'usuarios/editar/:id', loadComponent: () =>
           import('./business/usuarios/user-update/user-update.component').then(m => m.UserUpdateComponent)
       },
-
+      {
+        path: 'usuarios/:id/edit', loadComponent: () =>
+          import('./business/usuarios/user-update/user-update.component').then(m => m.UserUpdateComponent)
+      },
 
       // Áreas
       {

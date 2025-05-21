@@ -34,7 +34,7 @@ export class UserCreateComponent implements OnInit{
   errorMessage = '';
   successMessage = '';
 
-  createForm: FormGroup = new FormGroup({
+  form: FormGroup = new FormGroup({
     name: new FormControl('', Validators.required),
     lastName: new FormControl('', Validators.required),
     email: new FormControl('', [Validators.required, Validators.email]),
@@ -59,36 +59,36 @@ export class UserCreateComponent implements OnInit{
   }
 
   onSubmit(): void {
-    if (this.createForm.valid) {
+    if (this.form.valid) {
       this.isLoading = true;
       this.errorMessage = '';
       this.successMessage = '';
 
-      const birthDateRaw = this.createForm.value.birthDate;
+      const birthDateRaw = this.form.value.birthDate;
       const birthDate = birthDateRaw
         ? new Date(birthDateRaw).toISOString().split('T')[0]  // Para solo la fecha (yyyy-MM-dd)
         : null;
 
       // Áreas principales (array de IDs)
-      const areaIds: number[] = Array.isArray(this.createForm.value.areaIds)
-        ? this.createForm.value.areaIds.map((id: any) => Number(id))
+      const areaIds: number[] = Array.isArray(this.form.value.areaIds)
+        ? this.form.value.areaIds.map((id: any) => Number(id))
         : [];
 
       // Áreas adicionales desde el formArray
-      const additionalAreaIds: number[] = (this.createForm.value.addAreas || [])
+      const additionalAreaIds: number[] = (this.form.value.addAreas || [])
         .map((group: any) => Number(group.areaId))
         .filter((id: number) => !isNaN(id));
 
       const createData: UserCreateDto = {
-        name: this.createForm.value.name,
-        lastName: this.createForm.value.lastName,
-        email: this.createForm.value.email,
-        password: this.createForm.value.password,
-        phoneNumber: this.createForm.value.phoneNumber,
-        dni: this.createForm.value.dni,
-        gender: Number(this.createForm.value.gender),
+        name: this.form.value.name,
+        lastName: this.form.value.lastName,
+        email: this.form.value.email,
+        password: this.form.value.password,
+        phoneNumber: this.form.value.phoneNumber,
+        dni: this.form.value.dni,
+        gender: Number(this.form.value.gender),
         birthDate: birthDate || undefined,
-        roleId: Number(this.createForm.value.roleId),
+        roleId: Number(this.form.value.roleId),
         areaIds: Array.from(new Set([...areaIds, ...additionalAreaIds]))
 
 
@@ -98,7 +98,7 @@ export class UserCreateComponent implements OnInit{
         next: (response) => {
           this.isLoading = false;
           this.successMessage = 'Usuario creado exitosamente.';
-          this.createForm.reset();
+          this.form.reset();
 
           console.log('Datos enviados:', createData);
           console.log('Respuesta del registro:', response);
@@ -115,13 +115,13 @@ export class UserCreateComponent implements OnInit{
         }
       });
     } else {
-      this.markFormGroupTouched(this.createForm);
+      this.markFormGroupTouched(this.form);
     }
   }
 
   // formulario reactivo
   get additionalAreas() {
-    return this.createForm.get('addAreas') as FormArray;
+    return this.form.get('addAreas') as FormArray;
   }
 
   addAreas() {

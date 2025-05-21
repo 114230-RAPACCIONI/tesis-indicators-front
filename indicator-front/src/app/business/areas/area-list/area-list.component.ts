@@ -26,7 +26,7 @@ export class AreaListComponent implements OnInit {
   private location = inject(Location);
 
   areas: AreaDto[] = [];
-  successMessage: boolean = false;
+  successMessage = '';
   message: string = '';
   areaIdToDelete?: number;
   confirmModal: any;
@@ -106,10 +106,10 @@ export class AreaListComponent implements OnInit {
     this.areaService.deleteArea(this.areaIdToDelete).subscribe({
       next: () => {
         this.loadAreas();
-        this.successMessage = true;
-        this.confirmModal.hide();
         this.message = 'El Área se elimino correctamente.';
-        setTimeout(() => (this.successMessage = false), 3000);
+        this.successMessage = 'El Área se elimino correctamente.';
+        this.confirmModal.hide();
+        setTimeout(() => (this.successMessage = 'Error al eliminar el área.'), 3000);
       },
       error: () => {
         alert('Error al eliminar el área');

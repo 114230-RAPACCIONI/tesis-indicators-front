@@ -29,7 +29,7 @@ export class AreaDetailComponent implements OnInit {
     this.location.back();
   }
 
-  detailForm: FormGroup = new FormGroup({
+  form: FormGroup = new FormGroup({
     name: new FormControl('', Validators.required),
     description: new FormControl(''),
   });
@@ -45,12 +45,12 @@ export class AreaDetailComponent implements OnInit {
     this.areaService.getAreaById(areaId).subscribe({
       next: (response) => {
         const area = response.data;
-        this.detailForm.patchValue({
+        this.form.patchValue({
           name: area.name,
           description: area.description,
         });
 
-        this.detailForm.disable();
+        this.form.disable();
       },
       error: (err) => {
         console.error('Error al cargar el área', err);

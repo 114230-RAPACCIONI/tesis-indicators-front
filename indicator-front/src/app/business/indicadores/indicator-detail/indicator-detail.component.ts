@@ -19,7 +19,6 @@ import {IndicatorService} from '../../../core/services/indicator.service';
 export class IndicatorDetailComponent implements OnInit {
   private readonly indicatorService = inject(IndicatorService);
   private readonly route = inject(ActivatedRoute)
-  private readonly router = inject(Router)
   private location = inject(Location);
 
   errorMessage = '';
@@ -30,7 +29,7 @@ export class IndicatorDetailComponent implements OnInit {
     this.location.back();
   }
 
-  detailForm: FormGroup = new FormGroup({
+  form: FormGroup = new FormGroup({
     name: new FormControl('', Validators.required),
     description: new FormControl(''),
     area: new FormControl('', Validators.required),
@@ -47,13 +46,13 @@ export class IndicatorDetailComponent implements OnInit {
     this.indicatorService.getIndicatorById(indicatorId).subscribe({
       next: (response) => {
         const indicator = response.data;
-        this.detailForm.patchValue({
+        this.form.patchValue({
           name: indicator.name,
           description: indicator.description,
           area: indicator.area.name
         });
 
-        this.detailForm.disable();
+        this.form.disable();
       },
       error: (err) => {
         console.error('Error al cargar el indicador', err);

@@ -25,27 +25,27 @@ export class AreaCreateComponent {
   errorMessage = '';
   successMessage = '';
 
-  createForm: FormGroup = new FormGroup({
+  form: FormGroup = new FormGroup({
     name: new FormControl('', [Validators.required, Validators.minLength(4)]),
     description: new FormControl(''),
   });
 
   onSubmit(): void {
-    if (this.createForm.valid) {
+    if (this.form.valid) {
       this.isLoading = true;
       this.errorMessage = '';
       this.successMessage = '';
 
       const createData: AreaCreateDto = {
-        name: this.createForm.value.name,
-        description: this.createForm.value.description,
+        name: this.form.value.name,
+        description: this.form.value.description,
       };
 
       this.areaService.createArea(createData).subscribe({
         next: (response) => {
           this.isLoading = false;
           this.successMessage = 'Área creada exitosamente.';
-          this.createForm.reset();
+          this.form.reset();
 
           console.log('Respuesta del registro:', response);
 
@@ -60,7 +60,7 @@ export class AreaCreateComponent {
         }
       });
     } else {
-      this.markFormGroupTouched(this.createForm);
+      this.markFormGroupTouched(this.form);
     }
   }
 

@@ -7,13 +7,15 @@ import {RoleDto} from '../../../core/models/role.model';
 import {AreaDto} from '../../../core/models/area.model';
 import {Gender, UserUpdateDto} from '../../../core/models/user.model';
 import {DatePipe, Location, NgClass} from '@angular/common';
-import {ActivatedRoute} from '@angular/router';
+import {ActivatedRoute, Router} from '@angular/router';
+import {NgSelectComponent} from '@ng-select/ng-select';
 
 @Component({
   selector: 'app-user-update',
   imports: [
     ReactiveFormsModule,
     NgClass,
+    NgSelectComponent,
   ],
   templateUrl: './user-update.component.html',
   styleUrl: './user-update.component.css'
@@ -23,6 +25,7 @@ export class UserUpdateComponent implements OnInit {
   private readonly userService = inject(UserService);
   private readonly roleService = inject(RoleService);
   private readonly areaService = inject(AreaService);
+  private readonly router = inject(Router)
   private readonly route = inject(ActivatedRoute)
   private location = inject(Location);
 
@@ -33,11 +36,10 @@ export class UserUpdateComponent implements OnInit {
   successMessage = '';
   userId: number = 0;
 
-  updateForm: FormGroup = new FormGroup({
+  form: FormGroup = new FormGroup({
     name: new FormControl('', Validators.required),
     lastName: new FormControl('', Validators.required),
     email: new FormControl('', [Validators.required, Validators.email]),
-    password: new FormControl('', [Validators.required, Validators.minLength(6)]),
     phoneNumber: new FormControl('', Validators.required),
     dni: new FormControl('', [Validators.required, Validators.minLength(8)]),
     gender: new FormControl(null, Validators.required),
@@ -68,8 +70,9 @@ export class UserUpdateComponent implements OnInit {
         const user = response.data;
 
         const birthDateFormatted = user.birthDate ? new Date(user.birthDate).toISOString().split('T')[0] : '';
+        const userAreaIds = user.areas ? user.areas.map((area: AreaDto) => area.id) : [];
 
-        this.updateForm.patchValue({
+        this.form.patchValue({
           name: user.name,
           lastName: user.lastName,
           email: user.email,
@@ -78,7 +81,7 @@ export class UserUpdateComponent implements OnInit {
           gender: user.gender,
           birthDate: birthDateFormatted,
           roleId: user.role.id,
-          areaIds: user.areas?.[0] ?? ''
+          areaIds: userAreaIds
         });
       },
       error: (err) => {
@@ -88,21 +91,21 @@ export class UserUpdateComponent implements OnInit {
   }
 
   onSubmit(): void {
-    if (this.updateForm.valid) {
+    if (this.form.valid) {
       this.isLoading = true;
       this.errorMessage = '';
       this.successMessage = '';
 
       const updateData: UserUpdateDto = {
-        name: this.updateForm.value.name,
-        lastName: this.updateForm.value.lastName,
-        email: this.updateForm.value.email,
-        phoneNumber: this.updateForm.value.phoneNumber,
-        dni: this.updateForm.value.dni,
-        gender: Number(this.updateForm.value.gender),
-        birthDate: this.updateForm.value.birthDate || null,
-        roleId: Number(this.updateForm.value.roleId),
-        areaIds: this.updateForm.value.areaIds ? [Number(this.updateForm.value.areaIds)] : [],
+        name: this.form.value.name,
+        lastName: this.form.value.lastName,
+        email: this.form.value.email,
+        phoneNumber: this.form.value.phoneNumber,
+        dni: this.form.value.dni,
+        gender: Number(this.form.value.gender),
+        birthDate: this.form.value.birthDate || null,
+        roleId: Number(this.form.value.roleId),
+        areaIds: this.form.value.areaIds.map((id: any) => Number(id)),
         isActive: true
       };
 
@@ -111,6 +114,10 @@ export class UserUpdateComponent implements OnInit {
           this.isLoading = false;
           this.successMessage = 'Usuario actualizado exitosamente.';
           console.log('Respuesta:', response);
+
+          setTimeout(() => {
+            this.router.navigate(['/usuarios']);
+          }, 2000);
         },
         error: (error) => {
           this.isLoading = false;
@@ -119,7 +126,7 @@ export class UserUpdateComponent implements OnInit {
         }
       });
     } else {
-      this.markFormGroupTouched(this.updateForm);
+      this.markFormGroupTouched(this.form);
     }
   }
 

@@ -25,7 +25,7 @@ export class AreaUpdateComponent implements OnInit {
   successMessage = '';
   areaId: number = 0;
 
-  updateForm: FormGroup = new FormGroup({
+  form: FormGroup = new FormGroup({
     name: new FormControl('', [Validators.required, Validators.minLength(4)]),
     description: new FormControl(''),
   });
@@ -44,7 +44,7 @@ export class AreaUpdateComponent implements OnInit {
     this.areaService.getAreaById(areaId).subscribe({
       next: (response) => {
         const area = response.data;
-        this.updateForm.patchValue({
+        this.form.patchValue({
           name: area.name,
           description: area.description,
         });
@@ -56,14 +56,14 @@ export class AreaUpdateComponent implements OnInit {
 
   }
   onSubmit(): void {
-    if (this.updateForm.valid) {
+    if (this.form.valid) {
       this.isLoading = true;
       this.errorMessage = '';
       this.successMessage = '';
 
       const updateData: AreaUpdateDto = {
-        name: this.updateForm.value.name,
-        description: this.updateForm.value.description,
+        name: this.form.value.name,
+        description: this.form.value.description,
       };
 
       this.areaService.updateArea(this.areaId, updateData).subscribe({
@@ -83,7 +83,7 @@ export class AreaUpdateComponent implements OnInit {
         }
       });
     } else {
-      this.markFormGroupTouched(this.updateForm);
+      this.markFormGroupTouched(this.form);
     }
   }
 

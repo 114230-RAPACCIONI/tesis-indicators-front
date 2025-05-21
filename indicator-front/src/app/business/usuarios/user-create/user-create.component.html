@@ -1,167 +1,267 @@
-<!-- TOASTS -->
-<div class="toast-container position-fixed top-20 end-0 translate-middle-y p-3" style="z-index: 1055;">
+<!-- TOASTS MODERNIZADOS -->
+<div class="toast-container position-fixed end-0 p-3" style="z-index: 1055; top: 80px;">
   @if (successMessage) {
-    <div class="toast show text-bg-success" role="alert" aria-live="assertive" aria-atomic="true">
-      <div class="toast-header bg-success text-white">
+    <div class="toast show border-0 shadow-sm" role="alert" aria-live="assertive" aria-atomic="true"
+         style="background-color: #e7f6ee; border-left: 4px solid #5cb85c !important; min-width: 300px;">
+      <div class="toast-header border-0" style="background-color: #e7f6ee;">
+        <i class="bi bi-check-circle-fill me-2 text-success"></i>
         <strong class="me-auto">Éxito</strong>
-        <button type="button" class="btn-close btn-close-white ms-2 mb-1" aria-label="Cerrar"
-                (click)="successMessage = ''"></button>
+        <button type="button" class="btn-close" aria-label="Cerrar" (click)="successMessage = ''"></button>
       </div>
-      <div class="toast-body">
+      <div class="toast-body text-dark">
         {{ successMessage }}
       </div>
     </div>
   } @else if (errorMessage) {
-    <div class="toast show text-bg-danger" role="alert" aria-live="assertive" aria-atomic="true">
-      <div class="toast-header bg-danger text-white">
+    <div class="toast show border-0 shadow-sm" role="alert" aria-live="assertive" aria-atomic="true"
+         style="background-color: #fee7e7; border-left: 4px solid #f57c7c !important; min-width: 300px;">
+      <div class="toast-header border-0" style="background-color: #fee7e7;">
+        <i class="bi bi-exclamation-circle-fill me-2 text-danger"></i>
         <strong class="me-auto">Error</strong>
-        <button type="button" class="btn-close btn-close-white ms-2 mb-1" aria-label="Cerrar"
-                (click)="errorMessage = ''"></button>
+        <button type="button" class="btn-close" aria-label="Cerrar" (click)="errorMessage = ''"></button>
       </div>
-      <div class="toast-body">
+      <div class="toast-body text-dark">
         {{ errorMessage }}
       </div>
     </div>
   }
 </div>
 
-<div class="container mt-4">
-  <div class="card shadow-sm m-4">
-    <div class="card-header bg-light position-relative py-3">
-      <i
-        class="bi bi-arrow-left-circle position-absolute start-0 top-50 translate-middle-y ms-3 fs-4 text-primary"
-        style="cursor: pointer;"
-        (click)="goBack()"
-      ></i>
-      <h2 class="mb-0 text-center">Crear nuevo usuario</h2>
+<div class="container-fluid py-4">
+  <div class="card border-0 shadow-sm rounded-3">
+    <!-- Header -->
+    <div class="card-header bg-white border-0 pt-4 pb-3 position-relative">
+      <div class="d-flex align-items-center">
+        <button class="btn btn-light rounded-circle me-3" (click)="goBack()">
+          <i class="bi bi-arrow-left text-primary"></i>
+        </button>
+        <h5 class="fw-semibold mb-0">Crear nuevo usuario</h5>
+      </div>
     </div>
 
-    <div class="card-body">
-      <form [formGroup]="createForm" (ngSubmit)="onSubmit()">
-
-        <!-- Campos agrupados en dos columnas -->
-        <div class="row g-3">
+    <!-- Formulario -->
+    <div class="card-body p-4">
+      <form [formGroup]="form" (ngSubmit)="onSubmit()">
+        <div class="row g-4">
           <!-- Nombre -->
           <div class="col-md-6">
-            <label class="form-label">Nombre</label>
-            <input type="text" formControlName="name" class="form-control"
-                   [ngClass]="{
-                'is-invalid': createForm.get('name')?.invalid && (createForm.get('name')?.touched || createForm.get('name')?.dirty),
-                'is-valid': createForm.get('name')?.valid
-              }">
-            @if (createForm.get('name')?.errors && (createForm.get('name')?.touched || createForm.get('name')?.dirty)) {
-              @if (createForm.get('name')?.getError('required')) {
-                <div class="invalid-feedback text-danger">El nombre es requerido</div>
-              } @else {
-                <div class="text-danger">Verifica el nombre ingresado</div>
+            <label class="form-label fw-medium mb-2">Nombre</label>
+            <div class="input-group input-group-merge">
+              <span class="input-group-text border-end-0 bg-transparent">
+                <i class="bi bi-person text-muted"></i>
+              </span>
+              <input type="text" formControlName="name" class="form-control" placeholder="Ingrese el nombre"
+                     [ngClass]="{
+                  'is-invalid': form.get('name')?.invalid &&
+                  (form.get('name')?.touched || form.get('name')?.dirty),
+                  'is-valid': form.get('name')?.valid && form.get('name')?.touched
+                }">
+              @if (form.get('name')?.invalid && (form.get('name')?.touched || form.get('name')?.dirty)) {
+                <div class="invalid-feedback">
+                  @if (form.get('name')?.getError('required')) {
+                    <span><i class="bi bi-exclamation-circle me-1"></i> El nombre es requerido</span>
+                  } @else if (form.get('name')?.getError('minlength')) {
+                    <span><i class="bi bi-exclamation-circle me-1"></i> Debe tener al menos 4 caracteres</span>
+                  }
+                </div>
               }
+            </div>
+            @if (form.get('name')?.valid && form.get('name')?.touched) {
+              <div class="text-success small mt-1">
+                <i class="bi bi-check-circle me-1"></i> El nombre es válido
+              </div>
             }
           </div>
 
           <!-- Apellido -->
           <div class="col-md-6">
-            <label class="form-label">Apellido</label>
-            <input type="text" formControlName="lastName" class="form-control"
-                   [ngClass]="{
-                'is-invalid': createForm.get('lastName')?.invalid && (createForm.get('lastName')?.touched || createForm.get('lastName')?.dirty),
-                'is-valid': createForm.get('lastName')?.valid
-              }">
-            @if (createForm.get('lastName')?.errors && (createForm.get('lastName')?.touched || createForm.get('lastName')?.dirty)) {
-              @if (createForm.get('lastName')?.getError('required')) {
-                <div class="invalid-feedback text-danger">El apellido es requerido</div>
+            <label class="form-label fw-medium mb-2">Apellido</label>
+            <div class="input-group input-group-merge">
+              <span class="input-group-text border-end-0 bg-transparent">
+                <i class="bi bi-person text-muted"></i>
+              </span>
+              <input type="text" formControlName="lastName" class="form-control" placeholder="Ingrese el apellido"
+                     [ngClass]="{
+                  'is-invalid': form.get('lastName')?.invalid &&
+                  (form.get('lastName')?.touched || form.get('lastName')?.dirty),
+                  'is-valid': form.get('lastName')?.valid && form.get('lastName')?.touched
+                }">
+              @if (form.get('lastName')?.invalid && (form.get('lastName')?.touched || form.get('lastName')?.dirty)) {
+                <div class="invalid-feedback">
+                  @if (form.get('lastName')?.getError('required')) {
+                    <span><i class="bi bi-exclamation-circle me-1"></i> El apellido es requerido</span>
+                  }
+                </div>
               }
+            </div>
+            @if (form.get('lastName')?.valid && form.get('lastName')?.touched) {
+              <div class="text-success small mt-1">
+                <i class="bi bi-check-circle me-1"></i> El apellido es válido
+              </div>
             }
           </div>
 
           <!-- Email -->
           <div class="col-md-6">
-            <label class="form-label">Email</label>
-            <input type="email" formControlName="email" class="form-control"
-                   [ngClass]="{
-                'is-invalid': createForm.get('email')?.invalid && (createForm.get('email')?.touched || createForm.get('email')?.dirty),
-                'is-valid': createForm.get('email')?.valid
-              }">
-            @if (createForm.get('email')?.errors && (createForm.get('email')?.touched || createForm.get('email')?.dirty)) {
-              @if (createForm.get('email')?.getError('required')) {
-                <div class="invalid-feedback text-danger">El email es requerido</div>
-              } @else {
-                <div class="text-danger">Formato de email inválido</div>
+            <label class="form-label fw-medium mb-2">Email</label>
+            <div class="input-group input-group-merge">
+              <span class="input-group-text border-end-0 bg-transparent">
+                <i class="bi bi-envelope text-muted"></i>
+              </span>
+              <input type="email" formControlName="email" class="form-control" placeholder="Ingrese el email"
+                     [ngClass]="{
+                  'is-invalid': form.get('email')?.invalid &&
+                  (form.get('email')?.touched || form.get('email')?.dirty),
+                  'is-valid': form.get('email')?.valid && form.get('email')?.touched
+                }">
+              @if (form.get('email')?.invalid && (form.get('email')?.touched || form.get('email')?.dirty)) {
+                <div class="invalid-feedback">
+                  @if (form.get('email')?.getError('required')) {
+                    <span><i class="bi bi-exclamation-circle me-1"></i> El email es requerido</span>
+                  } @else {
+                    <span><i class="bi bi-exclamation-circle me-1"></i> Formato de email inválido</span>
+                  }
+                </div>
               }
+            </div>
+            @if (form.get('email')?.valid && form.get('email')?.touched) {
+              <div class="text-success small mt-1">
+                <i class="bi bi-check-circle me-1"></i> El email es válido
+              </div>
             }
           </div>
 
           <!-- Contraseña -->
-          <div class="col-md-4">
-            <label class="form-label">Contraseña</label>
-            <input type="password" formControlName="password" class="form-control"
-                   [ngClass]="{
-                    'is-invalid': createForm.get('password')?.invalid
-                     && (createForm.get('password')?.touched || createForm.get('password')?.dirty),
-                    'is-valid': createForm.get('password')?.valid
-                     }">
-            @if (createForm.get('password')?.errors && (createForm.get('password')?.touched || createForm.get('password')?.dirty)) {
-              @if (createForm.get('password')?.getError('required')) {
-                <div class="invalid-feedback text-danger">La contraseña es requerida</div>
-              } @else if (createForm.get('password')?.getError('minlength')) {
-                <div class="invalid-feedback text-danger">Debe tener al menos 6 caracteres</div>
+          <div class="col-md-6">
+            <label class="form-label fw-medium mb-2">Contraseña</label>
+            <div class="input-group input-group-merge">
+              <span class="input-group-text border-end-0 bg-transparent">
+                <i class="bi bi-lock text-muted"></i>
+              </span>
+              <input type="password" formControlName="password" class="form-control" placeholder="Ingrese la contraseña"
+                     [ngClass]="{
+                  'is-invalid': form.get('password')?.invalid &&
+                  (form.get('password')?.touched || form.get('password')?.dirty),
+                  'is-valid': form.get('password')?.valid && form.get('password')?.touched
+                }">
+              @if (form.get('password')?.invalid && (form.get('password')?.touched || form.get('password')?.dirty)) {
+                <div class="invalid-feedback">
+                  @if (form.get('password')?.getError('required')) {
+                    <span><i class="bi bi-exclamation-circle me-1"></i> La contraseña es requerida</span>
+                  } @else if (form.get('password')?.getError('minlength')) {
+                    <span><i class="bi bi-exclamation-circle me-1"></i> Debe tener al menos 6 caracteres</span>
+                  }
+                </div>
               }
+            </div>
+            @if (form.get('password')?.valid && form.get('password')?.touched) {
+              <div class="text-success small mt-1">
+                <i class="bi bi-check-circle me-1"></i> La contraseña es válida
+              </div>
             }
           </div>
 
           <!-- Teléfono -->
           <div class="col-md-4">
-            <label class="form-label">Teléfono</label>
-            <input type="tel" formControlName="phoneNumber" class="form-control"
-                   [ngClass]="{
-                'is-invalid': createForm.get('phoneNumber')?.invalid && (createForm.get('phoneNumber')?.touched || createForm.get('phoneNumber')?.dirty),
-                'is-valid': createForm.get('phoneNumber')?.valid
-              }">
-            @if (createForm.get('phoneNumber')?.errors && (createForm.get('phoneNumber')?.touched || createForm.get('phoneNumber')?.dirty)) {
-              <div class="invalid-feedback text-danger">El teléfono es requerido</div>
+            <label class="form-label fw-medium mb-2">Teléfono</label>
+            <div class="input-group input-group-merge">
+              <span class="input-group-text border-end-0 bg-transparent">
+                <i class="bi bi-telephone text-muted"></i>
+              </span>
+              <input type="tel" formControlName="phoneNumber" class="form-control" placeholder="Ingrese el teléfono"
+                     [ngClass]="{
+                  'is-invalid': form.get('phoneNumber')?.invalid &&
+                  (form.get('phoneNumber')?.touched || form.get('phoneNumber')?.dirty),
+                  'is-valid': form.get('phoneNumber')?.valid && form.get('phoneNumber')?.touched
+                }">
+              @if (form.get('phoneNumber')?.invalid && (form.get('phoneNumber')?.touched || form.get('phoneNumber')?.dirty)) {
+                <div class="invalid-feedback">
+                  <span><i class="bi bi-exclamation-circle me-1"></i> El teléfono es requerido</span>
+                </div>
+              }
+            </div>
+            @if (form.get('phoneNumber')?.valid && form.get('phoneNumber')?.touched) {
+              <div class="text-success small mt-1">
+                <i class="bi bi-check-circle me-1"></i> El teléfono es válido
+              </div>
             }
           </div>
 
           <!-- DNI -->
           <div class="col-md-4">
-            <label class="form-label">DNI</label>
-            <input type="text" formControlName="dni" class="form-control"
-                   [ngClass]="{
-                'is-invalid': createForm.get('dni')?.invalid && (createForm.get('dni')?.touched || createForm.get('dni')?.dirty),
-                'is-valid': createForm.get('dni')?.valid
-              }">
-            @if (createForm.get('dni')?.errors && (createForm.get('dni')?.touched || createForm.get('dni')?.dirty)) {
-              <div class="invalid-feedback text-danger">El DNI es requerido</div>
+            <label class="form-label fw-medium mb-2">DNI</label>
+            <div class="input-group input-group-merge">
+              <span class="input-group-text border-end-0 bg-transparent">
+                <i class="bi bi-card-text text-muted"></i>
+              </span>
+              <input type="text" formControlName="dni" class="form-control" placeholder="Ingrese el DNI"
+                     [ngClass]="{
+                  'is-invalid': form.get('dni')?.invalid &&
+                  (form.get('dni')?.touched || form.get('dni')?.dirty),
+                  'is-valid': form.get('dni')?.valid && form.get('dni')?.touched
+                }">
+              @if (form.get('dni')?.invalid && (form.get('dni')?.touched || form.get('dni')?.dirty)) {
+                <div class="invalid-feedback">
+                  <span><i class="bi bi-exclamation-circle me-1"></i> El DNI es requerido</span>
+                </div>
+              }
+            </div>
+            @if (form.get('dni')?.valid && form.get('dni')?.touched) {
+              <div class="text-success small mt-1">
+                <i class="bi bi-check-circle me-1"></i> El DNI es válido
+              </div>
             }
           </div>
 
           <!-- Fecha de nacimiento -->
           <div class="col-md-4">
-            <label class="form-label">Fecha de nacimiento</label>
-            <input type="date" formControlName="birthDate" class="form-control">
+            <label class="form-label fw-medium mb-2">Fecha de nacimiento</label>
+            <div class="input-group input-group-merge">
+              <span class="input-group-text border-end-0 bg-transparent">
+                <i class="bi bi-calendar text-muted"></i>
+              </span>
+              <input type="date" formControlName="birthDate" class="form-control">
+            </div>
           </div>
 
           <!-- Género -->
           <div class="col-md-4">
-            <label class="form-label">Género</label>
-            <select formControlName="gender" class="form-select"
-                    [ngClass]="{
-                'is-invalid': createForm.get('gender')?.invalid && (createForm.get('gender')?.touched || createForm.get('gender')?.dirty),
-                'is-valid': createForm.get('gender')?.valid
-              }">
-              <option value="">Selecciona...</option>
-              @for (option of getGenderOptions(); track $index) {
-                <option [value]="option.value">{{ option.label }}</option>
+            <label class="form-label fw-medium mb-2">Género</label>
+            <div class="input-group input-group-merge">
+              <span class="input-group-text border-end-0 bg-transparent">
+                <i class="bi bi-gender-ambiguous text-muted"></i>
+              </span>
+              <select formControlName="gender" class="form-select"
+                      [ngClass]="{
+                  'is-invalid': form.get('gender')?.invalid &&
+                  (form.get('gender')?.touched || form.get('gender')?.dirty),
+                  'is-valid': form.get('gender')?.valid && form.get('gender')?.touched
+                }">
+                <option value="">Selecciona...</option>
+                @for (option of getGenderOptions(); track $index) {
+                  <option [value]="option.value">{{ option.label }}</option>
+                }
+              </select>
+              @if (form.get('gender')?.invalid && (form.get('gender')?.touched || form.get('gender')?.dirty)) {
+                <div class="invalid-feedback">
+                  <span><i class="bi bi-exclamation-circle me-1"></i> Debe seleccionar un género</span>
+                </div>
               }
-            </select>
-            @if (createForm.get('gender')?.errors && (createForm.get('gender')?.touched || createForm.get('gender')?.dirty)) {
-              <div class="invalid-feedback text-danger">Debe seleccionar un género</div>
+            </div>
+            @if (form.get('gender')?.valid && form.get('gender')?.touched) {
+              <div class="text-success small mt-1">
+                <i class="bi bi-check-circle me-1"></i> Género seleccionado
+              </div>
             }
           </div>
 
           <!-- Areas -->
-          <div class="col-md-4">
-            <label class="form-label">Áreas</label>
-            <div class="input-group">
+          <div class="col-md-5">
+            <label class="form-label fw-medium mb-2">Áreas</label>
+            <div class="input-group input-group-merge">
+              <span class="input-group-text border-end-0 bg-transparent">
+                <i class="bi bi-diagram-3 text-muted"></i>
+              </span>
               <ng-select
                 [items]="areas"
                 bindLabel="name"
@@ -169,79 +269,72 @@
                 [multiple]="true"
                 [clearable]="false"
                 formControlName="areaIds"
-                placeholder="Seleccione una o más áreas"
+                placeholder="Seleccione áreas"
                 class="form-select"
                 [ngClass]="{
-    'is-invalid': createForm.get('areaIds')?.invalid && (createForm.get('areaIds')?.touched || createForm.get('areaIds')?.dirty),
-    'is-valid': createForm.get('areaIds')?.valid
-  }">
+                  'is-invalid': form.get('areaIds')?.invalid &&
+                  (form.get('areaIds')?.touched || form.get('areaIds')?.dirty),
+                  'is-valid': form.get('areaIds')?.valid && form.get('areaIds')?.touched
+                }">
               </ng-select>
-
+              @if (form.get('areaIds')?.invalid && (form.get('areaIds')?.touched || form.get('areaIds')?.dirty)) {
+                <div class="invalid-feedback">
+                  <span><i class="bi bi-exclamation-circle me-1"></i> Debe seleccionar al menos un área</span>
+                </div>
+              }
             </div>
-            @if (createForm.get('areaIds')?.errors && (createForm.get('areaIds')?.touched || createForm.get('areaIds')?.dirty)) {
-              <div class="invalid-feedback text-danger">Debe seleccionar un Área</div>
+            @if (form.get('areaIds')?.valid && form.get('areaIds')?.touched) {
+              <div class="text-success small mt-1">
+                <i class="bi bi-check-circle me-1"></i> Áreas seleccionadas
+              </div>
             }
           </div>
 
           <!-- Rol -->
-          <div class="col-md-4">
-            <label class="form-label">Rol</label>
-            <select formControlName="roleId" class="form-select"
-                    [ngClass]="{
-                'is-invalid': createForm.get('roleId')?.invalid && (createForm.get('roleId')?.touched || createForm.get('roleId')?.dirty),
-                'is-valid': createForm.get('roleId')?.valid
-              }">
-              <option value="">Seleccione...</option>
-              @for (role of roles; track $index) {
-                <option [value]="role.id">{{ role.name }}</option>
-              }
-            </select>
-            @if (createForm.get('roleId')?.errors && (createForm.get('roleId')?.touched || createForm.get('roleId')?.dirty)) {
-              <div class="invalid-feedback text-danger">Debe seleccionar un rol</div>
-            }
-          </div>
-
-          <!--     areas adicionales       -->
-          <div class="card-body" formArrayName="addAreas">
-            @for (service of additionalAreas.controls; track $index) {
-              <div class="border rounded p-3 mb-4 bg-light-subtle position-relative" [formGroupName]="$index">
-                <!-- Botón de eliminar -->
-                <button type="button" class="btn-close position-absolute top-0 end-0 m-2"
-                        aria-label="Eliminar área"
-                        (click)="removeArea($index)">
-                </button>
-                <div class="row align-items-end">
-                  <div class="col-md-6">
-                    <div class="mb-3">
-                      <label class="form-label fw-semibold required">Área</label>
-                      <select
-                        class="form-select"
-                        [class.is-invalid]="service.get('areaId')?.invalid && service.get('areaId')?.touched"
-                        formControlName="areaId">
-
-                        <option disabled selected value="">Seleccione un área</option>
-                        @for (s of areas; track $index) {
-                          <option [value]="s.id">{{ s.name }}</option>
-                        }
-                      </select>
-                      @if (service.get('areaId')?.invalid && service.get('areaId')?.touched) {
-                        <div class="invalid-feedback">
-                          El campo Área es obligatorio.
-                        </div>
-                      }
-                    </div>
-                  </div>
+          <div class="col-md-5">
+            <label class="form-label fw-medium mb-2">Rol</label>
+            <div class="input-group input-group-merge">
+              <span class="input-group-text border-end-0 bg-transparent">
+                <i class="bi bi-person-badge text-muted"></i>
+              </span>
+              <select formControlName="roleId" class="form-select"
+                      [ngClass]="{
+                  'is-invalid': form.get('roleId')?.invalid &&
+                  (form.get('roleId')?.touched || form.get('roleId')?.dirty),
+                  'is-valid': form.get('roleId')?.valid && form.get('roleId')?.touched
+                }">
+                <option value="">Seleccione...</option>
+                @for (role of roles; track $index) {
+                  <option [value]="role.id">{{ role.name }}</option>
+                }
+              </select>
+              @if (form.get('roleId')?.invalid && (form.get('roleId')?.touched || form.get('roleId')?.dirty)) {
+                <div class="invalid-feedback">
+                  <span><i class="bi bi-exclamation-circle me-1"></i> Debe seleccionar un rol</span>
                 </div>
+              }
+            </div>
+            @if (form.get('roleId')?.valid && form.get('roleId')?.touched) {
+              <div class="text-success small mt-1">
+                <i class="bi bi-check-circle me-1"></i> Rol seleccionado
               </div>
             }
           </div>
 
 
-          <div class="text-end mt-4">
-            <button type="submit" class="btn btn-primary px-4" [disabled]="createForm.invalid">
-              <i class="bi bi-save"></i> Guardar
-            </button>
-          </div>
+        </div>
+
+        <!-- Botones -->
+        <div class="d-flex justify-content-end gap-2 mt-4 pt-3 border-top">
+          <button type="button" class="btn btn-light px-4" (click)="goBack()">
+            Cancelar
+          </button>
+          <button
+            type="submit"
+            class="btn btn-primary px-4 d-flex align-items-center"
+            [disabled]="form.invalid">
+            <i class="bi bi-check2 me-2"></i> Guardar usuario
+          </button>
         </div>
       </form>
     </div>

@@ -28,7 +28,7 @@ export class UserListComponent implements OnInit {
   private location = inject(Location);
 
   users: UserDto[] = [];
-  successMessage: boolean = false;
+  successMessage = '';
   message: string = '';
   errorMessage = '';
   userIdToDelete?: number;
@@ -116,8 +116,8 @@ export class UserListComponent implements OnInit {
     );
   }
 
-  openDeleteModal(areaId: number) {
-    this.userIdToDelete = areaId;
+  openDeleteModal(userId: number) {
+    this.userIdToDelete = userId;
 
     const modalElement = document.getElementById('confirmDeleteModal');
     if (modalElement) {
@@ -133,10 +133,14 @@ export class UserListComponent implements OnInit {
     this.userService.deleteUser(this.userIdToDelete).subscribe({
       next: () => {
         this.loadUsers();
-        this.successMessage = true;
+        this.successMessage = 'El Usuario se elimino correctamente.';
         this.confirmModal.hide();
         this.message = 'El Usuario se elimino correctamente.';
-        setTimeout(() => (this.successMessage = false), 3000);
+        
+        setTimeout(() => (
+          this.successMessage = 'Error al eliminar el Usuario.')
+          , 3000
+        );
       },
       error: () => {
         alert('Error al eliminar el Usuario');
@@ -184,7 +188,7 @@ export class UserListComponent implements OnInit {
 
         const worksheet = XLSX.utils.json_to_sheet(data);
         const workbook = XLSX.utils.book_new();
-        XLSX.utils.book_append_sheet(workbook, worksheet, 'Areas');
+        XLSX.utils.book_append_sheet(workbook, worksheet, 'Usuarios');
 
         const excelBuffer: any = XLSX.write(workbook, { bookType: 'xlsx', type: 'array' });
         const blob = new Blob([excelBuffer], { type: 'application/octet-stream' });
