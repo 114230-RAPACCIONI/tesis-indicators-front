@@ -6,13 +6,14 @@ import {Location, NgClass} from '@angular/common';
 import {AreaDto} from '../../../core/models/area.model';
 import {IndicatorService} from '../../../core/services/indicator.service';
 import {IndicatorCreateDto} from '../../../core/models/indicator.model';
+import {NgSelectComponent} from '@ng-select/ng-select';
 
 @Component({
   selector: 'app-indicator-create',
   imports: [
     FormsModule,
     ReactiveFormsModule,
-    NgClass
+    NgClass,
   ],
   templateUrl: './indicator-create.component.html',
   styleUrl: './indicator-create.component.css'
@@ -29,7 +30,7 @@ export class IndicatorCreateComponent implements OnInit {
   errorMessage = '';
   successMessage = '';
 
-  createForm: FormGroup = new FormGroup({
+  form: FormGroup = new FormGroup({
     name: new FormControl('', [Validators.required, Validators.minLength(4)]),
     description: new FormControl(''),
     areaId: new FormControl('', [Validators.required]),
@@ -62,22 +63,22 @@ export class IndicatorCreateComponent implements OnInit {
   }
 
   onSubmit(): void {
-    if (this.createForm.valid) {
+    if (this.form.valid) {
       this.isLoading = true;
       this.errorMessage = '';
       this.successMessage = '';
 
       const createData: IndicatorCreateDto = {
-        name: this.createForm.value.name,
-        description: this.createForm.value.description,
-        areaId : this.createForm.value.areaId,
+        name: this.form.value.name,
+        description: this.form.value.description,
+        areaId : this.form.value.areaId,
       };
 
       this.indicatorService.createIndicator(createData).subscribe({
         next: (response) => {
           this.isLoading = false;
           this.successMessage = 'Indicador creado exitosamente.';
-          this.createForm.reset();
+          this.form.reset();
 
           console.log('Respuesta del registro:', response);
 
@@ -92,7 +93,7 @@ export class IndicatorCreateComponent implements OnInit {
         }
       });
     } else {
-      this.markFormGroupTouched(this.createForm);
+      this.markFormGroupTouched(this.form);
     }
   }
 

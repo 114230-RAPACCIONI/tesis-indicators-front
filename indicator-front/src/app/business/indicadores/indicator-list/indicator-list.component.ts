@@ -26,7 +26,7 @@ export class IndicatorListComponent implements OnInit {
   private location = inject(Location);
 
   indicators: IndicatorDto[] = [];
-  successMessage: boolean = false;
+  successMessage = '';
   message: string = '';
   indicatorIdToDelete?: number;
   confirmModal: any;
@@ -108,10 +108,10 @@ export class IndicatorListComponent implements OnInit {
     this.indicatorService.deleteIndicator(this.indicatorIdToDelete).subscribe({
       next: () => {
         this.loadIndicators();
-        this.successMessage = true;
+        this.successMessage ='El Indicador se elimino correctamente.';
         this.confirmModal.hide();
         this.message = 'El Indicador se elimino correctamente.';
-        setTimeout(() => (this.successMessage = false), 3000);
+        setTimeout(() => (this.successMessage = 'El Indicador se elimino correctamente.'), 3000);
       },
       error: () => {
         alert('Error al eliminar el Indicador');

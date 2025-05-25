@@ -224,24 +224,25 @@
             </div>
           </div>
 
-          <!-- Género -->
-          <div class="col-md-4">
+          <!--     genero      -->
+          <div class="col-md-5">
             <label class="form-label fw-medium mb-2">Género</label>
             <div class="input-group input-group-merge">
-              <span class="input-group-text border-end-0 bg-transparent">
-                <i class="bi bi-gender-ambiguous text-muted"></i>
-              </span>
-              <select formControlName="gender" class="form-select"
-                      [ngClass]="{
-                  'is-invalid': form.get('gender')?.invalid &&
-                  (form.get('gender')?.touched || form.get('gender')?.dirty),
-                  'is-valid': form.get('gender')?.valid && form.get('gender')?.touched
-                }">
-                <option value="">Selecciona...</option>
-                @for (option of getGenderOptions(); track $index) {
-                  <option [value]="option.value">{{ option.label }}</option>
-                }
-              </select>
+            <span class="input-group-text border-end-0 bg-transparent">
+              <i class="bi bi-gender-ambiguous text-muted"></i>
+            </span>
+            <ng-select
+            formControlName="gender"
+            class="form-select custom-ng-select"
+            [items]="getGenderOptions()"
+            bindLabel="label"
+            bindValue="value"
+            placeholder="Selecciona..."
+            [ngClass]="{
+              'is-invalid': form.get('gender')?.invalid && (form.get('gender')?.touched || form.get('gender')?.dirty),
+              'is-valid': form.get('gender')?.valid && form.get('gender')?.touched
+            }">
+          </ng-select>
               @if (form.get('gender')?.invalid && (form.get('gender')?.touched || form.get('gender')?.dirty)) {
                 <div class="invalid-feedback">
                   <span><i class="bi bi-exclamation-circle me-1"></i> Debe seleccionar un género</span>
@@ -254,6 +255,7 @@
               </div>
             }
           </div>
+
 
           <!-- Areas -->
           <div class="col-md-5">
@@ -290,24 +292,25 @@
             }
           </div>
 
-          <!-- Rol -->
+          <!--     roles      -->
           <div class="col-md-5">
             <label class="form-label fw-medium mb-2">Rol</label>
             <div class="input-group input-group-merge">
-              <span class="input-group-text border-end-0 bg-transparent">
-                <i class="bi bi-person-badge text-muted"></i>
-              </span>
-              <select formControlName="roleId" class="form-select"
-                      [ngClass]="{
-                  'is-invalid': form.get('roleId')?.invalid &&
-                  (form.get('roleId')?.touched || form.get('roleId')?.dirty),
-                  'is-valid': form.get('roleId')?.valid && form.get('roleId')?.touched
-                }">
-                <option value="">Seleccione...</option>
-                @for (role of roles; track $index) {
-                  <option [value]="role.id">{{ role.name }}</option>
-                }
-              </select>
+            <span class="input-group-text border-end-0 bg-transparent">
+              <i class="bi bi-person-badge text-muted"></i>
+            </span>
+              <ng-select
+                formControlName="roleId"
+                class="form-select custom-ng-select"
+                [items]="roles"
+                bindLabel="name"
+                bindValue="id"
+                placeholder="Seleccione..."
+                [ngClass]="{
+                'is-invalid': form.get('roleId')?.invalid && (form.get('roleId')?.touched || form.get('roleId')?.dirty),
+                'is-valid': form.get('roleId')?.valid && form.get('roleId')?.touched
+              }">
+              </ng-select>
               @if (form.get('roleId')?.invalid && (form.get('roleId')?.touched || form.get('roleId')?.dirty)) {
                 <div class="invalid-feedback">
                   <span><i class="bi bi-exclamation-circle me-1"></i> Debe seleccionar un rol</span>
@@ -320,7 +323,6 @@
               </div>
             }
           </div>
-
 
         </div>
 

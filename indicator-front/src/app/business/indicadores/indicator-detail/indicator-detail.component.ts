@@ -4,6 +4,7 @@ import {AreaService} from '../../../core/services/area.service';
 import {ActivatedRoute, Router, RouterLink} from '@angular/router';
 import {Location, NgClass} from '@angular/common';
 import {IndicatorService} from '../../../core/services/indicator.service';
+import {AreaDto} from '../../../core/models/area.model';
 
 @Component({
   selector: 'app-indicator-detail',
@@ -21,6 +22,7 @@ export class IndicatorDetailComponent implements OnInit {
   private readonly route = inject(ActivatedRoute)
   private location = inject(Location);
 
+  areas: AreaDto[] = [];
   errorMessage = '';
   successMessage = '';
   indicatorId: number = 0;

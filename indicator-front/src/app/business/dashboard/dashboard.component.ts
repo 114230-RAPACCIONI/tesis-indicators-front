@@ -8,7 +8,6 @@ Chart.register(...registerables);
   selector: 'app-dashboard',
   templateUrl: './dashboard.component.html',
   imports: [
-    NgOptimizedImage
   ],
   styleUrls: ['./dashboard.component.css']
 })

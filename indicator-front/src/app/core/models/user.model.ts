@@ -42,6 +42,13 @@ export interface UserUpdateDto {
   areaIds: number[];
 }
 
+export interface CreateActivationRequestDto {
+  name: string;
+  lastName: string;
+  email: string;
+  roleId: number;
+}
+
 export interface ChangePasswordDto {
   userId: number;
   currentPassword: string;

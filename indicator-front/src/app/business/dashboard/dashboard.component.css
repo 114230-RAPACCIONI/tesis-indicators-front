@@ -109,14 +109,6 @@ body {
   transform: translateX(3px);
 }
 
-/* Mensajes */
-.messages .message-item {
-  margin-bottom: 1rem;
-}
-
-.messages .avatar img {
-  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
-}
 
 /* Estilos para las tarjetas de resumen */
 .badge {

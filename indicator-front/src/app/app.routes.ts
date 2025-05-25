@@ -82,7 +82,6 @@ export const routes: Routes = [
         path: 'indicadores/nuevo', loadComponent: () =>
           import('./business/indicadores/indicator-create/indicator-create.component').then(m => m.IndicatorCreateComponent)
       },
-
       {
         path: 'indicadores/ver/:id', loadComponent: () =>
           import('./business/indicadores/indicator-detail/indicator-detail.component').then(m => m.IndicatorDetailComponent)
@@ -102,6 +101,19 @@ export const routes: Routes = [
           import('./business/profile/profile.component').then(m => m.ProfileComponent)
       },
 
+      // registros
+      {
+        path: 'registros', loadComponent: () =>
+          import('./business/registros/user-activations-list/user-activations-list.component').then(m => m.UserActivationsListComponent)
+      },
+      {
+        path: 'indicadores/nuevo', loadComponent: () =>
+          import('./business/registros/user-activations/user-activations.component').then(m => m.UserActivationsComponent)
+      },
+      {
+        path: 'indicadores/ver/:id', loadComponent: () =>
+          import('./business/registros/user-activations-detail/user-activations-detail.component').then(m => m.UserActivationsDetailComponent)
+      },
 
       // Redirección por defecto
       {path: '', redirectTo: 'dashboard', pathMatch: "full"}

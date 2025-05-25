@@ -1,100 +1,137 @@
-<!-- TOASTS -->
-<div class="toast-container position-fixed top-20 end-0 translate-middle-y p-3" style="z-index: 1055;">
+<!-- TOASTS MODERNIZADOS -->
+<div class="toast-container position-fixed end-0 p-3" style="z-index: 1055; top: 80px;">
   @if (successMessage) {
-    <div class="toast show text-bg-success" role="alert" aria-live="assertive" aria-atomic="true">
-      <div class="toast-header bg-success text-white">
+    <div class="toast show border-0 shadow-sm" role="alert" aria-live="assertive" aria-atomic="true"
+         style="background-color: #e7f6ee; border-left: 4px solid #5cb85c !important; min-width: 300px;">
+      <div class="toast-header border-0" style="background-color: #e7f6ee;">
+        <i class="bi bi-check-circle-fill me-2 text-success"></i>
         <strong class="me-auto">Éxito</strong>
-        <button type="button" class="btn-close btn-close-white ms-2 mb-1" aria-label="Cerrar" (click)="successMessage = ''"></button>
+        <button type="button" class="btn-close" aria-label="Cerrar" (click)="successMessage = ''"></button>
       </div>
-      <div class="toast-body">
+      <div class="toast-body text-dark">
         {{ successMessage }}
       </div>
     </div>
   } @else if (errorMessage) {
-    <div class="toast show text-bg-danger" role="alert" aria-live="assertive" aria-atomic="true">
-      <div class="toast-header bg-danger text-white">
+    <div class="toast show border-0 shadow-sm" role="alert" aria-live="assertive" aria-atomic="true"
+         style="background-color: #fee7e7; border-left: 4px solid #f57c7c !important; min-width: 300px;">
+      <div class="toast-header border-0" style="background-color: #fee7e7;">
+        <i class="bi bi-exclamation-circle-fill me-2 text-danger"></i>
         <strong class="me-auto">Error</strong>
-        <button type="button" class="btn-close btn-close-white ms-2 mb-1" aria-label="Cerrar" (click)="errorMessage = ''"></button>
+        <button type="button" class="btn-close" aria-label="Cerrar" (click)="errorMessage = ''"></button>
       </div>
-      <div class="toast-body">
+      <div class="toast-body text-dark">
         {{ errorMessage }}
       </div>
     </div>
   }
 </div>
 
-<div class="container mt-4">
-  <div class="card shadow-sm m-4">
-    <div class="card-header bg-light position-relative py-3">
-      <i
-        class="bi bi-arrow-left-circle position-absolute start-0 top-50 translate-middle-y ms-3 fs-4 text-primary"
-        style="cursor: pointer;"
-        (click)="goBack()"
-      ></i>
-      <h2 class="mb-0 text-center">Editar indicador</h2>
+<div class="container-fluid py-4">
+  <div class="card border-0 shadow-sm rounded-3">
+    <!-- Header -->
+    <div class="card-header bg-white border-0 pt-4 pb-3 position-relative">
+      <div class="d-flex align-items-center">
+        <button class="btn btn-light rounded-circle me-3" (click)="goBack()">
+          <i class="bi bi-arrow-left text-primary"></i>
+        </button>
+        <h5 class="fw-semibold mb-0">Editar indicador</h5>
+      </div>
     </div>
 
+    <!-- Formulario -->
     <div class="card-body p-4">
-      <form [formGroup]="updateForm" (ngSubmit)="onSubmit()">
-
-        <div class="row g-3">
+      <form [formGroup]="form" (ngSubmit)="onSubmit()">
+        <div class="row g-4">
           <!-- Nombre -->
           <div class="col-md-6">
-            <label class="form-label">Nombre:</label>
-            <input type="text" formControlName="name" class="form-control"
-                   placeholder="Ingrese un nombre de Indicador"
-                   [ngClass]="{
-                'is-invalid': updateForm.get('name')?.invalid &&
-                (updateForm.get('name')?.touched || updateForm.get('name')?.dirty),
-                'is-valid': updateForm.get('name')?.valid
-              }">
-            @if (updateForm.get('name')?.errors && (updateForm.get('name')?.touched || updateForm.get('name')?.dirty)) {
-              @if (updateForm.get('name')?.getError('required')) {
-                <div class="invalid-feedback text-danger">El nombre es requerido</div>
-              } @else if (updateForm.get('name')?.getError('minlength')) {
-                <div class="invalid-feedback text-danger">Debe tener al menos 4 caracteres</div>
+            <label class="form-label fw-medium mb-2">Nombre</label>
+            <div class="input-group input-group-merge">
+              <span class="input-group-text border-end-0 bg-transparent">
+                <i class="bi bi-tag text-muted"></i>
+              </span>
+              <input type="text" formControlName="name" class="form-control " placeholder="Ingrese un nombre de área"
+                     [ngClass]="{
+                  'is-invalid': form.get('name')?.invalid &&
+                  (form.get('name')?.touched || form.get('name')?.dirty),
+                  'is-valid': form.get('name')?.valid && form.get('name')?.touched
+                }">
+              @if (form.get('name')?.invalid && (form.get('name')?.touched || form.get('name')?.dirty)) {
+                <div class="invalid-feedback">
+                  @if (form.get('name')?.getError('required')) {
+                    <span><i class="bi bi-exclamation-circle me-1"></i> El nombre es requerido</span>
+                  } @else if (form.get('name')?.getError('minlength')) {
+                    <span><i class="bi bi-exclamation-circle me-1"></i> Debe tener al menos 4 caracteres</span>
+                  }
+                </div>
               }
+            </div>
+            @if (form.get('name')?.valid && form.get('name')?.touched) {
+              <div class="text-success small mt-1">
+                <i class="bi bi-check-circle me-1"></i> El nombre es válido
+              </div>
             }
           </div>
 
           <!-- Areas -->
-          <div class="col-md-4">
-            <label class="form-label">Áreas:</label>
-            <div class="input-group">
+          <div class="col-md-5">
+            <label class="form-label fw-medium mb-2">Área</label>
+            <div class="input-group input-group-merge">
+              <span class="input-group-text border-end-0 bg-transparent">
+                <i class="bi bi-diagram-3 text-muted"></i>
+              </span>
               <select formControlName="areaId" class="form-select"
                       [ngClass]="{
-              'is-invalid': updateForm.get('areaId')?.invalid && (updateForm.get('areaId')?.touched || updateForm.get('areaId')?.dirty),
-              'is-valid': updateForm.get('areaId')?.valid
-            }">
+                  'is-invalid': form.get('areaId')?.invalid &&
+                  (form.get('areaId')?.touched || form.get('areaId')?.dirty),
+                  'is-valid': form.get('areaId')?.valid && form.get('areaId')?.touched
+                }">
                 <option value="">Seleccione...</option>
                 @for (area of areas; track $index) {
                   <option [value]="area.id">{{ area.name }}</option>
                 }
               </select>
-
+              @if (form.get('areaId')?.invalid && (form.get('areaId')?.touched || form.get('areaId')?.dirty)) {
+                <div class="invalid-feedback">
+                  <span><i class="bi bi-exclamation-circle me-1"></i> Debe seleccionar un área</span>
+                </div>
+              }
             </div>
-            @if (updateForm.get('areaId')?.errors && (updateForm.get('areaId')?.touched || updateForm.get('areaId')?.dirty)) {
-              <div class="invalid-feedback text-danger">Debe seleccionar un Área</div>
+            @if (form.get('areaId')?.valid && form.get('areaId')?.touched) {
+              <div class="text-success small mt-1">
+                <i class="bi bi-check-circle me-1"></i> Áreas seleccionadas
+              </div>
             }
           </div>
 
           <!-- Descripción -->
           <div class="col-md-8">
-            <label for="description" class="form-label">Descripción:</label>
-            <textarea
-              id="description"
-              formControlName="description"
-              class="form-control"
-              rows="3"
-              placeholder="Ingrese una descripción del Indicador"
-            ></textarea>
+            <label for="description" class="form-label fw-medium mb-2">Descripción</label>
+            <div class="input-group input-group-merge">
+              <span class="input-group-text border-end-0 bg-transparent">
+                <i class="bi bi-text-paragraph text-muted"></i>
+              </span>
+              <textarea
+                id="description"
+                formControlName="description"
+                class="form-control "
+                rows="4"
+                placeholder="Ingrese una descripción del área"
+              ></textarea>
+            </div>
           </div>
         </div>
 
         <!-- Botón -->
-        <div class="text-end mt-4">
-          <button type="submit" class="btn btn-primary px-4" [disabled]="updateForm.invalid">
-            <i class="bi bi-save"></i> Guardar
+        <div class="d-flex justify-content-end gap-2 mt-4 pt-3 border-top">
+          <button type="button" class="btn btn-light px-4" (click)="goBack()">
+            Cancelar
+          </button>
+          <button
+            type="submit"
+            class="btn btn-primary px-4 d-flex align-items-center"
+            [disabled]="form.invalid">
+            <i class="bi bi-check2 me-2"></i> Guardar cambios
           </button>
         </div>
       </form>

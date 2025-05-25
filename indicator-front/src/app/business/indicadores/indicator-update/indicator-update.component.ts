@@ -30,7 +30,7 @@ export class IndicatorUpdateComponent implements OnInit {
   successMessage = '';
   indicatorId: number = 0;
 
-  updateForm: FormGroup = new FormGroup({
+  form: FormGroup = new FormGroup({
     name: new FormControl('', [Validators.required, Validators.minLength(4)]),
     description: new FormControl(''),
     areaId: new FormControl('', [Validators.required]),
@@ -52,7 +52,7 @@ export class IndicatorUpdateComponent implements OnInit {
     this.indicatorService.getIndicatorById(indicatorId).subscribe({
       next: (response) => {
         const area = response.data;
-        this.updateForm.patchValue({
+        this.form.patchValue({
           name: area.name,
           description: area.description,
         });
@@ -93,15 +93,15 @@ export class IndicatorUpdateComponent implements OnInit {
   }
 
   onSubmit(): void {
-    if (this.updateForm.valid) {
+    if (this.form.valid) {
       this.isLoading = true;
       this.errorMessage = '';
       this.successMessage = '';
 
       const updateData: IndicatorUpdateDto = {
-        name: this.updateForm.value.name,
-        description: this.updateForm.value.description,
-        areaId: this.updateForm.value.areaId,
+        name: this.form.value.name,
+        description: this.form.value.description,
+        areaId: this.form.value.areaId,
       };
 
       this.indicatorService.updateIndicator(this.indicatorId, updateData).subscribe({
@@ -121,7 +121,7 @@ export class IndicatorUpdateComponent implements OnInit {
         }
       });
     } else {
-      this.markFormGroupTouched(this.updateForm);
+      this.markFormGroupTouched(this.form);
     }
   }
 
