@@ -36,7 +36,7 @@
         <button class="btn btn-light rounded-circle me-3" (click)="goBack()">
           <i class="bi bi-arrow-left text-primary"></i>
         </button>
-        <h5 class="fw-semibold mb-0">Listado de Áreas</h5>
+        <h5 class="fw-semibold mb-0">Registros de Activación de usuario</h5>
       </div>
     </div>
 
@@ -53,7 +53,7 @@
       </div>
 
       <div class="d-flex gap-2">
-        <button type="button" class="btn btn-primary d-flex align-items-center" [routerLink]="['/areas', 'nuevo']">
+        <button type="button" class="btn btn-primary d-flex align-items-center" [routerLink]="['/registros', 'nuevo']">
           <i class="bi bi-plus-lg me-2"></i> Nuevo
         </button>
         <button class="btn btn-light d-flex align-items-center justify-content-center"
@@ -76,44 +76,28 @@
           <thead>
           <tr>
             <th class="py-3 text-secondary fw-semibold" style="font-size: 14px;">#</th>
-            <th class="py-3 text-secondary fw-semibold" style="font-size: 14px;">Nombre</th>
-            <th class="py-3 text-secondary fw-semibold" style="font-size: 14px;">Descripción</th>
-            <th class="py-3 text-secondary fw-semibold text-end" style="font-size: 14px; width: 150px;">Acciones</th>
+            <th class="py-3 text-secondary fw-semibold" style="font-size: 14px;">Nombre completo</th>
+            <th class="py-3 text-secondary fw-semibold" style="font-size: 14px;">Email</th>
+            <th class="py-3 text-secondary fw-semibold" style="font-size: 14px;">Rol</th>
+            <th class="py-3 text-secondary fw-semibold" style="font-size: 14px;">Area</th>
           </tr>
           </thead>
           <tbody>
-            @for (area of filteredAreas; track $index) {
+            @for (Inactive of filteredInactiveUsers; track $index) {
               <tr>
                 <td class="fw-medium">{{ $index + 1 }}</td>
-                <td class="fw-medium">{{ area.name }}</td>
-                <td>{{ area.description }}</td>
-                <td>
-                  <div class="d-flex justify-content-end gap-2">
-                    <button class="btn btn-light btn-sm rounded-3 d-flex align-items-center justify-content-center"
-                            style="width: 34px; height: 34px;"
-                            [routerLink]="['/areas','ver', area.id]" title="Ver detalles">
-                      <i class="bi bi-eye text-primary"></i>
-                    </button>
-                    <button class="btn btn-light btn-sm rounded-3 d-flex align-items-center justify-content-center"
-                            style="width: 34px; height: 34px;"
-                            [routerLink]="['/areas', 'editar', area.id]" title="Editar">
-                      <i class="bi bi-pencil text-success"></i>
-                    </button>
-                    <button class="btn btn-light btn-sm rounded-3 d-flex align-items-center justify-content-center"
-                            style="width: 34px; height: 34px;"
-                            (click)="openDeleteModal(area.id!)" title="Eliminar">
-                      <i class="bi bi-trash3 text-danger"></i>
-                    </button>
-                  </div>
-                </td>
+                <td class="fw-medium">{{ Inactive.name }} {{ Inactive.lastName }}</td>
+                <td class="fw-medium">{{ Inactive.email }}</td>
+                <td class="fw-medium">{{ Inactive.roleId }}</td>
+                <td class="fw-medium">{{ Inactive.areaId }}</td>
               </tr>
             }
-            @if (filteredAreas.length === 0) {
+            @if (filteredInactiveUsers.length === 0) {
               <tr>
-                <td colspan="4" class="text-center py-4">
+                <td colspan="6" class="text-center py-4">
                   <div class="d-flex flex-column align-items-center text-muted">
                     <i class="bi bi-search fs-2 mb-2"></i>
-                    <p class="mb-0">No se encontraron áreas</p>
+                    <p class="mb-0">No se encontraron registros</p>
                   </div>
                 </td>
               </tr>
@@ -143,28 +127,6 @@
           [disabled]="currentPage >= totalPages()">
           <i class="bi bi-chevron-right"></i>
         </button>
-      </div>
-    </div>
-  </div>
-</div>
-
-<!-- Modal de confirmación moderno -->
-<div class="modal fade" id="confirmDeleteModal" tabindex="-1" aria-labelledby="confirmDeleteLabel" aria-hidden="true">
-  <div class="modal-dialog modal-dialog-centered">
-    <div class="modal-content border-0 shadow">
-      <div class="modal-body p-4">
-        <div class="text-center mb-4">
-          <div class="bg-danger bg-opacity-10 rounded-circle d-inline-flex align-items-center justify-content-center mb-3"
-               style="width: 80px; height: 80px;">
-            <i class="bi bi-exclamation-triangle-fill text-danger fs-1"></i>
-          </div>
-          <h5 class="modal-title mb-2" id="confirmDeleteLabel">Confirmar eliminación</h5>
-          <p class="text-muted">¿Estás seguro de que deseas eliminar esta área?</p>
-        </div>
-        <div class="d-flex justify-content-center gap-2">
-          <button type="button" class="btn btn-light px-4" data-bs-dismiss="modal">Cancelar</button>
-          <button type="button" class="btn btn-danger px-4" (click)="confirmDelete()">Eliminar</button>
-        </div>
       </div>
     </div>
   </div>

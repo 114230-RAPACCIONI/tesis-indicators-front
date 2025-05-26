@@ -2,7 +2,7 @@ import {inject, Injectable} from '@angular/core';
 import {environment} from '../../../environmets/environment';
 import {HttpClient} from '@angular/common/http';
 import {Observable} from 'rxjs';
-import {ApiResponse} from '../models/user.model';
+import {ApiResponse, CompleteActivationRequestDto, CreateActivationRequestDto} from '../models/user.model';
 import {AreaCreateDto, AreaDto, AreaUpdateDto, PagedResult} from '../models/area.model';
 
 @Injectable({
@@ -10,32 +10,22 @@ import {AreaCreateDto, AreaDto, AreaUpdateDto, PagedResult} from '../models/area
 })
 export class RegisterUserService {
 
-  private apiUrl = `${environment.indicatorApiUrl}/areas`;
+  private apiUrl = `${environment.indicatorApiUrl}`;
   private readonly http = inject(HttpClient);
 
-  getAreas(): Observable<ApiResponse<AreaDto[]>> {
-    return this.http.get<ApiResponse<AreaDto[]>>(`${this.apiUrl}/get-all-areas`);
+  registerUser(requestDto: CreateActivationRequestDto): Observable<ApiResponse<string>> {
+    return this.http.post<ApiResponse<string>>(`${this.apiUrl}/admin/register-user`, requestDto);
   }
 
-  getAreaById(id: number): Observable<ApiResponse<AreaDto>> {
-    return this.http.get<ApiResponse<AreaDto>>(`${this.apiUrl}/get-area-by-id/${id}`);
+  completeRegistration(requestDto: CompleteActivationRequestDto): Observable<ApiResponse<string>> {
+    return this.http.post<ApiResponse<string>>(`${this.apiUrl}/complete-registration`, requestDto);
   }
 
-  createArea(areaDto: AreaCreateDto): Observable<ApiResponse<AreaDto>> {
-    return this.http.post<ApiResponse<AreaDto>>(`${this.apiUrl}`, areaDto);
+  getInactiveUsers(): Observable<ApiResponse<CreateActivationRequestDto[]>> {
+    return this.http.get<ApiResponse<CreateActivationRequestDto[]>>(`${this.apiUrl}/inactive`);
   }
 
-  updateArea(id: number, areaDto: AreaUpdateDto): Observable<ApiResponse<AreaDto>> {
-    return this.http.put<ApiResponse<AreaDto>>(`${this.apiUrl}/${id}`, areaDto);
+  getPagedInactiveUsers(pageNumber: number = 1, pageSize: number = 10): Observable<PagedResult<CreateActivationRequestDto>> {
+    return this.http.get<PagedResult<CreateActivationRequestDto>>(`${this.apiUrl}/users/inactive-paged?pageNumber=${pageNumber}&pageSize=${pageSize}`);
   }
-
-  deleteArea(id: number): Observable<any> {
-    return this.http.delete(`${this.apiUrl}/${id}`);
-  }
-
-  getPagedAreas(pageNumber: number = 1, pageSize: number = 10): Observable<PagedResult<AreaDto>> {
-    return this.http.get<PagedResult<AreaDto>>(`${this.apiUrl}/paged?pageNumber=${pageNumber}&pageSize=${pageSize}`);
-  }
-
-
 }

@@ -9,9 +9,10 @@ export const routes: Routes = [
 
   // Registro
   {
-    path: 'register', loadComponent: () =>
-      import('./modules/auth/register/register.component').then(m => m.RegisterComponent)
+    path: 'complete-registration', loadComponent: () =>
+      import('./business/registros/user-complete/user-complete.component').then(m => m.UserCompleteComponent)
   },
+
 
   // Rutas protegidas
   {
@@ -95,25 +96,22 @@ export const routes: Routes = [
           import('./business/indicadores/indicator-update/indicator-update.component').then(m => m.IndicatorUpdateComponent)
       },
 
+      // Registro
+      {
+        path: 'registros', loadComponent: () =>
+          import('./business/registros/user-activations-list/user-activations-list.component').then(m => m.UserActivationsListComponent)
+      },
+      {
+        path: 'registros/nuevo', loadComponent: () =>
+          import('./business/registros/user-register/user-register.component').then(m => m.UserRegisterComponent)
+      },
+
       // Profile (mantener si lo necesitas)
       {
         path: 'profile', loadComponent: () =>
           import('./business/profile/profile.component').then(m => m.ProfileComponent)
       },
 
-      // registros
-      {
-        path: 'registros', loadComponent: () =>
-          import('./business/registros/user-activations-list/user-activations-list.component').then(m => m.UserActivationsListComponent)
-      },
-      {
-        path: 'indicadores/nuevo', loadComponent: () =>
-          import('./business/registros/user-activations/user-activations.component').then(m => m.UserActivationsComponent)
-      },
-      {
-        path: 'indicadores/ver/:id', loadComponent: () =>
-          import('./business/registros/user-activations-detail/user-activations-detail.component').then(m => m.UserActivationsDetailComponent)
-      },
 
       // Redirección por defecto
       {path: '', redirectTo: 'dashboard', pathMatch: "full"}

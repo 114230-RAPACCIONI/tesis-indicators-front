@@ -4,6 +4,7 @@ import {BaseModel} from './base.model';
 
 export interface UserDto  extends BaseModel {
   id?: number;
+  username: string;
   name: string;
   lastName: string;
   email: string;
@@ -12,6 +13,16 @@ export interface UserDto  extends BaseModel {
   isActive: boolean;
   gender: Gender;
   birthDate?: string;
+  documentType: DocumentType;
+  cuil: string;
+  hireDate: string;
+  terminationDate: string;
+  professionalLicense: string;
+  shift: Shift;
+  entryTime: string;
+  exitTime: string;
+  address: string;
+  profilePicturePath: string;
   role: RoleDto;
   areas: AreaDto[];
 }
@@ -47,6 +58,27 @@ export interface CreateActivationRequestDto {
   lastName: string;
   email: string;
   roleId: number;
+  areaId: number;
+}
+
+export interface CompleteActivationRequestDto {
+  token: string;
+  newPassword: string;
+  username: string;
+  phoneNumber: string;
+  dni: string;
+  gender: Gender;
+  birthDate?: string;
+  documentType: DocumentType;
+  cuil: string;
+  hireDate?: string;
+  terminationDate?: string;
+  professionalLicense: string;
+  shift: Shift;
+  entryTime: string;
+  exitTime: string;
+  address: string;
+  profilePicturePath: string;
 }
 
 export interface ChangePasswordDto {
@@ -61,6 +93,18 @@ export enum Gender {
   OTHER
 }
 
+export enum DocumentType {
+  DNI,
+  PASAPORTE,
+  OTRO
+}
+
+export enum Shift {
+  MAÑANA,
+  TARDE,
+  NOCHE,
+  ROTATIVO
+}
 
 export interface ApiResponse<T> {
   success: boolean;
