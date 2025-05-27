@@ -80,7 +80,6 @@
             <th class="py-3 text-secondary fw-semibold" style="font-size: 14px;">Email</th>
             <th class="py-3 text-secondary fw-semibold" style="font-size: 14px;">Rol</th>
             <th class="py-3 text-secondary fw-semibold" style="font-size: 14px;">Área</th>
-            <th class="py-3 text-secondary fw-semibold" style="font-size: 14px;">Género</th>
             <th class="py-3 text-secondary fw-semibold" style="font-size: 14px;">Activo</th>
             <th class="py-3 text-secondary fw-semibold text-end" style="font-size: 14px; width: 150px;">Acciones</th>
           </tr>
@@ -92,8 +91,7 @@
                 <td  class="fw-medium">{{ user.name }} {{ user.lastName }}</td>
                 <td class="fw-medium">{{ user.email }}</td>
                 <td class="fw-medium">{{ user.role.name }}</td>
-                <td class="fw-medium">{{ user.areas }}</td>
-                <td class="fw-medium">{{ user.gender.toString() }}</td>
+                <td class="fw-medium">{{ user.areaNames?.join(', ') }}</td>
                 <td>
                   <span class="badge"
                         [ngStyle]="{

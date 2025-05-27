@@ -2,13 +2,14 @@ import {Component, inject, OnInit} from '@angular/core';
 import {FormArray, FormControl, FormGroup, ReactiveFormsModule, Validators} from "@angular/forms";
 import {RoleService} from '../../../core/services/role.service';
 import {RoleDto} from '../../../core/models/role.model';
-import {Gender, UserCreateDto} from '../../../core/models/user.model';
 import {UserService} from '../../../core/services/user.service';
 import {Location, NgClass} from '@angular/common';
 import {AreaDto} from '../../../core/models/area.model';
 import {AreaService} from '../../../core/services/area.service';
 import {Router} from '@angular/router';
 import {NgSelectComponent} from '@ng-select/ng-select';
+import {CreateUserDto} from '../../../core/models/user.model';
+import {Gender} from '../../../core/models/enum.model';
 
 @Component({
   selector: 'app-user-create',
@@ -79,11 +80,11 @@ export class UserCreateComponent implements OnInit{
         .map((group: any) => Number(group.areaId))
         .filter((id: number) => !isNaN(id));
 
-      const createData: UserCreateDto = {
+      const createData: CreateUserDto = {
+        hireDate: '', username: '',
         name: this.form.value.name,
         lastName: this.form.value.lastName,
         email: this.form.value.email,
-        password: this.form.value.password,
         phoneNumber: this.form.value.phoneNumber,
         dni: this.form.value.dni,
         gender: Number(this.form.value.gender),

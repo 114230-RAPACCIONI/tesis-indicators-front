@@ -1,6 +1,6 @@
 import {Component, inject, OnInit} from '@angular/core';
 import {UserService} from '../../../core/services/user.service';
-import {UserDto} from '../../../core/models/user.model';
+import {UserDto, UserDtoHelper} from '../../../core/models/user.model';
 import {FormControl, ReactiveFormsModule} from '@angular/forms';
 import {Location, NgClass, NgStyle} from '@angular/common';
 import {RouterLink} from '@angular/router';
@@ -65,8 +65,14 @@ export class UserListComponent implements OnInit {
     this.userService.getPagedUser(this.currentPage, this.pageSize).subscribe({
       next: (response) => {
         this.users = response.items;
-        this.filteredUsers = response.items;
         this.totalCount = response.totalCount;
+
+        // Mapear cada usuario para obtener sus áreas
+        this.users.forEach(user => {
+          user.areaNames = UserDtoHelper.getAreaNames(user);
+        });
+
+        this.filteredUsers = this.users;
         this.errorMessage = '';
       },
       error: (error) => {
@@ -136,7 +142,7 @@ export class UserListComponent implements OnInit {
         this.successMessage = 'El Usuario se elimino correctamente.';
         this.confirmModal.hide();
         this.message = 'El Usuario se elimino correctamente.';
-        
+
         setTimeout(() => (
           this.successMessage = 'Error al eliminar el Usuario.')
           , 3000

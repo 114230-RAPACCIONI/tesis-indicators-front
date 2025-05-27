@@ -7,7 +7,7 @@ import autoTable from 'jspdf-autotable';
 import * as XLSX from 'xlsx';
 import {saveAs} from 'file-saver';
 import {RegisterUserService} from '../../../core/services/register-user.service';
-import {CreateActivationRequestDto} from '../../../core/models/user.model';
+import {CreateActivationRequestDto, CreateActivationResponseDto} from '../../../core/models/user.model';
 
 @Component({
   selector: 'app-user-register-list',
@@ -24,11 +24,11 @@ export class UserActivationsListComponent implements OnInit {
   private readonly registerUserService = inject(RegisterUserService);
   private location = inject(Location);
 
-  inactiveUsers: CreateActivationRequestDto[] = [];
+  inactiveUsers: CreateActivationResponseDto[] = [];
   successMessage = '';
   message: string = '';
   errorMessage = '';
-  filteredInactiveUsers: CreateActivationRequestDto[] = [];
+  filteredInactiveUsers: CreateActivationResponseDto[] = [];
   searchTerm = new FormControl('');
   currentPage = 1;
   pageSize = 10;
@@ -48,6 +48,7 @@ export class UserActivationsListComponent implements OnInit {
   getInactiveUsers(): void {
     this.registerUserService.getPagedInactiveUsers(this.currentPage, this.pageSize).subscribe({
       next: (response) => {
+        console.log('Datos recibidos:', response);
         this.inactiveUsers = response.items;
         this.filteredInactiveUsers = response.items;
         this.totalCount = response.totalCount;

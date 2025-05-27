@@ -21,7 +21,6 @@ export class AuthService {
     return this.http.post<ApiResponse<LoginResponseDto>>(`${this.apiUrl}/login`, loginData)
       .pipe(
         tap(response => {
-          // Automaticamente guardar datos en localStorage cuando el login es exitoso
           if (response.success && response.data) {
             this.setToken(response.data.token);
             this.setUser(response.data.user);

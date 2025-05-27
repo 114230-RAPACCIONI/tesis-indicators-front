@@ -7,7 +7,7 @@ import {AreaService} from '../../../core/services/area.service';
 import {ActivatedRoute, RouterLink} from '@angular/router';
 import {RoleDto} from '../../../core/models/role.model';
 import {AreaDto} from '../../../core/models/area.model';
-import {Gender} from '../../../core/models/user.model';
+import {Gender} from '../../../core/models/enum.model';
 
 @Component({
   selector: 'app-user-detail',

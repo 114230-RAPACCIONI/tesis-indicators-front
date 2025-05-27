@@ -2,9 +2,8 @@ import {inject, Injectable} from '@angular/core';
 import {environment} from '../../../environmets/environment';
 import {HttpClient} from '@angular/common/http';
 import {Observable} from 'rxjs';
-import {ApiResponse, UserCreateDto, UserDto, UserUpdateDto} from '../models/user.model';
+import {ApiResponse, CreateUserDto, UpdateUserDto, UserDto, UserProfileDto} from '../models/user.model';
 import {PagedResult} from '../models/area.model';
-import {IndicatorDto} from '../models/indicator.model';
 
 @Injectable({
   providedIn: 'root'
@@ -22,7 +21,7 @@ export class UserService {
     return this.http.get<ApiResponse<UserDto>>(`${this.apiUrl}/get-user-by-id/${id}`);
   }
 
-  createUser(userDto: UserCreateDto): Observable<ApiResponse<UserDto>> {
+  createUser(userDto: CreateUserDto): Observable<ApiResponse<UserDto>> {
     return this.http.post<ApiResponse<UserDto>>(`${this.apiUrl}/`, userDto);
   }
 
@@ -30,7 +29,7 @@ export class UserService {
     return this.http.patch<void>(`${this.apiUrl}/${id}/status`, { isActive });
   }
 
-  updateUser(idUser: number, userDto: UserUpdateDto): Observable<ApiResponse<UserDto>> {
+  updateUser(idUser: number, userDto: UpdateUserDto): Observable<ApiResponse<UserDto>> {
     return this.http.put<ApiResponse<UserDto>>(`${this.apiUrl}/${idUser}`, userDto);
   }
 
@@ -42,4 +41,7 @@ export class UserService {
     return this.http.get<PagedResult<UserDto>>(`${this.apiUrl}/paged?pageNumber=${pageNumber}&pageSize=${pageSize}`);
   }
 
+  getMyProfile(): Observable<ApiResponse<UserProfileDto>> {
+    return this.http.get<ApiResponse<UserProfileDto>>(`${this.apiUrl}/me`);
+  }
 }

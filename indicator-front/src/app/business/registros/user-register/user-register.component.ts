@@ -8,7 +8,7 @@ import {Location, NgClass} from '@angular/common';
 import {RoleDto} from '../../../core/models/role.model';
 import {AreaDto} from '../../../core/models/area.model';
 import {RegisterUserService} from '../../../core/services/register-user.service';
-import {CreateActivationRequestDto, UserCreateDto} from '../../../core/models/user.model';
+import {CreateActivationRequestDto} from '../../../core/models/user.model';
 
 @Component({
   selector: 'app-user-register',
@@ -38,7 +38,7 @@ export class UserRegisterComponent implements OnInit {
     lastName: new FormControl('', Validators.required),
     email: new FormControl('', [Validators.required, Validators.email]),
     roleId: new FormControl('', Validators.required),
-    areaId: new FormControl([], Validators.required),
+    areaId: new FormControl('', Validators.required),
   });
 
   ngOnInit() {
@@ -139,8 +139,6 @@ export class UserRegisterComponent implements OnInit {
       }
     })
   }
-
-
 
 
 }

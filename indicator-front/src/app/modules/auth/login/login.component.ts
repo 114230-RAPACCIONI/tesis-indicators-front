@@ -20,11 +20,9 @@ export class LoginComponent {
 
   isLoading = false;
   loginError: string | null = null;
-  showLoginPassword = false;
   submitted = false;
-  currentYear = new Date().getFullYear();
 
-  loginForm: FormGroup = new FormGroup({
+  form: FormGroup = new FormGroup({
     email: new FormControl('', [Validators.required, Validators.email]),
     password: new FormControl('', [Validators.required, Validators.minLength(6)])
   });
@@ -32,26 +30,29 @@ export class LoginComponent {
   onSubmit(): void {
     this.submitted = true;
 
-    if (this.loginForm.valid) {
+    if (this.form.valid) {
       this.isLoading = true;
       this.loginError = null;
 
       const loginData: LoginDto = {
-        email: this.loginForm.value.email,
-        password: this.loginForm.value.password
+        email: this.form.value.email,
+        password: this.form.value.password
       };
 
       this.authService.login(loginData).subscribe({
         next: (response) => {
           this.isLoading = false;
 
+
           // Guardar el token y usuario en localStorage
           if (response.success && response.data) {
             localStorage.setItem('token', response.data.token);
             localStorage.setItem('user', JSON.stringify(response.data.user));
+            console.log(loginData);
 
             // Redirigir a la página principal o dashboard
-            this.router.navigate(['/dashboard']); // Ajusta la ruta según tu aplicación
+            this.router.navigate(['/dashboard']);
+            console.error('probando de login:', response);
           }
         },
         error: (error) => {
@@ -63,16 +64,8 @@ export class LoginComponent {
     }
   }
 
-  hasError(form: FormGroup, controlName: string, errorName: string): boolean {
-    const control = form.get(controlName);
-    return control !== null && control.errors !== null && errorName in control.errors;
-  }
-
   clearLoginError(): void {
     this.loginError = null;
   }
 
-  toggleLoginPasswordVisibility(): void {
-    this.showLoginPassword = !this.showLoginPassword;
-  }
 }

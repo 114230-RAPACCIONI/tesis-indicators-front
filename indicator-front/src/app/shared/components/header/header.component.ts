@@ -1,6 +1,8 @@
-import { Component } from '@angular/core';
+import {Component, inject} from '@angular/core';
 import {NavigationEnd, Router} from '@angular/router';
 import {filter} from 'rxjs';
+import {UserProfileDto} from '../../../core/models/user.model';
+import {UserService} from '../../../core/services/user.service';
 
 @Component({
   selector: 'app-header',
@@ -9,8 +11,12 @@ import {filter} from 'rxjs';
   styleUrl: './header.component.css'
 })
 export class HeaderComponent {
+
+  private readonly userService = inject(UserService)
+
   showHelp = false;
   currentHelpText = 'Información general de esta pantalla.';
+  userProfile?: UserProfileDto;
 
   constructor(private router: Router) {
     this.router.events
@@ -34,6 +40,25 @@ export class HeaderComponent {
           this.currentHelpText = 'Información general de esta pantalla.';
         }
       });
+
+    this.getUserProfile();
+    console.log(this.userProfile)
+  }
+
+  getUserProfile(): void {
+    this.userService.getMyProfile().subscribe({
+      next: (response) => {
+        if (response.success) {
+          this.userProfile = response.data;
+          console.log('Perfil cargado:', this.userProfile);
+        } else {
+          console.error('Error al obtener el perfil:', response.message);
+        }
+      },
+      error: (error) => {
+        console.error('Error en la llamada al perfil:', error);
+      }
+    });
   }
 
   toggleHelp() {

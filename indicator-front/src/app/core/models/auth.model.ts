@@ -1,4 +1,5 @@
-import {Gender, UserDto} from './user.model';
+import { UserDto} from './user.model';
+import {Gender} from './enum.model';
 
 export interface RegisterDto {
   name: string;

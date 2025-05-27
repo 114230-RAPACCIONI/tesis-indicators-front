@@ -5,10 +5,11 @@ import {RoleService} from '../../../core/services/role.service';
 import {AreaService} from '../../../core/services/area.service';
 import {RoleDto} from '../../../core/models/role.model';
 import {AreaDto} from '../../../core/models/area.model';
-import {Gender, UserUpdateDto} from '../../../core/models/user.model';
-import {DatePipe, Location, NgClass} from '@angular/common';
+import {Location, NgClass} from '@angular/common';
 import {ActivatedRoute, Router} from '@angular/router';
 import {NgSelectComponent} from '@ng-select/ng-select';
+import {UpdateUserDto} from '../../../core/models/user.model';
+import {Gender} from '../../../core/models/enum.model';
 
 @Component({
   selector: 'app-user-update',
@@ -96,35 +97,35 @@ export class UserUpdateComponent implements OnInit {
       this.errorMessage = '';
       this.successMessage = '';
 
-      const updateData: UserUpdateDto = {
-        name: this.form.value.name,
-        lastName: this.form.value.lastName,
-        email: this.form.value.email,
-        phoneNumber: this.form.value.phoneNumber,
-        dni: this.form.value.dni,
-        gender: Number(this.form.value.gender),
-        birthDate: this.form.value.birthDate || null,
-        roleId: Number(this.form.value.roleId),
-        areaIds: this.form.value.areaIds.map((id: any) => Number(id)),
-        isActive: true
-      };
-
-      this.userService.updateUser(this.userId, updateData).subscribe({
-        next: (response) => {
-          this.isLoading = false;
-          this.successMessage = 'Usuario actualizado exitosamente.';
-          console.log('Respuesta:', response);
-
-          setTimeout(() => {
-            this.router.navigate(['/usuarios']);
-          }, 2000);
-        },
-        error: (error) => {
-          this.isLoading = false;
-          this.errorMessage = error.error?.message || 'Error al actualizar el usuario.';
-          console.error('Error:', error);
-        }
-      });
+      // const updateData: UpdateUserDto = {
+      //   name: this.form.value.name,
+      //   lastName: this.form.value.lastName,
+      //   email: this.form.value.email,
+      //   phoneNumber: this.form.value.phoneNumber,
+      //   dni: this.form.value.dni,
+      //   gender: Number(this.form.value.gender),
+      //   birthDate: this.form.value.birthDate || null,
+      //   roleId: Number(this.form.value.roleId),
+      //   areaIds: this.form.value.areaIds.map((id: any) => Number(id)),
+      //   isActive: true
+      // };
+      //
+      // this.userService.updateUser(this.userId, updateData).subscribe({
+      //   next: (response) => {
+      //     this.isLoading = false;
+      //     this.successMessage = 'Usuario actualizado exitosamente.';
+      //     console.log('Respuesta:', response);
+      //
+      //     setTimeout(() => {
+      //       this.router.navigate(['/usuarios']);
+      //     }, 2000);
+      //   },
+      //   error: (error) => {
+      //     this.isLoading = false;
+      //     this.errorMessage = error.error?.message || 'Error al actualizar el usuario.';
+      //     console.error('Error:', error);
+      //   }
+      // });
     } else {
       this.markFormGroupTouched(this.form);
     }

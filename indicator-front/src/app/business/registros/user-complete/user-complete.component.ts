@@ -2,14 +2,13 @@ import {Component, inject, OnInit} from '@angular/core';
 import {RegisterUserService} from '../../../core/services/register-user.service';
 import {ActivatedRoute, Router} from '@angular/router';
 import {FormControl, FormGroup, ReactiveFormsModule, Validators} from '@angular/forms';
-import {CompleteActivationRequestDto, DocumentType, Gender, Shift} from '../../../core/models/user.model';
-import {NgSelectComponent} from '@ng-select/ng-select';
+import {CompleteActivationRequestDto} from '../../../core/models/user.model';
 import {NgClass} from '@angular/common';
+import {DocumentsType, Gender, Shift} from '../../../core/models/enum.model';
 
 @Component({
   selector: 'app-user-complete',
   imports: [
-    NgSelectComponent,
     ReactiveFormsModule,
     NgClass
   ],
@@ -42,14 +41,11 @@ export class UserCompleteComponent implements OnInit {
       birthDate: new FormControl(null),
       documentType: new FormControl(null, Validators.required),
       cuil: new FormControl('', Validators.required),
-      hireDate: new FormControl(null, Validators.required),
-      terminationDate: new FormControl(null),
       professionalLicense: new FormControl(''),
       shift: new FormControl(null, Validators.required),
       entryTime: new FormControl('', Validators.required),
       exitTime: new FormControl('', Validators.required),
       address: new FormControl(''),
-      profilePicturePath: new FormControl(''),
     });
   }
 
@@ -85,14 +81,11 @@ export class UserCompleteComponent implements OnInit {
         birthDate: birthDate || undefined,
         documentType: Number(this.form.value.documentType),
         cuil: this.form.value.cuil,
-        hireDate: hireDate || undefined,
-        terminationDate: terminationDate || undefined,
         professionalLicense: this.form.value.professionalLicense,
         shift: Number(this.form.value.shift),
         entryTime: this.form.value.entryTime,
         exitTime: this.form.value.exitTime,
         address: this.form.value.address,
-        profilePicturePath: this.form.value.profilePicturePath,
       };
 
       this.registrationService.completeRegistration(completeData).subscribe({
@@ -137,9 +130,9 @@ export class UserCompleteComponent implements OnInit {
   }
   getDocumentTypeOptions() {
     return [
-      { value: DocumentType.DNI, label: 'Dni' },
-      { value: DocumentType.PASAPORTE, label: 'Pasaporte' },
-      { value: DocumentType.OTRO, label: 'Otro' }
+      { value: DocumentsType.DNI, label: 'Dni' },
+      { value: DocumentsType.PASAPORTE, label: 'Pasaporte' },
+      { value: DocumentsType.OTRO, label: 'Otro' }
     ];
   }
   getShiftsOptions() {
