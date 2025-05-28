@@ -105,13 +105,6 @@ export interface CompleteActivationRequestDto {
   address: string;
 }
 
-// DTO PARA CAMBIAR LA CLAVE DEL USUARIO
-export interface ChangePasswordDto {
-  userId: number;
-  currentPassword: string;
-  newPassword: string;
-}
-
 export interface ApiResponse<T> {
   success: boolean;
   message: string;
@@ -175,31 +168,44 @@ export class UserDtoHelper {
   static getGenderName(gender?: Gender): string | null {
     if (gender === undefined || gender === null) return null;
     switch (gender) {
-      case Gender.MALE: return 'Masculino';
-      case Gender.FEMALE: return 'Femenino';
-      case Gender.OTHER: return 'Otro';
-      default: return null;
+      case Gender.MALE:
+        return 'Masculino';
+      case Gender.FEMALE:
+        return 'Femenino';
+      case Gender.OTHER:
+        return 'Otro';
+      default:
+        return null;
     }
   }
 
   static getDocumentTypeName(docType?: DocumentsType): string | null {
     if (docType === undefined || docType === null) return null;
     switch (docType) {
-      case DocumentsType.DNI: return 'DNI';
-      case DocumentsType.PASAPORTE: return 'Pasaporte';
-      case DocumentsType.OTRO: return 'Documento Extranjero';
-      default: return null;
+      case DocumentsType.DNI:
+        return 'DNI';
+      case DocumentsType.PASAPORTE:
+        return 'Pasaporte';
+      case DocumentsType.OTRO:
+        return 'Documento Extranjero';
+      default:
+        return null;
     }
   }
 
   static getShiftName(shift?: Shift): string | null {
     if (shift === undefined || shift === null) return null;
     switch (shift) {
-      case Shift.MAÑANA: return 'Mañana';
-      case Shift.TARDE: return 'Tarde';
-      case Shift.NOCHE: return 'Noche';
-      case Shift.ROTATIVO: return 'Rotativo';
-      default: return null;
+      case Shift.MAÑANA:
+        return 'Mañana';
+      case Shift.TARDE:
+        return 'Tarde';
+      case Shift.NOCHE:
+        return 'Noche';
+      case Shift.ROTATIVO:
+        return 'Rotativo';
+      default:
+        return null;
     }
   }
 }

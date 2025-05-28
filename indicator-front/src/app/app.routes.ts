@@ -6,6 +6,15 @@ export const routes: Routes = [
     path: 'login', loadComponent: () =>
       import('./modules/auth/login/login.component').then(m => m.LoginComponent)
   },
+  {
+    path: 'change-password', loadComponent: () =>
+      import('./modules/auth/change-password/change-password.component').then(m => m.ChangePasswordComponent)
+  },
+
+  {
+    path: 'forgot-password', loadComponent: () =>
+      import('./modules/auth/forgot-password/forgot-password.component').then(m => m.ForgotPasswordComponent)
+  },
 
   // Registro
   {

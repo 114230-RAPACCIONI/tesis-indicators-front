@@ -47,32 +47,36 @@
           </div>
         </div>
 
-        <!-- Contraseña nueva -->
+        <!-- Contraseña -->
         <div class="col-md-12">
           <label class="form-label fw-medium mb-2">Contraseña</label>
           <div class="input-group input-group-merge">
-                  <span class="input-group-text border-end-0 bg-transparent">
-                    <i class="bi bi-lock text-muted"></i>
-                  </span>
-            <input type="password" formControlName="password" class="form-control"
-                   placeholder="Ingrese su contraseña"
+    <span class="input-group-text border-end-0 bg-transparent">
+      <i class="bi bi-lock text-muted"></i>
+    </span>
+            <input [type]="showPassword ? 'text' : 'password'" formControlName="password"
+                   class="form-control" placeholder="Ingrese su contraseña"
                    [ngClass]="{
-                          'is-invalid': form.get('password')?.invalid && (form.get('password')?.touched || form.get('password')?.dirty),
-                          'is-valid': form.get('password')?.valid && form.get('password')?.touched
-                        }">
-            @if (form.get('password')?.invalid && (form.get('password')?.touched || form.get('password')?.dirty)) {
-              <div class="invalid-feedback">
-                @if (form.get('password')?.getError('required')) {
-                  <span><i class="bi bi-exclamation-circle me-1"></i> La contraseña es requerida</span>
-                } @else if (form.get('password')?.getError('minlength')) {
-                  <span><i class="bi bi-exclamation-circle me-1"></i> Debe tener al menos 6 caracteres</span>
-                }
-              </div>
-            }
+             'is-invalid': form.get('password')?.invalid && (form.get('password')?.touched || form.get('password')?.dirty),
+             'is-valid': form.get('password')?.valid && form.get('password')?.touched
+           }">
+            <button type="button" class="btn btn-outline-secondary" (click)="showPassword = !showPassword">
+              <i class="bi" [ngClass]="showPassword ? 'bi-eye-slash' : 'bi-eye'"></i>
+            </button>
           </div>
+          @if (form.get('password')?.invalid && (form.get('password')?.touched || form.get('password')?.dirty)) {
+            <div class="invalid-feedback">
+              @if (form.get('password')?.getError('required')) {
+                <span><i class="bi bi-exclamation-circle me-1"></i> La contraseña es requerida</span>
+              } @else if (form.get('password')?.getError('minlength')) {
+                <span><i class="bi bi-exclamation-circle me-1"></i> Debe tener al menos 6 caracteres</span>
+              }
+            </div>
+          }
         </div>
+
         <div class="text-end mb-2">
-          <a href="#" class="forgot-password small">¿Olvidó su contraseña?</a>
+          <a [routerLink]="['/forgot-password']" class="forgot-password small">¿Olvidó su contraseña?</a>
         </div>
 
         <div class="d-grid gap-2">

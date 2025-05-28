@@ -61,16 +61,6 @@ export class UserCompleteComponent implements OnInit {
         ? new Date(birthDateRaw).toISOString().split('T')[0]
         : null;
 
-      const hireDateRaw = this.form.value.hireDate;
-      const hireDate = hireDateRaw
-        ? new Date(hireDateRaw).toISOString().split('T')[0]
-        : null;
-
-      const terminationDateRaw = this.form.value.terminationDate;
-      const terminationDate = terminationDateRaw
-        ? new Date(terminationDateRaw).toISOString().split('T')[0]
-        : null;
-
       const completeData: CompleteActivationRequestDto = {
         token: this.token,
         newPassword: this.form.value.newPassword,

@@ -1,6 +1,6 @@
 import {Component, inject} from '@angular/core';
 import {FormControl, FormGroup, ReactiveFormsModule, Validators} from '@angular/forms';
-import {Router} from '@angular/router';
+import {Router, RouterLink} from '@angular/router';
 import {NgClass} from '@angular/common';
 import {AuthService} from '../../../core/services/auth.service';
 import {LoginDto} from '../../../core/models/auth.model';
@@ -9,7 +9,8 @@ import {LoginDto} from '../../../core/models/auth.model';
   selector: 'app-login',
   imports: [
     ReactiveFormsModule,
-    NgClass
+    NgClass,
+    RouterLink
   ],
   templateUrl: './login.component.html',
   styleUrl: './login.component.css'
@@ -21,6 +22,8 @@ export class LoginComponent {
   isLoading = false;
   loginError: string | null = null;
   submitted = false;
+  showPassword = false;
+
 
   form: FormGroup = new FormGroup({
     email: new FormControl('', [Validators.required, Validators.email]),
@@ -42,7 +45,6 @@ export class LoginComponent {
       this.authService.login(loginData).subscribe({
         next: (response) => {
           this.isLoading = false;
-
 
           // Guardar el token y usuario en localStorage
           if (response.success && response.data) {

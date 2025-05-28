@@ -1,5 +1,5 @@
 <!-- TOASTS MODERNIZADOS -->
-<div class="toast-container position-fixed end-0 p-3" style="z-index: 1055; top: 20px;">
+<div class="toast-container position-fixed end-0 p-3" style="z-index: 1055; top: 10px;">
   @if (successMessage) {
     <div class="toast show border-0 shadow-sm" role="alert" aria-live="assertive" aria-atomic="true"
          style="background-color: #e7f6ee; border-left: 4px solid #5cb85c !important; min-width: 300px;">
@@ -69,11 +69,6 @@
                     </div>
                   }
                 </div>
-                @if (form.get('username')?.valid && form.get('username')?.touched) {
-                  <div class="text-success small mt-1">
-                    <i class="bi bi-check-circle me-1"></i> Nombre de usuario válido
-                  </div>
-                }
               </div>
 
               <!-- Contraseña nueva -->
@@ -99,11 +94,6 @@
                     </div>
                   }
                 </div>
-                @if (form.get('newPassword')?.valid && form.get('newPassword')?.touched) {
-                  <div class="text-success small mt-1">
-                    <i class="bi bi-check-circle me-1"></i> Contraseña válida
-                  </div>
-                }
               </div>
 
               <!-- Documento -->
@@ -129,11 +119,6 @@
                     </div>
                   }
                 </div>
-                @if (form.get('documentType')?.valid && form.get('documentType')?.touched) {
-                  <div class="text-success small mt-1">
-                    <i class="bi bi-check-circle me-1"></i> Tipo seleccionado
-                  </div>
-                }
               </div>
 
               <!-- DNI -->
@@ -154,11 +139,6 @@
                     </div>
                   }
                 </div>
-                @if (form.get('dni')?.valid && form.get('dni')?.touched) {
-                  <div class="text-success small mt-1">
-                    <i class="bi bi-check-circle me-1"></i> Documento válido
-                  </div>
-                }
               </div>
 
               <!-- CUIL -->
@@ -179,11 +159,6 @@
                     </div>
                   }
                 </div>
-                @if (form.get('cuil')?.valid && form.get('cuil')?.touched) {
-                  <div class="text-success small mt-1">
-                    <i class="bi bi-check-circle me-1"></i> CUIL válido
-                  </div>
-                }
               </div>
 
               <!-- Género -->
@@ -209,11 +184,6 @@
                     </div>
                   }
                 </div>
-                @if (form.get('gender')?.valid && form.get('gender')?.touched) {
-                  <div class="text-success small mt-1">
-                    <i class="bi bi-check-circle me-1"></i> Género seleccionado
-                  </div>
-                }
               </div>
 
               <!-- Fecha de nacimiento -->
@@ -245,11 +215,6 @@
                     </div>
                   }
                 </div>
-                @if (form.get('phoneNumber')?.valid && form.get('phoneNumber')?.touched) {
-                  <div class="text-success small mt-1">
-                    <i class="bi bi-check-circle me-1"></i> Teléfono válido
-                  </div>
-                }
               </div>
 
               <!-- Dirección -->
@@ -303,11 +268,6 @@
                     </div>
                   }
                 </div>
-                @if (form.get('shift')?.valid && form.get('shift')?.touched) {
-                  <div class="text-success small mt-1">
-                    <i class="bi bi-check-circle me-1"></i> Turno seleccionado
-                  </div>
-                }
               </div>
 
               <!-- Horario de Entrada -->
@@ -328,11 +288,6 @@
                     </div>
                   }
                 </div>
-                @if (form.get('entryTime')?.valid && form.get('entryTime')?.touched) {
-                  <div class="text-success small mt-1">
-                    <i class="bi bi-check-circle me-1"></i> Hora válida
-                  </div>
-                }
               </div>
 
               <!-- Horario de Salida -->
@@ -353,11 +308,6 @@
                     </div>
                   }
                 </div>
-                @if (form.get('exitTime')?.valid && form.get('exitTime')?.touched) {
-                  <div class="text-success small mt-1">
-                    <i class="bi bi-check-circle me-1"></i> Hora válida
-                  </div>
-                }
               </div>
             </div>
 

@@ -1,9 +1,9 @@
 import {inject, Injectable} from '@angular/core';
 import {environment} from '../../../environmets/environment';
-import {HttpClient} from '@angular/common/http';
+import {HttpClient, HttpStatusCode} from '@angular/common/http';
 import {Observable, tap} from 'rxjs';
-import {ApiResponse, UserDto} from '../models/user.model';
-import {LoginDto, LoginResponseDto, RegisterDto} from '../models/auth.model';
+import {ApiResponse, UpdateUserDto, UserDto} from '../models/user.model';
+import {ChangePasswordDto, ForgotPasswordDto, LoginDto, LoginResponseDto, RegisterDto} from '../models/auth.model';
 
 @Injectable({
   providedIn: 'root'
@@ -27,6 +27,14 @@ export class AuthService {
           }
         })
       );
+  }
+
+  sendForgotPasswordEmail(email: ForgotPasswordDto): Observable<ApiResponse<string>> {
+    return this.http.post<ApiResponse<string>>(`${this.apiUrl}/forgot-password`, email);
+  }
+
+  changePassword(changePasswordDto: ChangePasswordDto): Observable<ApiResponse<HttpStatusCode>> {
+    return this.http.put<ApiResponse<HttpStatusCode>>(`${this.apiUrl}/change-password`, changePasswordDto);
   }
 
   private setToken(token: string): void {
