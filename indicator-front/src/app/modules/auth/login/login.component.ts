@@ -54,13 +54,11 @@ export class LoginComponent {
 
             // Redirigir a la página principal o dashboard
             this.router.navigate(['/dashboard']);
-            console.error('probando de login:', response);
           }
         },
         error: (error) => {
           this.isLoading = false;
           this.loginError = error.error?.message || 'Credenciales incorrectas. Intenta nuevamente.';
-          console.error('Error de login:', error);
         }
       });
     }

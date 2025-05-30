@@ -69,6 +69,11 @@ export class ChangePasswordComponent implements OnInit {
         this.isLoading = false;
         this.successMessage = 'Contraseña cambiada exitosamente.';
         this.form.reset();
+
+        setTimeout(() => {
+          this.router.navigate(['/login']);
+        }, 2000);
+        this.isLoading = false;
       },
       error: (err) => {
         this.isLoading = false;
