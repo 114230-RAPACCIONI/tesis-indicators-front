@@ -1,7 +1,7 @@
-import {Component, inject} from '@angular/core';
+import {Component, inject, OnInit} from '@angular/core';
 import {NavigationEnd, Router} from '@angular/router';
 import {filter} from 'rxjs';
-import {UserProfileDto} from '../../../core/models/user.model';
+import {UserDto, UserDtoHelper} from '../../../core/models/user.model';
 import {UserService} from '../../../core/services/user.service';
 
 @Component({
@@ -10,13 +10,14 @@ import {UserService} from '../../../core/services/user.service';
   templateUrl: './header.component.html',
   styleUrl: './header.component.css'
 })
-export class HeaderComponent {
+export class HeaderComponent implements OnInit {
 
   private readonly userService = inject(UserService)
 
   showHelp = false;
   currentHelpText = 'Información general de esta pantalla.';
-  userProfile?: UserProfileDto;
+  userProfile?: UserDto;
+  userId: number = 0;
 
   constructor(private router: Router) {
     this.router.events
@@ -40,28 +41,18 @@ export class HeaderComponent {
           this.currentHelpText = 'Información general de esta pantalla.';
         }
       });
-
-    this.getUserProfile();
-    console.log(this.userProfile)
   }
 
-  getUserProfile(): void {
-    this.userService.getMyProfile().subscribe({
-      next: (response) => {
-        if (response.success) {
-          this.userProfile = response.data;
-          console.log('Perfil cargado:', this.userProfile);
-        } else {
-          console.error('Error al obtener el perfil:', response.message);
-        }
-      },
-      error: (error) => {
-        console.error('Error en la llamada al perfil:', error);
-      }
-    });
+  ngOnInit() {
+    const userJson = localStorage.getItem('user');
+    if (userJson) {
+      this.userProfile = JSON.parse(userJson);
+    }
   }
 
   toggleHelp() {
     this.showHelp = !this.showHelp;
   }
+
+  protected readonly UserDtoHelper = UserDtoHelper;
 }

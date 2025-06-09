@@ -8,7 +8,6 @@ import {AreaDto} from '../../../core/models/area.model';
 import {Location, NgClass} from '@angular/common';
 import {ActivatedRoute, Router} from '@angular/router';
 import {NgSelectComponent} from '@ng-select/ng-select';
-import {UpdateUserDto} from '../../../core/models/user.model';
 import {Gender} from '../../../core/models/enum.model';
 
 @Component({
@@ -71,7 +70,7 @@ export class UserUpdateComponent implements OnInit {
         const user = response.data;
 
         const birthDateFormatted = user.birthDate ? new Date(user.birthDate).toISOString().split('T')[0] : '';
-        const userAreaIds = user.areas ? user.areas.map((area: AreaDto) => area.id) : [];
+        const userAreaIds = user.userAreas ? user.userAreas.map((ua: any) => ua.area.id) : [];
 
         this.form.patchValue({
           name: user.name,

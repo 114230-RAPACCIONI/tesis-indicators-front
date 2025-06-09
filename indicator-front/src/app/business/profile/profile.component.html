@@ -1,1 +1,238 @@
-<p>profile works!</p>
+<div [formGroup]="form" class="profile-container">
+  <!-- Header del perfil -->
+  <div class="profile-header bg-light p-4 rounded-3 mb-4 shadow-sm">
+    <div class="row align-items-center">
+      <!-- Avatar y nombre -->
+      <div class="col-md-2 text-center">
+        @if (form.get('profilePicturePath')?.value) {
+          <img [src]="form.get('profilePicturePath')?.value"
+               alt="Foto de perfil"
+               class="img-thumbnail rounded-circle mb-3 profile-avatar">
+        } @else {
+          <div class="profile-avatar-placeholder rounded-circle bg-white d-flex align-items-center justify-content-center mb-3">
+            <i class="fas fa-user fa-3x text-secondary"></i>
+          </div>
+        }
+        <div class="status-badge">
+          <span [class]="form.get('isActive')?.value ? 'badge bg-success' : 'badge bg-danger'">
+            {{ form.get('isActive')?.value ? 'Activo' : 'Inactivo' }}
+          </span>
+        </div>
+      </div>
+
+      <!-- Información principal -->
+      <div class="col-md-6">
+        <h2 class="mb-1">{{ userDtoHelper.getFullName(form.value) }}</h2>
+        <p class="text-muted mb-2">
+          <i class="fas fa-user-circle me-1"></i>
+          {{ form.get('username')?.value }}
+        </p>
+        <p class="mb-2">
+          <i class="fas fa-envelope me-1"></i>
+          {{ form.get('email')?.value }}
+        </p>
+        @if (form.get('phoneNumber')?.value) {
+          <p class="mb-0">
+            <i class="fas fa-phone me-1"></i>
+            {{ form.get('phoneNumber')?.value }}
+          </p>
+        }
+      </div>
+
+      <!-- Información laboral resumida -->
+      <div class="col-md-4">
+        <div class="card border-0 bg-light">
+          <div class="card-body p-3">
+            <h6 class="card-title text-muted mb-3">
+              <i class="fas fa-briefcase me-1"></i> Información Laboral
+            </h6>
+            <p class="mb-1 small">
+              <strong>Rol:</strong>
+              {{ getRoleName(form.get('roleId')?.value) || 'No asignado' }}
+            </p>
+            <p class="mb-1 small">
+              <strong>Ingreso:</strong>
+              @if (form.get('hireDate')?.value) {
+                {{ form.get('hireDate')?.value | date:'dd/MM/yyyy' }}
+              } @else {
+                <span class="text-muted">No especificado</span>
+              }
+            </p>
+            @if (form.get('terminationDate')?.value) {
+              <p class="mb-0 small">
+                <strong>Finalización:</strong>
+                {{ form.get('terminationDate')?.value | date:'dd/MM/yyyy' }}
+              </p>
+            }
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Secciones de información -->
+  <div class="row g-4">
+    <!-- Información Personal -->
+    <div class="col-md-6">
+      <div class="card shadow-sm h-100">
+        <div class="card-header bg-light">
+          <h5 class="card-title mb-0">
+            <i class="fas fa-user me-2"></i> Información Personal
+          </h5>
+        </div>
+        <div class="card-body">
+          <div class="row">
+            <div class="col-12 mb-3">
+              <label class="small text-muted mb-1">Nombre completo</label>
+              <p class="mb-0">{{ userDtoHelper.getFullName(form.value) }}</p>
+            </div>
+
+            <div class="col-md-6 mb-3">
+              <label class="small text-muted mb-1">Género</label>
+              <p class="mb-0">
+                {{ userDtoHelper.getGenderName(form.get('gender')?.value) || 'No especificado' }}
+              </p>
+            </div>
+
+            <div class="col-md-6 mb-3">
+              <label class="small text-muted mb-1">Fecha de nacimiento</label>
+              <p class="mb-0">
+                @if (form.get('birthDate')?.value) {
+                  {{ form.get('birthDate')?.value | date:'dd/MM/yyyy' }}
+                  <span class="text-muted ms-1">({{ userDtoHelper.getAge(form.value) }} años)</span>
+                } @else {
+                  <span class="text-muted">No especificada</span>
+                }
+              </p>
+            </div>
+
+            <div class="col-12 mb-3">
+              <label class="small text-muted mb-1">Dirección</label>
+              <p class="mb-0">
+                @if (form.get('address')?.value) {
+                  <i class="fas fa-map-marker-alt me-1"></i>
+                  {{ form.get('address')?.value }}
+                } @else {
+                  <span class="text-muted">No especificada</span>
+                }
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Documentación -->
+    <div class="col-md-6">
+      <div class="card shadow-sm h-100">
+        <div class="card-header bg-light">
+          <h5 class="card-title mb-0">
+            <i class="fas fa-id-card me-2"></i> Documentación
+          </h5>
+        </div>
+        <div class="card-body">
+          <div class="row">
+            <div class="col-md-6 mb-3">
+              <label class="small text-muted mb-1">Tipo de documento</label>
+              <p class="mb-0">
+                {{ userDtoHelper.getDocumentTypeName(form.get('documentType')?.value) || 'No especificado' }}
+              </p>
+            </div>
+
+            <div class="col-md-6 mb-3">
+              <label class="small text-muted mb-1">DNI</label>
+              <p class="mb-0">
+                @if (form.get('dni')?.value) {
+                  {{ form.get('dni')?.value }}
+                } @else {
+                  <span class="text-muted">No especificado</span>
+                }
+              </p>
+            </div>
+
+            <div class="col-md-6 mb-3">
+              <label class="small text-muted mb-1">CUIL</label>
+              <p class="mb-0">
+                @if (form.get('cuil')?.value) {
+                  {{ form.get('cuil')?.value }}
+                } @else {
+                  <span class="text-muted">No especificado</span>
+                }
+              </p>
+            </div>
+
+            <div class="col-md-6 mb-3">
+              <label class="small text-muted mb-1">Matrícula profesional</label>
+              <p class="mb-0">
+                @if (form.get('professionalLicense')?.value) {
+                  {{ form.get('professionalLicense')?.value }}
+                } @else {
+                  <span class="text-muted">No especificada</span>
+                }
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Detalles Laborales -->
+    <div class="col-md-6">
+      <div class="card shadow-sm h-100">
+        <div class="card-header bg-light">
+          <h5 class="card-title mb-0">
+            <i class="fas fa-clock me-2"></i> Horario Laboral
+          </h5>
+        </div>
+        <div class="card-body">
+          <div class="row">
+            <div class="col-md-6 mb-3">
+              <label class="small text-muted mb-1">Turno</label>
+              <p class="mb-0">
+                {{ userDtoHelper.getShiftName(form.get('shift')?.value) || 'No especificado' }}
+              </p>
+            </div>
+
+            <div class="col-md-6 mb-3">
+              <label class="small text-muted mb-1">Hora de entrada</label>
+              <p class="mb-0">
+                {{ userDtoHelper.formatEntryTime(form.value) || 'No especificada' }}
+              </p>
+            </div>
+
+            <div class="col-md-6 mb-3">
+              <label class="small text-muted mb-1">Hora de salida</label>
+              <p class="mb-0">
+                {{ userDtoHelper.formatExitTime(form.value) || 'No especificada' }}
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Áreas asignadas -->
+    <div class="col-md-6">
+      <div class="card shadow-sm h-100">
+        <div class="card-header bg-light">
+          <h5 class="card-title mb-0">
+            <i class="fas fa-sitemap me-2"></i> Áreas Asignadas
+          </h5>
+        </div>
+        <div class="card-body">
+          @if (userDtoHelper.getAreaNames(form.value) && userDtoHelper.getAreaNames(form.value).length > 0) {
+            <div class="d-flex flex-wrap gap-2">
+              @for (areaName of userDtoHelper.getAreaNames(form.value); track $index) {
+                <span class="badge bg-primary">
+                  {{ areaName }}
+                </span>
+              }
+            </div>
+          } @else {
+            <p class="text-muted mb-0">No tiene áreas asignadas</p>
+          }
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

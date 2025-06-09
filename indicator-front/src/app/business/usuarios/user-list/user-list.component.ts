@@ -2,10 +2,9 @@ import {Component, inject, OnInit} from '@angular/core';
 import {UserService} from '../../../core/services/user.service';
 import {UserDto, UserDtoHelper} from '../../../core/models/user.model';
 import {FormControl, ReactiveFormsModule} from '@angular/forms';
-import {Location, NgClass, NgStyle} from '@angular/common';
+import {Location, NgStyle} from '@angular/common';
 import {RouterLink} from '@angular/router';
 import {NgxPaginationModule} from 'ngx-pagination';
-import * as XLSX from 'xlsx';
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import {saveAs} from 'file-saver';
@@ -68,9 +67,10 @@ export class UserListComponent implements OnInit {
         this.totalCount = response.totalCount;
 
         // Mapear cada usuario para obtener sus áreas
-        this.users.forEach(user => {
-          user.areaNames = UserDtoHelper.getAreaNames(user);
-        });
+        // this.users.forEach(user => {
+        //   // todo:
+        //   user.areaNames = UserDtoHelper.getAreaNames(user);
+        // });
 
         this.filteredUsers = this.users;
         this.errorMessage = '';
@@ -176,32 +176,6 @@ export class UserListComponent implements OnInit {
       },
       error: (error) => {
         console.error('Error al descargar PDF:', error);
-      }
-    });
-  }
-
-  downloadExcel(): void {
-    this.userService.getUsers().subscribe({
-      next: (response) => {
-        const allUser = response.data;
-
-        const data = allUser.map(user => ({
-          Nombre: user.name,
-          Email: user.email,
-          Rol: user.role.name,
-          Activo: user.isActive,
-        }));
-
-        const worksheet = XLSX.utils.json_to_sheet(data);
-        const workbook = XLSX.utils.book_new();
-        XLSX.utils.book_append_sheet(workbook, worksheet, 'Usuarios');
-
-        const excelBuffer: any = XLSX.write(workbook, { bookType: 'xlsx', type: 'array' });
-        const blob = new Blob([excelBuffer], { type: 'application/octet-stream' });
-        saveAs(blob, 'usuarios.xlsx');
-      },
-      error: (error) => {
-        console.error('Error al descargar Excel:', error);
       }
     });
   }

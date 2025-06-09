@@ -2,7 +2,7 @@ import {inject, Injectable} from '@angular/core';
 import {environment} from '../../../environmets/environment';
 import {HttpClient} from '@angular/common/http';
 import {Observable} from 'rxjs';
-import {ApiResponse, CreateUserDto, UpdateUserDto, UserDto, UserProfileDto} from '../models/user.model';
+import {ApiResponse, CreateUserDto, UpdateUserDto, UserDto} from '../models/user.model';
 import {PagedResult} from '../models/area.model';
 
 @Injectable({
@@ -41,7 +41,8 @@ export class UserService {
     return this.http.get<PagedResult<UserDto>>(`${this.apiUrl}/paged?pageNumber=${pageNumber}&pageSize=${pageSize}`);
   }
 
-  getMyProfile(): Observable<ApiResponse<UserProfileDto>> {
-    return this.http.get<ApiResponse<UserProfileDto>>(`${this.apiUrl}/me`);
+  getUserProfile(id: number): Observable<ApiResponse<UserDto>> {
+    return this.http.get<ApiResponse<UserDto>>(`${this.apiUrl}/get-user-profile/${id}`);
   }
+
 }

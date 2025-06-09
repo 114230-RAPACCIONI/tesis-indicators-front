@@ -28,8 +28,6 @@ export interface UserDto extends BaseModel {
   profilePicturePath?: string;
   role: RoleDto;
   userAreas: UserAreaDto[];
-  areas?: AreaDto[];
-  areaNames?: string[];
 }
 
 // DTO PARA CREAR EL USUARIO
@@ -80,13 +78,6 @@ export interface CreateActivationResponseDto {
   area: AreaDto;
 }
 
-export interface UserProfileDto {
-  id?: number;
-  username: string;
-  email: string;
-  role: string;
-}
-
 // DTO PARA CONTINUAR EL REGISTRO DEL USUARIO
 export interface CompleteActivationRequestDto {
   token: string;
@@ -116,12 +107,13 @@ export class UserDtoHelper {
 
   // Calcula las áreas a partir de userAreas
   static getAreas(user: UserDto): AreaDto[] {
-    return user.userAreas.map(ua => ua.area);
+    return user.userAreas?.map(ua => ua.area).filter(area => area !== undefined) ?? [];
   }
+
 
   // Calcula los nombres de las áreas
   static getAreaNames(user: UserDto): string[] {
-    return this.getAreas(user).map(area => area.name);
+    return this.getAreas(user).map(area => area.name ?? '(sin nombre)');
   }
 
   // Calcula el nombre completo
@@ -143,11 +135,6 @@ export class UserDtoHelper {
     }
 
     return age;
-  }
-
-  // Verifica si está terminado
-  static isTerminated(user: UserDto): boolean {
-    return !!user.terminationDate;
   }
 
   // Formatea la hora de entrada

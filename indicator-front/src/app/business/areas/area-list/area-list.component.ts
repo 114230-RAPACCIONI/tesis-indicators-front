@@ -5,7 +5,6 @@ import {AreaService} from '../../../core/services/area.service';
 import {AreaDto} from '../../../core/models/area.model';
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
-import * as XLSX from 'xlsx';
 import {saveAs} from 'file-saver';
 import {Location} from '@angular/common';
 declare var bootstrap: any;
@@ -142,29 +141,6 @@ export class AreaListComponent implements OnInit {
     });
   }
 
-  downloadExcel(): void {
-    this.areaService.getAreas().subscribe({
-      next: (response) => {
-        const allAreas = response.data;
-
-        const data = allAreas.map(indicador => ({
-          Nombre: indicador.name,
-          Descripcion: indicador.description,
-        }));
-
-        const worksheet = XLSX.utils.json_to_sheet(data);
-        const workbook = XLSX.utils.book_new();
-        XLSX.utils.book_append_sheet(workbook, worksheet, 'Areas');
-
-        const excelBuffer: any = XLSX.write(workbook, { bookType: 'xlsx', type: 'array' });
-        const blob = new Blob([excelBuffer], { type: 'application/octet-stream' });
-        saveAs(blob, 'areas.xlsx');
-      },
-      error: (error) => {
-        console.error('Error al descargar Excel:', error);
-      }
-    });
-  }
 
   private getAllAreas() {
     this.areaService.getAreas().subscribe({

@@ -64,7 +64,9 @@ export class UserDetailComponent  implements OnInit {
         const user = response.data;
 
         const birthDateFormatted = user.birthDate ? new Date(user.birthDate).toISOString().split('T')[0] : '';
-        const userAreaIds = user.areas ? user.areas.map((area: AreaDto) => area.id) : [];
+
+        const userAreaIds = user.userAreas ? user.userAreas.map((ua: any) => ua.area.id) : [];
+
 
         this.form.patchValue({
           name: user.name,

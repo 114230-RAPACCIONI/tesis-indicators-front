@@ -1,6 +1,5 @@
 import {Component, inject, OnInit} from '@angular/core';
-import {NgSelectComponent} from "@ng-select/ng-select";
-import {FormArray, FormControl, FormGroup, ReactiveFormsModule, Validators} from "@angular/forms";
+import {FormControl, FormGroup, ReactiveFormsModule, Validators} from "@angular/forms";
 import {RoleService} from '../../../core/services/role.service';
 import {AreaService} from '../../../core/services/area.service';
 import {Router} from '@angular/router';
