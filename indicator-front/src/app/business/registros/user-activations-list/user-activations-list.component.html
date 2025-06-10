@@ -87,8 +87,16 @@
                 <td class="fw-medium">{{ $index + 1 }}</td>
                 <td class="fw-medium">{{ Inactive.name }} {{ Inactive.lastName }}</td>
                 <td class="fw-medium">{{ Inactive.email }}</td>
-                <td class="fw-medium">{{ Inactive.role.name }}</td>
-                <td class="fw-medium">{{ Inactive.area.name }}</td>
+                <td class="fw-medium">
+                  <span class="badge bg-info bg-opacity-10 text-info border border-info border-opacity-25">
+                      {{ Inactive.role.name }}
+                  </span>
+                </td>
+                <td class="fw-medium">
+                   <span class="badge bg-primary bg-opacity-10 text-primary border border-primary border-opacity-25">
+                        {{ Inactive.area.name }}
+                   </span>
+                  </td>
               </tr>
             }
             @if (filteredInactiveUsers.length === 0) {

@@ -53,7 +53,7 @@
       </div>
 
       <div class="d-flex gap-2">
-        <button type="button" class="btn btn-primary d-flex align-items-center" [routerLink]="['/usuarios', 'nuevo']">
+        <button type="button" class="btn btn-primary d-flex align-items-center" [routerLink]="['/registros', 'nuevo']">
           <i class="bi bi-plus-lg me-2"></i> Nuevo
         </button>
         <button class="btn btn-light d-flex align-items-center justify-content-center"
@@ -87,16 +87,25 @@
             @for (user of filteredUsers; track $index) {
               <tr>
                 <th class="fw-medium">{{ $index + 1 }}</th>
-                <td  class="fw-medium">{{ user.name }} {{ user.lastName }}</td>
+                <td class="fw-medium">{{ user.name }} {{ user.lastName }}</td>
                 <td class="fw-medium">{{ user.email }}</td>
-                <td class="fw-medium">{{ user.role.name }}</td>
-<!--                <td class="fw-medium">{{ user.areaNames?.join(', ') }}</td>-->
+                <td class="fw-medium">
+                  <span class="badge bg-info bg-opacity-10 text-info border border-info border-opacity-25">
+                      {{ user.role.name }}
+                  </span>
+                </td>
+                <td class="fw-medium">
+                  <div class="d-flex flex-wrap gap-1">
+                    @for (userArea of user.userAreas; track userArea.id) {
+                      <span class="badge bg-primary bg-opacity-10 text-primary border border-primary border-opacity-25">
+                        {{ userArea.area.name }}
+                      </span>
+                    }
+                  </div>
+                </td>
                 <td>
-                  <span class="badge"
-                        [ngStyle]="{
-                        'background-color': user.isActive ? '#b7e1cd' : '#f8d7da',
-                        'color': user.isActive ? '#1b5e20' : '#721c24'
-                        }">
+                 <span class="badge border"
+                       [class]="user.isActive ? 'bg-success bg-opacity-10 text-success border-success border-opacity-25' : 'bg-danger bg-opacity-10 text-danger border-danger border-opacity-25'">
                     {{ user.isActive ? 'Activo' : 'Inactivo' }}
                   </span>
                 </td>
@@ -167,8 +176,9 @@
     <div class="modal-content border-0 shadow">
       <div class="modal-body p-4">
         <div class="text-center mb-4">
-          <div class="bg-danger bg-opacity-10 rounded-circle d-inline-flex align-items-center justify-content-center mb-3"
-               style="width: 80px; height: 80px;">
+          <div
+            class="bg-danger bg-opacity-10 rounded-circle d-inline-flex align-items-center justify-content-center mb-3"
+            style="width: 80px; height: 80px;">
             <i class="bi bi-exclamation-triangle-fill text-danger fs-1"></i>
           </div>
           <h5 class="modal-title mb-2" id="confirmDeleteLabel">Confirmar eliminación</h5>

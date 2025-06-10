@@ -8,6 +8,7 @@ import {ActivatedRoute, RouterLink} from '@angular/router';
 import {RoleDto} from '../../../core/models/role.model';
 import {AreaDto} from '../../../core/models/area.model';
 import {Gender} from '../../../core/models/enum.model';
+import {UserDtoHelper} from '../../../core/models/user.model';
 
 @Component({
   selector: 'app-user-detail',
@@ -35,16 +36,27 @@ export class UserDetailComponent  implements OnInit {
 
   form: FormGroup = new FormGroup({
     id: new FormControl('', [Validators.required]),
+    username: new FormControl('', [Validators.required]),
     name: new FormControl('', Validators.required),
     lastName: new FormControl('', Validators.required),
     email: new FormControl('', [Validators.required, Validators.email]),
-    phoneNumber: new FormControl('', Validators.required),
-    dni: new FormControl('', [Validators.required, Validators.minLength(8)]),
-    gender: new FormControl(null, Validators.required),
+    phoneNumber: new FormControl('', []),
+    dni: new FormControl('', [Validators.minLength(8)]),
+    isActive: new FormControl(true),
+    gender: new FormControl(null),
     birthDate: new FormControl(''),
+    documentType: new FormControl(null),
+    cuil: new FormControl(''),
+    hireDate: new FormControl('', Validators.required),
+    terminationDate: new FormControl(''),
+    professionalLicense: new FormControl(''),
+    shift: new FormControl(null),
+    entryTime: new FormControl(''),
+    exitTime: new FormControl(''),
+    address: new FormControl(''),
+    profilePicturePath: new FormControl(''),
     roleId: new FormControl('', Validators.required),
-    areaIds: new FormControl([], Validators.required),
-
+    userAreas: new FormControl([], Validators.required)
   });
 
 
@@ -54,9 +66,8 @@ export class UserDetailComponent  implements OnInit {
       this.loadUserData(this.userId);
     }
 
-    this.loadRoles();
-    this.loadAreas();
   }
+
 
   loadUserData(id: number): void {
     this.userService.getUserById(id).subscribe({
@@ -64,20 +75,30 @@ export class UserDetailComponent  implements OnInit {
         const user = response.data;
 
         const birthDateFormatted = user.birthDate ? new Date(user.birthDate).toISOString().split('T')[0] : '';
-
-        const userAreaIds = user.userAreas ? user.userAreas.map((ua: any) => ua.area.id) : [];
-
+        const userAreas = user.userAreas ?? [];
 
         this.form.patchValue({
+          username: user.username,
           name: user.name,
           lastName: user.lastName,
           email: user.email,
-          phoneNumber: user.phoneNumber,
-          dni: user.dni,
-          gender: user.gender,
+          phoneNumber: user.phoneNumber ?? '',
+          dni: user.dni ?? '',
+          isActive: user.isActive,
+          gender: user.gender ?? null,
           birthDate: birthDateFormatted,
-          roleId: user.role.id,
-          areaIds: userAreaIds
+          documentType: user.documentType ?? null,
+          cuil: user.cuil ?? '',
+          hireDate: user.hireDate ?? '',
+          terminationDate: user.terminationDate ?? '',
+          professionalLicense: user.professionalLicense ?? '',
+          shift: user.shift ?? null,
+          entryTime: user.entryTime?.substring(0, 5) ?? '',
+          exitTime: user.exitTime?.substring(0, 5) ?? '',
+          address: user.address ?? '',
+          profilePicturePath: user.profilePicturePath ?? '',
+          roleId: user.role?.id ?? '',
+          userAreas: userAreas
         });
 
         this.form.disable();
@@ -92,56 +113,5 @@ export class UserDetailComponent  implements OnInit {
     this.location.back();
   }
 
-  private loadRoles(): void {
-    this.roleService.getRoles().subscribe({
-      next: (response: any) => {
-        console.log('Respuesta completa:', response);
-
-        if (response && response.data && Array.isArray(response.data)) {
-          this.roles = response.data;
-          this.errorMessage = '';
-        } else {
-          console.warn('No se encontró data válida:', response);
-          this.roles = [];
-          this.errorMessage = 'Formato de datos inválido';
-        }
-      },
-      error: (error) => {
-        console.error('Error al cargar roles:', error);
-        this.errorMessage = 'Error al cargar los roles disponibles';
-        this.roles = [];
-      }
-    });
-  }
-
-  loadAreas(): void {
-    this.areaService.getAreas().subscribe({
-      next: (response: any) => {
-        console.log('Respuesta completa:', response);
-
-        if (response && response.data && Array.isArray(response.data)) {
-          this.areas = response.data;
-          this.errorMessage = '';
-        } else {
-          console.warn('No se encontró data válida:', response);
-          this.areas = [];
-          this.errorMessage = 'Formato de datos inválido';
-        }
-      },
-      error: (error) => {
-        console.error('Error al cargar roles:', error);
-        this.errorMessage = 'Error al cargar los roles disponibles';
-        this.areas = [];
-      }
-    })
-  }
-
-  getGenderOptions() {
-    return [
-      { value: Gender.MALE, label: 'Masculino' },
-      { value: Gender.FEMALE, label: 'Femenino' },
-      { value: Gender.OTHER, label: 'Otro' }
-    ];
-  }
-
+  protected readonly UserDtoHelper = UserDtoHelper;
 }

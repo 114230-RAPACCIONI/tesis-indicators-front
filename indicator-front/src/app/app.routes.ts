@@ -41,11 +41,6 @@ export const routes: Routes = [
       },
 
       {
-        path: 'usuarios/nuevo', loadComponent: () =>
-          import('./business/usuarios/user-create/user-create.component').then(m => m.UserCreateComponent)
-      },
-
-      {
         path: 'usuarios/ver/:id', loadComponent: () =>
           import('./business/usuarios/user-detail/user-detail.component').then(m => m.UserDetailComponent)
       },

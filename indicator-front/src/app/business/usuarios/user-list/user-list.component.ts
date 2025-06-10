@@ -7,7 +7,6 @@ import {RouterLink} from '@angular/router';
 import {NgxPaginationModule} from 'ngx-pagination';
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
-import {saveAs} from 'file-saver';
 declare var bootstrap: any;
 
 @Component({
@@ -16,7 +15,6 @@ declare var bootstrap: any;
     RouterLink,
     ReactiveFormsModule,
     NgxPaginationModule,
-    NgStyle
   ],
   templateUrl: './user-list.component.html',
   styleUrl: './user-list.component.css'
@@ -64,15 +62,8 @@ export class UserListComponent implements OnInit {
     this.userService.getPagedUser(this.currentPage, this.pageSize).subscribe({
       next: (response) => {
         this.users = response.items;
-        this.totalCount = response.totalCount;
-
-        // Mapear cada usuario para obtener sus áreas
-        // this.users.forEach(user => {
-        //   // todo:
-        //   user.areaNames = UserDtoHelper.getAreaNames(user);
-        // });
-
         this.filteredUsers = this.users;
+        this.totalCount = response.totalCount;
         this.errorMessage = '';
       },
       error: (error) => {
@@ -118,7 +109,8 @@ export class UserListComponent implements OnInit {
       users.name.toLowerCase().includes(searchTerm) ||
       users.lastName?.toLowerCase().includes(searchTerm) ||
       users.email?.toLowerCase().includes(searchTerm) ||
-      users.role.name.toLowerCase().includes(searchTerm)
+      users.role.name.toLowerCase().includes(searchTerm) ||
+      UserDtoHelper.getUserAreas(users).toLowerCase().includes(searchTerm)
     );
   }
 

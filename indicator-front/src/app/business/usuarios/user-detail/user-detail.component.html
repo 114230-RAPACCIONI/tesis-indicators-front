@@ -27,7 +27,7 @@
   }
 </div>
 
-<div class="container-fluid py-4">
+<div class="container-fluid ">
   <div class="card border-0 shadow-sm rounded-3">
     <!-- Header -->
     <div class="card-header bg-white border-0 pt-4 pb-3 position-relative">
@@ -42,128 +42,280 @@
     <!-- Formulario -->
     <div class="card-body p-4">
       <form [formGroup]="form">
-        <div class="row g-4">
 
-          <!-- Nombre -->
-          <div class="col-md-6">
-            <label class="form-label fw-medium mb-2">Nombre</label>
-            <div class="input-group input-group-merge">
-              <span class="input-group-text border-end-0 bg-transparent">
-                <i class="bi bi-person text-muted"></i>
-              </span>
-              <input type="text" formControlName="name" class="form-control" placeholder="Ingrese el nombre">
+        <!-- Sección: Información Personal -->
+        <div class="mb-4">
+          <h6 class="text-primary fw-semibold mb-3 border-bottom pb-2">
+            <i class="bi bi-person-circle me-2"></i>Información Personal
+          </h6>
+          <div class="row g-4">
+
+            <!-- Username -->
+            <div class="col-md-6">
+              <label class="form-label fw-medium mb-2">Nombre de usuario</label>
+              <div class="input-group input-group-merge">
+                <span class="input-group-text border-end-0 bg-transparent">
+                  <i class="bi bi-at text-muted"></i>
+                </span>
+                <input type="text" formControlName="username" class="form-control" placeholder="Nombre de usuario"
+                       readonly>
+              </div>
             </div>
-          </div>
 
-          <!-- Apellido -->
-          <div class="col-md-6">
-            <label class="form-label fw-medium mb-2">Apellido</label>
-            <div class="input-group input-group-merge">
-              <span class="input-group-text border-end-0 bg-transparent">
-                <i class="bi bi-person text-muted"></i>
-              </span>
-              <input type="text" formControlName="lastName" class="form-control" placeholder="Ingrese el apellido">
+            <!-- Estado activo -->
+            <div class="col-md-6">
+              <label class="form-label fw-medium mb-2">Estado</label>
+              <div class="input-group input-group-merge">
+                <span class="input-group-text border-end-0 bg-transparent">
+                  <i class="bi bi-toggle-on text-muted"></i>
+                </span>
+                <div class="form-control d-flex align-items-center">
+                  <span class="badge" [class]="form.get('isActive')?.value ? 'bg-success' : 'bg-danger'">
+                    {{ form.get('isActive')?.value ? 'Activo' : 'Inactivo' }}
+                  </span>
+                </div>
+              </div>
             </div>
-          </div>
 
-          <!-- Email -->
-          <div class="col-md-6">
-            <label class="form-label fw-medium mb-2">Email</label>
-            <div class="input-group input-group-merge">
-              <span class="input-group-text border-end-0 bg-transparent">
-                <i class="bi bi-envelope text-muted"></i>
-              </span>
-              <input type="email" formControlName="email" class="form-control" placeholder="Ingrese el email">
+            <!-- Nombre -->
+            <div class="col-md-6">
+              <label class="form-label fw-medium mb-2">Nombre</label>
+              <div class="input-group input-group-merge">
+                <span class="input-group-text border-end-0 bg-transparent">
+                  <i class="bi bi-person text-muted"></i>
+                </span>
+                <input type="text" formControlName="name" class="form-control" placeholder="Ingrese el nombre" readonly>
+              </div>
             </div>
-          </div>
 
-          <!-- Teléfono -->
-          <div class="col-md-4">
-            <label class="form-label fw-medium mb-2">Teléfono</label>
-            <div class="input-group input-group-merge">
-              <span class="input-group-text border-end-0 bg-transparent">
-                <i class="bi bi-telephone text-muted"></i>
-              </span>
-              <input type="tel" formControlName="phoneNumber" class="form-control" placeholder="Ingrese el teléfono">
+            <!-- Apellido -->
+            <div class="col-md-6">
+              <label class="form-label fw-medium mb-2">Apellido</label>
+              <div class="input-group input-group-merge">
+                <span class="input-group-text border-end-0 bg-transparent">
+                  <i class="bi bi-person text-muted"></i>
+                </span>
+                <input type="text" formControlName="lastName" class="form-control" placeholder="Ingrese el apellido"
+                       readonly>
+              </div>
             </div>
-          </div>
 
-          <!-- DNI -->
-          <div class="col-md-4">
-            <label class="form-label fw-medium mb-2">DNI</label>
-            <div class="input-group input-group-merge">
-              <span class="input-group-text border-end-0 bg-transparent">
-                <i class="bi bi-card-text text-muted"></i>
-              </span>
-              <input type="text" formControlName="dni" class="form-control" placeholder="Ingrese el DNI">
+            <!-- Email -->
+            <div class="col-md-6">
+              <label class="form-label fw-medium mb-2">Email</label>
+              <div class="input-group input-group-merge">
+                <span class="input-group-text border-end-0 bg-transparent">
+                  <i class="bi bi-envelope text-muted"></i>
+                </span>
+                <input type="email" formControlName="email" class="form-control" placeholder="Ingrese el email"
+                       readonly>
+              </div>
             </div>
-          </div>
 
-          <!-- Fecha de nacimiento -->
-          <div class="col-md-4">
-            <label class="form-label fw-medium mb-2">Fecha de nacimiento</label>
-            <div class="input-group input-group-merge">
-              <span class="input-group-text border-end-0 bg-transparent">
-                <i class="bi bi-calendar text-muted"></i>
-              </span>
-              <input type="date" formControlName="birthDate" class="form-control">
+            <!-- Teléfono -->
+            <div class="col-md-6">
+              <label class="form-label fw-medium mb-2">Teléfono</label>
+              <div class="input-group input-group-merge">
+                <span class="input-group-text border-end-0 bg-transparent">
+                  <i class="bi bi-telephone text-muted"></i>
+                </span>
+                <input type="tel" formControlName="phoneNumber" class="form-control" placeholder="Ingrese el teléfono"
+                       readonly>
+              </div>
             </div>
-          </div>
 
-          <!-- Género -->
-          <div class="col-md-4">
-            <label class="form-label fw-medium mb-2">Género</label>
-            <div class="input-group input-group-merge">
-              <span class="input-group-text border-end-0 bg-transparent">
-                <i class="bi bi-gender-ambiguous text-muted"></i>
-              </span>
-              <select formControlName="gender" class="form-select">
-                @for (option of getGenderOptions(); track $index) {
-                  <option [value]="option.value">{{ option.label }}</option>
-                }
-              </select>
+            <!-- Género -->
+            <div class="col-md-4">
+              <label class="form-label fw-medium mb-2">Género</label>
+              <div class="input-group input-group-merge">
+                <span class="input-group-text border-end-0 bg-transparent">
+                  <i class="bi bi-gender-ambiguous text-muted"></i>
+                </span>
+                <input type="text" [value]="UserDtoHelper.getGenderName(form.get('gender')?.value)" class="form-control"
+                       readonly>
+              </div>
             </div>
-          </div>
 
-
-          <!-- Areas -->
-          <div class="col-md-4">
-            <label class="form-label fw-medium mb-2">Áreas</label>
-            <div class="input-group input-group-merge">
-              <span class="input-group-text border-end-0 bg-transparent">
-                <i class="bi bi-diagram-3 text-muted"></i>
-              </span>
-              <input type="text" formControlName="areaIds" class="form-control">
+            <!-- Fecha de nacimiento -->
+            <div class="col-md-4">
+              <label class="form-label fw-medium mb-2">Fecha de nacimiento</label>
+              <div class="input-group input-group-merge">
+                <span class="input-group-text border-end-0 bg-transparent">
+                  <i class="bi bi-calendar text-muted"></i>
+                </span>
+                <input type="date" formControlName="birthDate" class="form-control" readonly>
+              </div>
             </div>
-          </div>
 
-          <!-- Rol -->
-          <div class="col-md-4">
-            <label class="form-label fw-medium mb-2">Rol</label>
-            <div class="input-group input-group-merge">
-              <span class="input-group-text border-end-0 bg-transparent">
-                <i class="bi bi-person-badge text-muted"></i>
-              </span>
-              <select formControlName="roleId" class="form-select">
-                <option value="">Seleccione...</option>
-                @for (role of roles; track $index) {
-                  <option [value]="role.id">{{ role.name }}</option>
-                }
-              </select>
+            <!-- Dirección -->
+            <div class="col-md-4">
+              <label class="form-label fw-medium mb-2">Dirección</label>
+              <div class="input-group input-group-merge">
+                <span class="input-group-text border-end-0 bg-transparent">
+                  <i class="bi bi-geo-alt text-muted"></i>
+                </span>
+                <input type="text" formControlName="address" class="form-control" placeholder="Dirección" readonly>
+              </div>
             </div>
-          </div>
 
+          </div>
         </div>
+
+        <!-- Sección: Documentación -->
+        <div class="mb-4">
+          <h6 class="text-primary fw-semibold mb-3 border-bottom pb-2">
+            <i class="bi bi-card-text me-2"></i>Documentación
+          </h6>
+          <div class="row g-4">
+
+            <!-- Tipo de documento -->
+            <div class="col-md-4">
+              <label class="form-label fw-medium mb-2">Tipo de documento</label>
+              <div class="input-group input-group-merge">
+                <span class="input-group-text border-end-0 bg-transparent">
+                  <i class="bi bi-card-heading text-muted"></i>
+                </span>
+                <input type="text" [value]="UserDtoHelper.getDocumentTypeName(form.get('documentType')?.value)"
+                       class="form-control" readonly>
+              </div>
+            </div>
+
+            <!-- DNI -->
+            <div class="col-md-4">
+              <label class="form-label fw-medium mb-2">DNI</label>
+              <div class="input-group input-group-merge">
+                <span class="input-group-text border-end-0 bg-transparent">
+                  <i class="bi bi-card-text text-muted"></i>
+                </span>
+                <input type="text" formControlName="dni" class="form-control" placeholder="Ingrese el DNI" readonly>
+              </div>
+            </div>
+
+            <!-- CUIL -->
+            <div class="col-md-4">
+              <label class="form-label fw-medium mb-2">CUIL</label>
+              <div class="input-group input-group-merge">
+                <span class="input-group-text border-end-0 bg-transparent">
+                  <i class="bi bi-credit-card text-muted"></i>
+                </span>
+                <input type="text" formControlName="cuil" class="form-control" placeholder="Ingrese el CUIL" readonly>
+              </div>
+            </div>
+
+            <!-- Matrícula profesional -->
+            <div class="col-md-12">
+              <label class="form-label fw-medium mb-2">Matrícula profesional</label>
+              <div class="input-group input-group-merge">
+                <span class="input-group-text border-end-0 bg-transparent">
+                  <i class="bi bi-award text-muted"></i>
+                </span>
+                <input type="text" formControlName="professionalLicense" class="form-control"
+                       placeholder="Matrícula profesional" readonly>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- Sección: Información Laboral -->
+        <div class="mb-4">
+          <h6 class="text-primary fw-semibold mb-3 border-bottom pb-2">
+            <i class="bi bi-briefcase me-2"></i>Información Laboral
+          </h6>
+          <div class="row g-4">
+
+            <!-- Rol -->
+            <div class="col-md-6">
+              <label class="form-label fw-medium mb-2">Rol</label>
+              <div class="input-group input-group-merge">
+                <span class="input-group-text border-end-0 bg-transparent">
+                  <i class="bi bi-person-badge text-muted"></i>
+                </span>
+                <input type="text" [value]="UserDtoHelper.getRoleNameFromRole(form.get('role')?.value)"  class="form-control" readonly>
+              </div>
+            </div>
+
+            <!-- Areas -->
+            <div class="col-md-6">
+              <label class="form-label fw-medium mb-2">Áreas</label>
+              <div class="input-group input-group-merge">
+                <span class="input-group-text border-end-0 bg-transparent">
+                  <i class="bi bi-diagram-3 text-muted"></i>
+                </span>
+                <input type="text" [value]="UserDtoHelper.getUserAreas(form.value)" class="form-control" readonly>
+              </div>
+            </div>
+
+            <!-- Fecha de contratación -->
+            <div class="col-md-4">
+              <label class="form-label fw-medium mb-2">Fecha de contratación</label>
+              <div class="input-group input-group-merge">
+                <span class="input-group-text border-end-0 bg-transparent">
+                  <i class="bi bi-calendar-plus text-muted"></i>
+                </span>
+                <input type="date" formControlName="hireDate" class="form-control" readonly>
+              </div>
+            </div>
+
+            <!-- Fecha de terminación -->
+            <div class="col-md-4">
+              <label class="form-label fw-medium mb-2">Fecha de terminación</label>
+              <div class="input-group input-group-merge">
+                <span class="input-group-text border-end-0 bg-transparent">
+                  <i class="bi bi-calendar-x text-muted"></i>
+                </span>
+                <input type="date" formControlName="terminationDate" class="form-control" readonly>
+              </div>
+            </div>
+
+            <!-- Turno -->
+            <div class="col-md-4">
+              <label class="form-label fw-medium mb-2">Turno</label>
+              <div class="input-group input-group-merge">
+                <span class="input-group-text border-end-0 bg-transparent">
+                  <i class="bi bi-clock text-muted"></i>
+                </span>
+                <input type="text" [value]="UserDtoHelper.getShiftName(form.get('shift')?.value)" class="form-control"
+                       readonly>
+              </div>
+            </div>
+
+            <!-- Hora de entrada -->
+            <div class="col-md-6">
+              <label class="form-label fw-medium mb-2">Hora de entrada</label>
+              <div class="input-group input-group-merge">
+                <span class="input-group-text border-end-0 bg-transparent">
+                  <i class="bi bi-clock-history text-muted"></i>
+                </span>
+                <input type="time" formControlName="entryTime" class="form-control" readonly>
+              </div>
+            </div>
+
+            <!-- Hora de salida -->
+            <div class="col-md-6">
+              <label class="form-label fw-medium mb-2">Hora de salida</label>
+              <div class="input-group input-group-merge">
+                <span class="input-group-text border-end-0 bg-transparent">
+                  <i class="bi bi-clock text-muted"></i>
+                </span>
+                <input type="time" formControlName="exitTime" class="form-control" readonly>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
 
         <!-- Botones de acción -->
         <div class="d-flex justify-content-end gap-2 mt-4 pt-3 border-top">
           <button type="button" class="btn btn-light px-4" (click)="goBack()">
-            Cancelar
+            Volver
           </button>
           <button
-            type="submit"
+            type="button"
             class="btn btn-warning px-4 d-flex align-items-center"
             [routerLink]="['/usuarios', userId, 'edit']">
+            <i class="bi bi-pencil me-2"></i>
             Editar
           </button>
         </div>

@@ -1,9 +1,7 @@
 import {Component, inject, OnInit} from '@angular/core';
 import {AreaDto} from '../../core/models/area.model';
-import {UserService} from '../../core/services/user.service';
 import {RoleService} from '../../core/services/role.service';
 import {AreaService} from '../../core/services/area.service';
-import {ActivatedRoute} from '@angular/router';
 import {FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators} from '@angular/forms';
 import {RoleDto} from '../../core/models/role.model';
 import {DatePipe} from '@angular/common';
@@ -21,16 +19,13 @@ import {UserDto, UserDtoHelper} from '../../core/models/user.model';
 })
 export class ProfileComponent  implements OnInit {
 
-  private readonly userService = inject(UserService);
   private readonly roleService = inject(RoleService);
   private readonly areaService = inject(AreaService);
-  private readonly  route = inject(ActivatedRoute)
 
   userProfile?: UserDto;
   userDtoHelper = UserDtoHelper;
   roles: RoleDto[] = [];
   areas: AreaDto[] = [];
-  userId: number = 0;
 
   form: FormGroup = new FormGroup({
     id: new FormControl('', [Validators.required]),
@@ -79,10 +74,7 @@ export class ProfileComponent  implements OnInit {
   private patchFormWithUser(user: UserDto): void {
     const birthDateFormatted = user.birthDate ? new Date(user.birthDate).toISOString().split('T')[0] : '';
 
-    console.log('userAreas recibidas:', user.userAreas);
-    console.log('Áreas:', this.form.value.userAreas);
-    console.log('Nombres de áreas:', UserDtoHelper.getAreaNames(this.form.value));
-    const userAreaIds = user.userAreas ? user.userAreas.map((ua: any) => ua.area.id) : [];
+    const userAreas = user.userAreas ?? [];
 
     this.form.patchValue({
       id: user.id,
@@ -106,7 +98,7 @@ export class ProfileComponent  implements OnInit {
       address: user.address ?? '',
       profilePicturePath: user.profilePicturePath ?? '',
       roleId: user.role?.id ?? '',
-      userAreas: userAreaIds
+      userAreas: userAreas
     });
 
     this.form.disable();

@@ -21,12 +21,12 @@ export class UserService {
     return this.http.get<ApiResponse<UserDto>>(`${this.apiUrl}/get-user-by-id/${id}`);
   }
 
-  createUser(userDto: CreateUserDto): Observable<ApiResponse<UserDto>> {
-    return this.http.post<ApiResponse<UserDto>>(`${this.apiUrl}/`, userDto);
+  getUserByEmail(email: string): Observable<ApiResponse<UserDto>> {
+    return this.http.get<ApiResponse<UserDto>>(`${this.apiUrl}/get-user-by-email/${email}`);
   }
 
-  updateUserStatus(id: number, isActive: boolean): Observable<void> {
-    return this.http.patch<void>(`${this.apiUrl}/${id}/status`, { isActive });
+  createUser(userDto: CreateUserDto): Observable<ApiResponse<UserDto>> {
+    return this.http.post<ApiResponse<UserDto>>(`${this.apiUrl}/`, userDto);
   }
 
   updateUser(idUser: number, userDto: UpdateUserDto): Observable<ApiResponse<UserDto>> {
@@ -37,6 +37,10 @@ export class UserService {
     return this.http.delete(`${this.apiUrl}/${id}`);
   }
 
+  updateUserStatus(id: number, isActive: boolean): Observable<void> {
+    return this.http.patch<void>(`${this.apiUrl}/${id}/status`, { isActive });
+  }
+
   getPagedUser(pageNumber: number = 1, pageSize: number = 10): Observable<PagedResult<UserDto>> {
     return this.http.get<PagedResult<UserDto>>(`${this.apiUrl}/paged?pageNumber=${pageNumber}&pageSize=${pageSize}`);
   }
@@ -45,4 +49,7 @@ export class UserService {
     return this.http.get<ApiResponse<UserDto>>(`${this.apiUrl}/get-user-profile/${id}`);
   }
 
+  uploadProfilePicture()  {
+
+  }
 }

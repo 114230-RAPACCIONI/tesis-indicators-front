@@ -105,17 +105,32 @@ export interface ApiResponse<T> {
 // Utilities para trabajar con el UserDto
 export class UserDtoHelper {
 
+  static getRoleName(user: UserDto): string {
+    return user.role?.name || 'Sin rol asignado';
+  }
+
+  // O si quieres un metodo más específico que tome solo el rol
+  static getRoleNameFromRole(role: RoleDto | null | undefined): string {
+    return role?.name || 'Sin rol asignado';
+  }
+
   // Calcula las áreas a partir de userAreas
   static getAreas(user: UserDto): AreaDto[] {
     return user.userAreas?.map(ua => ua.area).filter(area => area !== undefined) ?? [];
   }
-
 
   // Calcula los nombres de las áreas
   static getAreaNames(user: UserDto): string[] {
     return this.getAreas(user).map(area => area.name ?? '(sin nombre)');
   }
 
+  // Metodo para obtener las áreas de un usuario como string
+  static getUserAreas(user: UserDto): string {
+    if (!user.userAreas || user.userAreas.length === 0) {
+      return 'Sin área asignada';
+    }
+    return user.userAreas.map(userArea => userArea.area.name).join(', ');
+  }
   // Calcula el nombre completo
   static getFullName(user: UserDto): string {
     return `${user.name} ${user.lastName}`;
