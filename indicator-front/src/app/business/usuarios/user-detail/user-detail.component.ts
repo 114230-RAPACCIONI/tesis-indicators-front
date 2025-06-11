@@ -22,13 +22,9 @@ import {UserDtoHelper} from '../../../core/models/user.model';
 export class UserDetailComponent  implements OnInit {
 
   private readonly userService = inject(UserService);
-  private readonly roleService = inject(RoleService);
-  private readonly areaService = inject(AreaService);
   private readonly  route = inject(ActivatedRoute)
   private location = inject(Location);
 
-  roles: RoleDto[] = [];
-  areas: AreaDto[] = [];
   isLoading = false;
   errorMessage = '';
   successMessage = '';
@@ -55,7 +51,7 @@ export class UserDetailComponent  implements OnInit {
     exitTime: new FormControl(''),
     address: new FormControl(''),
     profilePicturePath: new FormControl(''),
-    roleId: new FormControl('', Validators.required),
+    role: new FormControl('', Validators.required),
     userAreas: new FormControl([], Validators.required)
   });
 
@@ -97,7 +93,7 @@ export class UserDetailComponent  implements OnInit {
           exitTime: user.exitTime?.substring(0, 5) ?? '',
           address: user.address ?? '',
           profilePicturePath: user.profilePicturePath ?? '',
-          roleId: user.role?.id ?? '',
+          role: user.role?.name ?? '',
           userAreas: userAreas
         });
 

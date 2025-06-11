@@ -1,7 +1,7 @@
 import {BaseModel} from './base.model';
 
 export interface AreaDto extends BaseModel {
-  id?: number;
+  id: number;
   name: string;
   description: string;
 }

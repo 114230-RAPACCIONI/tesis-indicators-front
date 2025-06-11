@@ -30,34 +30,28 @@ export interface UserDto extends BaseModel {
   userAreas: UserAreaDto[];
 }
 
-// DTO PARA CREAR EL USUARIO
-export interface CreateUserDto {
+// DTO PARA ACTUALIZAR EL USUARIO
+export interface UpdateUserDto {
   username: string;
   name: string;
   lastName: string;
   email: string;
   phoneNumber?: string;
   dni?: string;
+  isActive: boolean;
   gender?: Gender;
   birthDate?: string;
   documentType?: DocumentType;
   cuil?: string;
-  hireDate: string;
+  hireDate?: string;
+  terminationDate?: string;
   professionalLicense?: string;
   shift?: Shift;
   entryTime?: string;
   exitTime?: string;
   address?: string;
   roleId: number;
-  areaIds?: number[];
-}
-
-// DTO PARA ACTUALIZAR EL USUARIO
-export interface UpdateUserDto extends Partial<CreateUserDto> {
-  id: number;
-  isActive?: boolean;
-  terminationDate?: string;
-  profilePicturePath?: string;
+  areaIds: number[];
 }
 
 // DTO PARA REGISTRAR EL USUARIO REQUEST
