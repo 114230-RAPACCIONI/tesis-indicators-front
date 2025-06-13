@@ -20,7 +20,6 @@ export class AreaCreateComponent {
   private readonly router = inject(Router);
   private location = inject(Location);
 
-
   isLoading = false;
   errorMessage = '';
   successMessage = '';
@@ -43,11 +42,9 @@ export class AreaCreateComponent {
 
       this.areaService.createArea(createData).subscribe({
         next: (response) => {
-          this.isLoading = false;
+          this.isLoading = true;
           this.successMessage = 'Área creada exitosamente.';
           this.form.reset();
-
-          console.log('Respuesta del registro:', response);
 
           setTimeout(() => {
             this.router.navigate(['/areas']);
@@ -56,7 +53,6 @@ export class AreaCreateComponent {
         error: (error) => {
           this.isLoading = false;
           this.errorMessage = error.error?.message || 'Error al crear el área.';
-          console.error('Error de registro:', error);
         }
       });
     } else {

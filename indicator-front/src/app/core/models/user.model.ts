@@ -90,6 +90,10 @@ export interface CompleteActivationRequestDto {
   address: string;
 }
 
+export interface AssignUserAreasRequest {
+  areaIds: number[];
+}
+
 export interface ApiResponse<T> {
   success: boolean;
   message: string;

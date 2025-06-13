@@ -69,9 +69,6 @@ export class UserRegisterComponent implements OnInit {
           this.successMessage = 'Registro creado exitosamente.';
           this.form.reset();
 
-          console.log('Datos enviados:', createData);
-          console.log('Respuesta del registro:', response);
-
           setTimeout(() => {
             this.router.navigate(['/registros']);
           }, 2000);
@@ -80,7 +77,6 @@ export class UserRegisterComponent implements OnInit {
           this.isLoading = false;
           this.errorMessage = error.error?.message || 'Error al crear el registro.';
           console.error('Error de registro:', error);
-          console.log('Datos enviados:', createData);
         }
       });
     } else {

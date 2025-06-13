@@ -68,9 +68,8 @@ export class AreaUpdateComponent implements OnInit {
 
       this.areaService.updateArea(this.areaId, updateData).subscribe({
         next: (response) => {
-          this.isLoading = false;
+          this.isLoading = true;
           this.successMessage = 'Area actualizada exitosamente.';
-          console.log('Respuesta del actualizacion:', response);
 
           setTimeout(() => {
             this.router.navigate(['/areas']);
@@ -79,7 +78,6 @@ export class AreaUpdateComponent implements OnInit {
         error: (error) => {
           this.isLoading = false;
           this.errorMessage = error.error?.message || 'Error al actualizar el area.';
-          console.error('Error de actualizacion:', error);
         }
       });
     } else {

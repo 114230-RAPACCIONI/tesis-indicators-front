@@ -61,6 +61,7 @@
                   </span>
               </label>
             </div>
+
           </div>
 
           <!-- Información principal editable -->
@@ -137,6 +138,7 @@
                   <label class="form-label small fw-semibold">Fecha de finalización</label>
                   <input type="date" class="form-control form-control-sm" formControlName="terminationDate">
                 </div>
+
               </div>
             </div>
           </div>
@@ -174,10 +176,9 @@
                 <div class="col-md-6 mb-3">
                   <label class="form-label small fw-semibold">Género</label>
                   <select class="form-select" formControlName="gender">
-                    <option value="">Seleccionar género</option>
-                    <option value="M">Masculino</option>
-                    <option value="F">Femenino</option>
-                    <option value="O">Otro</option>
+                    @for (genero of getGenderOptions(); track $index) {
+                      <option [value]="genero.value">{{ genero.label }}</option>
+                    }
                   </select>
                 </div>
 
@@ -211,11 +212,9 @@
                 <div class="col-md-6 mb-3">
                   <label class="form-label small fw-semibold">Tipo de documento</label>
                   <select class="form-select" formControlName="documentType">
-                    <option value="">Seleccionar tipo</option>
-                    <option value="DNI">DNI</option>
-                    <option value="LC">Libreta Cívica</option>
-                    <option value="LE">Libreta de Enrolamiento</option>
-                    <option value="PASSPORT">Pasaporte</option>
+                    @for (tipo of getDocumentTypeOptions(); track $index) {
+                      <option [value]="tipo.value">{{ tipo.label }}</option>
+                    }
                   </select>
                 </div>
 

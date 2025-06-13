@@ -5,7 +5,7 @@ import {RoleService} from '../../../core/services/role.service';
 import {AreaService} from '../../../core/services/area.service';
 import {RoleDto} from '../../../core/models/role.model';
 import {AreaDto} from '../../../core/models/area.model';
-import {Location, NgClass} from '@angular/common';
+import {Location} from '@angular/common';
 import {ActivatedRoute, Router} from '@angular/router';
 import {DocumentsType, Gender, Shift} from '../../../core/models/enum.model';
 import {UserDtoHelper} from '../../../core/models/user.model';
@@ -40,18 +40,18 @@ export class UserUpdateComponent implements OnInit {
   initialFormValue: any = {};
 
   form: FormGroup = new FormGroup({
-    username: new FormControl('', [Validators.required, Validators.minLength(3)]),
-    name: new FormControl('', Validators.required), // Cambiado de 'name' a 'firstName'
-    lastName: new FormControl('', Validators.required),
-    email: new FormControl('', [Validators.required, Validators.email]),
+    username: new FormControl('', Validators.minLength(3)),
+    name: new FormControl(''),
+    lastName: new FormControl(''),
+    email: new FormControl('', Validators.email),
     phoneNumber: new FormControl(''),
-    dni: new FormControl('', [Validators.pattern(/^\d{7,8}$/)]),
+    dni: new FormControl(''),
     isActive: new FormControl(true),
     gender: new FormControl(''),
     birthDate: new FormControl(''),
     documentType: new FormControl(''),
-    cuil: new FormControl('', [Validators.pattern(/^\d{2}-\d{8}-\d{1}$/)]),
-    hireDate: new FormControl('', Validators.required),
+    cuil: new FormControl(''),
+    hireDate: new FormControl(''),
     terminationDate: new FormControl(''),
     professionalLicense: new FormControl(''),
     shift: new FormControl(''),
@@ -60,7 +60,7 @@ export class UserUpdateComponent implements OnInit {
     address: new FormControl(''),
     roleId: new FormControl('', Validators.required),
     areaIds: new FormControl([], Validators.required),
-    profilePicturePath: new FormControl(''), // Para la imagen de perfil
+    profilePicturePath: new FormControl(''),
   });
 
   ngOnInit() {
@@ -78,6 +78,8 @@ export class UserUpdateComponent implements OnInit {
       next: (response) => {
         const user = response.data;
         const birthDateFormatted = user.birthDate ? new Date(user.birthDate).toISOString().split('T')[0] : '';
+        const hireDateFormatted = user.hireDate ? new Date(user.hireDate).toISOString().split('T')[0] : '';
+        const terminationDateFormatted = user.terminationDate ? new Date(user.terminationDate).toISOString().split('T')[0] : '';
         const userAreaIds = user.userAreas ? user.userAreas.map((ua: any) => ua.area.id) : [];
 
         const formData = {
@@ -92,8 +94,8 @@ export class UserUpdateComponent implements OnInit {
           birthDate: birthDateFormatted,
           documentType: user.documentType ?? '',
           cuil: user.cuil ?? '',
-          hireDate: user.hireDate ?? '',
-          terminationDate: user.terminationDate ?? '',
+          hireDate: hireDateFormatted,
+          terminationDate: terminationDateFormatted,
           professionalLicense: user.professionalLicense ?? '',
           shift: user.shift ?? '',
           entryTime: user.entryTime?.substring(0, 5) ?? '',
@@ -291,32 +293,25 @@ export class UserUpdateComponent implements OnInit {
         profilePicturePath: this.form.value.profilePicturePath || null
       };
 
-      console.log('Datos a enviar:', updateData);
+      console.log('Datos de actualizacion a enviar:', updateData);
 
-      // Descomenta cuando tengas el servicio listo
-      // this.userService.updateUser(this.userId, updateData).subscribe({
-      //   next: (response) => {
-      //     this.isSubmitting = false;
-      //     this.successMessage = 'Usuario actualizado exitosamente';
-      //     this.form.markAsPristine();
-      //
-      //     setTimeout(() => {
-      //       this.router.navigate(['/usuarios']);
-      //     }, 2000);
-      //   },
-      //   error: (error) => {
-      //     this.isSubmitting = false;
-      //     this.errorMessage = error.error?.message || 'Error al actualizar el usuario';
-      //     console.error('Error:', error);
-      //   }
-      // });
+      this.userService.updateUser(this.userId, updateData).subscribe({
+        next: (response) => {
+          this.isSubmitting = true;
+          this.successMessage = 'Usuario actualizado exitosamente';
+          this.form.markAsPristine();
 
-      // Simulación temporal
-      setTimeout(() => {
-        this.isSubmitting = false;
-        this.successMessage = 'Usuario actualizado exitosamente (simulación)';
-        this.form.markAsPristine();
-      }, 2000);
+          setTimeout(() => {
+            this.router.navigate(['/usuarios']);
+          }, 2000);
+        },
+        error: (error) => {
+          this.isSubmitting = false;
+          this.errorMessage = error.error?.message || 'Error al actualizar el usuario';
+          console.error('Error:', error);
+        }
+      });
+
 
     } else {
       this.markFormGroupTouched(this.form);

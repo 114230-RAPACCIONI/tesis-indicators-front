@@ -2,7 +2,13 @@ import {inject, Injectable} from '@angular/core';
 import {environment} from '../../../environmets/environment';
 import {HttpClient} from '@angular/common/http';
 import {Observable} from 'rxjs';
-import {ApiResponse, UpdateUserDto, UserDto} from '../models/user.model';
+import {
+  ApiResponse,
+  AssignUserAreasRequest,
+  CompleteActivationRequestDto,
+  UpdateUserDto,
+  UserDto
+} from '../models/user.model';
 import {PagedResult} from '../models/area.model';
 
 @Injectable({
@@ -47,5 +53,9 @@ export class UserService {
 
   uploadProfilePicture()  {
 
+  }
+
+  assignAreas(userId: number, requestDto: AssignUserAreasRequest): Observable<ApiResponse<UserDto>> {
+    return this.http.post<ApiResponse<UserDto>>(`${this.apiUrl}/${userId}/assign-areas`, requestDto);
   }
 }
