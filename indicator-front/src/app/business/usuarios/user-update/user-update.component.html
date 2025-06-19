@@ -325,7 +325,7 @@
                   <label class="small text-secondary mb-2 fw-semibold">Áreas seleccionadas:</label>
                   <div class="d-flex flex-wrap gap-2">
                     @for (areaId of selectedAreas; track areaId) {
-                      <span class="badge bg-primary bg-opacity-10 text-primary border border-primary border-opacity-25">
+                      <span class="badge bg-warning bg-opacity-10 text-warning border border-warning border-opacity-25">
                           {{ getAreaName(areaId) }}
                         <button type="button" class="btn-close btn-close-sm ms-2"
                                 (click)="removeArea(areaId)"

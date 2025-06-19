@@ -7,8 +7,8 @@ import {RouterOutlet} from '@angular/router';
   selector: 'app-layout',
   imports: [
     SidebarComponent,
-    HeaderComponent,
-    RouterOutlet
+    RouterOutlet,
+    HeaderComponent
   ],
   templateUrl: './layout.component.html',
   styleUrl: './layout.component.css'

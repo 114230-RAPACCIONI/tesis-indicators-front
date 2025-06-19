@@ -108,7 +108,7 @@ export class UserUpdateComponent implements OnInit {
 
         this.form.patchValue(formData);
         this.selectedAreas = [...userAreaIds];
-        this.initialFormValue = { ...formData }; // Guardar valores iniciales
+        this.initialFormValue = { ...formData };
       },
       error: (err) => {
         console.error('Error al cargar el usuario', err);
