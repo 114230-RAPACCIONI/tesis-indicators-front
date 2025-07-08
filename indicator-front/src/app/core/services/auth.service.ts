@@ -58,6 +58,7 @@ export class AuthService {
     const token = this.getToken();
     if (!token) return false;
 
+    // TODO: descomentar isTokenExpired
     // return !this.isTokenExpired(token);
     return true;
   }

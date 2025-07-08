@@ -113,24 +113,24 @@ export class UserCompleteComponent implements OnInit {
 
   getGenderOptions() {
     return [
-      { value: Gender.MALE, label: 'Masculino' },
-      { value: Gender.FEMALE, label: 'Femenino' },
-      { value: Gender.OTHER, label: 'Otro' }
+      { value: Gender.Male, label: 'Masculino' },
+      { value: Gender.Female, label: 'Femenino' },
+      { value: Gender.Other, label: 'Otro' }
     ];
   }
   getDocumentTypeOptions() {
     return [
-      { value: DocumentsType.DNI, label: 'Dni' },
-      { value: DocumentsType.PASAPORTE, label: 'Pasaporte' },
-      { value: DocumentsType.OTRO, label: 'Otro' }
+      { value: DocumentsType.Dni, label: 'Dni' },
+      { value: DocumentsType.Passport, label: 'Pasaporte' },
+      { value: DocumentsType.Other, label: 'Otro' }
     ];
   }
   getShiftsOptions() {
     return [
-      { value: Shift.MAÑANA, label: 'Mañana' },
-      { value: Shift.TARDE, label: 'Tarde' },
-      { value: Shift.NOCHE, label: 'Noche' },
-      { value: Shift.ROTATIVO, label: 'Rotativo' }
+      { value: Shift.Morning, label: 'Mañana' },
+      { value: Shift.Afternoon, label: 'Tarde' },
+      { value: Shift.Night, label: 'Noche' },
+      { value: Shift.Rotating, label: 'Rotativo' }
     ];
   }
 }

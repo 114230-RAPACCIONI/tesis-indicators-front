@@ -1,6 +1,5 @@
 
 1. formulario de actualizacion y ver por id, en areas y usuarios []
-2. correjir el boton de la informacion, para que cambien dependiendo de la pantalla en que se encuentra []
 3. manejar el tema de asignar areas, seguramente cambiar los metosos del back []
 4. ver botones del header (informacion, notificaciones, perfil) []
 5. dashboard []

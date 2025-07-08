@@ -168,11 +168,11 @@ export class UserDtoHelper {
   static getGenderName(gender?: Gender): string | null {
     if (gender === undefined || gender === null) return null;
     switch (gender) {
-      case Gender.MALE:
+      case Gender.Male:
         return 'Masculino';
-      case Gender.FEMALE:
+      case Gender.Female:
         return 'Femenino';
-      case Gender.OTHER:
+      case Gender.Other:
         return 'Otro';
       default:
         return null;
@@ -182,11 +182,11 @@ export class UserDtoHelper {
   static getDocumentTypeName(docType?: DocumentsType): string | null {
     if (docType === undefined || docType === null) return null;
     switch (docType) {
-      case DocumentsType.DNI:
+      case DocumentsType.Dni:
         return 'DNI';
-      case DocumentsType.PASAPORTE:
+      case DocumentsType.Passport:
         return 'Pasaporte';
-      case DocumentsType.OTRO:
+      case DocumentsType.Other:
         return 'Documento Extranjero';
       default:
         return null;
@@ -196,13 +196,13 @@ export class UserDtoHelper {
   static getShiftName(shift?: Shift): string | null {
     if (shift === undefined || shift === null) return null;
     switch (shift) {
-      case Shift.MAÑANA:
+      case Shift.Morning:
         return 'Mañana';
-      case Shift.TARDE:
+      case Shift.Afternoon:
         return 'Tarde';
-      case Shift.NOCHE:
+      case Shift.Night:
         return 'Noche';
-      case Shift.ROTATIVO:
+      case Shift.Rotating:
         return 'Rotativo';
       default:
         return null;

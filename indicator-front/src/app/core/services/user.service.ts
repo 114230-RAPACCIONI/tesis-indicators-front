@@ -5,7 +5,6 @@ import {Observable} from 'rxjs';
 import {
   ApiResponse,
   AssignUserAreasRequest,
-  CompleteActivationRequestDto,
   UpdateUserDto,
   UserDto
 } from '../models/user.model';
@@ -52,7 +51,7 @@ export class UserService {
   }
 
   uploadProfilePicture()  {
-
+    // TODO: implementar metodo para subir o actualizar foto
   }
 
   assignAreas(userId: number, requestDto: AssignUserAreasRequest): Observable<ApiResponse<UserDto>> {

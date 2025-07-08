@@ -3,7 +3,6 @@ import {FormControl, FormsModule, ReactiveFormsModule} from "@angular/forms";
 import {Location} from '@angular/common';
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
-import {saveAs} from 'file-saver';
 import {IndicatorDto} from '../../../core/models/indicator.model';
 import {IndicatorService} from '../../../core/services/indicator.service';
 import {RouterLink} from '@angular/router';

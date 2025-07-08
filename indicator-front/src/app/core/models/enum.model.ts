@@ -1,18 +1,14 @@
 export enum Gender {
-  MALE ,
-  FEMALE ,
-  OTHER
+  Male, Female, Other
 }
 
 export enum DocumentsType {
-  DNI,
-  PASAPORTE,
-  OTRO
+  Dni, Passport, Other
 }
 
 export enum Shift {
-  MAÑANA,
-  TARDE,
-  NOCHE,
-  ROTATIVO
+  Morning,
+  Afternoon,
+  Night,
+  Rotating
 }

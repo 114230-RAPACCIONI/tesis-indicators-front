@@ -25,6 +25,7 @@ export class HeaderComponent implements OnInit {
       .subscribe((event: any) => {
         const url = event.urlAfterRedirects;
 
+        // TODO: arreglar la informacion dentro de un modal
         if (url.includes('/dashboard')) {
           this.currentHelpText = 'Este es el panel principal con accesos a las estadísticas y datos recientes.';
         } else if (url.includes('/usuarios')) {

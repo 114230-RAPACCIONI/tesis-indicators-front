@@ -1,6 +1,5 @@
 import {Component, inject, OnInit} from '@angular/core';
 import {FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators} from '@angular/forms';
-import {AreaService} from '../../../core/services/area.service';
 import {ActivatedRoute, Router, RouterLink} from '@angular/router';
 import {Location, NgClass} from '@angular/common';
 import {IndicatorService} from '../../../core/services/indicator.service';

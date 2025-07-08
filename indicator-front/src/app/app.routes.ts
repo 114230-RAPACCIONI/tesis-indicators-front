@@ -99,6 +99,19 @@ export const routes: Routes = [
         path: 'indicadores/:id/edit', loadComponent: () =>
           import('./business/indicadores/indicator-update/indicator-update.component').then(m => m.IndicatorUpdateComponent)
       },
+      // Registros Indicadores
+      {
+        path: 'registro-indicador', loadComponent: () =>
+          import('./business/registrosIndicadores/registros-list/registros-list.component').then(m => m.RegistrosListComponent)
+      },
+      {
+        path: 'registro-indicador/nuevo', loadComponent: () =>
+          import('./business/registrosIndicadores/registros-create/registros-create.component').then(m => m.RegistrosCreateComponent)
+      },
+      {
+        path: 'registro-indicador/ver/:id', loadComponent: () =>
+          import('./business/registrosIndicadores/registros-detail/registros-detail.component').then(m => m.RegistrosDetailComponent)
+      },
 
       // Registro
       {
