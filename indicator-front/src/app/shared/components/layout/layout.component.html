@@ -7,3 +7,27 @@
     </main>
   </div>
 </div>
+
+<!-- Loading Global -->
+<app-loading 
+  [isLoading]="(loadingService.loading$ | async)?.isLoading || false"
+  [message]="(loadingService.loading$ | async)?.message || 'Cargando...'">
+</app-loading>
+
+<!-- Toast Container -->
+<div class="toast-container position-fixed top-0 end-0 p-3" style="z-index: 9999;">
+  <div *ngFor="let toast of toastService.toasts$ | async" 
+       class="toast show" 
+       [class]="toast.classname"
+       role="alert" 
+       aria-live="assertive" 
+       aria-atomic="true">
+    <div class="toast-header" *ngIf="toast.title">
+      <strong class="me-auto">{{ toast.title }}</strong>
+      <button type="button" class="btn-close" (click)="toastService.remove(toast)"></button>
+    </div>
+    <div class="toast-body">
+      {{ toast.textOrTpl }}
+    </div>
+  </div>
+</div>

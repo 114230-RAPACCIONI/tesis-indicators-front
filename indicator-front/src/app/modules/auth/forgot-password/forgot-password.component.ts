@@ -1,10 +1,11 @@
-import {Component, inject} from '@angular/core';
-import {AuthService} from '../../../core/services/auth.service';
-import {FormControl, FormGroup, ReactiveFormsModule, Validators} from '@angular/forms';
-import {NgClass} from '@angular/common';
-import {CreateActivationRequestDto} from '../../../core/models/user.model';
-import {ForgotPasswordDto} from '../../../core/models/auth.model';
-import {Router} from '@angular/router';
+import { Component, inject } from '@angular/core';
+import { AuthService } from '../../../core/services/auth.service';
+import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { NgClass } from '@angular/common';
+import { CreateActivationRequestDto } from '../../../core/models/user.model';
+import { ForgotPasswordDto } from '../../../core/models/auth.model';
+import { Router } from '@angular/router';
+import { ToastService } from '../../../core/services/toast.service';
 
 @Component({
   selector: 'app-forgot-password',
@@ -19,20 +20,17 @@ export class ForgotPasswordComponent {
 
   private readonly authService = inject(AuthService);
   private readonly router = inject(Router);
+  private readonly toastService = inject(ToastService);
 
   form: FormGroup = new FormGroup({
     email: new FormControl('', [Validators.required, Validators.email])
   });
 
   isLoading = false;
-  successMessage = '';
-  errorMessage = '';
 
   onSubmit(): void {
     if (this.form.valid) {
       this.isLoading = true;
-      this.errorMessage = '';
-      this.successMessage = '';
 
       const envioEmail: ForgotPasswordDto = {
         email: this.form.value.email,
@@ -41,7 +39,7 @@ export class ForgotPasswordComponent {
       this.authService.sendForgotPasswordEmail(envioEmail).subscribe({
         next: (response) => {
           this.isLoading = false;
-          this.successMessage = 'Se envió un correo con las instrucciones.';
+          this.toastService.success('Se envió un correo con las instrucciones');
           this.form.reset();
 
           console.log('Datos enviados:', envioEmail);
@@ -50,12 +48,11 @@ export class ForgotPasswordComponent {
           setTimeout(() => {
             this.router.navigate(['/login']);
           }, 2000);
-          this.isLoading = false;
 
         },
         error: (error) => {
           this.isLoading = false;
-          this.errorMessage = error.error?.message || 'Error al enviar el correo.';
+          this.toastService.error(error.error?.message || 'Error al enviar el correo');
           console.error('Error de envio:', error);
           console.log('Datos enviados:', envioEmail);
         }

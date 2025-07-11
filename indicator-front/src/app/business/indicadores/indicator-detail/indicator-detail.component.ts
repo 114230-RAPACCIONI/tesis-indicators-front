@@ -4,6 +4,7 @@ import {ActivatedRoute, Router, RouterLink} from '@angular/router';
 import {Location, NgClass} from '@angular/common';
 import {IndicatorService} from '../../../core/services/indicator.service';
 import {AreaDto} from '../../../core/models/area.model';
+import {ToastService} from '../../../core/services/toast.service';
 
 @Component({
   selector: 'app-indicator-detail',
@@ -20,10 +21,9 @@ export class IndicatorDetailComponent implements OnInit {
   private readonly indicatorService = inject(IndicatorService);
   private readonly route = inject(ActivatedRoute)
   private location = inject(Location);
+  private readonly toastService = inject(ToastService);
 
   areas: AreaDto[] = [];
-  errorMessage = '';
-  successMessage = '';
   indicatorId: number = 0;
 
   goBack(): void {
@@ -57,9 +57,8 @@ export class IndicatorDetailComponent implements OnInit {
       },
       error: (err) => {
         console.error('Error al cargar el indicador', err);
+        this.toastService.error('Error al cargar el indicador. Verifica la conexión con el servidor.');
       }
     });
   }
-
-
 }

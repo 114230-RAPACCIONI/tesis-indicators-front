@@ -1,0 +1,152 @@
+/* Header profesional tipo dashboard moderno - transparente */
+.header-main {
+  background: transparent !important;
+  min-height: 70px;
+  border: none !important;
+  box-shadow: none !important;
+  position: fixed;
+  top: 0;
+  left: 250px;
+  right: 0;
+  z-index: 1100;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-left: 2.5rem;
+  padding-right: 2.5rem;
+  border-top-right-radius: 0 !important;
+  border-bottom-left-radius: 0 !important;
+  transition: none;
+}
+
+.app-title {
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: #2c3e50;
+  letter-spacing: 0.5px;
+  font-family: 'Inter', 'Nunito', 'Roboto', sans-serif;
+}
+.section-title {
+  font-weight: 500;
+  color: #6c757d;
+  font-size: 0.98rem;
+  margin-top: 0.1rem;
+}
+
+.header-icon-btn {
+  background: #f8fafc;
+  border-radius: 50%;
+  width: 42px;
+  height: 42px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  position: relative;
+  transition: background 0.15s;
+}
+.header-icon-btn:hover {
+  background: #e9ecef;
+}
+.header-icon {
+  font-size: 1.35rem;
+  color: #1976d2;
+  transition: color 0.2s;
+}
+.header-badge {
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  font-size: 0.7rem;
+  padding: 0.2em 0.5em;
+  border-radius: 10px;
+  font-weight: 600;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+}
+
+.header-user-btn {
+  background: #f8fafc !important;
+  border: none !important;
+  box-shadow: none !important;
+  font-size: 1.08rem;
+  font-weight: 500;
+  color: #2c3e50;
+  transition: background 0.15s, color 0.15s;
+}
+.header-user-btn:hover, .header-user-btn:focus {
+  background: #e9ecef !important;
+}
+.header-username {
+  font-size: 1.08rem;
+  font-weight: 700;
+  color: #2c3e50;
+}
+.header-userrole {
+  font-size: 0.95rem;
+  color: #6c757d;
+}
+
+/* Modal de ayuda */
+.header-help-modal {
+  background: rgba(0, 32, 64, 0.25);
+  backdrop-filter: blur(2px);
+  z-index: 2000;
+}
+.bg-white.rounded-4 {
+  box-shadow: 0 8px 32px 0 rgba(13, 110, 253, 0.10), 0 1.5px 6px 0 rgba(0,0,0,0.08);
+  border-radius: 1.5rem !important;
+  border: none;
+}
+.animate__animated.animate__fadeInDown {
+  animation: fadeInDown 0.4s;
+}
+@keyframes fadeInDown {
+  from { opacity: 0; transform: translateY(-40px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Menú de usuario */
+.dropdown-menu {
+  min-width: 200px;
+  font-size: 15px;
+}
+.dropdown-item i {
+  font-size: 1.1em;
+}
+.dropdown-item:active, .dropdown-item:focus {
+  background: #f1f3f7;
+}
+
+/* Responsive */
+@media (max-width: 1200px) {
+  .header-main {
+    padding-left: 1rem;
+    padding-right: 1rem;
+  }
+}
+@media (max-width: 900px) {
+  .header-main {
+    left: 0 !important;
+    border-top-right-radius: 0 !important;
+    padding-left: 1rem !important;
+    padding-right: 1rem !important;
+  }
+}
+@media (max-width: 600px) {
+  .header-main {
+    flex-direction: column;
+    height: auto;
+    padding: 0.5rem 0.5rem;
+    border-radius: 0 !important;
+  }
+  .app-title {
+    font-size: 1.1rem !important;
+  }
+  .section-title {
+    font-size: 0.85rem !important;
+  }
+  .dropdown-menu {
+    min-width: 150px;
+    font-size: 13px;
+  }
+}

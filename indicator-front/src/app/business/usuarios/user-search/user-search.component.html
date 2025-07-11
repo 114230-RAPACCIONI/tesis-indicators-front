@@ -1,0 +1,168 @@
+<div class="user-search-container">
+  <!-- Header con título y descripción -->
+  <div class="search-header">
+    <div class="search-header-content">
+      <h2 class="search-title">
+        <i class="bi bi-search-heart"></i>
+        Buscar Usuario
+      </h2>
+      <p class="search-description">
+        Ingresa el email del usuario que deseas encontrar en el sistema
+      </p>
+    </div>
+  </div>
+
+  <!-- Formulario de búsqueda -->
+  <div class="search-form-card">
+    <form [formGroup]="searchForm" (ngSubmit)="onSearch()" class="search-form">
+      <div class="search-input-group">
+        <div class="search-input-wrapper">
+          <i class="bi bi-envelope search-input-icon"></i>
+          <input
+            type="email"
+            class="search-input"
+            id="email"
+            formControlName="email"
+            placeholder="ejemplo@hospital.com"
+            [class.is-invalid]="searchForm.get('email')?.invalid && searchForm.get('email')?.touched">
+        </div>
+        @if (searchForm.get('email')?.invalid && searchForm.get('email')?.touched) {
+          <div class="search-error">
+            <i class="bi bi-exclamation-circle"></i>
+            Email es requerido y debe ser válido
+          </div>
+        }
+      </div>
+      
+      <button type="submit" class="search-button" [disabled]="searchForm.invalid || isLoading">
+        @if (isLoading) {
+          <span class="search-spinner"></span>
+        } @else {
+          <i class="bi bi-search"></i>
+        }
+        Buscar Usuario
+      </button>
+    </form>
+  </div>
+
+  <!-- Feedback de carga -->
+  @if (isLoading) {
+    <div class="loading-container">
+      <div class="loading-spinner">
+        <div class="spinner-ring"></div>
+      </div>
+      <div class="loading-text">
+        <h4>Buscando usuario...</h4>
+        <p>Estamos verificando en nuestra base de datos</p>
+      </div>
+    </div>
+  }
+
+  <!-- Usuario encontrado -->
+  @if (user) {
+    <div class="user-result-container">
+      <div class="result-header">
+        <h3 class="result-title">
+          <i class="bi bi-check-circle-fill text-success"></i>
+          Usuario Encontrado
+        </h3>
+      </div>
+      
+      <div class="user-card">
+        <div class="user-card-header">
+          <div class="user-avatar">
+            @if (user.profilePicturePath) {
+              <img [src]="user.profilePicturePath" alt="Foto de perfil" class="avatar-image">
+            } @else {
+              <div class="avatar-placeholder">
+                {{ (user.name?.charAt(0) || '') + (user.lastName?.charAt(0) || '') }}
+              </div>
+            }
+          </div>
+          
+          <div class="user-status">
+            <div class="status-badge" [class.active]="user.isActive" [class.inactive]="!user.isActive">
+              <i class="bi" [ngClass]="user.isActive ? 'bi-check-circle-fill' : 'bi-x-circle-fill'"></i>
+              {{ user.isActive ? 'Activo' : 'Inactivo' }}
+            </div>
+          </div>
+        </div>
+        
+        <div class="user-info">
+          <h4 class="user-name">{{ user.name }} {{ user.lastName }}</h4>
+          <div class="user-email">
+            <i class="bi bi-envelope"></i>
+            {{ user.email }}
+          </div>
+          
+          <div class="user-details">
+            <div class="detail-item">
+              <i class="bi bi-person-badge"></i>
+              <span class="detail-label">Rol:</span>
+              <span class="detail-value">{{ user.role?.name || 'Sin rol asignado' }}</span>
+            </div>
+            
+            @if (user.userAreas?.length) {
+              <div class="detail-item">
+                <i class="bi bi-diagram-3"></i>
+                <span class="detail-label">Áreas:</span>
+                <div class="areas-container">
+                  @for (ua of user.userAreas; track ua.id) {
+                    <span class="area-badge">
+                      {{ ua.area?.name || '-' }}
+                    </span>
+                  }
+                </div>
+              </div>
+            }
+            
+            @if (user.hireDate) {
+              <div class="detail-item">
+                <i class="bi bi-calendar-check"></i>
+                <span class="detail-label">Fecha de contratación:</span>
+                <span class="detail-value">{{ user.hireDate | date:'dd/MM/yyyy' }}</span>
+              </div>
+            }
+            
+            @if (user.terminationDate) {
+              <div class="detail-item">
+                <i class="bi bi-calendar-x"></i>
+                <span class="detail-label">Fecha de terminación:</span>
+                <span class="detail-value">{{ user.terminationDate | date:'dd/MM/yyyy' }}</span>
+              </div>
+            }
+          </div>
+        </div>
+        
+        <div class="user-actions">
+          <button class="action-button primary" routerLink="/usuarios/ver/{{ user.id }}">
+            <i class="bi bi-eye"></i>
+            Ver Detalles
+          </button>
+          <button class="action-button secondary" routerLink="/usuarios/editar/{{ user.id }}">
+            <i class="bi bi-pencil"></i>
+            Editar
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- No encontrado -->
+  @if (!user && searched && !isLoading) {
+    <div class="not-found-container">
+      <div class="not-found-icon">
+        <i class="bi bi-search"></i>
+      </div>
+      <h3 class="not-found-title">Usuario no encontrado</h3>
+      <p class="not-found-description">
+        No se encontró ningún usuario con el email proporcionado. 
+        Verifica que el email sea correcto e intenta nuevamente.
+      </p>
+      <button class="retry-button" (click)="searchForm.reset()">
+        <i class="bi bi-arrow-clockwise"></i>
+        Intentar con otro email
+      </button>
+    </div>
+  }
+</div>

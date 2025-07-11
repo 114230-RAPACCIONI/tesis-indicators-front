@@ -1,0 +1,56 @@
+import { Component, inject } from '@angular/core';
+import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { CommonModule } from '@angular/common';
+import { UserService } from '../../../core/services/user.service';
+import { UserDto } from '../../../core/models/user.model';
+import { ToastService } from '../../../core/services/toast.service';
+import {BadgeComponent} from '../../../shared/components/badges/badges.component';
+import {RouterLink} from '@angular/router';
+
+@Component({
+  selector: 'app-user-search',
+  imports: [CommonModule, ReactiveFormsModule, BadgeComponent, RouterLink],
+  templateUrl: './user-search.component.html',
+  styleUrl: './user-search.component.css'
+})
+export class UserSearchComponent {
+  private readonly userService = inject(UserService);
+  private readonly toastService = inject(ToastService);
+
+  searchForm = new FormGroup({
+    email: new FormControl('', [Validators.required, Validators.email])
+  });
+
+  user: UserDto | null = null;
+  isLoading = false;
+  searched = false;
+
+  onSearch(): void {
+    if (this.searchForm.valid) {
+      this.isLoading = true;
+      this.user = null;
+      this.searched = false;
+
+      const email = this.searchForm.get('email')?.value;
+
+      this.userService.getUserByEmail(email!).subscribe({
+        next: (response) => {
+          this.isLoading = false;
+          if (response.success && response.data) {
+            this.user = response.data;
+            this.searched = true;
+            this.toastService.success('Usuario encontrado exitosamente');
+          } else {
+            this.searched = true;
+            this.toastService.warning('No se encontró el usuario');
+          }
+        },
+        error: (error) => {
+          this.isLoading = false;
+          this.searched = true;
+          console.error('Error al buscar usuario:', error);
+        }
+      });
+    }
+  }
+}

@@ -1,37 +1,8 @@
-<!-- TOASTS MODERNIZADOS -->
-<div class="toast-container position-fixed end-0 p-3" style="z-index: 1055; top: 10px;">
-  @if (successMessage) {
-    <div class="toast show border-0 shadow-sm" role="alert" aria-live="assertive" aria-atomic="true"
-         style="background-color: #e7f6ee; border-left: 4px solid #5cb85c !important; min-width: 300px;">
-      <div class="toast-header border-0" style="background-color: #e7f6ee;">
-        <i class="bi bi-check-circle-fill me-2 text-success"></i>
-        <strong class="me-auto">Éxito</strong>
-        <button type="button" class="btn-close" aria-label="Cerrar" (click)="successMessage = ''"></button>
-      </div>
-      <div class="toast-body text-dark">
-        {{ successMessage }}
-      </div>
-    </div>
-  } @else if (errorMessage) {
-    <div class="toast show border-0 shadow-sm" role="alert" aria-live="assertive" aria-atomic="true"
-         style="background-color: #fee7e7; border-left: 4px solid #f57c7c !important; min-width: 300px;">
-      <div class="toast-header border-0" style="background-color: #fee7e7;">
-        <i class="bi bi-exclamation-circle-fill me-2 text-danger"></i>
-        <strong class="me-auto">Error</strong>
-        <button type="button" class="btn-close" aria-label="Cerrar" (click)="errorMessage = ''"></button>
-      </div>
-      <div class="toast-body text-dark">
-        {{ errorMessage }}
-      </div>
-    </div>
-  }
-</div>
-
 <div class="card border-0 shadow-sm rounded-3">
     <!-- Header -->
     <div class="card-header bg-white border-0 pt-4 pb-3 position-relative">
       <div class="d-flex align-items-center">
-        <button class="btn btn-light rounded-circle me-3" (click)="goBack()">
+        <button class="btn btn-light rounded-circle me-3" (click)="goBackOrDefault()" title="Volver a la lista de usuarios">
           <i class="bi bi-arrow-left text-primary"></i>
         </button>
         <h5 class="fw-semibold mb-0">Listado de Usuarios</h5>
@@ -45,22 +16,28 @@
         <input
           type="text"
           class="form-control bg-light border-0 ps-5"
-          placeholder="Buscar área..."
+          placeholder="Buscar usuario..."
           style="border-radius: 20px; height: 40px;"
           [formControl]="searchTerm">
       </div>
 
       <div class="d-flex gap-2">
-        <button type="button" class="btn btn-primary d-flex align-items-center" [routerLink]="['/registros', 'nuevo']">
+        <!-- Solo Admin puede crear usuarios -->
+        <button type="button" class="btn btn-primary d-flex align-items-center" 
+                [routerLink]="['/registros', 'nuevo']"
+                *appHasPermission="'createUsers'">
           <i class="bi bi-plus-lg me-2"></i> Nuevo
         </button>
         <button class="btn btn-light d-flex align-items-center justify-content-center"
                 style="width: 40px; height: 40px; border-radius: 8px;"
-                (click)="downloadPDF()" title="Exportar a PDF">
+                (click)="downloadPDF()" title="Exportar a PDF"
+                *appHasPermission="'exportData'">
           <i class="bi bi-file-earmark-pdf text-danger"></i>
         </button>
         <button class="btn btn-light d-flex align-items-center justify-content-center"
-                style="width: 40px; height: 40px; border-radius: 8px;">
+                style="width: 40px; height: 40px; border-radius: 8px;"
+                (click)="downloadExcel()" title="Exportar a Excel"
+                *appHasPermission="'exportData'">
           <i class="bi bi-file-earmark-excel text-success"></i>
         </button>
       </div>
@@ -88,40 +65,48 @@
                 <td class="fw-medium">{{ user.name }} {{ user.lastName }}</td>
                 <td class="fw-medium">{{ user.email }}</td>
                 <td class="fw-medium">
-                  <span class="badge bg-info bg-opacity-10 text-info border border-info border-opacity-25">
-                      {{ user.role.name }}
-                  </span>
+                  <app-badge type="info" size="small" [animated]="true">
+                    {{ user.role.name }}
+                  </app-badge>
                 </td>
                 <td class="fw-medium">
                   <div class="d-flex flex-wrap gap-1">
                     @for (userArea of user.userAreas; track userArea.id) {
-                      <span class="badge bg-warning bg-opacity-10 text-warning border border-warning border-opacity-25">
+                      <app-badge type="warning" size="small">
                         {{ userArea.area.name }}
-                      </span>
+                      </app-badge>
                     }
                   </div>
                 </td>
                 <td>
-                 <span class="badge border"
-                       [class]="user.isActive ? 'bg-success bg-opacity-10 text-success border-success border-opacity-25' : 'bg-danger bg-opacity-10 text-danger border-danger border-opacity-25'">
+                  <app-badge 
+                    [type]="user.isActive ? 'success' : 'error'" 
+                    size="small"
+                    [animated]="true">
                     {{ user.isActive ? 'Activo' : 'Inactivo' }}
-                  </span>
+                  </app-badge>
                 </td>
                 <td>
                   <div class="d-flex justify-content-end gap-2">
+                    <!-- Ver detalles - Solo Admin y Gestor -->
                     <button class="btn btn-light btn-sm rounded-3 d-flex align-items-center justify-content-center"
                             style="width: 34px; height: 34px;"
-                            [routerLink]="['/usuarios','ver', user.id]" title="Ver detalles">
+                            [routerLink]="['/usuarios','ver', user.id]" title="Ver detalles"
+                            *appHasPermission="'viewUsers'">
                       <i class="bi bi-eye text-primary"></i>
                     </button>
+                    <!-- Editar - Solo Admin -->
                     <button class="btn btn-light btn-sm rounded-3 d-flex align-items-center justify-content-center"
                             style="width: 34px; height: 34px;"
-                            [routerLink]="['/usuarios', 'editar', user.id]" title="Editar">
+                            [routerLink]="['/usuarios', 'editar', user.id]" title="Editar"
+                            *appHasPermission="'editUsers'">
                       <i class="bi bi-pencil text-success"></i>
                     </button>
+                    <!-- Eliminar - Solo Admin -->
                     <button class="btn btn-light btn-sm rounded-3 d-flex align-items-center justify-content-center"
                             style="width: 34px; height: 34px;"
-                            (click)="openDeleteModal(user.id!)" title="Eliminar">
+                            (click)="openDeleteModal(user.id!)" title="Eliminar"
+                            *appHasPermission="'deleteUsers'">
                       <i class="bi bi-trash3 text-danger"></i>
                     </button>
                   </div>

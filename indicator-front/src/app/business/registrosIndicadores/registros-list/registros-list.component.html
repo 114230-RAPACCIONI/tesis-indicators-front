@@ -1,40 +1,11 @@
-<!-- TOASTS MODERNIZADOS -->
-<div class="toast-container position-fixed end-0 p-3" style="z-index: 1055; top: 10px;">
-  @if (successMessage) {
-    <div class="toast show border-0 shadow-sm" role="alert" aria-live="assertive" aria-atomic="true"
-         style="background-color: #e7f6ee; border-left: 4px solid #5cb85c !important; min-width: 300px;">
-      <div class="toast-header border-0" style="background-color: #e7f6ee;">
-        <i class="bi bi-check-circle-fill me-2 text-success"></i>
-        <strong class="me-auto">Éxito</strong>
-        <button type="button" class="btn-close" aria-label="Cerrar" (click)="successMessage = ''"></button>
-      </div>
-      <div class="toast-body text-dark">
-        {{ successMessage }}
-      </div>
-    </div>
-  } @else if (errorMessage) {
-    <div class="toast show border-0 shadow-sm" role="alert" aria-live="assertive" aria-atomic="true"
-         style="background-color: #fee7e7; border-left: 4px solid #f57c7c !important; min-width: 300px;">
-      <div class="toast-header border-0" style="background-color: #fee7e7;">
-        <i class="bi bi-exclamation-circle-fill me-2 text-danger"></i>
-        <strong class="me-auto">Error</strong>
-        <button type="button" class="btn-close" aria-label="Cerrar" (click)="errorMessage = ''"></button>
-      </div>
-      <div class="toast-body text-dark">
-        {{ errorMessage }}
-      </div>
-    </div>
-  }
-</div>
-
 <div class="card border-0 shadow-sm rounded-3">
   <!-- Header -->
   <div class="card-header bg-white border-0 pt-4 pb-3 position-relative">
     <div class="d-flex align-items-center">
-      <button class="btn btn-light rounded-circle me-3" (click)="goBack()">
+      <button class="btn btn-light rounded-circle me-3" (click)="goBackOrDefault()" title="Volver a la lista de registros">
         <i class="bi bi-arrow-left text-primary"></i>
       </button>
-      <h5 class="fw-semibold mb-0">Listado de Indicadores</h5>
+      <h5 class="fw-semibold mb-0">Listado de Registros de Indicadores</h5>
     </div>
   </div>
 
@@ -45,22 +16,28 @@
       <input
         type="text"
         class="form-control bg-light border-0 ps-5"
-        placeholder="Buscar indicador..."
+        placeholder="Buscar registro..."
         style="border-radius: 20px; height: 40px;"
         [formControl]="searchTerm">
     </div>
 
     <div class="d-flex gap-2">
-      <button type="button" class="btn btn-primary d-flex align-items-center" [routerLink]="['/indicadores', 'nuevo']">
+      <!-- Todos los usuarios autenticados pueden crear registros -->
+      <button type="button" class="btn btn-primary d-flex align-items-center" 
+              [routerLink]="['/registro-indicador', 'nuevo']"
+              *appHasPermission="'createIndicatorRecords'">
         <i class="bi bi-plus-lg me-2"></i> Nuevo
       </button>
       <button class="btn btn-light d-flex align-items-center justify-content-center"
               style="width: 40px; height: 40px; border-radius: 8px;"
-              (click)="downloadPDF()" title="Exportar a PDF">
+              (click)="downloadPDF()" title="Exportar a PDF"
+              *appHasPermission="'exportData'">
         <i class="bi bi-file-earmark-pdf text-danger"></i>
       </button>
       <button class="btn btn-light d-flex align-items-center justify-content-center"
-              style="width: 40px; height: 40px; border-radius: 8px;">
+              style="width: 40px; height: 40px; border-radius: 8px;"
+              (click)="downloadExcel()" title="Exportar a Excel"
+              *appHasPermission="'exportData'">
         <i class="bi bi-file-earmark-excel text-success"></i>
       </button>
     </div>
@@ -69,9 +46,9 @@
   <!-- Tabla -->
   <div class="card-body px-4 pt-0">
     <div class="table-responsive">
-      <table class="table table-hover align-middle">
+      <table class="table table-sm table-hover align-middle">
         <thead>
-        <tr>
+        <tr class="bg">
           <th class="py-3 text-secondary fw-semibold" style="font-size: 14px;">#</th>
           <th class="py-3 text-secondary fw-semibold" style="font-size: 14px;">Usuario</th>
           <th class="py-3 text-secondary fw-semibold" style="font-size: 14px;">Nombre</th>
@@ -83,11 +60,11 @@
         <tbody>
           @for (indicator of filteredIndicators; track $index) {
             <tr>
-              <td class="fw-medium">{{ $index + 1 }}</td>
+              <th class="fw-medium">{{ $index + 1 }}</th>
               <td class="fw-medium">
-                   <span class="badge bg-primary bg-opacity-10 text-success border border-primary border-opacity-25">
+                   <app-badge type="primary" size="small">
                         {{ indicator.userFullName }}
-                   </span>
+                   </app-badge>
               </td>
               <td class="fw-medium">{{ indicator.indicatorName }}</td>
               <td>{{ indicator.recordDate | date:'dd/MM/yyyy' }}</td>
@@ -95,14 +72,18 @@
 
               <td class="fw-medium">
                 <div class="d-flex justify-content-end gap-2">
+                  <!-- Ver detalles - Todos los usuarios autenticados -->
                   <button class="btn btn-light btn-sm rounded-3 d-flex align-items-center justify-content-center"
                           style="width: 34px; height: 34px;"
-                          [routerLink]="['/registro-indicador','ver', indicator.id]" title="Ver detalles">
+                          [routerLink]="['/registro-indicador','ver', indicator.id]" title="Ver detalles"
+                          *appHasPermission="'viewIndicatorRecords'">
                     <i class="bi bi-eye text-primary"></i>
                   </button>
+                  <!-- Eliminar - Solo Admin y Gestor -->
                   <button class="btn btn-light btn-sm rounded-3 d-flex align-items-center justify-content-center"
                           style="width: 34px; height: 34px;"
-                          (click)="openDeleteModal(indicator.id!)" title="Eliminar">
+                          (click)="openDeleteModal(indicator.id!)" title="Eliminar"
+                          *appHasPermission="'deleteIndicatorRecords'">
                     <i class="bi bi-trash3 text-danger"></i>
                   </button>
                 </div>
@@ -111,10 +92,10 @@
           }
           @if (filteredIndicators.length === 0) {
             <tr>
-              <td colspan="5" class="text-center py-4">
+              <td colspan="6" class="text-center py-4">
                 <div class="d-flex flex-column align-items-center text-muted">
                   <i class="bi bi-search fs-2 mb-2"></i>
-                  <p class="mb-0">No se encontraron indicadores</p>
+                  <p class="mb-0">No se encontraron registros</p>
                 </div>
               </td>
             </tr>
@@ -160,7 +141,7 @@
             <i class="bi bi-exclamation-triangle-fill text-danger fs-1"></i>
           </div>
           <h5 class="modal-title mb-2" id="confirmDeleteLabel">Confirmar eliminación</h5>
-          <p class="text-muted">¿Estás seguro de que deseas eliminar este indicador?</p>
+          <p class="text-muted">¿Estás seguro de que deseas eliminar este registro?</p>
         </div>
         <div class="d-flex justify-content-center gap-2">
           <button type="button" class="btn btn-light px-4" data-bs-dismiss="modal">Cancelar</button>

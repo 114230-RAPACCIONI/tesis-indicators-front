@@ -6,15 +6,13 @@ import {DatePipe, Location, NgClass} from '@angular/common';
 import {AreaDto} from '../../../core/models/area.model';
 import {IndicatorRecordsService} from '../../../core/services/indicator-records.service';
 import {UserDtoHelper} from '../../../core/models/user.model';
+import {ToastService} from '../../../core/services/toast.service';
 
 @Component({
   selector: 'app-registros-detail',
   imports: [
     FormsModule,
     ReactiveFormsModule,
-    RouterLink,
-    NgClass,
-    DatePipe
   ],
   templateUrl: './registros-detail.component.html',
   styleUrl: './registros-detail.component.css'
@@ -23,10 +21,9 @@ export class RegistrosDetailComponent  implements OnInit {
   private readonly indicatorService = inject(IndicatorRecordsService);
   private readonly route = inject(ActivatedRoute)
   private location = inject(Location);
+  private readonly toastService = inject(ToastService);
 
   areas: AreaDto[] = [];
-  errorMessage = '';
-  successMessage = '';
   indicatorId: number = 0;
 
   goBack(): void {
@@ -64,10 +61,10 @@ export class RegistrosDetailComponent  implements OnInit {
       },
       error: (err) => {
         console.error('Error al cargar el indicador', err);
+        this.toastService.error('Error al cargar el registro del indicador. Verifica la conexión con el servidor.');
       }
     });
   }
-
 
   protected readonly userDtoHelper = UserDtoHelper;
 }

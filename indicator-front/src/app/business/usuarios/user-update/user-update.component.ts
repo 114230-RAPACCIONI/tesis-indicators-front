@@ -9,6 +9,7 @@ import {Location} from '@angular/common';
 import {ActivatedRoute, Router} from '@angular/router';
 import {DocumentsType, Gender, Shift} from '../../../core/models/enum.model';
 import {UserDtoHelper} from '../../../core/models/user.model';
+import {ToastService} from '../../../core/services/toast.service';
 
 @Component({
   selector: 'app-user-update',
@@ -27,6 +28,7 @@ export class UserUpdateComponent implements OnInit {
   private readonly router = inject(Router)
   private readonly route = inject(ActivatedRoute)
   private location = inject(Location);
+  private readonly toastService = inject(ToastService);
 
   roles: RoleDto[] = [];
   areas: AreaDto[] = [];
@@ -34,8 +36,6 @@ export class UserUpdateComponent implements OnInit {
   selectedAreas: number[] = [];
   isLoading = false;
   isSubmitting = false;
-  errorMessage = '';
-  successMessage = '';
   userId: number = 0;
   initialFormValue: any = {};
 
@@ -58,8 +58,8 @@ export class UserUpdateComponent implements OnInit {
     entryTime: new FormControl(''),
     exitTime: new FormControl(''),
     address: new FormControl(''),
-    roleId: new FormControl('', Validators.required),
-    areaIds: new FormControl([], Validators.required),
+    roleId: new FormControl(''),
+    areaIds: new FormControl([]),
     profilePicturePath: new FormControl(''),
   });
 
@@ -112,7 +112,7 @@ export class UserUpdateComponent implements OnInit {
       },
       error: (err) => {
         console.error('Error al cargar el usuario', err);
-        this.errorMessage = 'Error al cargar los datos del usuario';
+        this.toastService.error('Error al cargar los datos del usuario');
       }
     });
   }
@@ -123,16 +123,15 @@ export class UserUpdateComponent implements OnInit {
         if (response && response.data && Array.isArray(response.data)) {
           this.areas = response.data;
           this.availableAreas = response.data; // Para el template
-          this.errorMessage = '';
         } else {
           this.areas = [];
           this.availableAreas = [];
-          this.errorMessage = 'Formato de datos inválido';
+          this.toastService.error('Formato de datos inválido');
         }
       },
       error: (error) => {
         console.error('Error al cargar áreas:', error);
-        this.errorMessage = 'Error al cargar las áreas disponibles';
+        this.toastService.error('Error al cargar las áreas disponibles');
         this.areas = [];
         this.availableAreas = [];
       }
@@ -150,13 +149,13 @@ export class UserUpdateComponent implements OnInit {
     if (file) {
       // Validar tipo de archivo
       if (!file.type.startsWith('image/')) {
-        this.errorMessage = 'Por favor selecciona un archivo de imagen válido';
+        this.toastService.error('Por favor selecciona un archivo de imagen válido');
         return;
       }
 
       // Validar tamaño (máximo 5MB)
       if (file.size > 5 * 1024 * 1024) {
-        this.errorMessage = 'La imagen no puede ser mayor a 5MB';
+        this.toastService.error('La imagen no puede ser mayor a 5MB');
         return;
       }
 
@@ -233,10 +232,10 @@ export class UserUpdateComponent implements OnInit {
     if (this.form.dirty) {
       const confirmed = confirm('¿Estás seguro de que quieres cancelar? Se perderán todos los cambios no guardados.');
       if (confirmed) {
-        this.goBack();
+        this.goBackOrDefault('/usuarios');
       }
     } else {
-      this.goBack();
+      this.goBackOrDefault('/usuarios');
     }
   }
 
@@ -247,7 +246,7 @@ export class UserUpdateComponent implements OnInit {
       this.selectedAreas = [...this.initialFormValue.areaIds];
       this.form.markAsPristine();
       this.form.markAsUntouched();
-      this.successMessage = 'Formulario restablecido';
+      this.toastService.success('Formulario restablecido');
 
       // Actualizar checkboxes
       this.updateAreaCheckboxes();
@@ -266,8 +265,6 @@ export class UserUpdateComponent implements OnInit {
   onSubmit(): void {
     if (this.form.valid) {
       this.isSubmitting = true;
-      this.errorMessage = '';
-      this.successMessage = '';
 
       const updateData = {
         username: this.form.value.username,
@@ -298,7 +295,7 @@ export class UserUpdateComponent implements OnInit {
       this.userService.updateUser(this.userId, updateData).subscribe({
         next: (response) => {
           this.isSubmitting = true;
-          this.successMessage = 'Usuario actualizado exitosamente';
+          this.toastService.success('Usuario actualizado exitosamente');
           this.form.markAsPristine();
 
           setTimeout(() => {
@@ -307,7 +304,7 @@ export class UserUpdateComponent implements OnInit {
         },
         error: (error) => {
           this.isSubmitting = false;
-          this.errorMessage = error.error?.message || 'Error al actualizar el usuario';
+          this.toastService.error(error.error?.message || 'Error al actualizar el usuario');
           console.error('Error:', error);
         }
       });
@@ -315,30 +312,35 @@ export class UserUpdateComponent implements OnInit {
 
     } else {
       this.markFormGroupTouched(this.form);
-      this.errorMessage = 'Por favor completa todos los campos requeridos';
+      this.toastService.error('Por favor completa todos los campos requeridos');
     }
   }
 
   // ============= MÉTODOS AUXILIARES =============
 
-  goBack(): void {
-    this.location.back();
+  goBackOrDefault(defaultRoute: string = '/usuarios') {
+    if (window.history.length > 1) {
+      this.location.back();
+    } else {
+      this.router.navigate([defaultRoute]);
+    }
   }
 
   private loadRoles(): void {
+    console.log('Cargando roles...');
     this.roleService.getRoles().subscribe({
       next: (response: any) => {
+        console.log('Respuesta de roles:', response);
         if (response && response.data && Array.isArray(response.data)) {
           this.roles = response.data;
-          this.errorMessage = '';
         } else {
           this.roles = [];
-          this.errorMessage = 'Formato de datos inválido';
+          this.toastService.error('Formato de datos inválido');
         }
       },
       error: (error) => {
         console.error('Error al cargar roles:', error);
-        this.errorMessage = 'Error al cargar los roles disponibles';
+        this.toastService.error('Error al cargar los roles disponibles');
         this.roles = [];
       }
     });

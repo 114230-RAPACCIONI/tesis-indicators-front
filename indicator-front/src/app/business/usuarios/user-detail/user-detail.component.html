@@ -1,44 +1,48 @@
-<!-- TOASTS MODERNIZADOS -->
-<div class="toast-container position-fixed end-0 p-3" style="z-index: 1055; top: 10px;">
-  @if (successMessage) {
-    <div class="toast show border-0 shadow-sm" role="alert" aria-live="assertive" aria-atomic="true"
-         style="background-color: #e7f6ee; border-left: 4px solid #5cb85c !important; min-width: 300px;">
-      <div class="toast-header border-0" style="background-color: #e7f6ee;">
-        <i class="bi bi-check-circle-fill me-2 text-success"></i>
-        <strong class="me-auto">Éxito</strong>
-        <button type="button" class="btn-close" aria-label="Cerrar" (click)="successMessage = ''"></button>
-      </div>
-      <div class="toast-body text-dark">
-        {{ successMessage }}
+<div class="card border-0 shadow-sm rounded-3">
+  <!-- Header -->
+  <div class="card-header bg-white border-0 pt-4 pb-3 position-relative">
+    <div class="d-flex align-items-center">
+      <button class="btn btn-light rounded-circle me-3" (click)="goBackOrDefault()"
+              title="Volver a la lista de usuarios">
+        <i class="bi bi-arrow-left text-primary"></i>
+      </button>
+      <h5 class="fw-semibold mb-0">Detalles del usuario</h5>
+      <div class="ms-auto">
+        <div
+          class="rounded-circle overflow-hidden border border-2 border-primary shadow-sm d-flex align-items-center justify-content-center"
+          style="width: 64px; height: 64px; background: #f3f7fa;">
+          @if (form.get('profilePicturePath')?.value) {
+            <img [src]="form.get('profilePicturePath')?.value" alt="Foto de perfil"
+                 class="w-100 h-100 object-fit-cover">
+          } @else {
+            <div class="w-100 h-100 d-flex align-items-center justify-content-center"
+                 style="background: #A8DAEE; color: #fff; font-size: 2rem; font-weight: 600; border-radius: 50%;">
+              {{ (form.get('name')?.value?.charAt(0) || '') + (form.get('lastName')?.value?.charAt(0) || '') }}
+            </div>
+          }
+        </div>
       </div>
     </div>
-  } @else if (errorMessage) {
-    <div class="toast show border-0 shadow-sm" role="alert" aria-live="assertive" aria-atomic="true"
-         style="background-color: #fee7e7; border-left: 4px solid #f57c7c !important; min-width: 300px;">
-      <div class="toast-header border-0" style="background-color: #fee7e7;">
-        <i class="bi bi-exclamation-circle-fill me-2 text-danger"></i>
-        <strong class="me-auto">Error</strong>
-        <button type="button" class="btn-close" aria-label="Cerrar" (click)="errorMessage = ''"></button>
+  </div>
+
+  <!-- Feedback de carga -->
+  @if (isLoading) {
+    <div class="text-center py-5">
+      <div class="spinner-border text-primary" role="status">
+        <span class="visually-hidden">Cargando usuario...</span>
       </div>
-      <div class="toast-body text-dark">
-        {{ errorMessage }}
-      </div>
+      <div class="mt-3 text-muted">Cargando usuario...</div>
     </div>
   }
-</div>
-
-<div class="card border-0 shadow-sm rounded-3">
-    <!-- Header -->
-    <div class="card-header bg-white border-0 pt-4 pb-3 position-relative">
-      <div class="d-flex align-items-center">
-        <button class="btn btn-light rounded-circle me-3" (click)="goBack()">
-          <i class="bi bi-arrow-left text-primary"></i>
-        </button>
-        <h5 class="fw-semibold mb-0">Detalles del usuario</h5>
-      </div>
+  <!-- Feedback de error si no existe -->
+  @if (!isLoading && !form.get('username')?.value) {
+    <div class="alert alert-danger m-4">
+      <i class="bi bi-exclamation-triangle me-2"></i> No se encontró el usuario solicitado.
     </div>
+  }
 
-    <!-- Formulario -->
+  <!-- Formulario -->
+  @if (!isLoading && form.get('username')?.value) {
     <div class="card-body p-4">
       <form [formGroup]="form">
 
@@ -65,14 +69,21 @@
             <div class="col-md-6">
               <label class="form-label fw-medium mb-2">Estado</label>
               <div class="input-group input-group-merge">
-                <span class="input-group-text border-end-0 bg-transparent">
+                <span class="input-group-text bg-transparent">
                   <i class="bi bi-toggle-on text-muted"></i>
+                  <div class="form-control d-flex align-items-center bg-transparent border-0">
+                    @if (form.get('isActive')?.value) {
+                      <app-badge type="success" size="normal" [animated]="true">
+                        <i class="bi bi-check-circle-fill me-1"></i> Activo
+                      </app-badge>
+                    } @else {
+                      <app-badge type="error" size="normal" [animated]="true">
+                        <i class="bi bi-x-circle-fill me-1"></i> Inactivo
+                      </app-badge>
+                    }
+                  </div>
                 </span>
-                <div class="form-control d-flex align-items-center">
-                  <span class="badge" [class]="form.get('isActive')?.value ? 'bg-success' : 'bg-danger'">
-                    {{ form.get('isActive')?.value ? 'Activo' : 'Inactivo' }}
-                  </span>
-                </div>
+
               </div>
             </div>
 
@@ -83,7 +94,7 @@
                 <span class="input-group-text border-end-0 bg-transparent">
                   <i class="bi bi-person text-muted"></i>
                 </span>
-                <input type="text" formControlName="name" class="form-control" placeholder="Ingrese el nombre" readonly>
+                <input type="text" class="form-control" [value]="form.get('name')?.value || 'No especificado'" readonly>
               </div>
             </div>
 
@@ -94,7 +105,7 @@
                 <span class="input-group-text border-end-0 bg-transparent">
                   <i class="bi bi-person text-muted"></i>
                 </span>
-                <input type="text" formControlName="lastName" class="form-control" placeholder="Ingrese el apellido"
+                <input type="text" class="form-control" [value]="form.get('lastName')?.value || 'No especificado'"
                        readonly>
               </div>
             </div>
@@ -106,7 +117,7 @@
                 <span class="input-group-text border-end-0 bg-transparent">
                   <i class="bi bi-envelope text-muted"></i>
                 </span>
-                <input type="email" formControlName="email" class="form-control" placeholder="Ingrese el email"
+                <input type="email" class="form-control" [value]="form.get('email')?.value || 'No especificado'"
                        readonly>
               </div>
             </div>
@@ -118,7 +129,7 @@
                 <span class="input-group-text border-end-0 bg-transparent">
                   <i class="bi bi-telephone text-muted"></i>
                 </span>
-                <input type="tel" formControlName="phoneNumber" class="form-control" placeholder="Ingrese el teléfono"
+                <input type="tel" class="form-control" [value]="form.get('phoneNumber')?.value || 'No especificado'"
                        readonly>
               </div>
             </div>
@@ -130,8 +141,9 @@
                 <span class="input-group-text border-end-0 bg-transparent">
                   <i class="bi bi-gender-ambiguous text-muted"></i>
                 </span>
-                <input type="text" [value]="UserDtoHelper.getGenderName(form.get('gender')?.value)" class="form-control"
-                       readonly>
+                <select class="form-select" [value]="form.get('gender')?.value" disabled>
+                  <option>{{ UserDtoHelper.getGenderName(form.get('gender')?.value) || 'No especificado' }}</option>
+                </select>
               </div>
             </div>
 
@@ -142,7 +154,7 @@
                 <span class="input-group-text border-end-0 bg-transparent">
                   <i class="bi bi-calendar text-muted"></i>
                 </span>
-                <input type="date" formControlName="birthDate" class="form-control" readonly>
+                <input type="date" class="form-control" [value]="form.get('birthDate')?.value || ''" readonly>
               </div>
             </div>
 
@@ -153,7 +165,8 @@
                 <span class="input-group-text border-end-0 bg-transparent">
                   <i class="bi bi-geo-alt text-muted"></i>
                 </span>
-                <input type="text" formControlName="address" class="form-control" placeholder="Dirección" readonly>
+                <input type="text" class="form-control" [value]="form.get('address')?.value || 'No especificado'"
+                       readonly>
               </div>
             </div>
 
@@ -174,8 +187,9 @@
                 <span class="input-group-text border-end-0 bg-transparent">
                   <i class="bi bi-card-heading text-muted"></i>
                 </span>
-                <input type="text" [value]="UserDtoHelper.getDocumentTypeName(form.get('documentType')?.value)"
-                       class="form-control" readonly>
+                <select class="form-select" [value]="form.get('documentType')?.value" disabled>
+                  <option>{{ UserDtoHelper.getDocumentTypeName(form.get('documentType')?.value) || 'No especificado' }}</option>
+                </select>
               </div>
             </div>
 
@@ -186,7 +200,7 @@
                 <span class="input-group-text border-end-0 bg-transparent">
                   <i class="bi bi-card-text text-muted"></i>
                 </span>
-                <input type="text" formControlName="dni" class="form-control" placeholder="Ingrese el DNI" readonly>
+                <input type="text" class="form-control" [value]="form.get('dni')?.value || 'No especificado'" readonly>
               </div>
             </div>
 
@@ -197,7 +211,7 @@
                 <span class="input-group-text border-end-0 bg-transparent">
                   <i class="bi bi-credit-card text-muted"></i>
                 </span>
-                <input type="text" formControlName="cuil" class="form-control" placeholder="Ingrese el CUIL" readonly>
+                <input type="text" class="form-control" [value]="form.get('cuil')?.value || 'No especificado'" readonly>
               </div>
             </div>
 
@@ -208,8 +222,8 @@
                 <span class="input-group-text border-end-0 bg-transparent">
                   <i class="bi bi-award text-muted"></i>
                 </span>
-                <input type="text" formControlName="professionalLicense" class="form-control"
-                       placeholder="Matrícula profesional" readonly>
+                <input type="text" class="form-control"
+                       [value]="form.get('professionalLicense')?.value || 'No especificado'" readonly>
               </div>
             </div>
 
@@ -230,18 +244,18 @@
                 <span class="input-group-text border-end-0 bg-transparent">
                   <i class="bi bi-person-badge text-muted"></i>
                 </span>
-                <input type="text" [value]="form.get('role')?.value" class="form-control" readonly>
+                <input type="text" class="form-control" [value]="form.get('role')?.value || 'No especificado'" readonly>
               </div>
             </div>
 
-            <!-- Areas -->
-            <div class="col-md-6">
-              <label class="form-label fw-medium mb-2">Áreas</label>
-              <div class="input-group input-group-merge">
-                <span class="input-group-text border-end-0 bg-transparent">
-                  <i class="bi bi-diagram-3 text-muted"></i>
-                </span>
-                <input type="text" [value]="UserDtoHelper.getUserAreas(form.value)" class="form-control" readonly>
+            <!-- Areas como badges -->
+            <div class="col-12 mb-2">
+              <div class="d-flex flex-wrap gap-2">
+                @for (area of (form.value.userAreas ?? []); track area.id) {
+                  <span class="badge rounded-pill bg-info bg-opacity-25 text-primary border border-info">
+                    <i class="bi bi-diagram-3 me-1"></i>{{ area.area?.name || '-' }}
+                  </span>
+                }
               </div>
             </div>
 
@@ -252,20 +266,23 @@
                 <span class="input-group-text border-end-0 bg-transparent">
                   <i class="bi bi-calendar-plus text-muted"></i>
                 </span>
-                <input type="date" formControlName="hireDate" class="form-control" readonly>
+                <input type="date" class="form-control" [value]="form.get('hireDate')?.value || ''" readonly>
               </div>
             </div>
 
-            <!-- Fecha de terminación -->
-            <div class="col-md-4">
-              <label class="form-label fw-medium mb-2">Fecha de terminación</label>
-              <div class="input-group input-group-merge">
-                <span class="input-group-text border-end-0 bg-transparent">
-                  <i class="bi bi-calendar-x text-muted"></i>
-                </span>
-                <input type="date" formControlName="terminationDate" class="form-control" readonly>
+            <!-- Fecha de terminación solo si está inactivo -->
+            @if (!form.get('isActive')?.value && form.get('terminationDate')?.value) {
+              <div class="col-md-4">
+                <label class="form-label fw-medium mb-2 text-danger">Fecha de terminación</label>
+                <div class="input-group input-group-merge">
+                  <span class="input-group-text border-end-0 bg-transparent">
+                    <i class="bi bi-calendar-x text-danger"></i>
+                  </span>
+                  <input type="date" class="form-control border-danger text-danger"
+                         [value]="form.get('terminationDate')?.value || ''" readonly>
+                </div>
               </div>
-            </div>
+            }
 
             <!-- Turno -->
             <div class="col-md-4">
@@ -274,8 +291,8 @@
                 <span class="input-group-text border-end-0 bg-transparent">
                   <i class="bi bi-clock text-muted"></i>
                 </span>
-                <input type="text" [value]="UserDtoHelper.getShiftName(form.get('shift')?.value)" class="form-control"
-                       readonly>
+                <input type="text" class="form-control"
+                       [value]="UserDtoHelper.getShiftName(form.get('shift')?.value) || 'No especificado'" readonly>
               </div>
             </div>
 
@@ -307,7 +324,7 @@
 
         <!-- Botones de acción -->
         <div class="d-flex justify-content-end gap-2 mt-4 pt-3 border-top">
-          <button type="button" class="btn btn-light px-4" (click)="goBack()">
+          <button type="button" class="btn btn-light px-4" (click)="goBackOrDefault()">
             Volver
           </button>
           <button
@@ -320,4 +337,6 @@
         </div>
       </form>
     </div>
-  </div>
+
+  }
+</div>

@@ -6,6 +6,7 @@ import {Location, NgClass} from '@angular/common';
 import {AreaDto, AreaUpdateDto} from '../../../core/models/area.model';
 import {IndicatorService} from '../../../core/services/indicator.service';
 import {IndicatorUpdateDto} from '../../../core/models/indicator.model';
+import {ToastService} from '../../../core/services/toast.service';
 
 @Component({
   selector: 'app-indicator-update',
@@ -23,11 +24,10 @@ export class IndicatorUpdateComponent implements OnInit {
   private readonly route = inject(ActivatedRoute)
   private readonly router = inject(Router)
   private location = inject(Location);
+  private readonly toastService = inject(ToastService);
 
   areas: AreaDto[] = [];
   isLoading = false;
-  errorMessage = '';
-  successMessage = '';
   indicatorId: number = 0;
 
   form: FormGroup = new FormGroup({
@@ -35,6 +35,7 @@ export class IndicatorUpdateComponent implements OnInit {
     description: new FormControl(''),
     areaId: new FormControl('', [Validators.required]),
   });
+  
   goBack(): void {
     this.location.back();
   }
@@ -59,9 +60,9 @@ export class IndicatorUpdateComponent implements OnInit {
       },
       error: (err) => {
         console.error('Error al cargar el indicador', err);
+        this.toastService.error('Error al cargar el indicador. Verifica la conexión con el servidor.');
       }
     })
-
   }
 
   loadAreas(): void {
@@ -75,18 +76,15 @@ export class IndicatorUpdateComponent implements OnInit {
             const dateB = new Date(b.createdDate).getTime();
             return dateB - dateA;
           });
-          this.errorMessage = '';
-
-        this.errorMessage = '';
         } else {
           console.warn('No se encontró data válida:', response);
           this.areas = [];
-          this.errorMessage = 'Formato de datos inválido';
+          this.toastService.error('Formato de datos inválido');
         }
       },
       error: (error) => {
-        console.error('Error al cargar roles:', error);
-        this.errorMessage = 'Error al cargar los roles disponibles';
+        console.error('Error al cargar áreas:', error);
+        this.toastService.error('Error al cargar las áreas disponibles');
         this.areas = [];
       }
     })
@@ -95,8 +93,6 @@ export class IndicatorUpdateComponent implements OnInit {
   onSubmit(): void {
     if (this.form.valid) {
       this.isLoading = true;
-      this.errorMessage = '';
-      this.successMessage = '';
 
       const updateData: IndicatorUpdateDto = {
         name: this.form.value.name,
@@ -107,7 +103,7 @@ export class IndicatorUpdateComponent implements OnInit {
       this.indicatorService.updateIndicator(this.indicatorId, updateData).subscribe({
         next: (response) => {
           this.isLoading = false;
-          this.successMessage = 'Indicador actualizado exitosamente.';
+          this.toastService.success('Indicador actualizado exitosamente.');
           console.log('Respuesta del actualizacion:', response);
 
           setTimeout(() => {
@@ -116,7 +112,7 @@ export class IndicatorUpdateComponent implements OnInit {
         },
         error: (error) => {
           this.isLoading = false;
-          this.errorMessage = error.error?.message || 'Error al actualizar el Indicador.';
+          this.toastService.error(error.error?.message || 'Error al actualizar el Indicador.');
           console.error('Error de actualizacion:', error);
         }
       });
@@ -131,5 +127,4 @@ export class IndicatorUpdateComponent implements OnInit {
       control?.markAsTouched();
     });
   }
-
 }

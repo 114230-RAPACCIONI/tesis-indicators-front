@@ -8,6 +8,7 @@ import {RoleDto} from '../../../core/models/role.model';
 import {AreaDto} from '../../../core/models/area.model';
 import {RegisterUserService} from '../../../core/services/register-user.service';
 import {CreateActivationRequestDto} from '../../../core/models/user.model';
+import {ToastService} from '../../../core/services/toast.service';
 
 @Component({
   selector: 'app-user-register',
@@ -25,12 +26,11 @@ export class UserRegisterComponent implements OnInit {
   private readonly areaService = inject(AreaService);
   private readonly router = inject(Router);
   private location = inject(Location);
+  private readonly toastService = inject(ToastService);
 
   roles: RoleDto[] = [];
   areas: AreaDto[] = [];
   isLoading = false;
-  errorMessage = '';
-  successMessage = '';
 
   form: FormGroup = new FormGroup({
     name: new FormControl('', Validators.required),
@@ -52,8 +52,6 @@ export class UserRegisterComponent implements OnInit {
   onSubmit(): void {
     if (this.form.valid) {
       this.isLoading = true;
-      this.errorMessage = '';
-      this.successMessage = '';
 
       const createData: CreateActivationRequestDto = {
         name: this.form.value.name,
@@ -66,7 +64,7 @@ export class UserRegisterComponent implements OnInit {
       this.activationServices.registerUser(createData).subscribe({
         next: (response) => {
           this.isLoading = false;
-          this.successMessage = 'Registro creado exitosamente.';
+          this.toastService.success('Registro creado exitosamente.');
           this.form.reset();
 
           setTimeout(() => {
@@ -75,7 +73,7 @@ export class UserRegisterComponent implements OnInit {
         },
         error: (error) => {
           this.isLoading = false;
-          this.errorMessage = error.error?.message || 'Error al crear el registro.';
+          this.toastService.error(error.error?.message || 'Error al crear el registro.');
           console.error('Error de registro:', error);
         }
       });
@@ -98,16 +96,15 @@ export class UserRegisterComponent implements OnInit {
 
         if (response && response.data && Array.isArray(response.data)) {
           this.roles = response.data;
-          this.errorMessage = '';
         } else {
           console.warn('No se encontró data válida:', response);
           this.roles = [];
-          this.errorMessage = 'Formato de datos inválido';
+          this.toastService.error('Formato de datos inválido');
         }
       },
       error: (error) => {
         console.error('Error al cargar roles:', error);
-        this.errorMessage = 'Error al cargar los roles disponibles';
+        this.toastService.error('Error al cargar los roles disponibles');
         this.roles = [];
       }
     });
@@ -120,20 +117,17 @@ export class UserRegisterComponent implements OnInit {
 
         if (response && response.data && Array.isArray(response.data)) {
           this.areas = response.data;
-          this.errorMessage = '';
         } else {
           console.warn('No se encontró data válida:', response);
           this.areas = [];
-          this.errorMessage = 'Formato de datos inválido';
+          this.toastService.error('Formato de datos inválido');
         }
       },
       error: (error) => {
-        console.error('Error al cargar roles:', error);
-        this.errorMessage = 'Error al cargar los roles disponibles';
+        console.error('Error al cargar áreas:', error);
+        this.toastService.error('Error al cargar las áreas disponibles');
         this.areas = [];
       }
     })
   }
-
-
 }

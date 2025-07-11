@@ -1,32 +1,3 @@
-<!-- TOASTS MODERNIZADOS -->
-<div class="toast-container position-fixed end-0 p-3" style="z-index: 1055; top: 10px;">
-  @if (successMessage) {
-    <div class="toast show border-0 shadow-sm" role="alert" aria-live="assertive" aria-atomic="true"
-         style="background-color: #e7f6ee; border-left: 4px solid #5cb85c !important; min-width: 300px;">
-      <div class="toast-header border-0" style="background-color: #e7f6ee;">
-        <i class="bi bi-check-circle-fill me-2 text-success"></i>
-        <strong class="me-auto">Éxito</strong>
-        <button type="button" class="btn-close" aria-label="Cerrar" (click)="successMessage = ''"></button>
-      </div>
-      <div class="toast-body text-dark">
-        {{ successMessage }}
-      </div>
-    </div>
-  } @else if (errorMessage) {
-    <div class="toast show border-0 shadow-sm" role="alert" aria-live="assertive" aria-atomic="true"
-         style="background-color: #fee7e7; border-left: 4px solid #f57c7c !important; min-width: 300px;">
-      <div class="toast-header border-0" style="background-color: #fee7e7;">
-        <i class="bi bi-exclamation-circle-fill me-2 text-danger"></i>
-        <strong class="me-auto">Error</strong>
-        <button type="button" class="btn-close" aria-label="Cerrar" (click)="errorMessage = ''"></button>
-      </div>
-      <div class="toast-body text-dark">
-        {{ errorMessage }}
-      </div>
-    </div>
-  }
-</div>
-
 <div class="profile-container">
     <form [formGroup]="form" (ngSubmit)="onSubmit()">
       <!-- Header del perfil -->
@@ -291,7 +262,7 @@
           </div>
         </div>
 
-        <!-- Áreas asignadas -->
+        <!-- Áreas asignadas (solo visualización, con misma estética de card) -->
         <div class="col-md-6">
           <div class="card border-0 shadow-sm h-100 rounded-3">
             <div class="card-header bg-white border-0 pt-4 pb-3 d-flex justify-content-between align-items-center">
@@ -301,44 +272,16 @@
             </div>
             <div class="card-body px-4 pt-0">
               <div class="mb-3">
-                <label class="form-label small fw-semibold">Seleccionar áreas</label>
-                <div class="border rounded p-3" style="max-height: 200px; overflow-y: auto;">
-                  @for (area of availableAreas; track area.id) {
-                    <div class="form-check mb-2">
-                      <input class="form-check-input"
-                             type="checkbox"
-                             [value]="area.id"
-                             [id]="'area-' + area.id"
-                             (change)="onAreaChange($event, area.id)">
-                      <label class="form-check-label" [for]="'area-' + area.id">
-                        {{ area.name }}
-                      </label>
-                    </div>
+                <label class="form-label small fw-semibold">Áreas asignadas</label>
+                <div class="d-flex flex-wrap gap-2">
+                  @for (areaId of form.value.areaIds ?? []; track areaId) {
+                    <span class="badge rounded-pill bg-info bg-opacity-25 text-primary border border-info">
+                      <i class="bi bi-diagram-3 me-1"></i>{{ getAreaName(areaId) }}
+                    </span>
                   }
                 </div>
               </div>
-
-              @if (selectedAreas && selectedAreas.length > 0) {
-                <div class="mb-3">
-                  <label class="small text-secondary mb-2 fw-semibold">Áreas seleccionadas:</label>
-                  <div class="d-flex flex-wrap gap-2">
-                    @for (areaId of selectedAreas; track areaId) {
-                      <span class="badge bg-warning bg-opacity-10 text-warning border border-warning border-opacity-25">
-                          {{ getAreaName(areaId) }}
-                        <button type="button" class="btn-close btn-close-sm ms-2"
-                                (click)="removeArea(areaId)"
-                                style="font-size: 0.7em;"></button>
-                        </span>
-                    }
-                  </div>
-                </div>
-                <div class="p-3 bg-light rounded-3">
-                  <small class="text-muted">
-                    <i class="bi bi-info-circle me-1"></i>
-                    Total de áreas asignadas: <strong>{{ selectedAreas.length }}</strong>
-                  </small>
-                </div>
-              } @else {
+              @if (!(form.value.areaIds && form.value.areaIds.length)) {
                 <div class="text-center py-4">
                   <i class="bi bi-diagram-3 text-muted" style="font-size: 2rem;"></i>
                   <p class="text-muted mb-0 mt-2">No tiene áreas asignadas</p>
@@ -351,8 +294,8 @@
 
       <!-- Botones de acción -->
       <div class="d-flex justify-content-between mt-4">
-        <button type="button" class="btn btn-outline-secondary px-4" (click)="onCancel()">
-          <i class="bi bi-arrow-left"></i> Cancelar
+        <button class="btn btn-light rounded-circle me-3" (click)="goBackOrDefault()" title="Volver a la lista de usuarios">
+          <i class="bi bi-arrow-left text-primary"></i>
         </button>
 
         <div>

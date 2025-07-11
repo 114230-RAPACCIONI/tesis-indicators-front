@@ -1,9 +1,10 @@
-import {Component, inject} from '@angular/core';
-import {FormControl, FormGroup, ReactiveFormsModule, Validators} from '@angular/forms';
-import {AreaCreateDto} from '../../../core/models/area.model';
-import {AreaService} from '../../../core/services/area.service';
-import {Location, NgClass} from '@angular/common';
-import {Router} from '@angular/router';
+import { Component, inject } from '@angular/core';
+import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { AreaCreateDto } from '../../../core/models/area.model';
+import { AreaService } from '../../../core/services/area.service';
+import { Location, NgClass } from '@angular/common';
+import { Router } from '@angular/router';
+import { ToastService } from '../../../core/services/toast.service';
 
 @Component({
   selector: 'app-area-create',
@@ -18,11 +19,10 @@ export class AreaCreateComponent {
 
   private readonly areaService = inject(AreaService);
   private readonly router = inject(Router);
-  private location = inject(Location);
+  private readonly location = inject(Location);
+  private readonly toastService = inject(ToastService);
 
   isLoading = false;
-  errorMessage = '';
-  successMessage = '';
 
   form: FormGroup = new FormGroup({
     name: new FormControl('', [Validators.required, Validators.minLength(4)]),
@@ -32,8 +32,6 @@ export class AreaCreateComponent {
   onSubmit(): void {
     if (this.form.valid) {
       this.isLoading = true;
-      this.errorMessage = '';
-      this.successMessage = '';
 
       const createData: AreaCreateDto = {
         name: this.form.value.name,
@@ -42,8 +40,8 @@ export class AreaCreateComponent {
 
       this.areaService.createArea(createData).subscribe({
         next: (response) => {
-          this.isLoading = true;
-          this.successMessage = 'Área creada exitosamente.';
+          this.isLoading = false;
+          this.toastService.success('Área creada exitosamente');
           this.form.reset();
 
           setTimeout(() => {
@@ -52,7 +50,7 @@ export class AreaCreateComponent {
         },
         error: (error) => {
           this.isLoading = false;
-          this.errorMessage = error.error?.message || 'Error al crear el área.';
+          this.toastService.error(error.error?.message || 'Error al crear el área');
         }
       });
     } else {

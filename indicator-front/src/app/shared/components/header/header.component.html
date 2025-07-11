@@ -1,46 +1,57 @@
-<header class="d-flex justify-content-end align-items-center px-4 py-2 position-fixed top-0"
-        style="height: 70px; left: 250px; right: 0; z-index: 1001;">
-
-  <!-- Grupo de íconos y perfil a la derecha -->
-  <div class="d-flex align-items-center">
-    <!-- Icono de información -->
-    <div class="bg-light rounded-circle d-flex align-items-center justify-content-center me-4"
-         style="width: 40px; height: 40px;">
-      <i class="bi bi-info-circle-fill" style="cursor: pointer;" title="¿Cómo funciona esta pantalla?" (click)="toggleHelp()"></i>
+<header class="header-main d-flex justify-content-between align-items-center px-4 py-2 position-fixed top-0">
+  <!-- Izquierda: Título, breadcrumb y subtítulo -->
+  <div class="d-flex align-items-center gap-3">
+    <div class="d-flex flex-column">
+      <span class="fw-bold app-title">Sistema de Indicadores</span>
     </div>
+  </div>
 
+  <!-- Derecha: Iconos y usuario -->
+  <div class="d-flex align-items-center gap-3">
+    <!-- Notificaciones -->
+    <div class="header-icon-btn position-relative" title="Notificaciones">
+      <i class="bi bi-bell-fill header-icon"></i>
+      @if (notificationsCount > 0) {
+        <span class="header-badge badge bg-danger">{{ notificationsCount }}</span>
+      }
+    </div>
+    <!-- Ayuda -->
+    <div class="header-icon-btn" title="Ayuda contextual" (click)="toggleHelp()">
+      <i class="bi bi-info-circle-fill header-icon"></i>
+    </div>
     <!-- Popup de ayuda -->
     @if (showHelp) {
-      <div class="position-fixed top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center"
-           style="background-color: rgba(0, 0, 0, 0.5); z-index: 2000;">
-
-        <div class="bg-white rounded p-4 shadow-lg"
-             style="max-width: 500px; width: 90%;">
-          <div class="d-flex justify-content-between align-items-center mb-3">
-            <h5 class="mb-0">Ayuda contextual</h5>
-            <i class="bi bi-x-lg" style="cursor: pointer;" (click)="toggleHelp()"></i>
+      <div class="position-fixed top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center header-help-modal">
+        <div class="bg-white rounded-4 p-4 shadow-lg animate__animated animate__fadeInDown" style="max-width: 600px; width: 95%; max-height: 80vh; overflow-y: auto; border-top: 6px solid {{ helpContent.color }};">
+          <div class="d-flex align-items-center mb-3 gap-3">
+            <div class="d-flex align-items-center justify-content-center rounded-circle" [ngStyle]="{'background': helpContent.color + '22', 'color': helpContent.color, 'width': '48px', 'height': '48px', 'fontSize': '2rem'}">
+              <i class="bi" [ngClass]="helpContent.icon"></i>
+            </div>
+            <h4 class="mb-0 fw-bold" [ngStyle]="{'color': helpContent.color}">{{ helpContent.title }}</h4>
+            <button class="btn btn-light ms-auto rounded-circle border-0" style="width: 36px; height: 36px;" (click)="toggleHelp()">
+              <i class="bi bi-x-lg fs-5"></i>
+            </button>
           </div>
-          <p class="mb-0">{{ currentHelpText }}</p>
+          <div [innerHTML]="helpContent.html"></div>
         </div>
       </div>
     }
-
-    <!-- Notificaciones -->
-    <div class="bg-light rounded-circle d-flex align-items-center justify-content-center me-4"
-         style="width: 40px; height: 40px;">
-      <i class="bi bi-bell-fill" style="cursor: pointer;" title="Notificaciones"></i>
+    <!-- Menú de usuario -->
+    <div class="dropdown">
+      <button class="btn btn-light d-flex align-items-center gap-2 rounded-pill px-3 py-1 header-user-btn" type="button" id="userMenuButton" data-bs-toggle="dropdown" aria-expanded="false">
+        <i class="bi bi-person-circle fs-4 text-primary"></i>
+        <div class="d-none d-md-block text-start">
+          <span class="fw-bold d-block header-username">{{ userProfile?.username }}</span>
+          <span class="text-muted small header-userrole">{{ userProfile?.role?.name }}</span>
+        </div>
+        <i class="bi bi-chevron-down ms-2"></i>
+      </button>
+      <ul class="dropdown-menu dropdown-menu-end shadow" aria-labelledby="userMenuButton">
+        <li><a class="dropdown-item" [routerLink]="['/profile']"><i class="bi bi-person me-2"></i> Mi perfil</a></li>
+        <li><a class="dropdown-item" [routerLink]="['/auth/change-password']"><i class="bi bi-key me-2"></i> Cambiar contraseña</a></li>
+        <li><hr class="dropdown-divider"></li>
+        <li><a class="dropdown-item text-danger" style="cursor:pointer;" (click)="logout()"><i class="bi bi-box-arrow-right me-2"></i> Cerrar sesión</a></li>
+      </ul>
     </div>
-
-    <!-- Perfil -->
-    <div class="d-flex align-items-center">
-      <div class="me-3 text-end">
-        <p class="mb-0 fw-bold"> {{ userProfile?.username }} </p>
-        <p class="mb-0 text-muted small"> {{ userProfile?.role?.name }} </p>
-      </div>
-      <div class="position-relative">
-        <i class="bi bi-person-circle fs-3 text-primary" style="cursor: pointer;" title="Perfil de usuario"></i>
-      </div>
-    </div>
-
   </div>
 </header>

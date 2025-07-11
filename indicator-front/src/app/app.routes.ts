@@ -1,4 +1,5 @@
 import {Routes} from '@angular/router';
+import { requireAdmin, requireGestor, requireAuth } from './core/guards/auth.guard';
 
 export const routes: Routes = [
   // Login
@@ -27,103 +28,150 @@ export const routes: Routes = [
   {
     path: '', loadComponent: () =>
       import('./shared/components/layout/layout.component').then(m => m.LayoutComponent),
+    canActivate: [requireAuth],
     children: [
       // Dashboard
       {
         path: 'dashboard', loadComponent: () =>
-          import('./business/dashboard/dashboard.component').then(m => m.DashboardComponent)
+          import('./business/dashboard/dashboard.component').then(m => m.DashboardComponent),
+        data: { requiredPermission: 'viewDashboard' }
       },
 
-      // Usuarios
+      // Usuarios - Solo Admin y Gestor
       {
         path: 'usuarios', loadComponent: () =>
-          import('./business/usuarios/user-list/user-list.component').then(m => m.UserListComponent)
+          import('./business/usuarios/user-list/user-list.component').then(m => m.UserListComponent),
+        canActivate: [requireGestor],
+        data: { requiredPermission: 'viewUsers' }
       },
 
       {
         path: 'usuarios/ver/:id', loadComponent: () =>
-          import('./business/usuarios/user-detail/user-detail.component').then(m => m.UserDetailComponent)
+          import('./business/usuarios/user-detail/user-detail.component').then(m => m.UserDetailComponent),
+        canActivate: [requireGestor],
+        data: { requiredPermission: 'viewUsers' }
       },
       {
         path: 'usuarios/editar/:id', loadComponent: () =>
-          import('./business/usuarios/user-update/user-update.component').then(m => m.UserUpdateComponent)
+          import('./business/usuarios/user-update/user-update.component').then(m => m.UserUpdateComponent),
+        canActivate: [requireAdmin],
+        data: { requiredPermission: 'editUsers' }
       },
       {
         path: 'usuarios/:id/edit', loadComponent: () =>
-          import('./business/usuarios/user-update/user-update.component').then(m => m.UserUpdateComponent)
+          import('./business/usuarios/user-update/user-update.component').then(m => m.UserUpdateComponent),
+        canActivate: [requireAdmin],
+        data: { requiredPermission: 'editUsers' }
+      },
+      {
+        path: 'usuarios/buscar', loadComponent: () =>
+          import('./business/usuarios/user-search/user-search.component').then(m => m.UserSearchComponent),
+        canActivate: [requireGestor],
+        data: { requiredPermission: 'viewUsers' }
+      },
+      {
+        path: 'usuarios/asignar-areas', loadComponent: () =>
+          import('./business/usuarios/user-assign-areas/user-assign-areas.component').then(m => m.UserAssignAreasComponent),
+        canActivate: [requireAdmin],
+        data: { requiredPermission: 'editUsers' }
       },
 
-      // Áreas
+      // Áreas - Solo Admin y Gestor
       {
         path: 'areas', loadComponent: () =>
-          import('./business/areas/area-list/area-list.component').then(m => m.AreaListComponent)
+          import('./business/areas/area-list/area-list.component').then(m => m.AreaListComponent),
+        canActivate: [requireGestor],
+        data: { requiredPermission: 'viewAreas' }
       },
 
       {
         path: 'areas/nuevo', loadComponent: () =>
-          import('./business/areas/area-create/area-create.component').then(m => m.AreaCreateComponent)
+          import('./business/areas/area-create/area-create.component').then(m => m.AreaCreateComponent),
+        canActivate: [requireAdmin],
+        data: { requiredPermission: 'createAreas' }
       },
 
       {
         path: 'areas/ver/:id', loadComponent: () =>
-          import('./business/areas/area-detail/area-detail.component').then(m => m.AreaDetailComponent)
+          import('./business/areas/area-detail/area-detail.component').then(m => m.AreaDetailComponent),
+        canActivate: [requireGestor],
+        data: { requiredPermission: 'viewAreas' }
       },
       {
         path: 'areas/editar/:id', loadComponent: () =>
-          import('./business/areas/area-update/area-update.component').then(m => m.AreaUpdateComponent)
+          import('./business/areas/area-update/area-update.component').then(m => m.AreaUpdateComponent),
+        canActivate: [requireAdmin],
+        data: { requiredPermission: 'editAreas' }
       },
       {
         path: 'areas/:id/edit', loadComponent: () =>
-          import('./business/areas/area-update/area-update.component').then(m => m.AreaUpdateComponent)
+          import('./business/areas/area-update/area-update.component').then(m => m.AreaUpdateComponent),
+        canActivate: [requireAdmin],
+        data: { requiredPermission: 'editAreas' }
       },
 
 
-      // Indicadores
+      // Indicadores - Todos los usuarios autenticados
       {
         path: 'indicadores', loadComponent: () =>
-          import('./business/indicadores/indicator-list/indicator-list.component').then(m => m.IndicatorListComponent)
+          import('./business/indicadores/indicator-list/indicator-list.component').then(m => m.IndicatorListComponent),
+        data: { requiredPermission: 'viewIndicators' }
       },
       {
         path: 'indicadores/nuevo', loadComponent: () =>
-          import('./business/indicadores/indicator-create/indicator-create.component').then(m => m.IndicatorCreateComponent)
+          import('./business/indicadores/indicator-create/indicator-create.component').then(m => m.IndicatorCreateComponent),
+        canActivate: [requireGestor],
+        data: { requiredPermission: 'createIndicators' }
       },
       {
         path: 'indicadores/ver/:id', loadComponent: () =>
-          import('./business/indicadores/indicator-detail/indicator-detail.component').then(m => m.IndicatorDetailComponent)
+          import('./business/indicadores/indicator-detail/indicator-detail.component').then(m => m.IndicatorDetailComponent),
+        data: { requiredPermission: 'viewIndicators' }
       },
       {
         path: 'indicadores/editar/:id', loadComponent: () =>
-          import('./business/indicadores/indicator-update/indicator-update.component').then(m => m.IndicatorUpdateComponent)
+          import('./business/indicadores/indicator-update/indicator-update.component').then(m => m.IndicatorUpdateComponent),
+        canActivate: [requireGestor],
+        data: { requiredPermission: 'editIndicators' }
       },
       {
         path: 'indicadores/:id/edit', loadComponent: () =>
-          import('./business/indicadores/indicator-update/indicator-update.component').then(m => m.IndicatorUpdateComponent)
+          import('./business/indicadores/indicator-update/indicator-update.component').then(m => m.IndicatorUpdateComponent),
+        canActivate: [requireGestor],
+        data: { requiredPermission: 'editIndicators' }
       },
-      // Registros Indicadores
+      // Registros Indicadores - Todos los usuarios autenticados
       {
         path: 'registro-indicador', loadComponent: () =>
-          import('./business/registrosIndicadores/registros-list/registros-list.component').then(m => m.RegistrosListComponent)
+          import('./business/registrosIndicadores/registros-list/registros-list.component').then(m => m.RegistrosListComponent),
+        data: { requiredPermission: 'viewIndicatorRecords' }
       },
       {
         path: 'registro-indicador/nuevo', loadComponent: () =>
-          import('./business/registrosIndicadores/registros-create/registros-create.component').then(m => m.RegistrosCreateComponent)
+          import('./business/registrosIndicadores/registros-create/registros-create.component').then(m => m.RegistrosCreateComponent),
+        data: { requiredPermission: 'createIndicatorRecords' }
       },
       {
         path: 'registro-indicador/ver/:id', loadComponent: () =>
-          import('./business/registrosIndicadores/registros-detail/registros-detail.component').then(m => m.RegistrosDetailComponent)
+          import('./business/registrosIndicadores/registros-detail/registros-detail.component').then(m => m.RegistrosDetailComponent),
+        data: { requiredPermission: 'viewIndicatorRecords' }
       },
 
-      // Registro
+      // Registro - Solo Admin
       {
         path: 'registros', loadComponent: () =>
-          import('./business/registros/user-activations-list/user-activations-list.component').then(m => m.UserActivationsListComponent)
+          import('./business/registros/user-activations-list/user-activations-list.component').then(m => m.UserActivationsListComponent),
+        canActivate: [requireAdmin],
+        data: { requiredPermission: 'viewUsers' }
       },
       {
         path: 'registros/nuevo', loadComponent: () =>
-          import('./business/registros/user-register/user-register.component').then(m => m.UserRegisterComponent)
+          import('./business/registros/user-register/user-register.component').then(m => m.UserRegisterComponent),
+        canActivate: [requireAdmin],
+        data: { requiredPermission: 'createUsers' }
       },
 
-      // Profile (mantener si lo necesitas)
+      // Profile - Todos los usuarios autenticados
       {
         path: 'profile', loadComponent: () =>
           import('./business/profile/profile.component').then(m => m.ProfileComponent)
@@ -135,6 +183,24 @@ export const routes: Routes = [
     ]
   },
 
+  // Rutas de autenticación (fuera del layout)
+  {
+    path: 'login', loadComponent: () =>
+      import('./modules/auth/login/login.component').then(m => m.LoginComponent)
+  },
+  {
+    path: 'change-password', loadComponent: () =>
+      import('./modules/auth/change-password/change-password.component').then(m => m.ChangePasswordComponent)
+  },
+  {
+    path: 'forgot-password', loadComponent: () =>
+      import('./modules/auth/forgot-password/forgot-password.component').then(m => m.ForgotPasswordComponent)
+  },
+  {
+    path: 'complete-registration', loadComponent: () =>
+      import('./business/registros/user-complete/user-complete.component').then(m => m.UserCompleteComponent)
+  },
+
   // Redirección por defecto a login
-  // { path: '**', redirectTo: 'login' }
+  { path: '**', redirectTo: 'login' }
 ];

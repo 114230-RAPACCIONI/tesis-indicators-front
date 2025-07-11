@@ -1,24 +1,26 @@
-import {inject, Injectable} from '@angular/core';
-import {environment} from '../../../environmets/environment';
-import {HttpClient, HttpStatusCode} from '@angular/common/http';
-import {Observable, tap} from 'rxjs';
-import {ApiResponse, UpdateUserDto, UserDto} from '../models/user.model';
-import {ChangePasswordDto, ForgotPasswordDto, LoginDto, LoginResponseDto, RegisterDto} from '../models/auth.model';
+import { Injectable } from '@angular/core';
+import { environment } from '../../../environmets/environment';
+import { HttpStatusCode } from '@angular/common/http';
+import { Observable, tap } from 'rxjs';
+import { ApiResponse, UpdateUserDto, UserDto } from '../models/user.model';
+import { ChangePasswordDto, ForgotPasswordDto, LoginDto, LoginResponseDto, RegisterDto } from '../models/auth.model';
+import { BaseService } from './base.service';
 
 @Injectable({
   providedIn: 'root'
 })
-export class AuthService {
+export class AuthService extends BaseService {
 
-  private apiUrl = `${environment.indicatorApiUrl}/auth`;
-  private readonly http = inject(HttpClient);
+  protected get apiUrl(): string {
+    return `${environment.indicatorApiUrl}/auth`;
+  }
 
   register(registerData: RegisterDto): Observable<ApiResponse<UserDto>> {
-    return this.http.post<ApiResponse<UserDto>>(`${this.apiUrl}/register`, registerData);
+    return this.post<ApiResponse<UserDto>>('/register', registerData, true, 'Registrando...');
   }
 
   login(loginData: LoginDto): Observable<ApiResponse<LoginResponseDto>> {
-    return this.http.post<ApiResponse<LoginResponseDto>>(`${this.apiUrl}/login`, loginData)
+    return this.post<ApiResponse<LoginResponseDto>>('/login', loginData, true, 'Iniciando sesión...')
       .pipe(
         tap(response => {
           if (response.success && response.data) {
@@ -30,11 +32,11 @@ export class AuthService {
   }
 
   sendForgotPasswordEmail(email: ForgotPasswordDto): Observable<ApiResponse<string>> {
-    return this.http.post<ApiResponse<string>>(`${this.apiUrl}/forgot-password`, email);
+    return this.post<ApiResponse<string>>('/forgot-password', email, true, 'Enviando email...');
   }
 
   changePassword(changePasswordDto: ChangePasswordDto): Observable<ApiResponse<HttpStatusCode>> {
-    return this.http.put<ApiResponse<HttpStatusCode>>(`${this.apiUrl}/change-password`, changePasswordDto);
+    return this.put<ApiResponse<HttpStatusCode>>('/change-password', changePasswordDto, true, 'Cambiando contraseña...');
   }
 
   private setToken(token: string): void {
@@ -57,24 +59,44 @@ export class AuthService {
   isAuthenticated(): boolean {
     const token = this.getToken();
     if (!token) return false;
-
-    // TODO: descomentar isTokenExpired
-    // return !this.isTokenExpired(token);
-    return true;
+    return !this.isTokenExpired(token);
   }
 
   logout(): void {
     localStorage.removeItem('token');
     localStorage.removeItem('user');
+    // Redirigir al login después del logout
+    window.location.href = '/login';
   }
 
-  // private isTokenExpired(token: string): boolean {
-  //   try {
-  //     const payload = JSON.parse(atob(token.split('.')[1]));
-  //     const currentTime = Math.floor(Date.now() / 1000);
-  //     return payload.exp < currentTime;
-  //   } catch (error) {
-  //     return true;
-  //   }
-  // }
+  private isTokenExpired(token: string): boolean {
+    try {
+      const payload = JSON.parse(atob(token.split('.')[1]));
+      const currentTime = Math.floor(Date.now() / 1000);
+      return payload.exp < currentTime;
+    } catch (error) {
+      console.error('Error al validar token:', error);
+      return true;
+    }
+  }
+
+  // Método para renovar token automáticamente
+  refreshToken(): Observable<ApiResponse<LoginResponseDto>> {
+    const refreshToken = localStorage.getItem('refreshToken');
+    if (!refreshToken) {
+      return new Observable(observer => {
+        observer.error('No refresh token available');
+      });
+    }
+
+    return this.http.post<ApiResponse<LoginResponseDto>>(`${this.apiUrl}/refresh-token`, { refreshToken })
+      .pipe(
+        tap(response => {
+          if (response.success && response.data) {
+            this.setToken(response.data.token);
+            this.setUser(response.data.user);
+          }
+        })
+      );
+  }
 }

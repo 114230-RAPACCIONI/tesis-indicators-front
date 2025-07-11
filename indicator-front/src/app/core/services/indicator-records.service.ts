@@ -1,43 +1,38 @@
-import {inject, Injectable} from '@angular/core';
-import {environment} from '../../../environmets/environment';
-import {HttpClient} from '@angular/common/http';
-import {Observable} from 'rxjs';
-import {
-  ApiResponse,
-  CompleteActivationRequestDto,
-  CreateActivationRequestDto,
-  CreateActivationResponseDto
-} from '../models/user.model';
-import {AreaCreateDto, AreaDto, AreaUpdateDto, PagedResult} from '../models/area.model';
-import {IndicatorCreateDto, IndicatorDto, IndicatorUpdateDto} from '../models/indicator.model';
-import {IndicatorRecordCreateDto, IndicatorRecordDto} from '../models/indicatorRecord.model';
+import { Injectable } from '@angular/core';
+import { environment } from '../../../environmets/environment';
+import { Observable } from 'rxjs';
+import { ApiResponse } from '../models/user.model';
+import { PagedResult } from '../models/area.model';
+import { IndicatorRecordCreateDto, IndicatorRecordDto } from '../models/indicatorRecord.model';
+import { BaseService } from './base.service';
 
 @Injectable({
   providedIn: 'root'
 })
-export class IndicatorRecordsService {
+export class IndicatorRecordsService extends BaseService {
 
-  private apiUrl = `${environment.indicatorApiUrl}/indicator-records`;
-  private readonly http = inject(HttpClient);
+  protected get apiUrl(): string {
+    return `${environment.indicatorApiUrl}/IndicatorRecord`;
+  }
 
   getIndicatorRecords(): Observable<ApiResponse<IndicatorRecordDto[]>> {
-    return this.http.get<ApiResponse<IndicatorRecordDto[]>>(`${this.apiUrl}/get-all-indicator-records`);
+    return this.get<ApiResponse<IndicatorRecordDto[]>>('/get-all-indicator-records');
   }
 
   getIndicatorRecordById(idIndicator: number): Observable<ApiResponse<IndicatorRecordDto>> {
-    return this.http.get<ApiResponse<IndicatorRecordDto>>(`${this.apiUrl}/indicator-records-by-id/${idIndicator}`);
+    return this.get<ApiResponse<IndicatorRecordDto>>(`/indicator-records-by-id/${idIndicator}`);
   }
 
   createIndicatorRecord(indicatorDto: IndicatorRecordCreateDto): Observable<ApiResponse<IndicatorRecordDto>> {
-    return this.http.post<ApiResponse<IndicatorRecordDto>>(`${this.apiUrl}`, indicatorDto);
+    return this.post<ApiResponse<IndicatorRecordDto>>('', indicatorDto, true, 'Creando registro...');
   }
 
   deleteIndicatorRecords(id: number): Observable<any> {
-    return this.http.delete(`${this.apiUrl}/${id}`);
+    return this.delete<any>(`/${id}`, true, 'Eliminando registro...');
   }
 
   getRecordsByArea(areaId: number): Observable<ApiResponse<IndicatorRecordDto[]>> {
-    return this.http.get<ApiResponse<IndicatorRecordDto[]>>(`${this.apiUrl}/area/${areaId}`);
+    return this.get<ApiResponse<IndicatorRecordDto[]>>(`/area/${areaId}`);
   }
 
   getRecordsByAreaAndDate(areaId: number, from: Date, to: Date): Observable<ApiResponse<IndicatorRecordDto[]>> {
@@ -45,7 +40,7 @@ export class IndicatorRecordsService {
       from: from.toISOString(), to: to.toISOString()
     };
 
-    return this.http.get<ApiResponse<IndicatorRecordDto[]>>(`${this.apiUrl}/area/${areaId}/range`, { params });
+    return this.get<ApiResponse<IndicatorRecordDto[]>>(`/area/${areaId}/range`, false);
   }
 
   getRecordsByIndicatorAndDate(indicatorId: number, from: Date, to: Date): Observable<ApiResponse<IndicatorRecordDto[]>> {
@@ -53,10 +48,10 @@ export class IndicatorRecordsService {
       from: from.toISOString(), to: to.toISOString()
     };
 
-    return this.http.get<ApiResponse<IndicatorRecordDto[]>>(`${this.apiUrl}/indicator/${indicatorId}/range`, { params });
+    return this.get<ApiResponse<IndicatorRecordDto[]>>(`/indicator/${indicatorId}/range`, false);
   }
 
   getPagedIndicator(pageNumber: number = 1, pageSize: number = 10): Observable<PagedResult<IndicatorRecordDto>> {
-    return this.http.get<PagedResult<IndicatorRecordDto>>(`${this.apiUrl}/paged?pageNumber=${pageNumber}&pageSize=${pageSize}`);
+    return this.get<PagedResult<IndicatorRecordDto>>(`/paged?pageNumber=${pageNumber}&pageSize=${pageSize}`);
   }
 }

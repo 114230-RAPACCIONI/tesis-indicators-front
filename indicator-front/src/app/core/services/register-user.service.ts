@@ -1,36 +1,41 @@
-import {inject, Injectable} from '@angular/core';
-import {environment} from '../../../environmets/environment';
-import {HttpClient} from '@angular/common/http';
-import {Observable} from 'rxjs';
+import { Injectable } from '@angular/core';
+import { environment } from '../../../environmets/environment';
+import { Observable } from 'rxjs';
 import {
   ApiResponse,
   CompleteActivationRequestDto,
   CreateActivationRequestDto,
   CreateActivationResponseDto
 } from '../models/user.model';
-import {AreaCreateDto, AreaDto, AreaUpdateDto, PagedResult} from '../models/area.model';
+import { PagedResult } from '../models/area.model';
+import { BaseService } from './base.service';
 
 @Injectable({
   providedIn: 'root'
 })
-export class RegisterUserService {
+export class RegisterUserService extends BaseService {
 
-  private apiUrl = `${environment.indicatorApiUrl}`;
-  private readonly http = inject(HttpClient);
+  protected get apiUrl(): string {
+    return `${environment.indicatorApiUrl}`;
+  }
 
   registerUser(requestDto: CreateActivationRequestDto): Observable<ApiResponse<string>> {
-    return this.http.post<ApiResponse<string>>(`${this.apiUrl}/admin/register-user`, requestDto);
+    return this.post<ApiResponse<string>>('/admin/register-user', requestDto, true, 'Registrando usuario...');
   }
 
   completeRegistration(requestDto: CompleteActivationRequestDto): Observable<ApiResponse<string>> {
-    return this.http.post<ApiResponse<string>>(`${this.apiUrl}/complete-registration`, requestDto);
+    return this.post<ApiResponse<string>>('/complete-registration', requestDto, true, 'Completando registro...');
   }
 
   getInactiveUsers(): Observable<ApiResponse<CreateActivationResponseDto[]>> {
-    return this.http.get<ApiResponse<CreateActivationResponseDto[]>>(`${this.apiUrl}/inactive`);
+    return this.get<ApiResponse<CreateActivationResponseDto[]>>('/inactive');
+  }
+
+  resendActivationEmailAsync(email: string): Observable<ApiResponse<string>> {
+    return this.post<ApiResponse<string>>('/resend-activation', email, true, 'Reenviando email...');
   }
 
   getPagedInactiveUsers(pageNumber: number = 1, pageSize: number = 10): Observable<PagedResult<CreateActivationResponseDto>> {
-    return this.http.get<PagedResult<CreateActivationResponseDto>>(`${this.apiUrl}/users/inactive-paged?pageNumber=${pageNumber}&pageSize=${pageSize}`);
+    return this.get<PagedResult<CreateActivationResponseDto>>(`/users/inactive-paged?pageNumber=${pageNumber}&pageSize=${pageSize}`);
   }
 }

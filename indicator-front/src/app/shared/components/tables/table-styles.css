@@ -1,0 +1,177 @@
+/* Estilos compartidos para tablas modernas tipo dashboard */
+
+/* Wrapper común */
+.table-wrapper {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 1.2rem 0.5rem 2rem 0.5rem;
+}
+
+/* Cards modernas */
+.card {
+  border-radius: 18px !important;
+  box-shadow: 0 4px 24px rgba(0,0,0,0.07);
+  border: none;
+  background: #fff;
+}
+
+.card-header {
+  background: #fff;
+  border-radius: 18px 18px 0 0;
+  border: none;
+  padding-bottom: 0.5rem;
+}
+
+.card-body {
+  background: transparent;
+  border-radius: 0 0 18px 18px;
+  padding: 0.5rem 1.2rem 1.2rem 1.2rem;
+}
+
+/* Tablas modernas */
+.table {
+  border-radius: 14px;
+  overflow: hidden;
+  background: #fff;
+  font-size: 1rem;
+}
+
+.table thead th {
+  background: #f8fafc;
+  border-bottom: 2px solid #e9ecef;
+  color: #6c757d;
+  font-weight: 600;
+  font-size: 1rem;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+.table tbody tr {
+  transition: background 0.15s;
+}
+
+.table tbody tr:hover {
+  background: #f3f7fa;
+}
+
+.table td, .table th {
+  vertical-align: middle;
+  border-top: none;
+}
+
+/* Botones de acción */
+.table .btn {
+  box-shadow: none;
+  border: none;
+  transition: background 0.15s, color 0.15s;
+  width: 34px;
+  height: 34px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+}
+
+.table .btn:hover, .table .btn:focus {
+  background: #e9ecef;
+  outline: 2px solid #A8DAEE;
+}
+
+/* Responsive real */
+@media (max-width: 900px) {
+  .table-wrapper {
+    padding: 0.5rem 0.2rem 1rem 0.2rem;
+  }
+  
+  .table, .table thead, .table tbody, .table th, .table td, .table tr {
+    display: block;
+    width: 100%;
+  }
+  
+  .table thead {
+    display: none;
+  }
+  
+  .table tbody tr {
+    margin-bottom: 1.2rem;
+    background: #fff;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+    padding: 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+  
+  .table td {
+    border: none;
+    padding: 0.5rem 1rem;
+    font-size: 1rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  
+  .table td:before {
+    content: attr(data-label);
+    font-weight: 600;
+    color: #6c757d;
+    margin-right: 1rem;
+  }
+  
+  .table .btn {
+    width: 100%;
+    margin-bottom: 0.3rem;
+  }
+}
+
+/* Variantes específicas */
+.table-compact .table {
+  font-size: 0.9rem;
+}
+
+.table-compact .table thead th {
+  font-size: 0.9rem;
+  padding: 0.75rem 0.5rem;
+}
+
+.table-compact .table td {
+  padding: 0.75rem 0.5rem;
+}
+
+/* Tabla con scroll horizontal */
+.table-scroll {
+  overflow-x: auto;
+  border-radius: 14px;
+}
+
+.table-scroll .table {
+  min-width: 800px;
+}
+
+/* Estados de tabla */
+.table tbody tr.table-row-selected {
+  background: #e3f2fd;
+}
+
+.table tbody tr.table-row-disabled {
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+/* Animaciones */
+.table tbody tr {
+  animation: fadeInRow 0.3s ease-out;
+}
+
+@keyframes fadeInRow {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+} 

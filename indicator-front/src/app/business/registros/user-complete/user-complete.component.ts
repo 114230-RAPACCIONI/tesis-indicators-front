@@ -5,6 +5,7 @@ import {FormControl, FormGroup, ReactiveFormsModule, Validators} from '@angular/
 import {CompleteActivationRequestDto} from '../../../core/models/user.model';
 import {NgClass} from '@angular/common';
 import {DocumentsType, Gender, Shift} from '../../../core/models/enum.model';
+import {ToastService} from '../../../core/services/toast.service';
 
 @Component({
   selector: 'app-user-complete',
@@ -20,10 +21,9 @@ export class UserCompleteComponent implements OnInit {
   private readonly registrationService = inject(RegisterUserService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
+  private readonly toastService = inject(ToastService);
 
   token!: string;
-  errorMessage = '';
-  successMessage = '';
   isLoading = false;
 
   form!: FormGroup;
@@ -53,8 +53,6 @@ export class UserCompleteComponent implements OnInit {
     if (this.form.valid) {
       const data = this.form.value;
       this.isLoading = true;
-      this.errorMessage = '';
-      this.successMessage = '';
 
       const birthDateRaw = this.form.value.birthDate;
       const birthDate = birthDateRaw
@@ -81,7 +79,7 @@ export class UserCompleteComponent implements OnInit {
       this.registrationService.completeRegistration(completeData).subscribe({
         next: (response) => {
           this.isLoading = false;
-          this.successMessage = 'Registro completado exitosamente.';
+          this.toastService.success('Registro completado exitosamente.');
           this.form.reset();
 
           console.log('Datos enviados:', completeData);
@@ -93,7 +91,7 @@ export class UserCompleteComponent implements OnInit {
         },
         error: (error) => {
           this.isLoading = false;
-          this.errorMessage = error.error?.message || 'Error al completar el registro.';
+          this.toastService.error(error.error?.message || 'Error al completar el registro.');
           console.error('Error en el servicio:', error);
           console.log('Datos enviados:', completeData);
         }

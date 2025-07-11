@@ -9,12 +9,16 @@ import {RoleDto} from '../../../core/models/role.model';
 import {AreaDto} from '../../../core/models/area.model';
 import {Gender} from '../../../core/models/enum.model';
 import {UserDtoHelper} from '../../../core/models/user.model';
+import {ToastService} from '../../../core/services/toast.service';
+import { Router } from '@angular/router';
+import {BadgeComponent} from '../../../shared/components/badges/badges.component';
 
 @Component({
   selector: 'app-user-detail',
   imports: [
     ReactiveFormsModule,
     RouterLink,
+    BadgeComponent,
   ],
   templateUrl: './user-detail.component.html',
   styleUrl: './user-detail.component.css'
@@ -24,10 +28,10 @@ export class UserDetailComponent  implements OnInit {
   private readonly userService = inject(UserService);
   private readonly  route = inject(ActivatedRoute)
   private location = inject(Location);
+  private readonly router = inject(Router);
+  private readonly toastService = inject(ToastService);
 
   isLoading = false;
-  errorMessage = '';
-  successMessage = '';
   userId: number = 0;
 
   form: FormGroup = new FormGroup({
@@ -101,12 +105,17 @@ export class UserDetailComponent  implements OnInit {
       },
       error: (err) => {
         console.error('Error al cargar usuario', err);
+        this.toastService.error('Error al cargar el usuario. Verifica la conexión con el servidor.');
       }
     });
   }
 
-  goBack(): void {
-    this.location.back();
+  goBackOrDefault(defaultRoute: string = '/usuarios') {
+    if (window.history.length > 1) {
+      this.location.back();
+    } else {
+      this.router.navigate([defaultRoute]);
+    }
   }
 
   protected readonly UserDtoHelper = UserDtoHelper;

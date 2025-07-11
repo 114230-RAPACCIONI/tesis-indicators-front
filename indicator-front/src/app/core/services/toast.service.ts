@@ -1,30 +1,97 @@
-// toast.service.ts
 import { Injectable, TemplateRef } from '@angular/core';
+import { BehaviorSubject } from 'rxjs';
 
 export interface ToastOptions {
   classname?: string;
   delay?: number;
+  type?: 'success' | 'error' | 'warning' | 'info';
+  title?: string;
+  autoClose?: boolean;
 }
 
 export interface Toast {
+  id: string;
   textOrTpl: string | TemplateRef<any>;
   classname?: string;
   delay?: number;
+  type: 'success' | 'error' | 'warning' | 'info';
+  title?: string;
+  autoClose: boolean;
+  timestamp: Date;
 }
 
 @Injectable({ providedIn: 'root' })
 export class ToastService {
-  toasts: Toast[] = [];
+  private toastsSubject = new BehaviorSubject<Toast[]>([]);
+  toasts$ = this.toastsSubject.asObservable();
+
+  get toasts(): Toast[] {
+    return this.toastsSubject.value;
+  }
 
   show(textOrTpl: string | TemplateRef<any>, options: ToastOptions = {}) {
-    this.toasts.push({ textOrTpl, ...options });
+    const toast: Toast = {
+      id: this.generateId(),
+      textOrTpl,
+      classname: this.getClassName(options.type || 'info'),
+      delay: options.delay || 5000,
+      type: options.type || 'info',
+      title: options.title,
+      autoClose: options.autoClose !== false,
+      timestamp: new Date()
+    };
+
+    const currentToasts = this.toastsSubject.value;
+    this.toastsSubject.next([...currentToasts, toast]);
+
+    if (toast.autoClose && toast.delay) {
+      setTimeout(() => {
+        this.remove(toast);
+      }, toast.delay);
+    }
+  }
+
+  success(message: string, title?: string, options: ToastOptions = {}) {
+    this.show(message, { ...options, type: 'success', title });
+  }
+
+  error(message: string, title?: string, options: ToastOptions = {}) {
+    this.show(message, { ...options, type: 'error', title });
+  }
+
+  warning(message: string, title?: string, options: ToastOptions = {}) {
+    this.show(message, { ...options, type: 'warning', title });
+  }
+
+  info(message: string, title?: string, options: ToastOptions = {}) {
+    this.show(message, { ...options, type: 'info', title });
   }
 
   remove(toast: Toast) {
-    this.toasts = this.toasts.filter(t => t !== toast);
+    const currentToasts = this.toastsSubject.value;
+    this.toastsSubject.next(currentToasts.filter(t => t.id !== toast.id));
   }
 
   clear() {
-    this.toasts = [];
+    this.toastsSubject.next([]);
+  }
+
+  private generateId(): string {
+    return Math.random().toString(36).substr(2, 9);
+  }
+
+  private getClassName(type: 'success' | 'error' | 'warning' | 'info'): string {
+    switch (type) {
+      case 'success':
+        return 'bg-success text-white';
+      case 'error':
+        return 'bg-danger text-white';
+      case 'warning':
+        return 'bg-warning text-dark';
+      case 'info':
+        return 'bg-info text-white';
+      default:
+        return 'bg-info text-white';
+    }
   }
 }

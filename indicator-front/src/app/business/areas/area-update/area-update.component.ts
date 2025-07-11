@@ -4,6 +4,7 @@ import {AreaService} from '../../../core/services/area.service';
 import {ActivatedRoute, Router} from '@angular/router';
 import {AreaUpdateDto} from '../../../core/models/area.model';
 import {Location, NgClass} from '@angular/common';
+import {ToastService} from '../../../core/services/toast.service';
 
 @Component({
   selector: 'app-area-update',
@@ -19,16 +20,16 @@ export class AreaUpdateComponent implements OnInit {
   private readonly route = inject(ActivatedRoute)
   private readonly router = inject(Router)
   private location = inject(Location);
+  private readonly toastService = inject(ToastService);
 
   isLoading = false;
-  errorMessage = '';
-  successMessage = '';
   areaId: number = 0;
 
   form: FormGroup = new FormGroup({
     name: new FormControl('', [Validators.required, Validators.minLength(4)]),
     description: new FormControl(''),
   });
+  
   goBack(): void {
     this.location.back();
   }
@@ -41,8 +42,11 @@ export class AreaUpdateComponent implements OnInit {
   }
 
   private loadAreaData(areaId: number) {
+    console.log('AreaUpdateComponent - Cargando área con ID:', areaId);
+    
     this.areaService.getAreaById(areaId).subscribe({
       next: (response) => {
+        console.log('AreaUpdateComponent - Respuesta exitosa:', response);
         const area = response.data;
         this.form.patchValue({
           name: area.name,
@@ -50,16 +54,15 @@ export class AreaUpdateComponent implements OnInit {
         });
       },
       error: (err) => {
-        console.error('Error al cargar el area', err);
+        console.error('AreaUpdateComponent - Error al cargar área:', err);
+        this.toastService.error('Error al cargar el área. Verifica la conexión con el servidor.');
       }
-    })
-
+    });
   }
+  
   onSubmit(): void {
     if (this.form.valid) {
       this.isLoading = true;
-      this.errorMessage = '';
-      this.successMessage = '';
 
       const updateData: AreaUpdateDto = {
         name: this.form.value.name,
@@ -68,8 +71,8 @@ export class AreaUpdateComponent implements OnInit {
 
       this.areaService.updateArea(this.areaId, updateData).subscribe({
         next: (response) => {
-          this.isLoading = true;
-          this.successMessage = 'Area actualizada exitosamente.';
+          this.isLoading = false;
+          this.toastService.success('Área actualizada exitosamente.');
 
           setTimeout(() => {
             this.router.navigate(['/areas']);
@@ -77,7 +80,7 @@ export class AreaUpdateComponent implements OnInit {
         },
         error: (error) => {
           this.isLoading = false;
-          this.errorMessage = error.error?.message || 'Error al actualizar el area.';
+          this.toastService.error(error.error?.message || 'Error al actualizar el área.');
         }
       });
     } else {
@@ -91,5 +94,4 @@ export class AreaUpdateComponent implements OnInit {
       control?.markAsTouched();
     });
   }
-
 }

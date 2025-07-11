@@ -1,60 +1,63 @@
-import {inject, Injectable} from '@angular/core';
-import {environment} from '../../../environmets/environment';
-import {HttpClient} from '@angular/common/http';
-import {Observable} from 'rxjs';
+import { Injectable } from '@angular/core';
+import { environment } from '../../../environmets/environment';
+import { Observable } from 'rxjs';
 import {
   ApiResponse,
   AssignUserAreasRequest,
   UpdateUserDto,
   UserDto
 } from '../models/user.model';
-import {PagedResult} from '../models/area.model';
+import { PagedResult } from '../models/area.model';
+import { BaseService } from './base.service';
 
 @Injectable({
   providedIn: 'root'
 })
-export class UserService {
+export class UserService extends BaseService {
 
-  private apiUrl = `${environment.indicatorApiUrl}/users`;
-  private readonly http = inject(HttpClient);
+  protected get apiUrl(): string {
+    return `${environment.indicatorApiUrl}/user`;
+  }
 
   getUsers(): Observable<ApiResponse<UserDto[]>> {
-    return this.http.get<ApiResponse<UserDto[]>>(`${this.apiUrl}/get-all-user`);
+    return this.get<ApiResponse<UserDto[]>>('/get-all-users');
   }
 
   getUserById(id: number): Observable<ApiResponse<UserDto>> {
-    return this.http.get<ApiResponse<UserDto>>(`${this.apiUrl}/get-user-by-id/${id}`);
+    return this.get<ApiResponse<UserDto>>(`/get-user-by-id/${id}`);
   }
 
   getUserByEmail(email: string): Observable<ApiResponse<UserDto>> {
-    return this.http.get<ApiResponse<UserDto>>(`${this.apiUrl}/get-user-by-email/${email}`);
+    return this.get<ApiResponse<UserDto>>(`/get-user-by-email/${email}`);
   }
 
   updateUser(idUser: number, userDto: UpdateUserDto): Observable<ApiResponse<UserDto>> {
-    return this.http.put<ApiResponse<UserDto>>(`${this.apiUrl}/${idUser}`, userDto);
+    return this.put<ApiResponse<UserDto>>(`/${idUser}`, userDto, true, 'Actualizando usuario...');
   }
 
   deleteUser(id: number): Observable<any> {
-    return this.http.delete(`${this.apiUrl}/${id}`);
+    return this.delete<any>(`/${id}`, true, 'Eliminando usuario...');
   }
 
   updateUserStatus(id: number, isActive: boolean): Observable<void> {
-    return this.http.patch<void>(`${this.apiUrl}/${id}/status`, { isActive });
+    return this.patch<void>(`/${id}/status?isActive=${isActive}`, {}, true, 'Actualizando estado...');
   }
 
   getPagedUser(pageNumber: number = 1, pageSize: number = 10): Observable<PagedResult<UserDto>> {
-    return this.http.get<PagedResult<UserDto>>(`${this.apiUrl}/paged?pageNumber=${pageNumber}&pageSize=${pageSize}`);
+    return this.get<PagedResult<UserDto>>(`/paged?pageNumber=${pageNumber}&pageSize=${pageSize}`);
   }
 
-  getUserProfile(id: number): Observable<ApiResponse<UserDto>> {
-    return this.http.get<ApiResponse<UserDto>>(`${this.apiUrl}/get-user-profile/${id}`);
+  getUserProfile(): Observable<ApiResponse<UserDto>> {
+    return this.get<ApiResponse<UserDto>>('/profile');
   }
 
-  uploadProfilePicture()  {
-    // TODO: implementar metodo para subir o actualizar foto
+  uploadProfilePicture(id: number, file: File): Observable<ApiResponse<any>> {
+    const formData = new FormData();
+    formData.append('file', file);
+    return this.post<ApiResponse<any>>(`/${id}/upload-photo`, formData, true, 'Subiendo foto...');
   }
 
   assignAreas(userId: number, requestDto: AssignUserAreasRequest): Observable<ApiResponse<UserDto>> {
-    return this.http.post<ApiResponse<UserDto>>(`${this.apiUrl}/${userId}/assign-areas`, requestDto);
+    return this.post<ApiResponse<UserDto>>(`/${userId}/assign-areas`, requestDto, true, 'Asignando áreas...');
   }
 }

@@ -1,12 +1,17 @@
-import {Component, inject, OnInit} from '@angular/core';
-import {UserService} from '../../../core/services/user.service';
-import {UserDto, UserDtoHelper} from '../../../core/models/user.model';
-import {FormControl, ReactiveFormsModule} from '@angular/forms';
-import {Location, NgStyle} from '@angular/common';
-import {RouterLink} from '@angular/router';
-import {NgxPaginationModule} from 'ngx-pagination';
+import { Component, inject, OnInit } from '@angular/core';
+import { UserService } from '../../../core/services/user.service';
+import { UserDto, UserDtoHelper } from '../../../core/models/user.model';
+import { FormControl, ReactiveFormsModule } from '@angular/forms';
+import { Location } from '@angular/common';
+import { Router } from '@angular/router';
+import { RouterLink } from '@angular/router';
+import { NgxPaginationModule } from 'ngx-pagination';
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
+import * as XLSX from 'xlsx';
+import { ToastService } from '../../../core/services/toast.service';
+import { HasPermissionDirective } from '../../../core/directives/permission.directive';
+import { BadgeComponent } from '../../../shared/components/badges/badges.component';
 declare var bootstrap: any;
 
 @Component({
@@ -15,19 +20,20 @@ declare var bootstrap: any;
     RouterLink,
     ReactiveFormsModule,
     NgxPaginationModule,
+    HasPermissionDirective,
+    BadgeComponent
   ],
   templateUrl: './user-list.component.html',
   styleUrl: './user-list.component.css'
 })
 export class UserListComponent implements OnInit {
 
-  private readonly userService = inject(UserService)
-  private location = inject(Location);
+  private readonly userService = inject(UserService);
+  private readonly location = inject(Location);
+  private readonly router = inject(Router);
+  private readonly toastService = inject(ToastService);
 
   users: UserDto[] = [];
-  successMessage = '';
-  message: string = '';
-  errorMessage = '';
   userIdToDelete?: number;
   confirmModal: any;
   filteredUsers: UserDto[] = [];
@@ -37,15 +43,18 @@ export class UserListComponent implements OnInit {
   totalCount = 0;
 
   ngOnInit(): void {
-    this.getAllUsers();
     this.loadUsers();
     this.searchTerm.valueChanges.subscribe(term => {
       this.filterUsers(term || '');
-    })
+    });
   }
 
-  goBack(): void {
-    this.location.back();
+  goBackOrDefault(defaultRoute: string = '/usuarios') {
+    if (window.history.length > 1) {
+      this.location.back();
+    } else {
+      this.router.navigate([defaultRoute]);
+    }
   }
 
   changePage(page: number) {
@@ -61,42 +70,21 @@ export class UserListComponent implements OnInit {
   loadUsers(): void {
     this.userService.getPagedUser(this.currentPage, this.pageSize).subscribe({
       next: (response) => {
+        console.log('Respuesta del servidor usuarios:', response);
         this.users = response.items;
         this.filteredUsers = this.users;
         this.totalCount = response.totalCount;
-        this.errorMessage = '';
       },
       error: (error) => {
         console.error('Error al cargar el usuario:', error);
-        this.errorMessage = 'Error al cargar los usuarios';
+        this.toastService.error('Error al cargar los usuarios');
         this.users = [];
+        this.filteredUsers = [];
       }
     });
   }
 
-  getAllUsers(): void {
-    this.userService.getUsers().subscribe({
-      next: (response: any) => {
-        console.log('Respuesta completa:', response);
 
-        if (response && response.data && Array.isArray(response.data)) {
-          this.users = response.data;
-          this.filteredUsers = response.data;
-          this.errorMessage = '';
-        } else {
-          console.warn('No se encontró data válida:', response);
-          this.users = [];
-          this.filteredUsers = response.data;
-          this.errorMessage = 'Formato de datos inválido';
-        }
-      },
-      error: (error) => {
-        console.error('Error al cargar los usuarios:', error);
-        this.errorMessage = 'Error al cargar los usuarios disponibles';
-        this.users = [];
-      }
-    })
-  }
 
   filterUsers(searchTerm: string): void {
     if (!searchTerm.trim()) {
@@ -128,46 +116,112 @@ export class UserListComponent implements OnInit {
   confirmDelete() {
     if (!this.userIdToDelete) return;
 
-    this.userService.deleteUser(this.userIdToDelete).subscribe({
+    this.userService.updateUserStatus(this.userIdToDelete, false).subscribe({
       next: () => {
         this.loadUsers();
-        this.successMessage = 'El Usuario se elimino correctamente.';
+        this.toastService.success('El usuario fue desactivado correctamente');
         this.confirmModal.hide();
-        this.message = 'El Usuario se elimino correctamente.';
-
-        setTimeout(() => (
-          this.successMessage = 'Error al eliminar el Usuario.')
-          , 3000
-        );
       },
       error: () => {
-        alert('Error al eliminar el Usuario');
-
+        this.toastService.error('Error al desactivar el usuario');
         this.confirmModal.hide();
-        this.message = 'Error al eliminar el Usuario.';
       }
     });
   }
 
   downloadPDF(): void {
+    this.toastService.info('Descargando PDF...');
+
     this.userService.getUsers().subscribe({
       next: (response) => {
+        this.toastService.clear();
         const allUsers = response.data;
         const doc = new jsPDF();
+
+        // Título del documento
+        doc.setFontSize(18);
+        doc.text('Listado de Usuarios', 14, 22);
+        doc.setFontSize(10);
+        doc.text(`Generado el: ${new Date().toLocaleDateString('es-ES')}`, 14, 30);
+
         autoTable(doc, {
-          head: [['Nombre', 'Email', 'Rol', 'Activo',]],
-          body: allUsers.map(user => [
-            user.name,
+          head: [['#', 'Nombre Completo', 'Email', 'Rol', 'Áreas', 'Estado']],
+          body: allUsers.map((user, index) => [
+            index + 1,
+            `${user.name} ${user.lastName || ''}`,
             user.email,
             user.role.name,
-            user.isActive,
+            user.userAreas?.map(ua => ua.area.name).join(', ') || 'Sin áreas',
+            user.isActive ? 'Activo' : 'Inactivo'
           ]),
-          startY: 10
+          startY: 35,
+          styles: {
+            fontSize: 9,
+            cellPadding: 3
+          },
+          headStyles: {
+            fillColor: [66, 139, 202],
+            textColor: 255,
+            fontStyle: 'bold'
+          },
+          alternateRowStyles: {
+            fillColor: [245, 245, 245]
+          }
         });
+
         doc.save('usuarios.pdf');
+        this.toastService.success('PDF descargado correctamente');
       },
       error: (error) => {
+        this.toastService.clear();
         console.error('Error al descargar PDF:', error);
+        this.toastService.error('Error al generar el PDF');
+      }
+    });
+  }
+
+  downloadExcel(): void {
+    this.toastService.info('Descargando Excel...');
+
+    this.userService.getUsers().subscribe({
+      next: (response) => {
+        this.toastService.clear();
+        const allUsers = response.data;
+
+        // Preparar datos para Excel
+        const excelData = allUsers.map((user, index) => ({
+          '#': index + 1,
+          'Nombre Completo': `${user.name} ${user.lastName || ''}`,
+          'Email': user.email,
+          'Rol': user.role.name,
+          'Áreas': user.userAreas?.map(ua => ua.area.name).join(', ') || 'Sin áreas',
+          'Estado': user.isActive ? 'Activo' : 'Inactivo'
+        }));
+
+        // Crear workbook y worksheet
+        const ws: XLSX.WorkSheet = XLSX.utils.json_to_sheet(excelData);
+        const wb: XLSX.WorkBook = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, 'Usuarios');
+
+        // Ajustar ancho de columnas
+        const colWidths = [
+          { wch: 5 },   // #
+          { wch: 30 },  // Nombre Completo
+          { wch: 25 },  // Email
+          { wch: 15 },  // Rol
+          { wch: 40 },  // Áreas
+          { wch: 10 }   // Estado
+        ];
+        ws['!cols'] = colWidths;
+
+        // Guardar archivo
+        XLSX.writeFile(wb, 'usuarios.xlsx');
+        this.toastService.success('Excel descargado correctamente');
+      },
+      error: (error) => {
+        this.toastService.clear();
+        console.error('Error al descargar Excel:', error);
+        this.toastService.error('Error al generar el Excel');
       }
     });
   }
