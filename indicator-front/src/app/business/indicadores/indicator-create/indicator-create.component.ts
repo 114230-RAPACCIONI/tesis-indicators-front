@@ -9,6 +9,7 @@ import { IndicatorCreateDto } from '../../../core/models/indicator.model';
 import { NgSelectComponent } from '@ng-select/ng-select';
 import { ToastService } from '../../../core/services/toast.service';
 import { LoadingService } from '../../../core/services/loading.service';
+import { AuthorizationService } from '../../../core/services/authorization.service';
 
 @Component({
   selector: 'app-indicator-create',
@@ -28,17 +29,22 @@ export class IndicatorCreateComponent implements OnInit {
   private readonly location = inject(Location);
   private readonly toastService = inject(ToastService);
   private readonly loadingService = inject(LoadingService);
+  private readonly authorizationService = inject(AuthorizationService);
 
   areas: AreaDto[] = [];
+  area: AreaDto | null = null;
 
   form: FormGroup = new FormGroup({
     name: new FormControl('', [Validators.required, Validators.minLength(4)]),
     description: new FormControl(''),
-    areaId: new FormControl('', [Validators.required]),
+    // areaId ya no es editable
   });
 
   ngOnInit(): void {
-    this.loadAreas();
+    this.area = this.authorizationService.getPrimaryArea();
+    if (!this.area) {
+      this.toastService.error('No tienes un área asignada. Contacta al administrador.');
+    }
   }
 
   loadAreas(): void {
@@ -54,23 +60,18 @@ export class IndicatorCreateComponent implements OnInit {
   }
 
   onSubmit(): void {
-    if (this.form.valid) {
+    if (this.form.valid && this.area) {
       this.loadingService.show('Creando indicador...');
-
       const createData: IndicatorCreateDto = {
         name: this.form.value.name,
         description: this.form.value.description,
-        areaId : this.form.value.areaId,
+        areaId: this.area.id
       };
-
       this.indicatorService.createIndicator(createData).subscribe({
         next: (response) => {
           this.loadingService.hide();
           this.toastService.success('Indicador creado exitosamente');
           this.form.reset();
-
-          console.log('Respuesta del registro:', response);
-
           setTimeout(() => {
             this.router.navigate(['/indicadores']);
           }, 2000);
@@ -78,7 +79,6 @@ export class IndicatorCreateComponent implements OnInit {
         error: (error) => {
           this.loadingService.hide();
           this.toastService.error(error.error?.message || 'Error al crear el Indicador');
-          console.error('Error de registro:', error);
         }
       });
     } else {

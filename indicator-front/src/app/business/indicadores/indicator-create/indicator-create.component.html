@@ -43,35 +43,15 @@
           }
         </div>
 
-        <!-- Areas -->
+        <!-- Área (readonly) -->
         <div class="col-md-5">
           <label class="form-label fw-medium mb-2">Área</label>
           <div class="input-group input-group-merge">
               <span class="input-group-text border-end-0 bg-transparent">
                 <i class="bi bi-diagram-3 text-muted"></i>
               </span>
-            <select formControlName="areaId" class="form-select"
-                    [ngClass]="{
-                  'is-invalid': form.get('areaId')?.invalid &&
-                  (form.get('areaId')?.touched || form.get('areaId')?.dirty),
-                  'is-valid': form.get('areaId')?.valid && form.get('areaId')?.touched
-                }">
-              <option value="">Seleccione...</option>
-              @for (area of areas; track $index) {
-                <option [value]="area.id">{{ area.name }}</option>
-              }
-            </select>
-            @if (form.get('areaId')?.invalid && (form.get('areaId')?.touched || form.get('areaId')?.dirty)) {
-              <div class="invalid-feedback">
-                <span><i class="bi bi-exclamation-circle me-1"></i> Debe seleccionar un área</span>
-              </div>
-            }
+            <input type="text" class="form-control" [value]="area?.name || '-'" readonly tabindex="-1" style="background: #f8fafc; color: #2c3e50;">
           </div>
-          @if (form.get('areaId')?.valid && form.get('areaId')?.touched) {
-            <div class="text-success small mt-1">
-              <i class="bi bi-check-circle me-1"></i> Áreas seleccionadas
-            </div>
-          }
         </div>
 
         <!-- Descripción -->
@@ -101,7 +81,7 @@
           type="submit"
           class="btn btn-primary px-4 d-flex align-items-center"
           [disabled]="form.invalid">
-          <i class="bi bi-check2 me-2"></i> Guardar cambios
+          <i class="bi bi-check2 me-2"></i> Guardar indicador
         </button>
       </div>
     </form>

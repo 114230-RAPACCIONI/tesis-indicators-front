@@ -1,1 +1,126 @@
-<p>registros-create works!</p>
+<div class="card border-0 shadow-sm rounded-3">
+  <!-- Header -->
+  <div class="card-header bg-white border-0 pt-4 pb-3 position-relative">
+    <div class="d-flex align-items-center">
+      <button class="btn btn-light rounded-circle me-3" (click)="goBack()">
+        <i class="bi bi-arrow-left text-primary"></i>
+      </button>
+      <h5 class="fw-semibold mb-0">Crear nuevo registro de indicador</h5>
+    </div>
+  </div>
+
+  <!-- Formulario -->
+  <div class="card-body p-4">
+    <form [formGroup]="form" (ngSubmit)="onSubmit()">
+      <div class="row g-4">
+        <!-- Indicador -->
+        <div class="col-md-6">
+          <label class="form-label fw-medium mb-2">Indicador</label>
+          <div class="input-group input-group-merge">
+            <span class="input-group-text border-end-0 bg-transparent">
+              <i class="bi bi-bar-chart text-muted"></i>
+            </span>
+            <select formControlName="indicatorId" class="form-select"
+                    [ngClass]="{
+                  'is-invalid': form.get('indicatorId')?.invalid &&
+                  (form.get('indicatorId')?.touched || form.get('indicatorId')?.dirty),
+                  'is-valid': form.get('indicatorId')?.valid && form.get('indicatorId')?.touched
+                }">
+              <option value="" disabled selected>Seleccione...</option>
+              @for (indicator of indicators; track $index) {
+                <option [value]="indicator.id">{{ indicator.name }}</option>
+              }
+            </select>
+            @if (form.get('indicatorId')?.invalid && (form.get('indicatorId')?.touched || form.get('indicatorId')?.dirty)) {
+              <div class="invalid-feedback">
+                <span><i class="bi bi-exclamation-circle me-1"></i> Debe seleccionar un indicador</span>
+              </div>
+            }
+          </div>
+        </div>
+
+        <!-- Usuario -->
+        <div class="col-md-6">
+          <label class="form-label fw-medium mb-2">Usuario</label>
+          <div class="input-group input-group-merge">
+            <span class="input-group-text border-end-0 bg-transparent">
+              <i class="bi bi-person text-muted"></i>
+            </span>
+            <select formControlName="userId" class="form-select"
+                    [ngClass]="{
+                  'is-invalid': form.get('userId')?.invalid &&
+                  (form.get('userId')?.touched || form.get('userId')?.dirty),
+                  'is-valid': form.get('userId')?.valid && form.get('userId')?.touched
+                }">
+              <option value="" disabled selected>Seleccione...</option>
+              @for (user of users; track $index) {
+                <option [value]="user.id">{{ user.name }} {{ user.lastName }}</option>
+              }
+            </select>
+            @if (form.get('userId')?.invalid && (form.get('userId')?.touched || form.get('userId')?.dirty)) {
+              <div class="invalid-feedback">
+                <span><i class="bi bi-exclamation-circle me-1"></i> Debe seleccionar un usuario</span>
+              </div>
+            }
+          </div>
+        </div>
+
+        <!-- Fecha -->
+        <div class="col-md-6">
+          <label class="form-label fw-medium mb-2">Fecha</label>
+          <div class="input-group input-group-merge">
+            <span class="input-group-text border-end-0 bg-transparent">
+              <i class="bi bi-calendar text-muted"></i>
+            </span>
+            <input type="date" formControlName="recordDate" class="form-control"
+                   [ngClass]="{
+                  'is-invalid': form.get('recordDate')?.invalid &&
+                  (form.get('recordDate')?.touched || form.get('recordDate')?.dirty),
+                  'is-valid': form.get('recordDate')?.valid && form.get('recordDate')?.touched
+                }">
+            @if (form.get('recordDate')?.invalid && (form.get('recordDate')?.touched || form.get('recordDate')?.dirty)) {
+              <div class="invalid-feedback">
+                <span><i class="bi bi-exclamation-circle me-1"></i> Debe seleccionar una fecha</span>
+              </div>
+            }
+          </div>
+        </div>
+
+        <!-- Valor -->
+        <div class="col-md-6">
+          <label class="form-label fw-medium mb-2">Valor</label>
+          <div class="input-group input-group-merge">
+            <span class="input-group-text border-end-0 bg-transparent">
+              <i class="bi bi-123 text-muted"></i>
+            </span>
+            <input type="number" formControlName="total" class="form-control" min="0" step="any"
+                   placeholder="Ingrese el valor"
+                   [ngClass]="{
+                  'is-invalid': form.get('total')?.invalid &&
+                  (form.get('total')?.touched || form.get('total')?.dirty),
+                  'is-valid': form.get('total')?.valid && form.get('total')?.touched
+                }">
+            @if (form.get('total')?.invalid && (form.get('total')?.touched || form.get('total')?.dirty)) {
+              <div class="invalid-feedback">
+                <span><i class="bi bi-exclamation-circle me-1"></i> El valor es requerido y debe ser mayor o igual a 0</span>
+              </div>
+            }
+          </div>
+        </div>
+      </div>
+
+      <!-- Botones -->
+      <div class="d-flex justify-content-end gap-2 mt-4 pt-3 border-top">
+        <button type="button" class="btn btn-light px-4" (click)="goBack()">
+          Cancelar
+        </button>
+        <button
+          type="submit"
+          class="btn btn-primary px-4 d-flex align-items-center"
+          [disabled]="form.invalid">
+          <i class="bi bi-check2 me-2"></i> Guardar registro
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

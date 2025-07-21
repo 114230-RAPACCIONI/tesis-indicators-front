@@ -10,6 +10,7 @@ import * as XLSX from 'xlsx';
 import { HasPermissionDirective } from '../../../core/directives/permission.directive';
 import { LoadingService } from '../../../core/services/loading.service';
 import { inject } from '@angular/core';
+import { AuthorizationService } from '../../../core/services/authorization.service';
 
 @Component({
   selector: 'app-indicator-list',
@@ -27,6 +28,7 @@ export class IndicatorListComponent implements OnInit {
   searchTerm = new FormControl('');
 
   private readonly loadingService = inject(LoadingService);
+  private readonly authorizationService = inject(AuthorizationService);
 
   constructor(
     private indicatorService: IndicatorService,
@@ -46,8 +48,9 @@ export class IndicatorListComponent implements OnInit {
     this.loadingService.show('Cargando indicadores...');
     this.indicatorService.getPagedIndicators(this.currentPage, this.pageSize).subscribe({
       next: (response: any) => {
-        this.indicators = response.items;
-        this.totalCount = response.totalCount;
+        // Filtrar indicadores por áreas autorizadas
+        this.indicators = this.authorizationService.filterIndicatorsByUserAreas(response.items);
+        this.totalCount = this.indicators.length;
         this.loadingService.hide();
       },
       error: (error: any) => {
@@ -61,7 +64,7 @@ export class IndicatorListComponent implements OnInit {
     this.loadingService.show('Cargando indicadores...');
     this.indicatorService.getAllIndicators().subscribe({
       next: (response: any) => {
-        this.indicators = response.data;
+        this.indicators = this.authorizationService.filterIndicatorsByUserAreas(response.data);
         this.filteredIndicators = [...this.indicators];
         this.loadingService.hide();
       },
@@ -76,7 +79,7 @@ export class IndicatorListComponent implements OnInit {
     this.loadingService.show('Buscando indicadores...');
     this.indicatorService.getAllIndicators().subscribe({
       next: (response: any) => {
-        this.indicators = response.data;
+        this.indicators = this.authorizationService.filterIndicatorsByUserAreas(response.data);
         this.filteredIndicators = this.indicators.filter(indicator =>
           indicator.name.toLowerCase().includes(this.searchTerm.value?.toLowerCase() || '') ||
           indicator.description.toLowerCase().includes(this.searchTerm.value?.toLowerCase() || '')
