@@ -10,6 +10,7 @@ import {ActivatedRoute, Router} from '@angular/router';
 import {DocumentsType, Gender, Shift} from '../../../core/models/enum.model';
 import {UserDtoHelper} from '../../../core/models/user.model';
 import {ToastService} from '../../../core/services/toast.service';
+import { LoadingService } from '../../../core/services/loading.service';
 
 @Component({
   selector: 'app-user-update',
@@ -29,6 +30,7 @@ export class UserUpdateComponent implements OnInit {
   private readonly route = inject(ActivatedRoute)
   private location = inject(Location);
   private readonly toastService = inject(ToastService);
+  private readonly loadingService = inject(LoadingService);
 
   roles: RoleDto[] = [];
   areas: AreaDto[] = [];
@@ -74,6 +76,7 @@ export class UserUpdateComponent implements OnInit {
   }
 
   loadUserData(id: number): void {
+    this.loadingService.show('Cargando usuario...');
     this.userService.getUserById(id).subscribe({
       next: (response) => {
         const user = response.data;
@@ -109,31 +112,23 @@ export class UserUpdateComponent implements OnInit {
         this.form.patchValue(formData);
         this.selectedAreas = [...userAreaIds];
         this.initialFormValue = { ...formData };
+        this.loadingService.hide();
       },
       error: (err) => {
         console.error('Error al cargar el usuario', err);
         this.toastService.error('Error al cargar los datos del usuario');
+        this.loadingService.hide();
       }
     });
   }
 
   loadAreas(): void {
-    this.areaService.getAreas().subscribe({
+    this.areaService.getVisibleAreas().subscribe({
       next: (response: any) => {
-        if (response && response.data && Array.isArray(response.data)) {
-          this.areas = response.data;
-          this.availableAreas = response.data; // Para el template
-        } else {
-          this.areas = [];
-          this.availableAreas = [];
-          this.toastService.error('Formato de datos inválido');
-        }
+        this.areas = response.data;
       },
-      error: (error) => {
-        console.error('Error al cargar áreas:', error);
-        this.toastService.error('Error al cargar las áreas disponibles');
-        this.areas = [];
-        this.availableAreas = [];
+      error: (error: any) => {
+        this.toastService.error('Error al cargar las áreas');
       }
     });
   }
@@ -264,8 +259,7 @@ export class UserUpdateComponent implements OnInit {
 
   onSubmit(): void {
     if (this.form.valid) {
-      this.isSubmitting = true;
-
+      this.loadingService.show('Actualizando usuario...');
       const updateData = {
         username: this.form.value.username,
         name: this.form.value.firstName, // Mapear de vuelta a 'name'
@@ -293,8 +287,8 @@ export class UserUpdateComponent implements OnInit {
       console.log('Datos de actualizacion a enviar:', updateData);
 
       this.userService.updateUser(this.userId, updateData).subscribe({
-        next: (response) => {
-          this.isSubmitting = true;
+        next: (response: any) => {
+          this.loadingService.hide();
           this.toastService.success('Usuario actualizado exitosamente');
           this.form.markAsPristine();
 
@@ -302,8 +296,8 @@ export class UserUpdateComponent implements OnInit {
             this.router.navigate(['/usuarios']);
           }, 2000);
         },
-        error: (error) => {
-          this.isSubmitting = false;
+        error: (error: any) => {
+          this.loadingService.hide();
           this.toastService.error(error.error?.message || 'Error al actualizar el usuario');
           console.error('Error:', error);
         }
@@ -328,7 +322,7 @@ export class UserUpdateComponent implements OnInit {
 
   private loadRoles(): void {
     console.log('Cargando roles...');
-    this.roleService.getRoles().subscribe({
+    this.roleService.getAllRoles().subscribe({
       next: (response: any) => {
         console.log('Respuesta de roles:', response);
         if (response && response.data && Array.isArray(response.data)) {

@@ -1,57 +1,71 @@
 import { Injectable } from '@angular/core';
-import { environment } from '../../../environmets/environment';
+import { HttpClient, HttpHeaders, HttpParams, HttpStatusCode } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { ApiResponse } from '../models/user.model';
-import { AreaCreateDto, AreaDto, AreaUpdateDto, PagedResult } from '../models/area.model';
-import { BaseService } from './base.service';
+import { environment } from '../../../environmets/environment';
+import { AreaDto, AreaCreateDto, AreaUpdateDto } from '../models/area.model';
+
+interface ApiResponse<T> {
+  data: T;
+  message: string;
+  success: boolean;
+}
+
+interface PagedResult<T> {
+  items: T[];
+  totalCount: number;
+  pageNumber: number;
+  pageSize: number;
+}
 
 @Injectable({
   providedIn: 'root'
 })
-export class AreaService extends BaseService {
+export class AreaService {
+  private baseUrl = environment.indicatorApiUrl;
 
-  protected get apiUrl(): string {
-    return `${environment.indicatorApiUrl}/Area`;
+  constructor(private http: HttpClient) {}
+
+  private getHeaders(): HttpHeaders {
+    const token = localStorage.getItem('token');
+    return new HttpHeaders({
+      'Content-Type': 'application/json',
+      'Authorization': `Bearer ${token}`
+    });
   }
 
-  getAreas(): Observable<ApiResponse<AreaDto[]>> {
-    return this.get<ApiResponse<AreaDto[]>>('');
+  getVisibleAreas(): Observable<ApiResponse<AreaDto[]>> {
+    return this.http.get<ApiResponse<AreaDto[]>>(`${this.baseUrl}/area`, {
+      headers: this.getHeaders()
+    });
   }
 
-  getAreasForUser(userId: number): Observable<ApiResponse<AreaDto>> {
-    // Endpoint: GET /area/{userId} (si existe) o usar el mismo endpoint
-    console.log('AreaService - getAreasForUser - URL:', `${this.apiUrl}/user/${userId}`);
-    return this.get<ApiResponse<AreaDto>>(`/user/${userId}`);
+  getAreaById(idArea: number): Observable<ApiResponse<AreaDto>> {
+    return this.http.get<ApiResponse<AreaDto>>(`${this.baseUrl}/area/get-area-by-id/${idArea}`, {
+      headers: this.getHeaders()
+    });
   }
 
-  getAreaById(id: number): Observable<ApiResponse<AreaDto>> {
-    // Endpoint: GET /area/get-area-by-id/{idArea}
-    console.log('AreaService - getAreaById - URL:', `${this.apiUrl}/get-area-by-id/${id}`);
-    return this.get<ApiResponse<AreaDto>>(`/get-area-by-id/${id}`);
+  createArea(areaData: AreaCreateDto): Observable<ApiResponse<AreaDto>> {
+    return this.http.post<ApiResponse<AreaDto>>(`${this.baseUrl}/area`, areaData, {
+      headers: this.getHeaders()
+    });
   }
 
-  createArea(areaDto: AreaCreateDto): Observable<ApiResponse<AreaDto>> {
-    // Endpoint: POST /area
-    console.log('AreaService - createArea - URL:', `${this.apiUrl}`);
-    return this.post<ApiResponse<AreaDto>>('', areaDto, true, 'Creando área...');
+  updateArea(idArea: number, areaData: AreaUpdateDto): Observable<ApiResponse<AreaDto>> {
+    return this.http.put<ApiResponse<AreaDto>>(`${this.baseUrl}/area/${idArea}`, areaData, {
+      headers: this.getHeaders()
+    });
   }
 
-  updateArea(id: number, areaDto: AreaUpdateDto): Observable<ApiResponse<AreaDto>> {
-    // Endpoint: PUT /area/{idArea}
-    console.log('AreaService - updateArea - URL:', `${this.apiUrl}/${id}`);
-    return this.put<ApiResponse<AreaDto>>(`/${id}`, areaDto, true, 'Actualizando área...');
-  }
-
-  deleteArea(id: number): Observable<any> {
-    // Endpoint: DELETE /area/{idArea}
-    console.log('AreaService - deleteArea - URL:', `${this.apiUrl}/${id}`);
-    return this.delete<any>(`/${id}`, true, 'Eliminando área...');
+  deleteArea(idArea: number): Observable<ApiResponse<HttpStatusCode>> {
+    return this.http.delete<ApiResponse<HttpStatusCode>>(`${this.baseUrl}/area/${idArea}`, {
+      headers: this.getHeaders()
+    });
   }
 
   getPagedAreas(pageNumber: number = 1, pageSize: number = 10): Observable<PagedResult<AreaDto>> {
-    console.log('Llamando a getPagedAreas con:', { pageNumber, pageSize });
-    console.log('AreaService - getPagedAreas - URL:', `${this.apiUrl}/paged?pageNumber=${pageNumber}&pageSize=${pageSize}`);
-    // Endpoint: GET /area/paged?pageNumber={pageNumber}&pageSize={pageSize}
-    return this.get<PagedResult<AreaDto>>(`/paged?pageNumber=${pageNumber}&pageSize=${pageSize}`);
+    return this.http.get<PagedResult<AreaDto>>(`${this.baseUrl}/area/paged?pageNumber=${pageNumber}&pageSize=${pageSize}`, {
+      headers: this.getHeaders()
+    });
   }
 }

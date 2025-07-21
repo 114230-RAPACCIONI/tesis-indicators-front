@@ -5,6 +5,7 @@ import { AreaService } from '../../../core/services/area.service';
 import { Location, NgClass } from '@angular/common';
 import { Router } from '@angular/router';
 import { ToastService } from '../../../core/services/toast.service';
+import { LoadingService } from '../../../core/services/loading.service';
 
 @Component({
   selector: 'app-area-create',
@@ -21,8 +22,7 @@ export class AreaCreateComponent {
   private readonly router = inject(Router);
   private readonly location = inject(Location);
   private readonly toastService = inject(ToastService);
-
-  isLoading = false;
+  private readonly loadingService = inject(LoadingService);
 
   form: FormGroup = new FormGroup({
     name: new FormControl('', [Validators.required, Validators.minLength(4)]),
@@ -31,7 +31,7 @@ export class AreaCreateComponent {
 
   onSubmit(): void {
     if (this.form.valid) {
-      this.isLoading = true;
+      this.loadingService.show('Creando área...');
 
       const createData: AreaCreateDto = {
         name: this.form.value.name,
@@ -40,7 +40,7 @@ export class AreaCreateComponent {
 
       this.areaService.createArea(createData).subscribe({
         next: (response) => {
-          this.isLoading = false;
+          this.loadingService.hide();
           this.toastService.success('Área creada exitosamente');
           this.form.reset();
 
@@ -49,7 +49,7 @@ export class AreaCreateComponent {
           }, 2000);
         },
         error: (error) => {
-          this.isLoading = false;
+          this.loadingService.hide();
           this.toastService.error(error.error?.message || 'Error al crear el área');
         }
       });

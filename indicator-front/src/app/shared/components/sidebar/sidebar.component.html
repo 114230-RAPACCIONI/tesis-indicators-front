@@ -4,6 +4,20 @@
     <span class="sidebar-title">Maternidad</span>
   </div>
 
+  <!-- Selector de área (si tiene varias) -->
+  @if (areas.length > 1) {
+    <div class="sidebar-area-selector mb-2 px-3">
+      <label for="areaSelect" class="form-label">Área actual:</label>
+      <select id="areaSelect" class="form-select"
+              [ngModel]="selectedArea?.id"
+              (ngModelChange)="onAreaChange($event)">
+        @for (area of areas; track area.id) {
+          <option [value]="area.id">{{ area.name }}</option>
+        }
+      </select>
+    </div>
+  }
+
   <!-- Navegación principal -->
   <nav class="sidebar-nav flex-grow-1">
     <ul class="sidebar-menu list-unstyled mb-4">
@@ -14,7 +28,7 @@
             @if (menuItem.hasSubmenu) {
               <!-- Menú con submenús -->
               <div class="sidebar-submenu-container">
-                <a class="sidebar-link sidebar-submenu-toggle" 
+                <a class="sidebar-link sidebar-submenu-toggle"
                    (click)="onMenuItemClick(menuItem)"
                    [class.expanded]="menuItem.expanded">
                   <i [class]="menuItem.icon + ' sidebar-icon'"></i>
@@ -26,8 +40,8 @@
                     @for (subItem of menuItem.submenu; track subItem.id) {
                       @if (subItem.visible) {
                         <li>
-                          <a class="sidebar-submenu-link" 
-                             [routerLink]="subItem.route" 
+                          <a class="sidebar-submenu-link"
+                             [routerLink]="subItem.route"
                              routerLinkActive="active"
                              (click)="onSubmenuItemClick(subItem)">
                             <i [class]="subItem.icon + ' sidebar-submenu-icon'"></i>
@@ -41,8 +55,8 @@
               </div>
             } @else {
               <!-- Menú simple -->
-              <a class="sidebar-link" 
-                 [routerLink]="menuItem.route" 
+              <a class="sidebar-link"
+                 [routerLink]="menuItem.route"
                  routerLinkActive="active"
                  [class.has-notifications]="menuItem.notifications > 0"
                  (click)="onMenuItemClick(menuItem)">

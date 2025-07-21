@@ -12,6 +12,7 @@ import * as XLSX from 'xlsx';
 import { ToastService } from '../../../core/services/toast.service';
 import { HasPermissionDirective } from '../../../core/directives/permission.directive';
 import { BadgeComponent } from '../../../shared/components/badges/badges.component';
+import { LoadingService } from '../../../core/services/loading.service';
 declare var bootstrap: any;
 
 @Component({
@@ -32,6 +33,7 @@ export class UserListComponent implements OnInit {
   private readonly location = inject(Location);
   private readonly router = inject(Router);
   private readonly toastService = inject(ToastService);
+  private readonly loadingService = inject(LoadingService);
 
   users: UserDto[] = [];
   userIdToDelete?: number;
@@ -41,6 +43,8 @@ export class UserListComponent implements OnInit {
   currentPage = 1;
   pageSize = 10;
   totalCount = 0;
+  allUsers: any[] = [];
+  totalItems = 0;
 
   ngOnInit(): void {
     this.loadUsers();
@@ -68,23 +72,33 @@ export class UserListComponent implements OnInit {
   }
 
   loadUsers(): void {
-    this.userService.getPagedUser(this.currentPage, this.pageSize).subscribe({
-      next: (response) => {
-        console.log('Respuesta del servidor usuarios:', response);
+    this.loadingService.show('Cargando usuarios...');
+    this.userService.getPagedUsers(this.currentPage, this.pageSize).subscribe({
+      next: (response: any) => {
         this.users = response.items;
-        this.filteredUsers = this.users;
-        this.totalCount = response.totalCount;
+        this.totalItems = response.totalCount;
+        this.loadingService.hide();
       },
-      error: (error) => {
-        console.error('Error al cargar el usuario:', error);
-        this.toastService.error('Error al cargar los usuarios');
-        this.users = [];
-        this.filteredUsers = [];
+      error: (error: any) => {
+        this.toastService.error('Error al cargar usuarios');
+        this.loadingService.hide();
       }
     });
   }
 
-
+  loadAllUsers(): void {
+    this.loadingService.show('Cargando todos los usuarios...');
+    this.userService.getAllUsers().subscribe({
+      next: (response: any) => {
+        this.allUsers = response.data;
+        this.loadingService.hide();
+      },
+      error: (error: any) => {
+        this.toastService.error('Error al cargar todos los usuarios');
+        this.loadingService.hide();
+      }
+    });
+  }
 
   filterUsers(searchTerm: string): void {
     if (!searchTerm.trim()) {
@@ -132,32 +146,42 @@ export class UserListComponent implements OnInit {
   downloadPDF(): void {
     this.toastService.info('Descargando PDF...');
 
-    this.userService.getUsers().subscribe({
+    this.userService.getAllUsers().subscribe({
       next: (response) => {
         this.toastService.clear();
         const allUsers = response.data;
-        const doc = new jsPDF();
+        const filteredUsers = allUsers.filter((user: any) => {
+          const searchTerm = this.searchTerm.value?.toLowerCase() || '';
+          return user.name.toLowerCase().includes(searchTerm) ||
+                 user.lastName.toLowerCase().includes(searchTerm) ||
+                 user.email.toLowerCase().includes(searchTerm) ||
+                 user.username.toLowerCase().includes(searchTerm);
+        });
 
+        const doc = new jsPDF();
+        
         // Título del documento
         doc.setFontSize(18);
         doc.text('Listado de Usuarios', 14, 22);
         doc.setFontSize(10);
         doc.text(`Generado el: ${new Date().toLocaleDateString('es-ES')}`, 14, 30);
-
+        
         autoTable(doc, {
-          head: [['#', 'Nombre Completo', 'Email', 'Rol', 'Áreas', 'Estado']],
-          body: allUsers.map((user, index) => [
+          head: [['#', 'Nombre', 'Apellido', 'Email', 'Usuario', 'Rol', 'Áreas', 'Estado']],
+          body: allUsers.map((user: any, index: any) => [
             index + 1,
-            `${user.name} ${user.lastName || ''}`,
+            user.name,
+            user.lastName,
             user.email,
-            user.role.name,
-            user.userAreas?.map(ua => ua.area.name).join(', ') || 'Sin áreas',
+            user.username,
+            user.role?.name || 'Sin rol',
+            user.userAreas?.map((ua: any) => ua.area.name).join(', ') || 'Sin áreas',
             user.isActive ? 'Activo' : 'Inactivo'
           ]),
           startY: 35,
           styles: {
-            fontSize: 9,
-            cellPadding: 3
+            fontSize: 8,
+            cellPadding: 2
           },
           headStyles: {
             fillColor: [66, 139, 202],
@@ -168,11 +192,11 @@ export class UserListComponent implements OnInit {
             fillColor: [245, 245, 245]
           }
         });
-
+        
         doc.save('usuarios.pdf');
         this.toastService.success('PDF descargado correctamente');
       },
-      error: (error) => {
+      error: (error: any) => {
         this.toastService.clear();
         console.error('Error al descargar PDF:', error);
         this.toastService.error('Error al generar el PDF');
@@ -181,21 +205,65 @@ export class UserListComponent implements OnInit {
   }
 
   downloadExcel(): void {
-    this.toastService.info('Descargando Excel...');
+    this.exportToExcel();
+  }
 
-    this.userService.getUsers().subscribe({
-      next: (response) => {
-        this.toastService.clear();
+  exportToExcel(): void {
+    this.loadingService.show('Exportando a Excel...');
+    this.userService.getAllUsers().subscribe({
+      next: (response: any) => {
         const allUsers = response.data;
+        const excelData = allUsers.map((user: any, index: number) => [
+          index + 1,
+          user.name || '',
+          user.lastName || '',
+          user.email || '',
+          user.role?.name || 'Sin rol',
+          user.isActive ? 'Activo' : 'Inactivo',
+          user.userAreas?.map((ua: any) => ua.area?.name).join(', ') || 'Sin áreas'
+        ]);
 
-        // Preparar datos para Excel
-        const excelData = allUsers.map((user, index) => ({
-          '#': index + 1,
-          'Nombre Completo': `${user.name} ${user.lastName || ''}`,
-          'Email': user.email,
-          'Rol': user.role.name,
-          'Áreas': user.userAreas?.map(ua => ua.area.name).join(', ') || 'Sin áreas',
-          'Estado': user.isActive ? 'Activo' : 'Inactivo'
+        // Crear workbook y worksheet
+        const ws: XLSX.WorkSheet = XLSX.utils.aoa_to_sheet(excelData);
+        const wb: XLSX.WorkBook = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, 'Usuarios');
+
+        // Ajustar ancho de columnas
+        const colWidths = [
+          { wch: 5 },   // #
+          { wch: 30 },  // Nombre Completo
+          { wch: 25 },  // Email
+          { wch: 15 },  // Rol
+          { wch: 40 },  // Áreas
+          { wch: 10 }   // Estado
+        ];
+        ws['!cols'] = colWidths;
+
+        // Guardar archivo
+        XLSX.writeFile(wb, 'usuarios.xlsx');
+        this.toastService.success('Excel descargado correctamente');
+        this.loadingService.hide();
+      },
+      error: (error: any) => {
+        this.toastService.error('Error al exportar usuarios');
+        this.loadingService.hide();
+      }
+    });
+  }
+
+  exportToCSV(): void {
+    this.loadingService.show('Exportando a CSV...');
+    this.userService.getAllUsers().subscribe({
+      next: (response: any) => {
+        const allUsers = response.data;
+        const excelData = allUsers.map((user: any, index: number) => ({
+          'N°': index + 1,
+          'Nombre': user.name || '',
+          'Apellido': user.lastName || '',
+          'Email': user.email || '',
+          'Rol': user.role?.name || 'Sin rol',
+          'Estado': user.isActive ? 'Activo' : 'Inactivo',
+          'Áreas': user.userAreas?.map((ua: any) => ua.area?.name).join(', ') || 'Sin áreas'
         }));
 
         // Crear workbook y worksheet
@@ -215,13 +283,13 @@ export class UserListComponent implements OnInit {
         ws['!cols'] = colWidths;
 
         // Guardar archivo
-        XLSX.writeFile(wb, 'usuarios.xlsx');
-        this.toastService.success('Excel descargado correctamente');
+        XLSX.writeFile(wb, 'usuarios.csv');
+        this.toastService.success('CSV descargado correctamente');
+        this.loadingService.hide();
       },
-      error: (error) => {
-        this.toastService.clear();
-        console.error('Error al descargar Excel:', error);
-        this.toastService.error('Error al generar el Excel');
+      error: (error: any) => {
+        this.toastService.error('Error al exportar usuarios');
+        this.loadingService.hide();
       }
     });
   }

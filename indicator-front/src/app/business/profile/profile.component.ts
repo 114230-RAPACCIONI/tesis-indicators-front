@@ -6,6 +6,9 @@ import {FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators} fr
 import {RoleDto} from '../../core/models/role.model';
 import {DatePipe} from '@angular/common';
 import {UserDto, UserDtoHelper} from '../../core/models/user.model';
+import { ToastService } from '../../core/services/toast.service';
+import { LoadingService } from '../../core/services/loading.service';
+import { UserService } from '../../core/services/user.service';
 
 @Component({
   selector: 'app-profile',
@@ -21,11 +24,17 @@ export class ProfileComponent  implements OnInit {
 
   private readonly roleService = inject(RoleService);
   private readonly areaService = inject(AreaService);
+  private readonly toastService = inject(ToastService);
+  private readonly loadingService = inject(LoadingService);
+  private readonly userService = inject(UserService);
 
   userProfile?: UserDto;
   userDtoHelper = UserDtoHelper;
   roles: RoleDto[] = [];
   areas: AreaDto[] = [];
+
+  editMode = false;
+  initialProfile: any = {};
 
   form: FormGroup = new FormGroup({
     id: new FormControl('', [Validators.required]),
@@ -67,8 +76,79 @@ export class ProfileComponent  implements OnInit {
       console.error('No hay usuario logueado en localStorage');
     }
 
-    this.loadRoles();
-    this.loadAreas();
+    this.roleService.getAllRoles().subscribe({
+      next: (response: any) => {
+        this.roles = response.data;
+      },
+      error: (error: any) => {
+        this.toastService.error('Error al cargar los roles');
+      }
+    });
+
+    this.areaService.getVisibleAreas().subscribe({
+      next: (response: any) => {
+        this.areas = response.data;
+      },
+      error: (error: any) => {
+        this.toastService.error('Error al cargar las áreas');
+      }
+    });
+
+    this.loadProfile();
+  }
+
+  loadProfile() {
+    this.loadingService.show('Cargando perfil...');
+    this.userService.getOwnProfile().subscribe({
+      next: (response: any) => {
+        this.userProfile = response.data;
+        this.initialProfile = { ...response.data };
+        this.loadingService.hide();
+      },
+      error: (error: any) => {
+        this.loadingService.hide();
+        this.toastService.error('Error al cargar el perfil');
+      }
+    });
+  }
+
+  enableEdit() {
+    this.editMode = true;
+  }
+
+  cancelEdit() {
+    this.editMode = false;
+    this.userProfile = { ...this.initialProfile };
+  }
+
+  saveProfile() {
+    if (!this.userProfile) return;
+    this.loadingService.show('Actualizando perfil...');
+    // Solo enviar los campos modificados
+    const updatedFields: any = {};
+    Object.keys(this.userProfile || {}).forEach(key => {
+      if (this.userProfile && this.initialProfile && (this.userProfile as any)[key] !== (this.initialProfile as any)[key]) {
+        updatedFields[key] = (this.userProfile as any)[key];
+      }
+    });
+    if (Object.keys(updatedFields).length === 0) {
+      this.loadingService.hide();
+      this.toastService.info('No hay cambios para guardar');
+      this.editMode = false;
+      return;
+    }
+    this.userService.updateUser(this.userProfile.id, updatedFields).subscribe({
+      next: (response: any) => {
+        this.loadingService.hide();
+        this.toastService.success('Perfil actualizado correctamente');
+        this.editMode = false;
+        this.initialProfile = { ...this.userProfile };
+      },
+      error: (error: any) => {
+        this.loadingService.hide();
+        this.toastService.error(error.error?.message || 'Error al actualizar el perfil');
+      }
+    });
   }
 
   private patchFormWithUser(user: UserDto): void {
@@ -109,46 +189,5 @@ export class ProfileComponent  implements OnInit {
     const role = this.roles?.find(r => r.id === roleId);
     return role?.name || '';
   }
-
-
-  private loadRoles(): void {
-    this.roleService.getRoles().subscribe({
-      next: (response: any) => {
-        console.log('Respuesta completa:', response);
-
-        if (response && response.data && Array.isArray(response.data)) {
-          this.roles = response.data;
-
-        } else {
-          console.warn('No se encontró data válida:', response);
-          this.roles = [];
-        }
-      },
-      error: (error) => {
-        console.error('Error al cargar roles:', error);
-        this.roles = [];
-      }
-    });
-  }
-
-  loadAreas(): void {
-    this.areaService.getAreas().subscribe({
-      next: (response: any) => {
-        console.log('Respuesta completa:', response);
-
-        if (response && response.data && Array.isArray(response.data)) {
-          this.areas = response.data;
-        } else {
-          console.warn('No se encontró data válida:', response);
-          this.areas = [];
-        }
-      },
-      error: (error) => {
-        console.error('Error al cargar roles:', error);
-        this.areas = [];
-      }
-    })
-  }
-
 
 }

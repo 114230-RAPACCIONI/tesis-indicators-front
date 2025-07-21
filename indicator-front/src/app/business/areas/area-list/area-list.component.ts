@@ -12,6 +12,7 @@ import { Router } from '@angular/router';
 import { ToastService } from '../../../core/services/toast.service';
 import { AuthorizationService } from '../../../core/services/authorization.service';
 import { HasPermissionDirective } from '../../../core/directives/permission.directive';
+import { LoadingService } from '../../../core/services/loading.service';
 declare var bootstrap: any;
 
 
@@ -32,6 +33,7 @@ export class AreaListComponent implements OnInit {
   private readonly router = inject(Router);
   private readonly toastService = inject(ToastService);
   private readonly authorizationService = inject(AuthorizationService);
+  private readonly loadingService = inject(LoadingService);
 
   areas: AreaDto[] = [];
   message: string = '';
@@ -61,19 +63,16 @@ export class AreaListComponent implements OnInit {
   }
 
   loadAreas(): void {
-    this.areaService.getPagedAreas(this.currentPage, this.pageSize).subscribe({
-      next: (response) => {
-        console.log('Respuesta del servidor:', response);
-        // Filtrar áreas basadas en los permisos del usuario
-        this.areas = this.filterAreasByUserPermissions(response.items);
-        this.filteredAreas = this.areas; // para búsqueda
-        this.totalCount = this.areas.length; // Ajustar el conteo total
+    this.loadingService.show('Cargando áreas...');
+    this.areaService.getVisibleAreas().subscribe({
+      next: (response: any) => {
+        this.areas = response.data;
+        this.filteredAreas = [...this.areas];
+        this.loadingService.hide();
       },
-      error: (error) => {
-        console.error('Error al cargar áreas:', error);
+      error: (error: any) => {
         this.toastService.error('Error al cargar las áreas');
-        this.areas = [];
-        this.filteredAreas = [];
+        this.loadingService.hide();
       }
     });
   }
@@ -142,8 +141,8 @@ export class AreaListComponent implements OnInit {
   downloadPDF(): void {
     this.toastService.info('Descargando PDF...');
     
-    this.areaService.getAreas().subscribe({
-      next: (response) => {
+    this.areaService.getVisibleAreas().subscribe({
+      next: (response: any) => {
         this.toastService.clear();
         const allAreas = response.data;
         // Filtrar áreas para el PDF también
@@ -181,7 +180,7 @@ export class AreaListComponent implements OnInit {
         doc.save('areas.pdf');
         this.toastService.success('PDF descargado correctamente');
       },
-      error: (error) => {
+      error: (error: any) => {
         this.toastService.clear();
         console.error('Error al descargar PDF:', error);
         this.toastService.error('Error al generar el PDF');
@@ -192,8 +191,8 @@ export class AreaListComponent implements OnInit {
   downloadExcel(): void {
     this.toastService.info('Descargando Excel...');
     
-    this.areaService.getAreas().subscribe({
-      next: (response) => {
+    this.areaService.getVisibleAreas().subscribe({
+      next: (response: any) => {
         this.toastService.clear();
         const allAreas = response.data;
         // Filtrar áreas para el Excel también
@@ -223,7 +222,7 @@ export class AreaListComponent implements OnInit {
         XLSX.writeFile(wb, 'areas.xlsx');
         this.toastService.success('Excel descargado correctamente');
       },
-      error: (error) => {
+      error: (error: any) => {
         this.toastService.clear();
         console.error('Error al descargar Excel:', error);
         this.toastService.error('Error al generar el Excel');
@@ -232,14 +231,47 @@ export class AreaListComponent implements OnInit {
   }
 
   private getAllAreas() {
-    this.areaService.getAreas().subscribe({
-      next: (response) => {
+    this.areaService.getVisibleAreas().subscribe({
+      next: (response: any) => {
         this.areas = this.filterAreasByUserPermissions(response.data);
       },
-      error: (err) => {
+      error: (err: any) => {
         console.error('Error al cargar áreas:', err);
         this.toastService.error('Error al cargar las áreas');
       }
     })
+  }
+
+  onSearch(): void {
+    if (!this.searchTerm.value?.trim()) {
+      this.filteredAreas = [...this.areas];
+      return;
+    }
+
+    this.areaService.getVisibleAreas().subscribe({
+      next: (response: any) => {
+        this.areas = response.data;
+        this.filteredAreas = this.areas.filter(area =>
+          area.name.toLowerCase().includes(this.searchTerm.value?.toLowerCase() || '') ||
+          area.description?.toLowerCase().includes(this.searchTerm.value?.toLowerCase() || '')
+        );
+      },
+      error: (error: any) => {
+        this.toastService.error('Error al buscar áreas');
+      }
+    });
+  }
+
+  onRefresh(): void {
+    this.areaService.getVisibleAreas().subscribe({
+      next: (response: any) => {
+        this.areas = response.data;
+        this.filteredAreas = [...this.areas];
+        this.toastService.success('Lista actualizada');
+      },
+      error: (err: any) => {
+        this.toastService.error('Error al actualizar la lista');
+      }
+    });
   }
 }

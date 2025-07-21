@@ -6,16 +6,18 @@ import { UserDto } from '../../../core/models/user.model';
 import { ToastService } from '../../../core/services/toast.service';
 import {BadgeComponent} from '../../../shared/components/badges/badges.component';
 import {RouterLink} from '@angular/router';
+import { LoadingService } from '../../../core/services/loading.service';
 
 @Component({
   selector: 'app-user-search',
-  imports: [CommonModule, ReactiveFormsModule, BadgeComponent, RouterLink],
+  imports: [CommonModule, ReactiveFormsModule, RouterLink],
   templateUrl: './user-search.component.html',
   styleUrl: './user-search.component.css'
 })
 export class UserSearchComponent {
   private readonly userService = inject(UserService);
   private readonly toastService = inject(ToastService);
+  private readonly loadingService = inject(LoadingService);
 
   searchForm = new FormGroup({
     email: new FormControl('', [Validators.required, Validators.email])
@@ -27,7 +29,7 @@ export class UserSearchComponent {
 
   onSearch(): void {
     if (this.searchForm.valid) {
-      this.isLoading = true;
+      this.loadingService.show('Buscando usuario...');
       this.user = null;
       this.searched = false;
 
@@ -35,7 +37,7 @@ export class UserSearchComponent {
 
       this.userService.getUserByEmail(email!).subscribe({
         next: (response) => {
-          this.isLoading = false;
+          this.loadingService.hide();
           if (response.success && response.data) {
             this.user = response.data;
             this.searched = true;
@@ -46,7 +48,7 @@ export class UserSearchComponent {
           }
         },
         error: (error) => {
-          this.isLoading = false;
+          this.loadingService.hide();
           this.searched = true;
           console.error('Error al buscar usuario:', error);
         }

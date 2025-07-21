@@ -7,6 +7,7 @@ import {AreaDto, AreaUpdateDto} from '../../../core/models/area.model';
 import {IndicatorService} from '../../../core/services/indicator.service';
 import {IndicatorUpdateDto} from '../../../core/models/indicator.model';
 import {ToastService} from '../../../core/services/toast.service';
+import { LoadingService } from '../../../core/services/loading.service';
 
 @Component({
   selector: 'app-indicator-update',
@@ -25,9 +26,9 @@ export class IndicatorUpdateComponent implements OnInit {
   private readonly router = inject(Router)
   private location = inject(Location);
   private readonly toastService = inject(ToastService);
+  private readonly loadingService = inject(LoadingService);
 
   areas: AreaDto[] = [];
-  isLoading = false;
   indicatorId: number = 0;
 
   form: FormGroup = new FormGroup({
@@ -66,33 +67,19 @@ export class IndicatorUpdateComponent implements OnInit {
   }
 
   loadAreas(): void {
-    this.areaService.getAreas().subscribe({
+    this.areaService.getVisibleAreas().subscribe({
       next: (response: any) => {
-        console.log('Respuesta completa:', response);
-
-        if (response && response.data && Array.isArray(response.data)) {
-          this.areas = response.data.sort((a: AreaDto, b: AreaDto) => {
-            const dateA = new Date(a.createdDate).getTime();
-            const dateB = new Date(b.createdDate).getTime();
-            return dateB - dateA;
-          });
-        } else {
-          console.warn('No se encontró data válida:', response);
-          this.areas = [];
-          this.toastService.error('Formato de datos inválido');
-        }
+        this.areas = response.data;
       },
-      error: (error) => {
-        console.error('Error al cargar áreas:', error);
-        this.toastService.error('Error al cargar las áreas disponibles');
-        this.areas = [];
+      error: (error: any) => {
+        this.toastService.error('Error al cargar las áreas');
       }
-    })
+    });
   }
 
   onSubmit(): void {
     if (this.form.valid) {
-      this.isLoading = true;
+      this.loadingService.show('Actualizando indicador...');
 
       const updateData: IndicatorUpdateDto = {
         name: this.form.value.name,
@@ -102,7 +89,7 @@ export class IndicatorUpdateComponent implements OnInit {
 
       this.indicatorService.updateIndicator(this.indicatorId, updateData).subscribe({
         next: (response) => {
-          this.isLoading = false;
+          this.loadingService.hide();
           this.toastService.success('Indicador actualizado exitosamente.');
           console.log('Respuesta del actualizacion:', response);
 
@@ -111,8 +98,8 @@ export class IndicatorUpdateComponent implements OnInit {
           }, 2000);
         },
         error: (error) => {
-          this.isLoading = false;
-          this.toastService.error(error.error?.message || 'Error al actualizar el Indicador.');
+          this.loadingService.hide();
+          this.toastService.error(error.error?.message || 'Error al actualizar el indicador.');
           console.error('Error de actualizacion:', error);
         }
       });

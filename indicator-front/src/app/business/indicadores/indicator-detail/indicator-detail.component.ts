@@ -5,6 +5,7 @@ import {Location, NgClass} from '@angular/common';
 import {IndicatorService} from '../../../core/services/indicator.service';
 import {AreaDto} from '../../../core/models/area.model';
 import {ToastService} from '../../../core/services/toast.service';
+import { LoadingService } from '../../../core/services/loading.service';
 
 @Component({
   selector: 'app-indicator-detail',
@@ -22,6 +23,7 @@ export class IndicatorDetailComponent implements OnInit {
   private readonly route = inject(ActivatedRoute)
   private location = inject(Location);
   private readonly toastService = inject(ToastService);
+  private readonly loadingService = inject(LoadingService);
 
   areas: AreaDto[] = [];
   indicatorId: number = 0;
@@ -44,6 +46,7 @@ export class IndicatorDetailComponent implements OnInit {
   }
 
   private loadIndicatorData(indicatorId: number) {
+    this.loadingService.show('Cargando indicador...');
     this.indicatorService.getIndicatorById(indicatorId).subscribe({
       next: (response) => {
         const indicator = response.data;
@@ -52,10 +55,11 @@ export class IndicatorDetailComponent implements OnInit {
           description: indicator.description,
           area: indicator.area.name
         });
-
         this.form.disable();
+        this.loadingService.hide();
       },
       error: (err) => {
+        this.loadingService.hide();
         console.error('Error al cargar el indicador', err);
         this.toastService.error('Error al cargar el indicador. Verifica la conexión con el servidor.');
       }

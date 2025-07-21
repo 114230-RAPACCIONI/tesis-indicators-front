@@ -1,63 +1,101 @@
 import { Injectable } from '@angular/core';
-import { environment } from '../../../environmets/environment';
+import { HttpClient, HttpHeaders, HttpParams, HttpStatusCode } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import {
-  ApiResponse,
-  AssignUserAreasRequest,
-  UpdateUserDto,
-  UserDto
-} from '../models/user.model';
-import { PagedResult } from '../models/area.model';
-import { BaseService } from './base.service';
+import { environment } from '../../../environmets/environment';
+import { UserDto, UserUpdateDto } from '../models/user.model';
+
+interface ApiResponse<T> {
+  data: T;
+  message: string;
+  success: boolean;
+}
+
+interface PagedResult<T> {
+  items: T[];
+  totalCount: number;
+  pageNumber: number;
+  pageSize: number;
+}
 
 @Injectable({
   providedIn: 'root'
 })
-export class UserService extends BaseService {
+export class UserService {
+  private baseUrl = environment.indicatorApiUrl;
 
-  protected get apiUrl(): string {
-    return `${environment.indicatorApiUrl}/user`;
+  constructor(private http: HttpClient) {}
+
+  private getHeaders(): HttpHeaders {
+    const token = localStorage.getItem('token');
+    return new HttpHeaders({
+      'Content-Type': 'application/json',
+      'Authorization': `Bearer ${token}`
+    });
   }
 
-  getUsers(): Observable<ApiResponse<UserDto[]>> {
-    return this.get<ApiResponse<UserDto[]>>('/get-all-users');
+  getAllUsers(): Observable<ApiResponse<UserDto[]>> {
+    return this.http.get<ApiResponse<UserDto[]>>(`${this.baseUrl}/user/get-all-users`, {
+      headers: this.getHeaders()
+    });
   }
 
-  getUserById(id: number): Observable<ApiResponse<UserDto>> {
-    return this.get<ApiResponse<UserDto>>(`/get-user-by-id/${id}`);
+  getUserById(idUser: number): Observable<ApiResponse<UserDto>> {
+    return this.http.get<ApiResponse<UserDto>>(`${this.baseUrl}/user/get-user-by-id/${idUser}`, {
+      headers: this.getHeaders()
+    });
   }
 
   getUserByEmail(email: string): Observable<ApiResponse<UserDto>> {
-    return this.get<ApiResponse<UserDto>>(`/get-user-by-email/${email}`);
+    return this.http.get<ApiResponse<UserDto>>(`${this.baseUrl}/user/get-user-by-email/${email}`, {
+      headers: this.getHeaders()
+    });
   }
 
-  updateUser(idUser: number, userDto: UpdateUserDto): Observable<ApiResponse<UserDto>> {
-    return this.put<ApiResponse<UserDto>>(`/${idUser}`, userDto, true, 'Actualizando usuario...');
+  updateUser(idUser: number, userData: UserUpdateDto): Observable<ApiResponse<UserDto>> {
+    return this.http.put<ApiResponse<UserDto>>(`${this.baseUrl}/user/${idUser}`, userData, {
+      headers: this.getHeaders()
+    });
   }
 
-  deleteUser(id: number): Observable<any> {
-    return this.delete<any>(`/${id}`, true, 'Eliminando usuario...');
+  deleteUser(idUser: number): Observable<ApiResponse<HttpStatusCode>> {
+    return this.http.delete<ApiResponse<HttpStatusCode>>(`${this.baseUrl}/user/${idUser}`, {
+      headers: this.getHeaders()
+    });
   }
 
-  updateUserStatus(id: number, isActive: boolean): Observable<void> {
-    return this.patch<void>(`/${id}/status?isActive=${isActive}`, {}, true, 'Actualizando estado...');
+  updateUserStatus(id: number, isActive: boolean): Observable<ApiResponse<boolean>> {
+    return this.http.patch<ApiResponse<boolean>>(`${this.baseUrl}/user/${id}/status?isActive=${isActive}`, {}, {
+      headers: this.getHeaders()
+    });
   }
 
-  getPagedUser(pageNumber: number = 1, pageSize: number = 10): Observable<PagedResult<UserDto>> {
-    return this.get<PagedResult<UserDto>>(`/paged?pageNumber=${pageNumber}&pageSize=${pageSize}`);
+  getPagedUsers(pageNumber: number = 1, pageSize: number = 10): Observable<PagedResult<UserDto>> {
+    return this.http.get<PagedResult<UserDto>>(`${this.baseUrl}/user/paged?pageNumber=${pageNumber}&pageSize=${pageSize}`, {
+      headers: this.getHeaders()
+    });
   }
 
-  getUserProfile(): Observable<ApiResponse<UserDto>> {
-    return this.get<ApiResponse<UserDto>>('/profile');
+  getOwnProfile(): Observable<ApiResponse<UserDto>> {
+    return this.http.get<ApiResponse<UserDto>>(`${this.baseUrl}/user/profile`, {
+      headers: this.getHeaders()
+    });
   }
 
-  uploadProfilePicture(id: number, file: File): Observable<ApiResponse<any>> {
+  uploadProfilePicture(id: number, file: File): Observable<{path: string}> {
     const formData = new FormData();
     formData.append('file', file);
-    return this.post<ApiResponse<any>>(`/${id}/upload-photo`, formData, true, 'Subiendo foto...');
+    
+    const token = localStorage.getItem('token');
+    const headers = new HttpHeaders({
+      'Authorization': `Bearer ${token}`
+    });
+
+    return this.http.post<{path: string}>(`${this.baseUrl}/user/${id}/upload-photo`, formData, { headers });
   }
 
-  assignAreas(userId: number, requestDto: AssignUserAreasRequest): Observable<ApiResponse<UserDto>> {
-    return this.post<ApiResponse<UserDto>>(`/${userId}/assign-areas`, requestDto, true, 'Asignando áreas...');
+  assignAreas(id: number, areaIds: number[]): Observable<ApiResponse<UserDto>> {
+    return this.http.post<ApiResponse<UserDto>>(`${this.baseUrl}/user/${id}/assign-areas`, { areaIds }, {
+      headers: this.getHeaders()
+    });
   }
 }

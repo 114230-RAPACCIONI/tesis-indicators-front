@@ -58,7 +58,7 @@
         </tr>
         </thead>
         <tbody>
-          @for (indicator of filteredIndicators; track $index) {
+          @for (indicator of filteredRecords; track $index) {
             <tr>
               <th class="fw-medium">{{ $index + 1 }}</th>
               <td class="fw-medium">
@@ -90,7 +90,7 @@
               </td>
             </tr>
           }
-          @if (filteredIndicators.length === 0) {
+          @if (filteredRecords.length === 0) {
             <tr>
               <td colspan="6" class="text-center py-4">
                 <div class="d-flex flex-column align-items-center text-muted">

@@ -1,48 +1,44 @@
-import {Component, inject, OnInit} from '@angular/core';
-import {FormControl, FormsModule, ReactiveFormsModule} from "@angular/forms";
-import {DatePipe, Location} from '@angular/common';
+import { Component, OnInit } from '@angular/core';
+import { CommonModule, DatePipe } from '@angular/common';
+import { FormControl, ReactiveFormsModule } from '@angular/forms';
+import { Location } from '@angular/common';
+import { Router, RouterLink } from '@angular/router';
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import * as XLSX from 'xlsx';
-import {IndicatorRecordDto} from '../../../core/models/indicatorRecord.model';
-import {IndicatorRecordsService} from '../../../core/services/indicator-records.service';
-import {RouterLink} from '@angular/router';
-import {ToastService} from '../../../core/services/toast.service';
-import {AuthorizationService} from '../../../core/services/authorization.service';
+import { IndicatorRecordDto } from '../../../core/models/indicatorRecord.model';
+import { IndicatorRecordsService } from '../../../core/services/indicator-records.service';
+import { ToastService } from '../../../core/services/toast.service';
+import { AuthorizationService } from '../../../core/services/authorization.service';
+import { BadgeComponent } from '../../../shared/components/badges/badges.component';
 import {HasPermissionDirective} from '../../../core/directives/permission.directive';
-import { Router } from '@angular/router';
-import {BadgeComponent} from '../../../shared/components/badges/badges.component';
-declare var bootstrap: any;
+import { LoadingService } from '../../../core/services/loading.service';
+import { inject } from '@angular/core';
 
 @Component({
   selector: 'app-registros-list',
-  imports: [
-    FormsModule,
-    RouterLink,
-    ReactiveFormsModule,
-    DatePipe,
-    HasPermissionDirective,
-    BadgeComponent
-  ],
+  imports: [CommonModule, DatePipe, ReactiveFormsModule, RouterLink, BadgeComponent, HasPermissionDirective],
   templateUrl: './registros-list.component.html',
-  styleUrl: './registros-list.component.css'
+  styleUrls: ['./registros-list.component.css']
 })
 export class RegistrosListComponent implements OnInit {
-
-  private readonly indicatorService = inject(IndicatorRecordsService);
-  private location = inject(Location);
-  private readonly router = inject(Router);
-  private readonly toastService = inject(ToastService);
-  private readonly authorizationService = inject(AuthorizationService);
-
-  indicators: IndicatorRecordDto[] = [];
+  records: IndicatorRecordDto[] = [];
+  filteredRecords: IndicatorRecordDto[] = [];
   indicatorIdToDelete?: number;
   confirmModal: any;
-  filteredIndicators: IndicatorRecordDto[] = [];
   searchTerm = new FormControl('');
   currentPage = 1;
   pageSize = 10;
   totalCount = 0;
+  private readonly loadingService = inject(LoadingService);
+
+  constructor(
+    private indicatorRecordsService: IndicatorRecordsService,
+    private location: Location,
+    private router: Router,
+    private toastService: ToastService,
+    private authorizationService: AuthorizationService
+  ) { }
 
   goBackOrDefault(defaultRoute: string = '/registros') {
     if (window.history.length > 1) {
@@ -53,26 +49,23 @@ export class RegistrosListComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    this.loadIndicatorRecords();
+    this.loadRecords();
     this.searchTerm.valueChanges.subscribe(term => {
-      this.filteredIndicators = this.filterIndicator(term || '');
-    })
-
-    this.getAllIndicators();
+      this.filteredRecords = this.filterRecords(term || '');
+    });
   }
 
-  loadIndicatorRecords(): void {
-    this.indicatorService.getPagedIndicator(this.currentPage, this.pageSize).subscribe({
-      next: (response) => {
-        // Filtrar registros basados en las áreas del usuario
-        this.indicators = this.filterRecordsByUserAreas(response.items);
-        this.filteredIndicators = this.indicators;
-        this.totalCount = this.indicators.length; // Ajustar el conteo total
+  loadRecords(): void {
+    this.loadingService.show('Cargando registros...');
+    this.indicatorRecordsService.getPagedIndicatorRecords(this.currentPage, this.pageSize).subscribe({
+      next: (response: any) => {
+        this.records = response.items;
+        this.totalCount = response.totalCount;
+        this.loadingService.hide();
       },
-      error: (error) => {
-        console.error('Error al cargar indicador:', error);
-        this.toastService.error('Error al cargar los indicadores');
-        this.indicators = [];
+      error: (error: any) => {
+        this.toastService.error('Error al cargar registros');
+        this.loadingService.hide();
       }
     });
   }
@@ -80,68 +73,59 @@ export class RegistrosListComponent implements OnInit {
   changePage(page: number) {
     if (page < 1 || page > this.totalPages()) return;
     this.currentPage = page;
-    this.loadIndicatorRecords();
+    this.loadRecords();
   }
 
   totalPages(): number {
     return Math.ceil(this.totalCount / this.pageSize);
   }
 
-  filterIndicator(searchTerm: string): IndicatorRecordDto[] {
+  filterRecords(searchTerm: string): IndicatorRecordDto[] {
     if (!searchTerm.trim()) {
-      return this.indicators;
+      return this.records;
     }
 
     searchTerm = searchTerm.toLowerCase().trim();
-    return this.indicators.filter(indicator =>
-      indicator.recordDate?.toLowerCase().includes(searchTerm)||
-      indicator.indicatorName?.toLowerCase().includes(searchTerm) ||
-      indicator.userFullName?.toLowerCase().includes(searchTerm)
+    return this.records.filter(record =>
+      record.recordDate?.toLowerCase().includes(searchTerm) ||
+      record.indicatorName?.toLowerCase().includes(searchTerm) ||
+      record.userFullName?.toLowerCase().includes(searchTerm)
     );
   }
 
-  // Filtrar registros basados en las áreas del usuario
-  private filterRecordsByUserAreas(records: IndicatorRecordDto[]): IndicatorRecordDto[] {
-    return this.authorizationService.filterIndicatorRecordsByUserAreas(records);
-  }
-
-  openDeleteModal(areaId: number) {
-    this.indicatorIdToDelete = areaId;
+  openDeleteModal(recordId: number) {
+    this.indicatorIdToDelete = recordId;
 
     const modalElement = document.getElementById('confirmDeleteModal');
     if (modalElement) {
-      this.confirmModal = new bootstrap.Modal(modalElement);
+      this.confirmModal = new (window as any).bootstrap.Modal(modalElement);
       this.confirmModal.show();
     }
-
   }
 
   confirmDelete() {
     if (!this.indicatorIdToDelete) return;
 
-    this.indicatorService.deleteIndicatorRecords(this.indicatorIdToDelete).subscribe({
-      next: () => {
-        this.loadIndicatorRecords();
-        this.toastService.success('El Indicador se eliminó correctamente.');
+    this.indicatorRecordsService.deleteIndicatorRecord(this.indicatorIdToDelete).subscribe({
+      next: (response: any) => {
+        this.loadRecords();
+        this.toastService.success('El registro se eliminó correctamente.');
         this.confirmModal.hide();
       },
-      error: () => {
-        this.toastService.error('Error al eliminar el Indicador');
+      error: (error: any) => {
+        this.toastService.error('Error al eliminar el registro');
         this.confirmModal.hide();
       }
     });
   }
 
-
   downloadPDF(): void {
     this.toastService.info('Descargando PDF...');
 
-    this.indicatorService.getIndicatorRecords().subscribe({
-      next: (response) => {
+    this.indicatorRecordsService.getAllIndicatorRecords().subscribe({
+      next: (response: any) => {
         this.toastService.clear();
-        const allIndicators = response.data;
-        // Filtrar registros para el PDF también
-        const filteredRecords = this.filterRecordsByUserAreas(allIndicators);
+        const allRecords = response.data;
         const doc = new jsPDF();
 
         // Título del documento
@@ -152,7 +136,7 @@ export class RegistrosListComponent implements OnInit {
 
         autoTable(doc, {
           head: [['#', 'Usuario', 'Indicador', 'Fecha', 'Valor']],
-          body: filteredRecords.map((record, index) => [
+          body: allRecords.map((record: any, index: number) => [
             index + 1,
             record.userFullName,
             record.indicatorName,
@@ -177,7 +161,7 @@ export class RegistrosListComponent implements OnInit {
         doc.save('registros-indicadores.pdf');
         this.toastService.success('PDF descargado correctamente');
       },
-      error: (error) => {
+      error: (error: any) => {
         this.toastService.clear();
         console.error('Error al descargar PDF:', error);
         this.toastService.error('Error al generar el PDF');
@@ -188,15 +172,13 @@ export class RegistrosListComponent implements OnInit {
   downloadExcel(): void {
     this.toastService.info('Descargando Excel...');
 
-    this.indicatorService.getIndicatorRecords().subscribe({
-      next: (response) => {
+    this.indicatorRecordsService.getAllIndicatorRecords().subscribe({
+      next: (response: any) => {
         this.toastService.clear();
-        const allIndicators = response.data;
-        // Filtrar registros para el Excel también
-        const filteredRecords = this.filterRecordsByUserAreas(allIndicators);
+        const allRecords = response.data;
 
         // Preparar datos para Excel
-        const excelData = filteredRecords.map((record, index) => ({
+        const excelData = allRecords.map((record: any, index: number) => ({
           '#': index + 1,
           'Usuario': record.userFullName,
           'Indicador': record.indicatorName,
@@ -223,23 +205,11 @@ export class RegistrosListComponent implements OnInit {
         XLSX.writeFile(wb, 'registros-indicadores.xlsx');
         this.toastService.success('Excel descargado correctamente');
       },
-      error: (error) => {
+      error: (error: any) => {
         this.toastService.clear();
         console.error('Error al descargar Excel:', error);
         this.toastService.error('Error al generar el Excel');
       }
     });
-  }
-
-  private getAllIndicators() {
-    this.indicatorService.getIndicatorRecords().subscribe({
-      next: (response) => {
-        this.indicators = this.filterRecordsByUserAreas(response.data);
-      },
-      error: (err) => {
-        console.error('Error al cargar indicador:', err);
-        this.toastService.error('Error al cargar los indicadores');
-      }
-    })
   }
 }

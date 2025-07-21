@@ -1,54 +1,54 @@
 import { Injectable } from '@angular/core';
+import { HttpClient, HttpHeaders, HttpStatusCode } from '@angular/common/http';
+import { Observable } from 'rxjs';
 import { environment } from '../../../environmets/environment';
-import { HttpStatusCode } from '@angular/common/http';
-import { Observable, tap } from 'rxjs';
-import { ApiResponse, UpdateUserDto, UserDto } from '../models/user.model';
-import { ChangePasswordDto, ForgotPasswordDto, LoginDto, LoginResponseDto, RegisterDto } from '../models/auth.model';
-import { BaseService } from './base.service';
+import { LoginDto, LoginResponseDto, ChangePasswordDto, ForgotPasswordDto } from '../models/auth.model';
+import { UserDto } from '../models/user.model';
+
+interface ApiResponse<T> {
+  data: T;
+  message: string;
+  success: boolean;
+}
 
 @Injectable({
   providedIn: 'root'
 })
-export class AuthService extends BaseService {
+export class AuthService {
+  private baseUrl = environment.indicatorApiUrl;
 
-  protected get apiUrl(): string {
-    return `${environment.indicatorApiUrl}/auth`;
+  constructor(private http: HttpClient) {}
+
+  private getHeaders(): HttpHeaders {
+    const token = localStorage.getItem('token');
+    return new HttpHeaders({
+      'Content-Type': 'application/json',
+      'Authorization': `Bearer ${token}`
+    });
   }
 
-  register(registerData: RegisterDto): Observable<ApiResponse<UserDto>> {
-    return this.post<ApiResponse<UserDto>>('/register', registerData, true, 'Registrando...');
+  login(credentials: LoginDto): Observable<ApiResponse<LoginResponseDto>> {
+    return this.http.post<ApiResponse<LoginResponseDto>>(`${this.baseUrl}/auth/login`, credentials);
   }
 
-  login(loginData: LoginDto): Observable<ApiResponse<LoginResponseDto>> {
-    return this.post<ApiResponse<LoginResponseDto>>('/login', loginData, true, 'Iniciando sesión...')
-      .pipe(
-        tap(response => {
-          if (response.success && response.data) {
-            this.setToken(response.data.token);
-            this.setUser(response.data.user);
-          }
-        })
-      );
+  forgotPassword(email: string): Observable<ApiResponse<string>> {
+    return this.http.post<ApiResponse<string>>(`${this.baseUrl}/auth/forgot-password`, { email });
   }
 
-  sendForgotPasswordEmail(email: ForgotPasswordDto): Observable<ApiResponse<string>> {
-    return this.post<ApiResponse<string>>('/forgot-password', email, true, 'Enviando email...');
+  changePassword(passwordData: ChangePasswordDto): Observable<ApiResponse<HttpStatusCode>> {
+    return this.http.put<ApiResponse<HttpStatusCode>>(`${this.baseUrl}/auth/change-password`, passwordData);
   }
 
-  changePassword(changePasswordDto: ChangePasswordDto): Observable<ApiResponse<HttpStatusCode>> {
-    return this.put<ApiResponse<HttpStatusCode>>('/change-password', changePasswordDto, true, 'Cambiando contraseña...');
-  }
-
-  private setToken(token: string): void {
+  setToken(token: string): void {
     localStorage.setItem('token', token);
-  }
-
-  private setUser(user: UserDto): void {
-    localStorage.setItem('user', JSON.stringify(user));
   }
 
   getToken(): string | null {
     return localStorage.getItem('token');
+  }
+
+  setUser(user: UserDto): void {
+    localStorage.setItem('user', JSON.stringify(user));
   }
 
   getUser(): UserDto | null {
@@ -65,7 +65,6 @@ export class AuthService extends BaseService {
   logout(): void {
     localStorage.removeItem('token');
     localStorage.removeItem('user');
-    // Redirigir al login después del logout
     window.location.href = '/login';
   }
 
@@ -75,28 +74,7 @@ export class AuthService extends BaseService {
       const currentTime = Math.floor(Date.now() / 1000);
       return payload.exp < currentTime;
     } catch (error) {
-      console.error('Error al validar token:', error);
       return true;
     }
-  }
-
-  // Método para renovar token automáticamente
-  refreshToken(): Observable<ApiResponse<LoginResponseDto>> {
-    const refreshToken = localStorage.getItem('refreshToken');
-    if (!refreshToken) {
-      return new Observable(observer => {
-        observer.error('No refresh token available');
-      });
-    }
-
-    return this.http.post<ApiResponse<LoginResponseDto>>(`${this.apiUrl}/refresh-token`, { refreshToken })
-      .pipe(
-        tap(response => {
-          if (response.success && response.data) {
-            this.setToken(response.data.token);
-            this.setUser(response.data.user);
-          }
-        })
-      );
   }
 }

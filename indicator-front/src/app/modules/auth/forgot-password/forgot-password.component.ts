@@ -36,25 +36,13 @@ export class ForgotPasswordComponent {
         email: this.form.value.email,
       };
 
-      this.authService.sendForgotPasswordEmail(envioEmail).subscribe({
-        next: (response) => {
-          this.isLoading = false;
-          this.toastService.success('Se envió un correo con las instrucciones');
+      this.authService.forgotPassword(envioEmail.email).subscribe({
+        next: (response: any) => {
+          this.toastService.success('Email enviado correctamente');
           this.form.reset();
-
-          console.log('Datos enviados:', envioEmail);
-          console.log('Respuesta del envio:', response);
-
-          setTimeout(() => {
-            this.router.navigate(['/login']);
-          }, 2000);
-
         },
-        error: (error) => {
-          this.isLoading = false;
-          this.toastService.error(error.error?.message || 'Error al enviar el correo');
-          console.error('Error de envio:', error);
-          console.log('Datos enviados:', envioEmail);
+        error: (error: any) => {
+          this.toastService.error('Error al enviar el email');
         }
       });
     } else {

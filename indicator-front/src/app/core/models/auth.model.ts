@@ -1,27 +1,15 @@
-import { UserDto} from './user.model';
-import {Gender} from './enum.model';
+import { UserDto } from './user.model';
 
-// DTO PARA REGISTRAR EL USUARIO
-export interface RegisterDto {
-  name: string;
-  lastName: string;
-  email: string;
-  password: string;
-  phoneNumber: string;
-  dni: string;
-  gender: Gender;
-  birthDate?: string;
-  roleId: number;
-}
-
-// DTO PARA LOGUEAR EL USUARIO
+// DTO PARA LOGIN
 export interface LoginDto {
   email: string;
   password: string;
 }
 
-export interface ForgotPasswordDto {
-  email: string;
+// DTO PARA RESPUESTA DE LOGIN
+export interface LoginResponseDto {
+  token: string;
+  user: UserDto;
 }
 
 // DTO PARA CAMBIAR LA CLAVE DEL USUARIO
@@ -31,8 +19,7 @@ export interface ChangePasswordDto {
   confirmPassword: string;
 }
 
-// DTO DE RESPUESTA PARA LOGUEAR EL USUARIO
-export interface LoginResponseDto {
-  token: string;
-  user: UserDto;
+// DTO PARA OLVIDAR CONTRASEÑA
+export interface ForgotPasswordDto {
+  email: string;
 }

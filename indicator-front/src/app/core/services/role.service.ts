@@ -1,38 +1,58 @@
 import { Injectable } from '@angular/core';
-import { environment } from '../../../environmets/environment';
+import { HttpClient, HttpHeaders, HttpStatusCode } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { RoleDto } from '../models/role.model';
-import { ApiResponse } from '../models/user.model';
-import { BaseService } from './base.service';
+import { environment } from '../../../environmets/environment';
+import { RoleDto, RoleCreateDto, RoleUpdateDto } from '../models/role.model';
+
+interface ApiResponse<T> {
+  data: T;
+  message: string;
+  success: boolean;
+}
 
 @Injectable({
   providedIn: 'root'
 })
-export class RoleService extends BaseService {
+export class RoleService {
+  private baseUrl = environment.indicatorApiUrl;
 
-  protected get apiUrl(): string {
-    // Según la documentación del backend, las rutas de roles están en /roles (sin /api)
-    return `${environment.indicatorApiUrl.replace('/api', '')}/roles`;
+  constructor(private http: HttpClient) {}
+
+  private getHeaders(): HttpHeaders {
+    const token = localStorage.getItem('token');
+    return new HttpHeaders({
+      'Content-Type': 'application/json',
+      'Authorization': `Bearer ${token}`
+    });
   }
 
-  getRoles(): Observable<ApiResponse<RoleDto[]>> {
-    console.log('Llamando a getRoles desde RoleService');
-    return this.get<ApiResponse<RoleDto[]>>('/get-all-roles');
+  getAllRoles(): Observable<ApiResponse<RoleDto[]>> {
+    return this.http.get<ApiResponse<RoleDto[]>>(`${this.baseUrl}/roles/get-all-roles`, {
+      headers: this.getHeaders()
+    });
   }
 
   getRoleById(id: number): Observable<ApiResponse<RoleDto>> {
-    return this.get<ApiResponse<RoleDto>>(`/get-role-by-Id/${id}`);
+    return this.http.get<ApiResponse<RoleDto>>(`${this.baseUrl}/roles/get-role-by-id/${id}`, {
+      headers: this.getHeaders()
+    });
   }
 
-  createRole(roleDto: any): Observable<ApiResponse<RoleDto>> {
-    return this.post<ApiResponse<RoleDto>>('', roleDto, true, 'Creando rol...');
+  createRole(roleDto: RoleCreateDto): Observable<ApiResponse<RoleDto>> {
+    return this.http.post<ApiResponse<RoleDto>>(`${this.baseUrl}/roles`, roleDto, {
+      headers: this.getHeaders()
+    });
   }
 
-  updateRole(id: number, roleDto: any): Observable<ApiResponse<RoleDto>> {
-    return this.put<ApiResponse<RoleDto>>(`/${id}`, roleDto, true, 'Actualizando rol...');
+  updateRole(id: number, roleDto: RoleUpdateDto): Observable<ApiResponse<RoleDto>> {
+    return this.http.put<ApiResponse<RoleDto>>(`${this.baseUrl}/roles/${id}`, roleDto, {
+      headers: this.getHeaders()
+    });
   }
 
-  deleteRole(id: number): Observable<any> {
-    return this.delete<any>(`/${id}`, true, 'Eliminando rol...');
+  deleteRole(id: number): Observable<ApiResponse<HttpStatusCode>> {
+    return this.http.delete<ApiResponse<HttpStatusCode>>(`${this.baseUrl}/roles/${id}`, {
+      headers: this.getHeaders()
+    });
   }
 }

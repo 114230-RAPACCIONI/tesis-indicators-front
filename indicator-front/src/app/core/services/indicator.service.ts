@@ -1,41 +1,71 @@
 import { Injectable } from '@angular/core';
-import { environment } from '../../../environmets/environment';
+import { HttpClient, HttpHeaders, HttpParams, HttpStatusCode } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { ApiResponse } from '../models/user.model';
-import { PagedResult } from '../models/area.model';
-import { IndicatorCreateDto, IndicatorDto, IndicatorUpdateDto } from '../models/indicator.model';
-import { BaseService } from './base.service';
+import { environment } from '../../../environmets/environment';
+import { IndicatorDto, IndicatorCreateDto, IndicatorUpdateDto } from '../models/indicator.model';
+
+interface ApiResponse<T> {
+  data: T;
+  message: string;
+  success: boolean;
+}
+
+interface PagedResult<T> {
+  items: T[];
+  totalCount: number;
+  pageNumber: number;
+  pageSize: number;
+}
 
 @Injectable({
   providedIn: 'root'
 })
-export class IndicatorService extends BaseService {
+export class IndicatorService {
+  private baseUrl = environment.indicatorApiUrl;
 
-  protected get apiUrl(): string {
-    return `${environment.indicatorApiUrl}/indicador`;
+  constructor(private http: HttpClient) {}
+
+  private getHeaders(): HttpHeaders {
+    const token = localStorage.getItem('token');
+    return new HttpHeaders({
+      'Content-Type': 'application/json',
+      'Authorization': `Bearer ${token}`
+    });
   }
 
-  getIndicators(): Observable<ApiResponse<IndicatorDto[]>> {
-    return this.get<ApiResponse<IndicatorDto[]>>('/get-all-indicators');
+  getAllIndicators(): Observable<ApiResponse<IndicatorDto[]>> {
+    return this.http.get<ApiResponse<IndicatorDto[]>>(`${this.baseUrl}/indicador/get-all-indicators`, {
+      headers: this.getHeaders()
+    });
   }
 
-  getIndicatorById(id: number): Observable<ApiResponse<IndicatorDto>> {
-    return this.get<ApiResponse<IndicatorDto>>(`/get-indicator-by-id/${id}`);
+  getIndicatorById(idIndicator: number): Observable<ApiResponse<IndicatorDto>> {
+    return this.http.get<ApiResponse<IndicatorDto>>(`${this.baseUrl}/indicador/get-indicator-by-id/${idIndicator}`, {
+      headers: this.getHeaders()
+    });
   }
 
-  createIndicator(indicatorDto: IndicatorCreateDto): Observable<ApiResponse<IndicatorDto>> {
-    return this.post<ApiResponse<IndicatorDto>>('', indicatorDto, true, 'Creando indicador...');
+  createIndicator(indicatorData: IndicatorCreateDto): Observable<ApiResponse<IndicatorDto>> {
+    return this.http.post<ApiResponse<IndicatorDto>>(`${this.baseUrl}/indicador`, indicatorData, {
+      headers: this.getHeaders()
+    });
   }
 
-  updateIndicator(id: number, indicatorDto: IndicatorUpdateDto): Observable<ApiResponse<IndicatorDto>> {
-    return this.put<ApiResponse<IndicatorDto>>(`/${id}`, indicatorDto, true, 'Actualizando indicador...');
+  updateIndicator(idIndicator: number, indicatorData: IndicatorUpdateDto): Observable<ApiResponse<IndicatorDto>> {
+    return this.http.put<ApiResponse<IndicatorDto>>(`${this.baseUrl}/indicador/${idIndicator}`, indicatorData, {
+      headers: this.getHeaders()
+    });
   }
 
-  deleteIndicator(id: number): Observable<any> {
-    return this.delete<any>(`/${id}`, true, 'Eliminando indicador...');
+  deleteIndicator(idIndicator: number): Observable<ApiResponse<HttpStatusCode>> {
+    return this.http.delete<ApiResponse<HttpStatusCode>>(`${this.baseUrl}/indicador/${idIndicator}`, {
+      headers: this.getHeaders()
+    });
   }
 
-  getPagedIndicator(pageNumber: number = 1, pageSize: number = 10): Observable<PagedResult<IndicatorDto>> {
-    return this.get<PagedResult<IndicatorDto>>(`/paged?pageNumber=${pageNumber}&pageSize=${pageSize}`);
+  getPagedIndicators(pageNumber: number = 1, pageSize: number = 10): Observable<PagedResult<IndicatorDto>> {
+    return this.http.get<PagedResult<IndicatorDto>>(`${this.baseUrl}/indicador/paged?pageNumber=${pageNumber}&pageSize=${pageSize}`, {
+      headers: this.getHeaders()
+    });
   }
 }

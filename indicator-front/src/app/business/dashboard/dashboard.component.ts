@@ -1,56 +1,49 @@
 // dashboard.component.ts
-import {AfterViewInit, Component, inject, OnInit} from '@angular/core';
+import { Component, inject, OnInit} from '@angular/core';
 import {Chart, registerables} from 'chart.js';
-import {NgOptimizedImage} from '@angular/common';
 import {AuthorizationService} from '../../core/services/authorization.service';
-import {HasPermissionDirective} from '../../core/directives/permission.directive';
-import {BadgeComponent} from '../../shared/components/badges/badges.component';
 import { TooltipModule } from 'ngx-bootstrap/tooltip';
-import { ChangeDetectorRef } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import {Router, RouterLink} from '@angular/router';
-import { AreaService } from '../../core/services/area.service';
-import { IndicatorService } from '../../core/services/indicator.service';
-import { IndicatorRecordsService } from '../../core/services/indicator-records.service';
+import {Router} from '@angular/router';
 import { AreaDto } from '../../core/models/area.model';
-import { IndicatorDto } from '../../core/models/indicator.model';
-import { IndicatorRecordDto } from '../../core/models/indicatorRecord.model';
-import { ApiResponse } from '../../core/models/user.model';
+import { DashboardService, KpiDashboardDto } from '../../core/services/dashboard.service';
+import { forkJoin } from 'rxjs';
+import { KpiCardComponent } from '../../shared/components/kpi-card/kpi-card.component';
+import { BarChartComponent } from '../../shared/components/bar-chart/bar-chart.component';
+import { PieChartComponent } from '../../shared/components/pie-chart/pie-chart.component';
+import { AreaService } from '../../core/services/area.service';
+import { IndicatorRecordsService } from '../../core/services/indicator-records.service';
+import {DatePipe, NgClass, NgStyle} from '@angular/common';
 Chart.register(...registerables);
 
 @Component({
   selector: 'app-dashboard',
   templateUrl: './dashboard.component.html',
-  imports: [TooltipModule, FormsModule, BadgeComponent, RouterLink],
+  imports: [TooltipModule, FormsModule, KpiCardComponent, BarChartComponent, PieChartComponent, NgStyle, NgClass, DatePipe],
   styleUrls: ['./dashboard.component.css']
 })
-export class DashboardComponent implements OnInit, AfterViewInit {
+export class DashboardComponent implements OnInit {
+  private readonly dashboardService = inject(DashboardService);
   private readonly authorizationService = inject(AuthorizationService);
-  private readonly cdr = inject(ChangeDetectorRef);
-  private readonly areaService = inject(AreaService);
-  private readonly indicatorService = inject(IndicatorService);
-  private readonly indicatorRecordsService = inject(IndicatorRecordsService);
   private readonly router = inject(Router);
+  private readonly areaService = inject(AreaService);
+  private readonly indicatorRecordsService = inject(IndicatorRecordsService);
 
-  // Datos reales del backend
   areas: AreaDto[] = [];
-  indicators: IndicatorDto[] = [];
-  indicatorRecords: IndicatorRecordDto[] = [];
-
+  kpis: KpiDashboardDto[] = [];
+  isLoading = true;
+  userAreaIds: number[] = [];
+  isAdmin: boolean = false;
+  isGestor: boolean = false;
+  selectedArea: number = 0;
+  selectedPeriodo = 'mes';
   periodos = [
     { id: 'mes', label: 'Mes actual' },
     { id: 'trimestre', label: 'Trimestre' },
     { id: 'anio', label: 'Año' },
     { id: 'custom', label: 'Personalizado' }
   ];
-  selectedArea = 0;
-  selectedPeriodo = this.periodos[0].id;
 
-  // KPIs dinámicos basados en datos reales
-  kpis: any[] = [];
-  isLoading = false;
-
-  // Ayuda contextual
   showHelp = false;
   helpContent = {
     title: 'Dashboard de KPIs',
@@ -59,235 +52,221 @@ export class DashboardComponent implements OnInit, AfterViewInit {
     html: `<p>Visualiza los principales indicadores de tu área. Selecciona el área y periodo para ver los KPIs correspondientes. Haz clic en el icono de ayuda de cada KPI para más información.</p>`
   };
 
+  barChartData: any = null;
+  barChartOptions: any = null;
+  pieChartData: any = null;
+  pieChartOptions: any = null;
+  registrosEsteMes: number | null = null;
+  executiveSummary: any = null;
+  alerts: any[] = [];
+  criticalIndicators: any[] = [];
+  recentRecords: any[] = [];
+  executiveLoading = true;
+  alertsLoading = true;
+  recordsLoading = true;
+
   ngOnInit(): void {
+    this.isAdmin = this.authorizationService.isAdmin();
+    this.isGestor = this.authorizationService.isGestor();
+    this.userAreaIds = this.authorizationService.getUserAreaIds();
+    if (!this.isAdmin && this.userAreaIds.length > 0) {
+      this.selectedArea = this.userAreaIds[0];
+    }
+    this.loadExecutiveSummary();
     this.loadAreas();
-    this.updateDashboardVisibility();
+    this.loadKpis();
+    this.loadAlerts();
+    this.loadCriticalIndicators();
+    this.loadRecentRecords();
+    this.loadCharts();
   }
 
-  ngAfterViewInit(): void {
-    this.initBarChart();
-    this.initPieChart();
-  }
-
-  async loadAreas() {
-    try {
-      const response = await this.areaService.getAreas().toPromise();
-      if (response?.data) {
-        this.areas = response.data;
-        if (this.areas.length > 0) {
-          // Agregar opción "Todas las áreas" al inicio
-          this.areas.unshift({ id: 0, name: 'Todas las áreas', description: 'Ver todos los indicadores', createdDate: new Date().toISOString() });
-          this.selectedArea = 0; // Seleccionar "Todas las áreas" por defecto
-          this.loadIndicators();
-          this.loadIndicatorRecords();
-        }
+  loadAreas(): void {
+    this.areaService.getVisibleAreas().subscribe({
+      next: (response: any) => {
+        this.areas = [{ id: 0, name: 'Todas las áreas', description: 'Ver todos los indicadores', createdDate: new Date().toISOString() }, ...response.data];
+      },
+      error: () => {
+        this.areas = [];
       }
-    } catch (error) {
-      console.error('Error cargando áreas:', error);
-      // Si no hay áreas, usar datos mock para que el dashboard funcione
-      this.areas = [
-        { id: 0, name: 'Todas las áreas', description: 'Ver todos los indicadores', createdDate: new Date().toISOString() },
-        { id: 1, name: 'Área 1', description: 'Descripción del área 1', createdDate: new Date().toISOString() },
-        { id: 2, name: 'Área 2', description: 'Descripción del área 2', createdDate: new Date().toISOString() }
-      ];
-      this.selectedArea = 0;
-      this.updateKPIs();
-    }
+    });
   }
 
-  async loadIndicators() {
-    try {
-      const response = await this.indicatorService.getIndicators().toPromise();
-      if (response?.data) {
-        // Solo filtrar por área si hay una área seleccionada válida
-        if (this.selectedArea && this.selectedArea > 0) {
-          this.indicators = response.data.filter(indicator =>
-            indicator.area?.id === this.selectedArea
-          );
-        } else {
-          this.indicators = response.data;
-        }
-        console.log(`Cargados ${this.indicators.length} indicadores para el área ${this.selectedArea}`);
-        this.updateKPIs();
-      } else {
-        console.warn('No se recibieron datos de indicadores del backend');
-        this.indicators = [];
-        this.updateKPIs();
+  loadKpis(): void {
+    this.isLoading = true;
+    this.dashboardService.getKpis(this.selectedArea, this.selectedPeriodo).subscribe({
+      next: (kpis) => {
+        this.kpis = kpis || [];
+        this.isLoading = false;
+      },
+      error: () => {
+        this.kpis = [];
+        this.isLoading = false;
       }
-    } catch (error) {
-      console.error('Error cargando indicadores:', error);
-      // Si no hay indicadores, usar array vacío
-      this.indicators = [];
-      this.updateKPIs();
-    }
+    });
   }
 
-  async loadIndicatorRecords() {
-    try {
-      const response = await this.indicatorRecordsService.getIndicatorRecords().toPromise();
-      if (response?.data) {
-        // Solo filtrar por área si hay una área seleccionada válida
-        if (this.selectedArea && this.selectedArea > 0) {
-          this.indicatorRecords = response.data.filter(record => {
-            const indicator = this.indicators.find(ind => ind.id === record.indicatorId);
-            return indicator && indicator.area?.id === this.selectedArea;
-          });
-        } else {
-          this.indicatorRecords = response.data;
-        }
-        console.log(`Cargados ${this.indicatorRecords.length} registros para el área ${this.selectedArea}`);
-        this.updateKPIs();
-      } else {
-        console.warn('No se recibieron datos de registros del backend');
-        this.indicatorRecords = [];
-        this.updateKPIs();
-      }
-    } catch (error) {
-      console.error('Error cargando registros de indicadores:', error);
-      // Si no hay registros, usar array vacío
-      this.indicatorRecords = [];
-      this.updateKPIs();
-    }
+  loadRegistrosEsteMes(): void {
+    const now = new Date();
+    const from = new Date(now.getFullYear(), now.getMonth(), 1);
+    const to = new Date(now.getFullYear(), now.getMonth() + 1, 0, 23, 59, 59, 999);
+    const areaId = this.selectedArea || 0;
+    this.dashboardService.getRecordsCountByAreaAndDate(areaId, from, to).subscribe({
+      next: count => this.registrosEsteMes = count,
+      error: () => this.registrosEsteMes = null
+    });
   }
 
-  updateKPIs() {
-    // Siempre mostrar KPIs, incluso si no hay datos
-    const totalIndicators = this.indicators.length;
-
-    // Indicadores con datos recientes (últimos 7 días)
-    const recentDate = new Date();
-    recentDate.setDate(recentDate.getDate() - 7);
-    const indicatorsWithRecentData = this.indicators.filter(indicator => {
-      const hasRecentRecords = this.indicatorRecords.some(record =>
-        record.indicatorId === indicator.id &&
-        new Date(record.recordDate) >= recentDate
-      );
-      return hasRecentRecords;
-    }).length;
-
-    // Indicadores sin datos (requieren atención)
-    const indicatorsWithoutData = totalIndicators - indicatorsWithRecentData;
-
-    // Calcular cumplimiento de metas (simulado basado en registros)
-    const indicatorsWithRecords = this.indicators.filter(indicator =>
-      this.indicatorRecords.some(record => record.indicatorId === indicator.id)
-    ).length;
-    const complianceRate = totalIndicators > 0 ? Math.round((indicatorsWithRecords / totalIndicators) * 100) : 0;
-
-    // Registros del mes actual vs mes anterior
-    const currentMonth = new Date().getMonth();
-    const currentYear = new Date().getFullYear();
-    const thisMonthRecords = this.indicatorRecords.filter(record => {
-      const recordDate = new Date(record.recordDate);
-      return recordDate.getMonth() === currentMonth && recordDate.getFullYear() === currentYear;
-    }).length;
-
-    const lastMonthRecords = this.indicatorRecords.filter(record => {
-      const recordDate = new Date(record.recordDate);
-      const lastMonth = currentMonth === 0 ? 11 : currentMonth - 1;
-      const lastMonthYear = currentMonth === 0 ? currentYear - 1 : currentYear;
-      return recordDate.getMonth() === lastMonth && recordDate.getFullYear() === lastMonthYear;
-    }).length;
-
-    const recordsTrend = thisMonthRecords - lastMonthRecords;
-    const recordsTrendText = recordsTrend >= 0 ? '+' + recordsTrend : recordsTrend.toString();
-
-    // Usuarios activos (simulado - en un sistema real vendría del backend)
-    const activeUsers = Math.min(thisMonthRecords, 5); // Simulado basado en actividad
-
-    this.kpis = [
-      {
-        title: 'Indicadores Activos',
-        value: totalIndicators,
-        trend: totalIndicators > 0 ? '+' + totalIndicators : '0',
-        icon: 'bi-clipboard-data-fill',
-        color: '#A8DAEE', // Azul pastel
-        help: 'Total de indicadores configurados en el sistema',
-        navigationRoute: this.authorizationService.canViewIndicators() ? '/indicadores' : null
+  loadCharts(): void {
+    this.isLoading = true;
+    forkJoin({
+      asistencia: this.dashboardService.getIndicatorTrends(1, 7),
+      distribucion: this.dashboardService.compareAreas([1,2,3], new Date(new Date().setDate(1)), new Date())
+    }).subscribe({
+      next: ({ asistencia, distribucion }) => {
+        const trendData = asistencia.data || [];
+        this.barChartData = {
+          labels: trendData.map((d: any) => d.date),
+          datasets: [
+            {
+              label: 'Asistencia',
+              data: trendData.map((d: any) => d.value),
+              backgroundColor: [
+                '#1976d2', '#43a047', '#fbc02d', '#e53935', '#8e24aa', '#00bcd4', '#f57c00'
+              ],
+              borderRadius: 12,
+              borderSkipped: false,
+              barPercentage: 0.7,
+              categoryPercentage: 0.6
+            }
+          ]
+        };
+        this.barChartOptions = {
+          responsive: true,
+          plugins: {
+            legend: { display: false },
+            tooltip: { enabled: true },
+            title: { display: false }
+          },
+          scales: {
+            y: {
+              beginAtZero: true,
+              max: 100,
+              grid: { color: '#f5f5f5' },
+              ticks: { color: '#888', font: { size: 13 } }
+            },
+            x: {
+              grid: { display: false },
+              ticks: { color: '#1976d2', font: { weight: 'bold', size: 13 } }
+            }
+          }
+        };
+        const compData = distribucion.data || { areas: [], data: [[]] };
+        this.pieChartData = {
+          labels: compData.areas,
+          datasets: [
+            {
+              data: compData.data[0],
+              backgroundColor: ['#1976d2', '#43a047', '#fbc02d', '#e53935', '#8e24aa', '#00bcd4', '#f57c00'],
+              borderWidth: 2,
+              borderColor: '#fff',
+              hoverOffset: 8
+            }
+          ]
+        };
+        this.pieChartOptions = {
+          responsive: true,
+          plugins: {
+            legend: { position: 'bottom', labels: { color: '#222', font: { size: 14, weight: 'bold' } } },
+            tooltip: { enabled: true },
+            title: { display: false }
+          }
+        };
+        this.isLoading = false;
       },
-      {
-        title: 'Con Datos Recientes',
-        value: indicatorsWithRecentData,
-        trend: indicatorsWithRecentData > 0 ? '+' + indicatorsWithRecentData : '0',
-        icon: 'bi-check-circle-fill',
-        color: '#FFF6D6', // Amarillo pastel
-        help: 'Indicadores con registros en los últimos 7 días',
-        navigationRoute: this.authorizationService.canViewIndicators() ? '/indicadores' : null
-      },
-      {
-        title: 'Sin Datos Recientes',
-        value: indicatorsWithoutData,
-        trend: indicatorsWithoutData > 0 ? '!' + indicatorsWithoutData : '0',
-        icon: 'bi-exclamation-triangle-fill',
-        color: '#F3E8FF', // Violeta pastel
-        help: 'Indicadores que requieren atención inmediata',
-        navigationRoute: this.authorizationService.canViewIndicators() ? '/indicadores' : null
-      },
-      {
-        title: 'Cumplimiento de Metas',
-        value: complianceRate + '%',
-        trend: complianceRate >= 80 ? '+Alto' : complianceRate >= 60 ? '+Medio' : '+Bajo',
-        icon: 'bi-target',
-        color: '#B6E0FE', // Celeste claro
-        help: 'Porcentaje de indicadores con registros completos',
-        navigationRoute: this.authorizationService.canViewIndicatorRecords() ? '/registro-indicador' : null
-      },
-      {
-        title: 'Registros del Mes',
-        value: thisMonthRecords,
-        trend: recordsTrendText,
-        icon: 'bi-calendar-check-fill',
-        color: '#E6F9F2', // Verde suave
-        help: 'Total de registros ingresados este mes',
-        navigationRoute: this.authorizationService.canViewIndicatorRecords() ? '/registro-indicador' : null
-      },
-      {
-        title: 'Usuarios Activos',
-        value: activeUsers,
-        trend: activeUsers > 0 ? '+' + activeUsers : '0',
-        icon: 'bi-people-fill',
-        color: '#D8D8FF', // Lila pastel
-        help: 'Usuarios que han registrado datos este mes',
-        navigationRoute: this.authorizationService.canViewUsers() ? '/usuarios' : null
+      error: () => {
+        this.isLoading = false;
+        this.barChartData = null;
+        this.pieChartData = null;
       }
-    ];
+    });
+  }
+
+  loadExecutiveSummary(): void {
+    this.executiveLoading = true;
+    const now = new Date();
+    const from = new Date(now.getFullYear(), now.getMonth(), 1);
+    const to = new Date(now.getFullYear(), now.getMonth() + 1, 0, 23, 59, 59, 999);
+    this.dashboardService.getExecutiveSummary(from, to).subscribe({
+      next: (res: any) => {
+        this.executiveSummary = res.data;
+        this.executiveLoading = false;
+      },
+      error: () => {
+        this.executiveSummary = null;
+        this.executiveLoading = false;
+      }
+    });
+  }
+
+  loadAlerts(): void {
+    this.alertsLoading = true;
+    this.dashboardService.getActiveAlerts().subscribe({
+      next: (res: any) => {
+        this.alerts = (res.data || []).filter((a: any) => a.severity === 'High' || a.severity === 'Critical');
+        this.alertsLoading = false;
+      },
+      error: () => {
+        this.alerts = [];
+        this.alertsLoading = false;
+      }
+    });
+  }
+
+  loadCriticalIndicators(): void {
+    this.dashboardService.getCriticalIndicators().subscribe({
+      next: (res: any) => {
+        this.criticalIndicators = res.data || [];
+      },
+      error: () => {
+        this.criticalIndicators = [];
+      }
+    });
+  }
+
+  loadRecentRecords(): void {
+    this.recordsLoading = true;
+    this.indicatorRecordsService.getAllIndicatorRecords().subscribe({
+      next: (res: any) => {
+        this.recentRecords = (res.data || []).sort((a: any, b: any) => new Date(b.recordDate).getTime() - new Date(a.recordDate).getTime()).slice(0, 5);
+        this.recordsLoading = false;
+      },
+      error: () => {
+        this.recentRecords = [];
+        this.recordsLoading = false;
+      }
+    });
+  }
+
+  onAreaChange(areaId: number) {
+    this.selectedArea = areaId;
+    this.loadKpis();
+    this.loadRegistrosEsteMes();
+    this.loadCharts();
+  }
+
+  onPeriodoChange(periodoId: string) {
+    this.selectedPeriodo = periodoId;
+    this.loadKpis();
+    this.loadRegistrosEsteMes();
+    this.loadCharts();
   }
 
   toggleHelp() {
     this.showHelp = !this.showHelp;
   }
 
-  async onAreaChange(areaId: number) {
-    this.selectedArea = areaId;
-    this.isLoading = true;
-    // Limpiar datos actuales mientras se cargan los nuevos
-    this.indicators = [];
-    this.indicatorRecords = [];
-    this.kpis = [];
-    this.cdr.detectChanges();
-
-    // Cargar datos de forma secuencial
-    await this.loadIndicators();
-    await this.loadIndicatorRecords();
-    this.isLoading = false;
-    this.cdr.detectChanges();
-  }
-
-  onPeriodoChange(periodoId: string) {
-    this.selectedPeriodo = periodoId;
-    this.updateKPIs();
-    this.cdr.detectChanges();
-  }
-
-  // Métodos de autorización
-  isAdmin(): boolean {
-    return this.authorizationService.isAdmin();
-  }
-
-  isGestor(): boolean {
-    return this.authorizationService.isGestor();
-  }
-
+  // Métodos de autorización y helpers pueden quedarse igual
   isUser(): boolean {
     return this.authorizationService.isUser();
   }
@@ -301,95 +280,26 @@ export class DashboardComponent implements OnInit, AfterViewInit {
   }
 
   updateDashboardVisibility() {
-    // Lógica para mostrar/ocultar elementos según permisos
     if (this.isUser()) {
-      // Usuarios solo ven datos de sus áreas
       const userAreas = this.getCurrentUserAreaNames();
-      // Filtrar áreas según permisos del usuario
     }
   }
 
   getPastelColor(index: number): string {
     const palette = [
-      '#A8DAEE', // Azul pastel
-      '#FFD970', // Amarillo pastel
-      '#D8D8FF', // Violeta pastel
-      '#B6E0FE', // Celeste claro
-      '#E6F9F2', // Verde suave
-      '#F3E8FF', // Lila pastel
-      '#FFE5B4', // Naranja pastel
-      '#FFD6E0', // Rosa pastel
+      '#A8DAEE',
+      '#FFD970',
+      '#D8D8FF',
+      '#B6E0FE',
+      '#E6F9F2',
+      '#F3E8FF',
+      '#FFE5B4',
+      '#FFD6E0',
     ];
     return palette[index % palette.length];
   }
 
-  initBarChart() {
-    const ctx = document.getElementById('barChart') as HTMLCanvasElement;
-    if (!ctx) return;
-
-    // Ejemplo: una sola serie, pero puedes adaptar para varias
-    const data = [95, 92, 98, 94, 96, 90, 88];
-    const labels = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'];
-    const backgroundColors = data.map((_, i) => this.getPastelColor(i));
-
-    new Chart(ctx, {
-      type: 'bar',
-      data: {
-        labels: labels,
-        datasets: [{
-          label: 'Asistencia',
-          data: data,
-          backgroundColor: backgroundColors,
-          borderColor: backgroundColors,
-          borderWidth: 1
-        }]
-      },
-      options: {
-        responsive: true,
-        plugins: {
-          legend: { display: false },
-        },
-        scales: {
-          x: { grid: { display: false } },
-          y: { grid: { color: '#f3f7fa' }, beginAtZero: true }
-        }
-      }
-    });
-  }
-
-  initPieChart() {
-    const ctx = document.getElementById('pieChart') as HTMLCanvasElement;
-    if (!ctx) return;
-
-    // Ejemplo: 3 sectores, puedes adaptar a tus datos
-    const data = [45.4, 40.2, 14.4];
-    const labels = ['Neonatología', 'Emergencias', 'Otros'];
-    const backgroundColors = data.map((_, i) => this.getPastelColor(i));
-
-    new Chart(ctx, {
-      type: 'doughnut',
-      data: {
-        labels: labels,
-        datasets: [{
-          data: data,
-          backgroundColor: backgroundColors,
-          borderWidth: 2,
-          borderColor: '#fff',
-        }]
-      },
-      options: {
-        responsive: true,
-        cutout: '70%',
-        plugins: {
-          legend: {
-            display: false
-          }
-        }
-      }
-    });
-  }
-
-  // Métodos para efectos de hover en las tarjetas KPI
+  // Métodos de hover y chart helpers pueden quedarse igual
   onKpiHover(event: MouseEvent) {
     const target = event.currentTarget as HTMLElement;
     target.style.transform = 'translateY(-5px)';

@@ -60,8 +60,9 @@ export class UserCompleteComponent implements OnInit {
         : null;
 
       const completeData: CompleteActivationRequestDto = {
-        token: this.token,
-        newPassword: this.form.value.newPassword,
+        email: this.form.value.email || '',
+        activationCode: this.token,
+        password: this.form.value.newPassword,
         username: this.form.value.username,
         phoneNumber: this.form.value.phoneNumber,
         dni: this.form.value.dni,

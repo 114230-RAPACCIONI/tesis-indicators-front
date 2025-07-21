@@ -5,6 +5,7 @@ import {ActivatedRoute, Router} from '@angular/router';
 import {AreaUpdateDto} from '../../../core/models/area.model';
 import {Location, NgClass} from '@angular/common';
 import {ToastService} from '../../../core/services/toast.service';
+import { LoadingService } from '../../../core/services/loading.service';
 
 @Component({
   selector: 'app-area-update',
@@ -21,8 +22,8 @@ export class AreaUpdateComponent implements OnInit {
   private readonly router = inject(Router)
   private location = inject(Location);
   private readonly toastService = inject(ToastService);
+  private readonly loadingService = inject(LoadingService);
 
-  isLoading = false;
   areaId: number = 0;
 
   form: FormGroup = new FormGroup({
@@ -62,7 +63,7 @@ export class AreaUpdateComponent implements OnInit {
   
   onSubmit(): void {
     if (this.form.valid) {
-      this.isLoading = true;
+      this.loadingService.show('Actualizando área...');
 
       const updateData: AreaUpdateDto = {
         name: this.form.value.name,
@@ -71,7 +72,7 @@ export class AreaUpdateComponent implements OnInit {
 
       this.areaService.updateArea(this.areaId, updateData).subscribe({
         next: (response) => {
-          this.isLoading = false;
+          this.loadingService.hide();
           this.toastService.success('Área actualizada exitosamente.');
 
           setTimeout(() => {
@@ -79,7 +80,7 @@ export class AreaUpdateComponent implements OnInit {
           }, 2000);
         },
         error: (error) => {
-          this.isLoading = false;
+          this.loadingService.hide();
           this.toastService.error(error.error?.message || 'Error al actualizar el área.');
         }
       });

@@ -1,124 +1,96 @@
-import { Component, inject, OnInit } from '@angular/core';
-import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { ReactiveFormsModule } from '@angular/forms';
+import { ActivatedRoute, Router } from '@angular/router';
 import { UserService } from '../../../core/services/user.service';
 import { AreaService } from '../../../core/services/area.service';
-import { UserDto, AssignUserAreasRequest } from '../../../core/models/user.model';
-import { AreaDto } from '../../../core/models/area.model';
 import { ToastService } from '../../../core/services/toast.service';
+import { UserDto } from '../../../core/models/user.model';
+import { AreaDto } from '../../../core/models/area.model';
 
 @Component({
   selector: 'app-user-assign-areas',
   imports: [CommonModule, ReactiveFormsModule],
   templateUrl: './user-assign-areas.component.html',
-  styleUrl: './user-assign-areas.component.css'
+  styleUrls: ['./user-assign-areas.component.css']
 })
 export class UserAssignAreasComponent implements OnInit {
-  private readonly userService = inject(UserService);
-  private readonly areaService = inject(AreaService);
-  private readonly toastService = inject(ToastService);
-
-  assignForm = new FormGroup({
-    userId: new FormControl('', Validators.required)
-  });
-
-  users: UserDto[] = [];
+  userId: number = 0;
+  user: UserDto | null = null;
   areas: AreaDto[] = [];
-  selectedAreas: number[] = [];
-  selectedUser: UserDto | null = null;
-  isLoading = false;
-  submitted = false;
+  selectedAreaIds: number[] = [];
+  loading = false;
+
+  constructor(
+    private userService: UserService,
+    private areaService: AreaService,
+    private toastService: ToastService,
+    private route: ActivatedRoute,
+    private router: Router
+  ) { }
 
   ngOnInit(): void {
-    this.loadUsers();
+    this.userId = Number(this.route.snapshot.paramMap.get('id'));
+    this.loadUser();
     this.loadAreas();
   }
 
-  loadUsers(): void {
-    this.userService.getUsers().subscribe({
-      next: (response) => {
-        if (response.success && response.data) {
-          this.users = response.data;
-        }
+  loadUser(): void {
+    this.loading = true;
+    this.userService.getUserById(this.userId).subscribe({
+      next: (response: any) => {
+        this.user = response.data;
+        this.selectedAreaIds = this.user?.userAreas.map(ua => ua.areaId) || [];
+        this.loading = false;
       },
-      error: (error) => {
-        console.error('Error al cargar usuarios:', error);
+      error: (error: any) => {
+        this.toastService.error('Error al cargar el usuario');
+        this.loading = false;
       }
     });
   }
 
   loadAreas(): void {
-    this.areaService.getAreas().subscribe({
-      next: (response) => {
-        if (response.success && response.data) {
-          this.areas = response.data;
-        }
+    this.areaService.getVisibleAreas().subscribe({
+      next: (response: any) => {
+        this.areas = response.data;
       },
-      error: (error) => {
-        console.error('Error al cargar áreas:', error);
+      error: (error: any) => {
+        this.toastService.error('Error al cargar las áreas');
       }
     });
   }
 
-  onUserChange(): void {
-    const userId = this.assignForm.get('userId')?.value;
-    if (userId) {
-      this.userService.getUserById(Number(userId)).subscribe({
-        next: (response) => {
-          if (response.success && response.data) {
-            this.selectedUser = response.data;
-            // Pre-seleccionar áreas actuales
-            this.selectedAreas = this.selectedUser.userAreas?.map(ua => ua.area.id) || [];
-          }
-        },
-        error: (error) => {
-          console.error('Error al cargar usuario:', error);
-        }
-      });
+  onAreaChange(areaId: number, event: Event): void {
+    const target = event.target as HTMLInputElement;
+    const isChecked = target.checked;
+    
+    if (isChecked) {
+      if (!this.selectedAreaIds.includes(areaId)) {
+        this.selectedAreaIds.push(areaId);
+      }
     } else {
-      this.selectedUser = null;
-      this.selectedAreas = [];
+      this.selectedAreaIds = this.selectedAreaIds.filter(id => id !== areaId);
     }
   }
 
-  onAreaChange(event: any, areaId: number): void {
-    if (event.target.checked) {
-      if (!this.selectedAreas.includes(areaId)) {
-        this.selectedAreas.push(areaId);
-      }
-    } else {
-      this.selectedAreas = this.selectedAreas.filter(id => id !== areaId);
-    }
+  isAreaSelected(areaId: number): boolean {
+    return this.selectedAreaIds.includes(areaId);
   }
 
-  onAssign(): void {
-    this.submitted = true;
+  onSubmit(): void {
+    this.loading = true;
 
-    if (this.assignForm.valid && this.selectedAreas.length > 0) {
-      this.isLoading = true;
-
-      const userId = this.assignForm.get('userId')?.value;
-      if (userId) {
-        const request: AssignUserAreasRequest = {
-          areaIds: this.selectedAreas
-        };
-
-                this.userService.assignAreas(Number(userId), request).subscribe({
-          next: (response) => {
-            this.isLoading = false;
-            if (response.success) {
-              this.toastService.success('Áreas asignadas exitosamente');
-              this.onUserChange(); // Recargar usuario para mostrar cambios
-            } else {
-              this.toastService.error('Error al asignar áreas');
-            }
-          },
-          error: (error) => {
-            this.isLoading = false;
-            console.error('Error al asignar áreas:', error);
-          }
-        });
+    this.userService.assignAreas(this.userId, this.selectedAreaIds).subscribe({
+      next: (response: any) => {
+        this.toastService.success('Áreas asignadas correctamente');
+        this.router.navigate(['/users']);
+        this.loading = false;
+      },
+      error: (error: any) => {
+        this.toastService.error('Error al asignar áreas');
+        this.loading = false;
       }
-    }
+    });
   }
 }

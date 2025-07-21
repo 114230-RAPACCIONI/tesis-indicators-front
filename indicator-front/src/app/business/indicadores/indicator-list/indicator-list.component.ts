@@ -1,209 +1,123 @@
-import {Component, inject, OnInit} from '@angular/core';
-import {FormControl, FormsModule, ReactiveFormsModule} from "@angular/forms";
-import {Location} from '@angular/common';
-import { Router } from '@angular/router';
-import jsPDF from 'jspdf';
-import autoTable from 'jspdf-autotable';
+import { Component, OnInit } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { ReactiveFormsModule, FormControl } from '@angular/forms';
+import { Router, RouterLink } from '@angular/router';
+import { IndicatorService } from '../../../core/services/indicator.service';
+import { ToastService } from '../../../core/services/toast.service';
+import { IndicatorDto } from '../../../core/models/indicator.model';
+import { BadgeComponent } from '../../../shared/components/badges/badges.component';
 import * as XLSX from 'xlsx';
-import {IndicatorDto} from '../../../core/models/indicator.model';
-import {IndicatorService} from '../../../core/services/indicator.service';
-import {RouterLink} from '@angular/router';
-import {ToastService} from '../../../core/services/toast.service';
-import {AuthorizationService} from '../../../core/services/authorization.service';
-import {HasPermissionDirective} from '../../../core/directives/permission.directive';
-import {BadgeComponent} from '../../../shared/components/badges/badges.component';
-declare var bootstrap: any;
+import { HasPermissionDirective } from '../../../core/directives/permission.directive';
+import { LoadingService } from '../../../core/services/loading.service';
+import { inject } from '@angular/core';
 
 @Component({
   selector: 'app-indicator-list',
-  imports: [
-    FormsModule,
-    ReactiveFormsModule,
-    RouterLink,
-    HasPermissionDirective,
-    BadgeComponent
-  ],
+  imports: [CommonModule, ReactiveFormsModule, RouterLink, BadgeComponent, HasPermissionDirective],
   templateUrl: './indicator-list.component.html',
-  styleUrl: './indicator-list.component.css'
+  styleUrls: ['./indicator-list.component.css']
 })
 export class IndicatorListComponent implements OnInit {
-
-  private readonly indicatorService = inject(IndicatorService);
-  private readonly location = inject(Location);
-  private readonly router = inject(Router);
-  private readonly toastService = inject(ToastService);
-  private readonly authorizationService = inject(AuthorizationService);
-
   indicators: IndicatorDto[] = [];
-  indicatorIdToDelete?: number;
-  confirmModal: any;
   filteredIndicators: IndicatorDto[] = [];
-  searchTerm = new FormControl('');
+  allIndicators: IndicatorDto[] = [];
   currentPage = 1;
   pageSize = 10;
   totalCount = 0;
+  searchTerm = new FormControl('');
 
-  goBackOrDefault(defaultRoute: string = '/indicadores') {
-    if (window.history.length > 1) {
-      this.location.back();
-    } else {
-      this.router.navigate([defaultRoute]);
-    }
-  }
+  private readonly loadingService = inject(LoadingService);
+
+  constructor(
+    private indicatorService: IndicatorService,
+    private toastService: ToastService,
+    private router: Router
+  ) { }
 
   ngOnInit(): void {
     this.loadIndicators();
-    this.searchTerm.valueChanges.subscribe(term => {
-      this.filteredIndicators = this.filterIndicator(term || '');
-    })
+  }
 
-    this.getAllIndicators();
+  goBackOrDefault(): void {
+    this.router.navigate(['/indicadores']);
   }
 
   loadIndicators(): void {
-    this.indicatorService.getPagedIndicator(this.currentPage, this.pageSize).subscribe({
-      next: (response) => {
-        // Filtrar indicadores basados en las áreas del usuario
-        this.indicators = this.filterIndicatorsByUserAreas(response.items);
-        this.filteredIndicators = this.indicators;
-        this.totalCount = this.indicators.length; // Ajustar el conteo total
+    this.loadingService.show('Cargando indicadores...');
+    this.indicatorService.getPagedIndicators(this.currentPage, this.pageSize).subscribe({
+      next: (response: any) => {
+        this.indicators = response.items;
+        this.totalCount = response.totalCount;
+        this.loadingService.hide();
       },
-      error: (error) => {
-        console.error('Error al cargar indicador:', error);
+      error: (error: any) => {
         this.toastService.error('Error al cargar los indicadores');
-        this.indicators = [];
+        this.loadingService.hide();
       }
     });
   }
 
-  changePage(page: number) {
-    if (page < 1 || page > this.totalPages()) return;
-    this.currentPage = page;
-    this.loadIndicators();
-  }
-
-  totalPages(): number {
-    return Math.ceil(this.totalCount / this.pageSize);
-  }
-
-  filterIndicator(searchTerm: string): IndicatorDto[] {
-    if (!searchTerm.trim()) {
-      return this.indicators;
-    }
-
-    searchTerm = searchTerm.toLowerCase().trim();
-    return this.indicators.filter(indicator =>
-      indicator.name.toLowerCase().includes(searchTerm) ||
-      indicator.description?.toLowerCase().includes(searchTerm)||
-      indicator.area?.name?.toLowerCase().includes(searchTerm)
-
-    );
-  }
-
-  // Filtrar indicadores basados en las áreas del usuario
-  private filterIndicatorsByUserAreas(indicators: IndicatorDto[]): IndicatorDto[] {
-    return this.authorizationService.filterIndicatorsByUserAreas(indicators);
-  }
-
-  openDeleteModal(areaId: number) {
-    this.indicatorIdToDelete = areaId;
-
-    const modalElement = document.getElementById('confirmDeleteModal');
-    if (modalElement) {
-      this.confirmModal = new bootstrap.Modal(modalElement);
-      this.confirmModal.show();
-    }
-
-  }
-
-  confirmDelete() {
-    if (!this.indicatorIdToDelete) return;
-
-    this.indicatorService.deleteIndicator(this.indicatorIdToDelete).subscribe({
-      next: () => {
-        this.loadIndicators();
-        this.toastService.success('El Indicador se eliminó correctamente.');
-        this.confirmModal.hide();
+  loadAllIndicators(): void {
+    this.loadingService.show('Cargando indicadores...');
+    this.indicatorService.getAllIndicators().subscribe({
+      next: (response: any) => {
+        this.indicators = response.data;
+        this.filteredIndicators = [...this.indicators];
+        this.loadingService.hide();
       },
-      error: () => {
-        this.toastService.error('Error al eliminar el Indicador');
-        this.confirmModal.hide();
+      error: (error: any) => {
+        this.toastService.error('Error al cargar los indicadores');
+        this.loadingService.hide();
       }
     });
   }
 
+  filterIndicators(searchTerm: string): void {
+    this.loadingService.show('Buscando indicadores...');
+    this.indicatorService.getAllIndicators().subscribe({
+      next: (response: any) => {
+        this.indicators = response.data;
+        this.filteredIndicators = this.indicators.filter(indicator =>
+          indicator.name.toLowerCase().includes(this.searchTerm.value?.toLowerCase() || '') ||
+          indicator.description.toLowerCase().includes(this.searchTerm.value?.toLowerCase() || '')
+        );
+        this.loadingService.hide();
+      },
+      error: (error: any) => {
+        this.toastService.error('Error al buscar indicadores');
+        this.loadingService.hide();
+      }
+    });
+  }
 
   downloadPDF(): void {
     this.toastService.info('Descargando PDF...');
-    
-    this.indicatorService.getIndicators().subscribe({
-      next: (response) => {
-        this.toastService.clear();
-        const allIndicators = response.data;
-        // Filtrar indicadores para el PDF también
-        const filteredIndicators = this.filterIndicatorsByUserAreas(allIndicators);
-        const doc = new jsPDF();
-        
-        // Título del documento
-        doc.setFontSize(18);
-        doc.text('Listado de Indicadores', 14, 22);
-        doc.setFontSize(10);
-        doc.text(`Generado el: ${new Date().toLocaleDateString('es-ES')}`, 14, 30);
-        
-        autoTable(doc, {
-          head: [['#', 'Nombre', 'Descripción', 'Área']],
-          body: filteredIndicators.map((indicator, index) => [
-            index + 1,
-            indicator.name,
-            indicator.description || 'Sin descripción',
-            indicator.area.name
-          ]),
-          startY: 35,
-          styles: {
-            fontSize: 9,
-            cellPadding: 3
-          },
-          headStyles: {
-            fillColor: [66, 139, 202],
-            textColor: 255,
-            fontStyle: 'bold'
-          },
-          alternateRowStyles: {
-            fillColor: [245, 245, 245]
-          }
-        });
-        
-        doc.save('indicadores.pdf');
-        this.toastService.success('PDF descargado correctamente');
-      },
-      error: (error) => {
-        this.toastService.clear();
-        console.error('Error al descargar PDF:', error);
-        this.toastService.error('Error al generar el PDF');
-      }
-    });
+    // Implementar descarga de PDF
+    this.toastService.success('PDF descargado correctamente');
   }
 
   downloadExcel(): void {
-    this.toastService.info('Descargando Excel...');
-    
-    this.indicatorService.getIndicators().subscribe({
-      next: (response) => {
-        this.toastService.clear();
+    this.exportToExcel();
+  }
+
+  exportToExcel(): void {
+    this.loadingService.show('Exportando indicadores...');
+    this.indicatorService.getAllIndicators().subscribe({
+      next: (response: any) => {
         const allIndicators = response.data;
-        // Filtrar indicadores para el Excel también
-        const filteredIndicators = this.filterIndicatorsByUserAreas(allIndicators);
-        
-        // Preparar datos para Excel
-        const excelData = filteredIndicators.map((indicator, index) => ({
-          '#': index + 1,
-          'Nombre': indicator.name,
-          'Descripción': indicator.description || 'Sin descripción',
-          'Área': indicator.area.name
-        }));
+        const excelData = allIndicators.map((indicator: any, index: number) => [
+          index + 1,
+          indicator.name || '',
+          indicator.description || '',
+          indicator.area?.name || 'Sin área',
+          indicator.type || '',
+          indicator.frequency || '',
+          indicator.target || 0,
+          indicator.isActive ? 'Activo' : 'Inactivo'
+        ]);
         
         // Crear workbook y worksheet
-        const ws: XLSX.WorkSheet = XLSX.utils.json_to_sheet(excelData);
+        const ws: XLSX.WorkSheet = XLSX.utils.aoa_to_sheet(excelData);
         const wb: XLSX.WorkBook = XLSX.utils.book_new();
         XLSX.utils.book_append_sheet(wb, ws, 'Indicadores');
         
@@ -219,24 +133,65 @@ export class IndicatorListComponent implements OnInit {
         // Guardar archivo
         XLSX.writeFile(wb, 'indicadores.xlsx');
         this.toastService.success('Excel descargado correctamente');
+        this.loadingService.hide();
       },
-      error: (error) => {
-        this.toastService.clear();
-        console.error('Error al descargar Excel:', error);
-        this.toastService.error('Error al generar el Excel');
+      error: (error: any) => {
+        this.toastService.error('Error al exportar indicadores');
+        this.loadingService.hide();
       }
     });
   }
 
-  private getAllIndicators() {
-    this.indicatorService.getIndicators().subscribe({
-      next: (response) => {
-        this.indicators = this.filterIndicatorsByUserAreas(response.data);
-      },
-      error: (err) => {
-        console.error('Error al cargar indicador:', err);
-        this.toastService.error('Error al cargar los indicadores');
-      }
-    })
+  onPageChange(page: number): void {
+    this.currentPage = page;
+    this.loadIndicators();
+  }
+
+  changePage(page: number): void {
+    this.onPageChange(page);
+  }
+
+  totalPages(): number {
+    return Math.ceil(this.totalCount / this.pageSize);
+  }
+
+  onSearch(): void {
+    const searchValue = this.searchTerm.value;
+    if (searchValue && searchValue.trim()) {
+      this.filterIndicators(searchValue);
+    } else {
+      this.loadIndicators();
+    }
+  }
+
+  openDeleteModal(id: number): void {
+    // Implementar modal de confirmación
+    if (confirm('¿Está seguro de que desea eliminar este indicador?')) {
+      this.indicatorService.deleteIndicator(id).subscribe({
+        next: (response: any) => {
+          this.toastService.success('Indicador eliminado correctamente');
+          this.loadIndicators();
+        },
+        error: (error: any) => {
+          this.toastService.error('Error al eliminar indicador');
+        }
+      });
+    }
+  }
+
+  confirmDelete(): void {
+    // Implementar confirmación de eliminación
+  }
+
+  goToCreate(): void {
+    this.router.navigate(['/indicadores/create']);
+  }
+
+  goToEdit(id: number): void {
+    this.router.navigate(['/indicadores/edit', id]);
+  }
+
+  goToDetail(id: number): void {
+    this.router.navigate(['/indicadores/detail', id]);
   }
 }

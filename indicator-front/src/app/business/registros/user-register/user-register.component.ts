@@ -90,44 +90,24 @@ export class UserRegisterComponent implements OnInit {
   }
 
   private loadRoles(): void {
-    this.roleService.getRoles().subscribe({
+    this.roleService.getAllRoles().subscribe({
       next: (response: any) => {
-        console.log('Respuesta completa:', response);
-
-        if (response && response.data && Array.isArray(response.data)) {
-          this.roles = response.data;
-        } else {
-          console.warn('No se encontró data válida:', response);
-          this.roles = [];
-          this.toastService.error('Formato de datos inválido');
-        }
+        this.roles = response.data;
       },
-      error: (error) => {
-        console.error('Error al cargar roles:', error);
-        this.toastService.error('Error al cargar los roles disponibles');
-        this.roles = [];
+      error: (error: any) => {
+        this.toastService.error('Error al cargar los roles');
       }
     });
   }
 
   loadAreas(): void {
-    this.areaService.getAreas().subscribe({
+    this.areaService.getVisibleAreas().subscribe({
       next: (response: any) => {
-        console.log('Respuesta completa:', response);
-
-        if (response && response.data && Array.isArray(response.data)) {
-          this.areas = response.data;
-        } else {
-          console.warn('No se encontró data válida:', response);
-          this.areas = [];
-          this.toastService.error('Formato de datos inválido');
-        }
+        this.areas = response.data;
       },
-      error: (error) => {
-        console.error('Error al cargar áreas:', error);
-        this.toastService.error('Error al cargar las áreas disponibles');
-        this.areas = [];
+      error: (error: any) => {
+        this.toastService.error('Error al cargar las áreas');
       }
-    })
+    });
   }
 }

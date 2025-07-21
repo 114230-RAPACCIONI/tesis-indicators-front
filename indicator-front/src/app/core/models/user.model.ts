@@ -1,60 +1,60 @@
-import {RoleDto} from './role.model';
-import {AreaDto} from './area.model';
-import {BaseModel} from './base.model';
-import {UserAreaDto} from './userArea.model';
-import {DocumentsType, Gender, Shift} from './enum.model';
+import { RoleDto } from './role.model';
+import { AreaDto } from './area.model';
 
-// DTO PRINCIPAL DEL USUARIO
-export interface UserDto extends BaseModel {
+// Enums en español
+export type Gender = 'Masculino' | 'Femenino' | 'Otro';
+export type DocumentType = 'DNI' | 'Pasaporte' | 'Otro';
+export type Shift = 'Mañana' | 'Tarde' | 'Noche' | 'Rotativo';
+
+export interface UserDto {
   id: number;
   username: string;
   name: string;
   lastName: string;
   email: string;
-  phoneNumber?: string;
-  dni?: string;
+  phoneNumber?: string | null;
+  dni?: string | null;
   isActive: boolean;
-  gender?: Gender;
-  birthDate?: string;
-  documentType?: DocumentType;
-  cuil?: string;
-  hireDate?: string;
-  terminationDate?: string;
-  professionalLicense?: string;
-  shift?: Shift;
-  entryTime?: string;
-  exitTime?: string;
-  address?: string;
-  profilePicturePath?: string;
+  gender?: Gender | null;
+  birthDate?: string | null; // ISO string
+  documentType?: DocumentType | null;
+  cuil?: string | null;
+  hireDate?: string | null; // ISO string
+  terminationDate?: string | null; // ISO string
+  professionalLicense?: string | null;
+  shift?: Shift | null;
+  entryTime?: string | null; // HH:mm:ss
+  exitTime?: string | null; // HH:mm:ss
+  address?: string | null;
+  profilePicturePath?: string | null;
   role: RoleDto;
   userAreas: UserAreaDto[];
 }
 
-// DTO PARA ACTUALIZAR EL USUARIO
-export interface UpdateUserDto {
+export interface UserUpdateDto {
   username: string;
   name: string;
   lastName: string;
   email: string;
-  phoneNumber?: string;
-  dni?: string;
-  isActive: boolean;
-  gender?: Gender;
-  birthDate?: string;
-  documentType?: DocumentType;
-  cuil?: string;
-  hireDate?: string;
-  terminationDate?: string;
-  professionalLicense?: string;
-  shift?: Shift;
-  entryTime?: string;
-  exitTime?: string;
-  address?: string;
+  phoneNumber?: string | null;
+  dni?: string | null;
+  gender?: Gender | null;
+  birthDate?: string | null;
+  documentType?: DocumentType | null;
+  cuil?: string | null;
+  hireDate?: string | null;
+  terminationDate?: string | null;
+  professionalLicense?: string | null;
+  shift?: Shift | null;
+  entryTime?: string | null;
+  exitTime?: string | null;
+  address?: string | null;
   roleId: number;
+  isActive: boolean;
   areaIds: number[];
 }
 
-// DTO PARA REGISTRAR EL USUARIO REQUEST
+// DTOs para activación de usuarios
 export interface CreateActivationRequestDto {
   name: string;
   lastName: string;
@@ -63,7 +63,6 @@ export interface CreateActivationRequestDto {
   areaId: number;
 }
 
-//DTO PARA REGISTRAR EL USUARIO RESPONSE
 export interface CreateActivationResponseDto {
   name: string;
   lastName: string;
@@ -72,32 +71,39 @@ export interface CreateActivationResponseDto {
   area: AreaDto;
 }
 
-// DTO PARA CONTINUAR EL REGISTRO DEL USUARIO
 export interface CompleteActivationRequestDto {
-  token: string;
-  newPassword: string;
+  email: string;
+  activationCode: string;
+  password: string;
   username: string;
   phoneNumber: string;
-  dni: string;
-  gender: Gender;
+  dni?: string;
+  gender: number;
   birthDate?: string;
-  documentType: DocumentsType;
+  documentType: number;
   cuil: string;
-  professionalLicense: string;
-  shift: Shift;
+  professionalLicense?: string;
+  shift: number;
   entryTime: string;
   exitTime: string;
-  address: string;
+  address?: string;
 }
 
 export interface AssignUserAreasRequest {
   areaIds: number[];
 }
 
+export interface UserAreaDto {
+  id: number;
+  userId: number;
+  areaId: number;
+  area: AreaDto;
+}
+
 export interface ApiResponse<T> {
-  success: boolean;
-  message: string;
   data: T;
+  message: string;
+  success: boolean;
 }
 
 // Utilities para trabajar con el UserDto
@@ -165,44 +171,44 @@ export class UserDtoHelper {
   }
 
   // Convierte enum a string legible
-  static getGenderName(gender?: Gender): string | null {
+  static getGenderName(gender?: string): string | null {
     if (gender === undefined || gender === null) return null;
     switch (gender) {
-      case Gender.Male:
+      case 'Masculino':
         return 'Masculino';
-      case Gender.Female:
+      case 'Femenino':
         return 'Femenino';
-      case Gender.Other:
+      case 'Otro':
         return 'Otro';
       default:
         return null;
     }
   }
 
-  static getDocumentTypeName(docType?: DocumentsType): string | null {
+  static getDocumentTypeName(docType?: string): string | null {
     if (docType === undefined || docType === null) return null;
     switch (docType) {
-      case DocumentsType.Dni:
+      case 'DNI':
         return 'DNI';
-      case DocumentsType.Passport:
+      case 'Pasaporte':
         return 'Pasaporte';
-      case DocumentsType.Other:
+      case 'Otro':
         return 'Documento Extranjero';
       default:
         return null;
     }
   }
 
-  static getShiftName(shift?: Shift): string | null {
+  static getShiftName(shift?: string): string | null {
     if (shift === undefined || shift === null) return null;
     switch (shift) {
-      case Shift.Morning:
+      case 'Mañana':
         return 'Mañana';
-      case Shift.Afternoon:
+      case 'Tarde':
         return 'Tarde';
-      case Shift.Night:
+      case 'Noche':
         return 'Noche';
-      case Shift.Rotating:
+      case 'Rotativo':
         return 'Rotativo';
       default:
         return null;

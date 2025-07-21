@@ -12,6 +12,7 @@ import {UserDtoHelper} from '../../../core/models/user.model';
 import {ToastService} from '../../../core/services/toast.service';
 import { Router } from '@angular/router';
 import {BadgeComponent} from '../../../shared/components/badges/badges.component';
+import { LoadingService } from '../../../core/services/loading.service';
 
 @Component({
   selector: 'app-user-detail',
@@ -30,8 +31,8 @@ export class UserDetailComponent  implements OnInit {
   private location = inject(Location);
   private readonly router = inject(Router);
   private readonly toastService = inject(ToastService);
+  private readonly loadingService = inject(LoadingService);
 
-  isLoading = false;
   userId: number = 0;
 
   form: FormGroup = new FormGroup({
@@ -70,8 +71,9 @@ export class UserDetailComponent  implements OnInit {
 
 
   loadUserData(id: number): void {
+    this.loadingService.show('Cargando usuario...');
     this.userService.getUserById(id).subscribe({
-      next: (response) => {
+      next: (response: any) => {
         const user = response.data;
 
         const birthDateFormatted = user.birthDate ? new Date(user.birthDate).toISOString().split('T')[0] : '';
@@ -100,12 +102,12 @@ export class UserDetailComponent  implements OnInit {
           role: user.role?.name ?? '',
           userAreas: userAreas
         });
-
-        this.form.disable();
+        this.loadingService.hide();
       },
-      error: (err) => {
-        console.error('Error al cargar usuario', err);
+      error: (error: any) => {
+        console.error('Error al cargar usuario', error);
         this.toastService.error('Error al cargar el usuario. Verifica la conexión con el servidor.');
+        this.loadingService.hide();
       }
     });
   }

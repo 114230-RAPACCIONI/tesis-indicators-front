@@ -8,6 +8,7 @@ import { IndicatorService } from '../../../core/services/indicator.service';
 import { IndicatorCreateDto } from '../../../core/models/indicator.model';
 import { NgSelectComponent } from '@ng-select/ng-select';
 import { ToastService } from '../../../core/services/toast.service';
+import { LoadingService } from '../../../core/services/loading.service';
 
 @Component({
   selector: 'app-indicator-create',
@@ -26,9 +27,9 @@ export class IndicatorCreateComponent implements OnInit {
   private readonly router = inject(Router);
   private readonly location = inject(Location);
   private readonly toastService = inject(ToastService);
+  private readonly loadingService = inject(LoadingService);
 
   areas: AreaDto[] = [];
-  isLoading = false;
 
   form: FormGroup = new FormGroup({
     name: new FormControl('', [Validators.required, Validators.minLength(4)]),
@@ -42,29 +43,19 @@ export class IndicatorCreateComponent implements OnInit {
 
   loadAreas(): void {
     console.log('Cargando áreas para indicador...');
-    this.areaService.getAreas().subscribe({
+    this.areaService.getVisibleAreas().subscribe({
       next: (response: any) => {
-        console.log('Respuesta de áreas:', response);
-
-        if (response && response.data && Array.isArray(response.data)) {
-          this.areas = response.data;
-        } else {
-          console.warn('No se encontró data válida:', response);
-          this.areas = [];
-          this.toastService.error('Formato de datos inválido');
-        }
+        this.areas = response.data;
       },
-      error: (error) => {
-        console.error('Error al cargar áreas:', error);
-        this.toastService.error('Error al cargar las áreas disponibles');
-        this.areas = [];
+      error: (error: any) => {
+        this.toastService.error('Error al cargar las áreas');
       }
-    })
+    });
   }
 
   onSubmit(): void {
     if (this.form.valid) {
-      this.isLoading = true;
+      this.loadingService.show('Creando indicador...');
 
       const createData: IndicatorCreateDto = {
         name: this.form.value.name,
@@ -74,7 +65,7 @@ export class IndicatorCreateComponent implements OnInit {
 
       this.indicatorService.createIndicator(createData).subscribe({
         next: (response) => {
-          this.isLoading = false;
+          this.loadingService.hide();
           this.toastService.success('Indicador creado exitosamente');
           this.form.reset();
 
@@ -85,7 +76,7 @@ export class IndicatorCreateComponent implements OnInit {
           }, 2000);
         },
         error: (error) => {
-          this.isLoading = false;
+          this.loadingService.hide();
           this.toastService.error(error.error?.message || 'Error al crear el Indicador');
           console.error('Error de registro:', error);
         }

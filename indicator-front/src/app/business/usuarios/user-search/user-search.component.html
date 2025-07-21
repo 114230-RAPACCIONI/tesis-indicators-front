@@ -45,18 +45,7 @@
     </form>
   </div>
 
-  <!-- Feedback de carga -->
-  @if (isLoading) {
-    <div class="loading-container">
-      <div class="loading-spinner">
-        <div class="spinner-ring"></div>
-      </div>
-      <div class="loading-text">
-        <h4>Buscando usuario...</h4>
-        <p>Estamos verificando en nuestra base de datos</p>
-      </div>
-    </div>
-  }
+  <!-- Eliminar cualquier spinner o feedback de loading local, ya que el loading global se muestra automáticamente -->
 
   <!-- Usuario encontrado -->
   @if (user) {
@@ -75,7 +64,7 @@
               <img [src]="user.profilePicturePath" alt="Foto de perfil" class="avatar-image">
             } @else {
               <div class="avatar-placeholder">
-                {{ (user.name?.charAt(0) || '') + (user.lastName?.charAt(0) || '') }}
+                {{ (user.name.charAt(0) || '') + (user.lastName.charAt(0) || '') }}
               </div>
             }
           </div>
@@ -99,17 +88,17 @@
             <div class="detail-item">
               <i class="bi bi-person-badge"></i>
               <span class="detail-label">Rol:</span>
-              <span class="detail-value">{{ user.role?.name || 'Sin rol asignado' }}</span>
+              <span class="detail-value">{{ user.role.name || 'Sin rol asignado' }}</span>
             </div>
             
-            @if (user.userAreas?.length) {
+            @if (user.userAreas.length) {
               <div class="detail-item">
                 <i class="bi bi-diagram-3"></i>
                 <span class="detail-label">Áreas:</span>
                 <div class="areas-container">
                   @for (ua of user.userAreas; track ua.id) {
                     <span class="area-badge">
-                      {{ ua.area?.name || '-' }}
+                      {{ ua.area.name || '-' }}
                     </span>
                   }
                 </div>

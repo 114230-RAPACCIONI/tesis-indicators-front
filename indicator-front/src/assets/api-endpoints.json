@@ -1,0 +1,1009 @@
+{
+  "apiInfo": {
+    "title": "API de Indicadores Hospitalarios",
+    "version": "1.0",
+    "baseUrl": "/api",
+    "description": "Documentación completa de endpoints para el sistema de indicadores hospitalarios"
+  },
+  "endpoints": {
+    "auth": {
+      "login": {
+        "path": "/api/auth/login",
+        "method": "POST",
+        "description": "Autenticación de usuario",
+        "requestBody": {
+          "type": "object",
+          "properties": {
+            "email": {
+              "type": "string",
+              "format": "email",
+              "required": true
+            },
+            "password": {
+              "type": "string",
+              "minLength": 6,
+              "required": true
+            }
+          }
+        },
+        "response": {
+          "type": "object",
+          "properties": {
+            "success": { "type": "boolean" },
+            "message": { "type": "string" },
+            "statusCode": { "type": "integer" },
+            "data": {
+              "type": "object",
+              "properties": {
+                "token": { "type": "string" },
+                "user": { "$ref": "#/schemas/UserDto" }
+              }
+            }
+          }
+        }
+      },
+      "register": {
+        "path": "/api/auth/register",
+        "method": "POST",
+        "description": "Registro de nuevo usuario",
+        "requestBody": {
+          "type": "object",
+          "properties": {
+            "name": { "type": "string", "required": true },
+            "lastName": { "type": "string", "required": true },
+            "email": { "type": "string", "format": "email", "required": true },
+            "password": { "type": "string", "minLength": 6 },
+            "phoneNumber": { "type": "string", "format": "tel" },
+            "dni": { "type": "string", "maxLength": 8 },
+            "gender": { "$ref": "#/enums/Gender" },
+            "birthDate": { "type": "string", "format": "date-time" },
+            "roleId": { "type": "integer", "minimum": 1, "required": true },
+            "hireDate": { "type": "string", "format": "date-time", "required": true }
+          }
+        }
+      },
+      "forgotPassword": {
+        "path": "/api/auth/forgot-password",
+        "method": "POST",
+        "description": "Solicitar restablecimiento de contraseña",
+        "requestBody": {
+          "type": "object",
+          "properties": {
+            "email": { "type": "string", "format": "email" }
+          }
+        }
+      },
+      "changePassword": {
+        "path": "/api/auth/change-password",
+        "method": "PUT",
+        "description": "Cambiar contraseña",
+        "requestBody": {
+          "type": "object",
+          "properties": {
+            "token": { "type": "string", "required": true },
+            "newPassword": { 
+              "type": "string", 
+              "minLength": 8,
+              "pattern": "^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d).+$",
+              "required": true 
+            },
+            "confirmPassword": { "type": "string", "required": true }
+          }
+        }
+      }
+    },
+    "areas": {
+      "getAll": {
+        "path": "/api/Area",
+        "method": "GET",
+        "description": "Obtener todas las áreas",
+        "headers": {
+          "Authorization": "Bearer {token}"
+        }
+      },
+      "getById": {
+        "path": "/api/Area/get-area-by-id/{idArea}",
+        "method": "GET",
+        "description": "Obtener área por ID",
+        "parameters": {
+          "idArea": { "type": "integer", "required": true }
+        },
+        "headers": {
+          "Authorization": "Bearer {token}"
+        }
+      },
+      "create": {
+        "path": "/api/Area",
+        "method": "POST",
+        "description": "Crear nueva área",
+        "requestBody": {
+          "type": "object",
+          "properties": {
+            "name": { "type": "string", "minLength": 1, "required": true },
+            "description": { "type": "string" }
+          }
+        },
+        "headers": {
+          "Authorization": "Bearer {token}"
+        }
+      },
+      "update": {
+        "path": "/api/Area/{idArea}",
+        "method": "PUT",
+        "description": "Actualizar área",
+        "parameters": {
+          "idArea": { "type": "integer", "required": true }
+        },
+        "requestBody": {
+          "type": "object",
+          "properties": {
+            "name": { "type": "string", "minLength": 1, "required": true },
+            "description": { "type": "string" }
+          }
+        },
+        "headers": {
+          "Authorization": "Bearer {token}"
+        }
+      },
+      "delete": {
+        "path": "/api/Area/{idArea}",
+        "method": "DELETE",
+        "description": "Eliminar área",
+        "parameters": {
+          "idArea": { "type": "integer", "required": true }
+        },
+        "headers": {
+          "Authorization": "Bearer {token}"
+        }
+      },
+      "getPaged": {
+        "path": "/api/Area/paged",
+        "method": "GET",
+        "description": "Obtener áreas paginadas",
+        "queryParameters": {
+          "pageNumber": { "type": "integer", "default": 1 },
+          "pageSize": { "type": "integer", "default": 10 }
+        },
+        "headers": {
+          "Authorization": "Bearer {token}"
+        }
+      }
+    },
+    "indicators": {
+      "getAll": {
+        "path": "/api/Indicador/get-all-indicators",
+        "method": "GET",
+        "description": "Obtener todos los indicadores",
+        "headers": {
+          "Authorization": "Bearer {token}"
+        }
+      },
+      "getById": {
+        "path": "/api/Indicador/get-indicator-by-id/{idIndicator}",
+        "method": "GET",
+        "description": "Obtener indicador por ID",
+        "parameters": {
+          "idIndicator": { "type": "integer", "required": true }
+        },
+        "headers": {
+          "Authorization": "Bearer {token}"
+        }
+      },
+      "create": {
+        "path": "/api/Indicador",
+        "method": "POST",
+        "description": "Crear nuevo indicador",
+        "requestBody": {
+          "type": "object",
+          "properties": {
+            "name": { "type": "string", "maxLength": 150, "minLength": 1, "required": true },
+            "description": { "type": "string", "maxLength": 500 },
+            "areaId": { "type": "integer", "required": true },
+            "unit": { "type": "string", "maxLength": 50 },
+            "type": { "$ref": "#/enums/IndicatorType", "required": true },
+            "frequency": { "$ref": "#/enums/MeasurementFrequency", "required": true },
+            "target": { "type": "number", "format": "double", "required": true },
+            "minLimit": { "type": "number", "format": "double", "required": true },
+            "maxLimit": { "type": "number", "format": "double", "required": true },
+            "alertColor": { "$ref": "#/enums/AlertColor", "required": true },
+            "isActive": { "type": "boolean" },
+            "requiresJustification": { "type": "boolean" },
+            "formula": { "type": "string", "maxLength": 1000 }
+          }
+        },
+        "headers": {
+          "Authorization": "Bearer {token}"
+        }
+      },
+      "update": {
+        "path": "/api/Indicador/{idIndicator}",
+        "method": "PUT",
+        "description": "Actualizar indicador",
+        "parameters": {
+          "idIndicator": { "type": "integer", "required": true }
+        },
+        "requestBody": {
+          "type": "object",
+          "properties": {
+            "name": { "type": "string", "maxLength": 150, "minLength": 1, "required": true },
+            "description": { "type": "string", "maxLength": 500 },
+            "areaId": { "type": "integer", "required": true },
+            "unit": { "type": "string", "maxLength": 50 },
+            "type": { "$ref": "#/enums/IndicatorType" },
+            "frequency": { "$ref": "#/enums/MeasurementFrequency" },
+            "target": { "type": "number", "format": "double" },
+            "minLimit": { "type": "number", "format": "double" },
+            "maxLimit": { "type": "number", "format": "double" },
+            "alertColor": { "$ref": "#/enums/AlertColor" },
+            "isActive": { "type": "boolean" },
+            "requiresJustification": { "type": "boolean" },
+            "formula": { "type": "string", "maxLength": 1000 }
+          }
+        },
+        "headers": {
+          "Authorization": "Bearer {token}"
+        }
+      },
+      "delete": {
+        "path": "/api/Indicador/{idIndicator}",
+        "method": "DELETE",
+        "description": "Eliminar indicador",
+        "parameters": {
+          "idIndicator": { "type": "integer", "required": true }
+        },
+        "headers": {
+          "Authorization": "Bearer {token}"
+        }
+      },
+      "getPaged": {
+        "path": "/api/Indicador/paged",
+        "method": "GET",
+        "description": "Obtener indicadores paginados",
+        "queryParameters": {
+          "pageNumber": { "type": "integer", "default": 1 },
+          "pageSize": { "type": "integer", "default": 10 }
+        },
+        "headers": {
+          "Authorization": "Bearer {token}"
+        }
+      }
+    },
+    "indicatorRecords": {
+      "getAll": {
+        "path": "/api/IndicatorRecord/get-all-indicator-records",
+        "method": "GET",
+        "description": "Obtener todos los registros de indicadores",
+        "headers": {
+          "Authorization": "Bearer {token}"
+        }
+      },
+      "getByIndicatorId": {
+        "path": "/api/IndicatorRecord/indicator-records-by-id/{idIndicator}",
+        "method": "GET",
+        "description": "Obtener registros por ID de indicador",
+        "parameters": {
+          "idIndicator": { "type": "integer", "required": true }
+        },
+        "headers": {
+          "Authorization": "Bearer {token}"
+        }
+      },
+      "create": {
+        "path": "/api/IndicatorRecord",
+        "method": "POST",
+        "description": "Crear nuevo registro de indicador",
+        "requestBody": {
+          "type": "object",
+          "properties": {
+            "total": { "type": "number", "format": "double", "required": true },
+            "indicatorId": { "type": "integer", "required": true },
+            "userId": { "type": "integer", "required": true },
+            "recordDate": { "type": "string", "format": "date-time" }
+          }
+        },
+        "headers": {
+          "Authorization": "Bearer {token}"
+        }
+      },
+      "delete": {
+        "path": "/api/IndicatorRecord/{id}",
+        "method": "DELETE",
+        "description": "Eliminar registro de indicador",
+        "parameters": {
+          "id": { "type": "string", "required": true },
+          "idIndicator": { "type": "integer" }
+        },
+        "headers": {
+          "Authorization": "Bearer {token}"
+        }
+      },
+      "getByArea": {
+        "path": "/api/IndicatorRecord/area/{areaId}",
+        "method": "GET",
+        "description": "Obtener registros por área",
+        "parameters": {
+          "areaId": { "type": "integer", "required": true }
+        },
+        "headers": {
+          "Authorization": "Bearer {token}"
+        }
+      },
+      "getByAreaAndDateRange": {
+        "path": "/api/IndicatorRecord/area/{areaId}/range",
+        "method": "GET",
+        "description": "Obtener registros por área y rango de fechas",
+        "parameters": {
+          "areaId": { "type": "integer", "required": true }
+        },
+        "queryParameters": {
+          "from": { "type": "string", "format": "date-time" },
+          "to": { "type": "string", "format": "date-time" }
+        },
+        "headers": {
+          "Authorization": "Bearer {token}"
+        }
+      },
+      "getByIndicatorAndDateRange": {
+        "path": "/api/IndicatorRecord/indicator/{indicatorId}/range",
+        "method": "GET",
+        "description": "Obtener registros por indicador y rango de fechas",
+        "parameters": {
+          "indicatorId": { "type": "integer", "required": true }
+        },
+        "queryParameters": {
+          "from": { "type": "string", "format": "date-time" },
+          "to": { "type": "string", "format": "date-time" }
+        },
+        "headers": {
+          "Authorization": "Bearer {token}"
+        }
+      },
+      "getPaged": {
+        "path": "/api/IndicatorRecord/paged",
+        "method": "GET",
+        "description": "Obtener registros paginados",
+        "queryParameters": {
+          "pageNumber": { "type": "integer", "default": 1 },
+          "pageSize": { "type": "integer", "default": 10 }
+        },
+        "headers": {
+          "Authorization": "Bearer {token}"
+        }
+      }
+    },
+    "dashboard": {
+      "getKpis": {
+        "path": "/api/dashboard/kpis",
+        "method": "GET",
+        "description": "Obtener KPIs del dashboard",
+        "queryParameters": {
+          "areaId": { "type": "integer" },
+          "period": { "type": "string" }
+        },
+        "headers": {
+          "Authorization": "Bearer {token}"
+        }
+      },
+      "getDashboardData": {
+        "path": "/api/dashboard/data",
+        "method": "GET",
+        "description": "Obtener datos del dashboard",
+        "headers": {
+          "Authorization": "Bearer {token}"
+        }
+      },
+      "getKpisByArea": {
+        "path": "/api/dashboard/area/{areaId}/kpis",
+        "method": "GET",
+        "description": "Obtener KPIs por área",
+        "parameters": {
+          "areaId": { "type": "integer", "required": true }
+        },
+        "queryParameters": {
+          "fromDate": { "type": "string", "format": "date-time" },
+          "toDate": { "type": "string", "format": "date-time" }
+        },
+        "headers": {
+          "Authorization": "Bearer {token}"
+        }
+      },
+      "getIndicatorTrends": {
+        "path": "/api/dashboard/indicator/{indicatorId}/trends",
+        "method": "GET",
+        "description": "Obtener tendencias de indicador",
+        "parameters": {
+          "indicatorId": { "type": "integer", "required": true }
+        },
+        "queryParameters": {
+          "days": { "type": "integer", "default": 30 }
+        },
+        "headers": {
+          "Authorization": "Bearer {token}"
+        }
+      },
+      "getAlerts": {
+        "path": "/api/dashboard/alerts",
+        "method": "GET",
+        "description": "Obtener alertas activas",
+        "headers": {
+          "Authorization": "Bearer {token}"
+        }
+      },
+      "compareAreas": {
+        "path": "/api/dashboard/compare-areas",
+        "method": "POST",
+        "description": "Comparar áreas",
+        "requestBody": {
+          "type": "array",
+          "items": { "type": "integer" }
+        },
+        "queryParameters": {
+          "fromDate": { "type": "string", "format": "date-time" },
+          "toDate": { "type": "string", "format": "date-time" }
+        },
+        "headers": {
+          "Authorization": "Bearer {token}"
+        }
+      },
+      "getTargetVsActual": {
+        "path": "/api/dashboard/indicator/{indicatorId}/target-vs-actual",
+        "method": "GET",
+        "description": "Obtener objetivo vs actual",
+        "parameters": {
+          "indicatorId": { "type": "integer", "required": true }
+        },
+        "queryParameters": {
+          "fromDate": { "type": "string", "format": "date-time" },
+          "toDate": { "type": "string", "format": "date-time" }
+        },
+        "headers": {
+          "Authorization": "Bearer {token}"
+        }
+      },
+      "getEfficiencyByShift": {
+        "path": "/api/dashboard/area/{areaId}/efficiency-by-shift",
+        "method": "GET",
+        "description": "Obtener eficiencia por turno",
+        "parameters": {
+          "areaId": { "type": "integer", "required": true }
+        },
+        "queryParameters": {
+          "date": { "type": "string", "format": "date-time" }
+        },
+        "headers": {
+          "Authorization": "Bearer {token}"
+        }
+      },
+      "getCriticalIndicators": {
+        "path": "/api/dashboard/critical-indicators",
+        "method": "GET",
+        "description": "Obtener indicadores críticos",
+        "headers": {
+          "Authorization": "Bearer {token}"
+        }
+      },
+      "getPredictions": {
+        "path": "/api/dashboard/indicator/{indicatorId}/predictions",
+        "method": "GET",
+        "description": "Obtener predicciones",
+        "parameters": {
+          "indicatorId": { "type": "integer", "required": true }
+        },
+        "queryParameters": {
+          "daysAhead": { "type": "integer", "default": 7 }
+        },
+        "headers": {
+          "Authorization": "Bearer {token}"
+        }
+      },
+      "getExecutiveSummary": {
+        "path": "/api/dashboard/executive-summary",
+        "method": "GET",
+        "description": "Obtener resumen ejecutivo",
+        "queryParameters": {
+          "fromDate": { "type": "string", "format": "date-time" },
+          "toDate": { "type": "string", "format": "date-time" }
+        },
+        "headers": {
+          "Authorization": "Bearer {token}"
+        }
+      }
+    },
+    "users": {
+      "getAll": {
+        "path": "/api/User/get-all-users",
+        "method": "GET",
+        "description": "Obtener todos los usuarios",
+        "headers": {
+          "Authorization": "Bearer {token}"
+        }
+      },
+      "getById": {
+        "path": "/api/User/get-user-by-id/{idUser}",
+        "method": "GET",
+        "description": "Obtener usuario por ID",
+        "parameters": {
+          "idUser": { "type": "integer", "required": true }
+        },
+        "headers": {
+          "Authorization": "Bearer {token}"
+        }
+      },
+      "getByEmail": {
+        "path": "/api/User/get-user-by-email/{email}",
+        "method": "GET",
+        "description": "Obtener usuario por email",
+        "parameters": {
+          "email": { "type": "string", "required": true }
+        },
+        "headers": {
+          "Authorization": "Bearer {token}"
+        }
+      },
+      "update": {
+        "path": "/api/User/{idUser}",
+        "method": "PUT",
+        "description": "Actualizar usuario",
+        "parameters": {
+          "idUser": { "type": "integer", "required": true }
+        },
+        "requestBody": {
+          "type": "object",
+          "properties": {
+            "username": { "type": "string" },
+            "name": { "type": "string" },
+            "lastName": { "type": "string" },
+            "email": { "type": "string", "format": "email" },
+            "phoneNumber": { "type": "string", "format": "tel" },
+            "dni": { "type": "string", "maxLength": 15 },
+            "gender": { "$ref": "#/enums/Gender" },
+            "birthDate": { "type": "string", "format": "date-time" },
+            "documentType": { "$ref": "#/enums/DocumentType" },
+            "cuil": { "type": "string", "maxLength": 11 },
+            "hireDate": { "type": "string", "format": "date-time" },
+            "terminationDate": { "type": "string", "format": "date-time" },
+            "professionalLicense": { "type": "string" },
+            "shift": { "$ref": "#/enums/Shift" },
+            "entryTime": { "type": "string", "format": "time" },
+            "exitTime": { "type": "string", "format": "time" },
+            "address": { "type": "string" },
+            "roleId": { "type": "integer", "minimum": 1 },
+            "isActive": { "type": "boolean" },
+            "areaIds": { "type": "array", "items": { "type": "integer" } }
+          }
+        },
+        "headers": {
+          "Authorization": "Bearer {token}"
+        }
+      },
+      "delete": {
+        "path": "/api/User/{idUser}",
+        "method": "DELETE",
+        "description": "Eliminar usuario",
+        "parameters": {
+          "idUser": { "type": "integer", "required": true }
+        },
+        "headers": {
+          "Authorization": "Bearer {token}"
+        }
+      },
+      "updateStatus": {
+        "path": "/api/User/{id}/status",
+        "method": "PATCH",
+        "description": "Actualizar estado de usuario",
+        "parameters": {
+          "id": { "type": "integer", "required": true }
+        },
+        "queryParameters": {
+          "isActive": { "type": "boolean" }
+        },
+        "headers": {
+          "Authorization": "Bearer {token}"
+        }
+      },
+      "getPaged": {
+        "path": "/api/User/paged",
+        "method": "GET",
+        "description": "Obtener usuarios paginados",
+        "queryParameters": {
+          "pageNumber": { "type": "integer", "default": 1 },
+          "pageSize": { "type": "integer", "default": 10 }
+        },
+        "headers": {
+          "Authorization": "Bearer {token}"
+        }
+      },
+      "getProfile": {
+        "path": "/api/User/profile",
+        "method": "GET",
+        "description": "Obtener perfil del usuario actual",
+        "headers": {
+          "Authorization": "Bearer {token}"
+        }
+      },
+      "uploadPhoto": {
+        "path": "/api/User/{id}/upload-photo",
+        "method": "POST",
+        "description": "Subir foto de perfil",
+        "parameters": {
+          "id": { "type": "integer", "required": true }
+        },
+        "requestBody": {
+          "type": "object",
+          "properties": {
+            "File": { "type": "string", "format": "binary", "required": true }
+          }
+        },
+        "headers": {
+          "Authorization": "Bearer {token}",
+          "Content-Type": "multipart/form-data"
+        }
+      },
+      "assignAreas": {
+        "path": "/api/User/{id}/assign-areas",
+        "method": "POST",
+        "description": "Asignar áreas a usuario",
+        "parameters": {
+          "id": { "type": "integer", "required": true }
+        },
+        "requestBody": {
+          "type": "object",
+          "properties": {
+            "areaIds": { "type": "array", "items": { "type": "integer" } }
+          }
+        },
+        "headers": {
+          "Authorization": "Bearer {token}"
+        }
+      }
+    },
+    "roles": {
+      "getAll": {
+        "path": "/roles/get-all-roles",
+        "method": "GET",
+        "description": "Obtener todos los roles",
+        "headers": {
+          "Authorization": "Bearer {token}"
+        }
+      },
+      "getById": {
+        "path": "/roles/get-role-by-Id/{idRole}",
+        "method": "GET",
+        "description": "Obtener rol por ID",
+        "parameters": {
+          "idRole": { "type": "integer", "required": true }
+        },
+        "headers": {
+          "Authorization": "Bearer {token}"
+        }
+      },
+      "create": {
+        "path": "/roles",
+        "method": "POST",
+        "description": "Crear nuevo rol",
+        "requestBody": {
+          "type": "object",
+          "properties": {
+            "name": { "type": "string", "minLength": 1, "required": true }
+          }
+        },
+        "headers": {
+          "Authorization": "Bearer {token}"
+        }
+      },
+      "update": {
+        "path": "/roles/{idRole}",
+        "method": "PUT",
+        "description": "Actualizar rol",
+        "parameters": {
+          "idRole": { "type": "integer", "required": true }
+        },
+        "requestBody": {
+          "type": "object",
+          "properties": {
+            "name": { "type": "string", "minLength": 1, "required": true }
+          }
+        },
+        "headers": {
+          "Authorization": "Bearer {token}"
+        }
+      },
+      "delete": {
+        "path": "/roles/{idRole}",
+        "method": "DELETE",
+        "description": "Eliminar rol",
+        "parameters": {
+          "idRole": { "type": "integer", "required": true }
+        },
+        "headers": {
+          "Authorization": "Bearer {token}"
+        }
+      }
+    },
+    "userActivation": {
+      "registerUser": {
+        "path": "/api/admin/register-user",
+        "method": "POST",
+        "description": "Registrar usuario (admin)",
+        "requestBody": {
+          "type": "object",
+          "properties": {
+            "name": { "type": "string", "minLength": 1, "required": true },
+            "lastName": { "type": "string", "minLength": 1, "required": true },
+            "email": { "type": "string", "minLength": 1, "format": "email", "required": true },
+            "roleId": { "type": "integer", "minimum": 1, "required": true },
+            "areaId": { "type": "integer", "minimum": 1, "required": true }
+          }
+        },
+        "headers": {
+          "Authorization": "Bearer {token}"
+        }
+      },
+      "completeRegistration": {
+        "path": "/api/complete-registration",
+        "method": "POST",
+        "description": "Completar registro de usuario",
+        "requestBody": {
+          "type": "object",
+          "properties": {
+            "token": { "type": "string", "minLength": 1, "required": true },
+            "newPassword": { "type": "string", "minLength": 6, "required": true },
+            "username": { "type": "string", "minLength": 1, "required": true },
+            "phoneNumber": { "type": "string", "format": "tel" },
+            "dni": { "type": "string", "maxLength": 15 },
+            "gender": { "$ref": "#/enums/Gender", "required": true },
+            "birthDate": { "type": "string", "format": "date-time" },
+            "documentType": { "$ref": "#/enums/DocumentType", "required": true },
+            "cuil": { "type": "string", "maxLength": 11 },
+            "professionalLicense": { "type": "string" },
+            "shift": { "$ref": "#/enums/Shift", "required": true },
+            "entryTime": { "type": "string", "format": "time", "required": true },
+            "exitTime": { "type": "string", "format": "time", "required": true },
+            "address": { "type": "string" }
+          }
+        }
+      },
+      "getInactiveUsers": {
+        "path": "/api/inactive",
+        "method": "GET",
+        "description": "Obtener usuarios inactivos",
+        "headers": {
+          "Authorization": "Bearer {token}"
+        }
+      },
+      "resendActivationEmail": {
+        "path": "/api/resend-activation",
+        "method": "POST",
+        "description": "Reenviar email de activación",
+        "requestBody": {
+          "type": "string"
+        }
+      },
+      "getPagedInactiveUsers": {
+        "path": "/api/users/inactive-paged",
+        "method": "GET",
+        "description": "Obtener usuarios inactivos paginados",
+        "queryParameters": {
+          "pageNumber": { "type": "integer", "default": 1 },
+          "pageSize": { "type": "integer", "default": 10 }
+        },
+        "headers": {
+          "Authorization": "Bearer {token}"
+        }
+      }
+    },
+    "assistant": {
+      "ask": {
+        "path": "/assistant/ask",
+        "method": "POST",
+        "description": "Hacer pregunta al asistente",
+        "requestBody": {
+          "type": "object",
+          "properties": {
+            "question": { "type": "string" }
+          }
+        }
+      },
+      "generateReport": {
+        "path": "/assistant/report",
+        "method": "POST",
+        "description": "Generar reporte",
+        "requestBody": {
+          "type": "object",
+          "properties": {
+            "context": { "type": "string" }
+          }
+        }
+      },
+      "testConnection": {
+        "path": "/assistant/test",
+        "method": "GET",
+        "description": "Probar conexión del asistente"
+      }
+    },
+    "reports": {
+      "getIndicatorSummary": {
+        "path": "/report/area/{areaId}/summary",
+        "method": "GET",
+        "description": "Obtener resumen de indicadores por área",
+        "parameters": {
+          "areaId": { "type": "integer", "required": true }
+        },
+        "queryParameters": {
+          "from": { "type": "string", "format": "date-time" },
+          "to": { "type": "string", "format": "date-time" }
+        },
+        "headers": {
+          "Authorization": "Bearer {token}"
+        }
+      }
+    }
+  },
+  "schemas": {
+    "UserDto": {
+      "type": "object",
+      "properties": {
+        "id": { "type": "integer", "format": "int64" },
+        "username": { "type": "string", "minLength": 1 },
+        "name": { "type": "string", "minLength": 1 },
+        "lastName": { "type": "string", "minLength": 1 },
+        "email": { "type": "string", "minLength": 1, "format": "email" },
+        "phoneNumber": { "type": "string", "format": "tel" },
+        "dni": { "type": "string", "maxLength": 15 },
+        "isActive": { "type": "boolean" },
+        "gender": { "$ref": "#/enums/Gender" },
+        "birthDate": { "type": "string", "format": "date-time" },
+        "documentType": { "$ref": "#/enums/DocumentType" },
+        "cuil": { "type": "string", "maxLength": 11 },
+        "hireDate": { "type": "string", "format": "date-time" },
+        "terminationDate": { "type": "string", "format": "date-time" },
+        "professionalLicense": { "type": "string" },
+        "shift": { "$ref": "#/enums/Shift" },
+        "entryTime": { "type": "string", "format": "time" },
+        "exitTime": { "type": "string", "format": "time" },
+        "address": { "type": "string" },
+        "profilePicturePath": { "type": "string" },
+        "role": { "$ref": "#/schemas/RoleDto" },
+        "userAreas": { "type": "array", "items": { "$ref": "#/schemas/UserAreaDto" } }
+      }
+    },
+    "AreaDto": {
+      "type": "object",
+      "properties": {
+        "id": { "type": "integer", "format": "int64" },
+        "name": { "type": "string" },
+        "description": { "type": "string" },
+        "userIds": { "type": "array", "items": { "type": "integer" } },
+        "indicatorIds": { "type": "array", "items": { "type": "integer" } }
+      }
+    },
+    "IndicatorDto": {
+      "type": "object",
+      "properties": {
+        "id": { "type": "integer", "format": "int64" },
+        "name": { "type": "string" },
+        "description": { "type": "string" },
+        "area": { "$ref": "#/schemas/AreaDto" },
+        "unit": { "type": "string" },
+        "type": { "$ref": "#/enums/IndicatorType" },
+        "frequency": { "$ref": "#/enums/MeasurementFrequency" },
+        "target": { "type": "number", "format": "double" },
+        "minLimit": { "type": "number", "format": "double" },
+        "maxLimit": { "type": "number", "format": "double" },
+        "alertColor": { "$ref": "#/enums/AlertColor" },
+        "isActive": { "type": "boolean" },
+        "requiresJustification": { "type": "boolean" },
+        "formula": { "type": "string" },
+        "recordIds": { "type": "array", "items": { "type": "integer" } }
+      }
+    },
+    "IndicatorRecordDto": {
+      "type": "object",
+      "properties": {
+        "id": { "type": "integer", "format": "int64" },
+        "total": { "type": "number", "format": "double" },
+        "recordDate": { "type": "string", "format": "date-time" },
+        "indicatorId": { "type": "integer", "format": "int64" },
+        "indicatorName": { "type": "string" },
+        "userId": { "type": "integer", "format": "int64" },
+        "userFullName": { "type": "string" }
+      }
+    },
+    "RoleDto": {
+      "type": "object",
+      "properties": {
+        "id": { "type": "integer", "format": "int64" },
+        "name": { "type": "string", "minLength": 1 }
+      }
+    },
+    "UserAreaDto": {
+      "type": "object",
+      "properties": {
+        "id": { "type": "integer", "format": "int64" },
+        "userId": { "type": "integer", "format": "int64" },
+        "areaId": { "type": "integer", "format": "int64" },
+        "assignedAt": { "type": "string", "format": "date-time" },
+        "area": { "$ref": "#/schemas/AreaDto" }
+      }
+    }
+  },
+  "enums": {
+    "Gender": {
+      "type": "integer",
+      "values": {
+        "0": "Masculino",
+        "1": "Femenino",
+        "2": "Otro"
+      }
+    },
+    "DocumentType": {
+      "type": "integer",
+      "values": {
+        "0": "DNI",
+        "1": "Pasaporte",
+        "2": "Cédula"
+      }
+    },
+    "Shift": {
+      "type": "integer",
+      "values": {
+        "0": "Mañana",
+        "1": "Tarde",
+        "2": "Noche",
+        "3": "Rotativo"
+      }
+    },
+    "IndicatorType": {
+      "type": "integer",
+      "values": {
+        "0": "Porcentual",
+        "1": "Numérico",
+        "2": "Tiempo",
+        "3": "Ratio",
+        "4": "Índice"
+      }
+    },
+    "MeasurementFrequency": {
+      "type": "integer",
+      "values": {
+        "0": "Diario",
+        "1": "Semanal",
+        "2": "Mensual",
+        "3": "Trimestral",
+        "4": "Anual"
+      }
+    },
+    "AlertColor": {
+      "type": "integer",
+      "values": {
+        "0": "Verde",
+        "1": "Amarillo",
+        "2": "Naranja",
+        "3": "Rojo"
+      }
+    }
+  },
+  "responseFormats": {
+    "ApiResponse": {
+      "type": "object",
+      "properties": {
+        "success": { "type": "boolean" },
+        "message": { "type": "string" },
+        "statusCode": { "type": "integer" },
+        "data": { "type": "object" }
+      }
+    },
+    "PagedResult": {
+      "type": "object",
+      "properties": {
+        "items": { "type": "array" },
+        "totalCount": { "type": "integer" },
+        "pageNumber": { "type": "integer" },
+        "pageSize": { "type": "integer" },
+        "totalPages": { "type": "integer" },
+        "hasPreviousPage": { "type": "boolean" },
+        "hasNextPage": { "type": "boolean" }
+      }
+    }
+  }
+} 

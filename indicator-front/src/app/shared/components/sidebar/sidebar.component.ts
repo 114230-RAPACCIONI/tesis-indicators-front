@@ -3,6 +3,8 @@ import {Router, RouterLink} from '@angular/router';
 import {AuthService} from '../../../core/services/auth.service';
 import {AuthorizationService} from '../../../core/services/authorization.service';
 import {CommonModule} from '@angular/common';
+import { AreaDto } from '../../../core/models/area.model';
+import {FormsModule} from '@angular/forms';
 
 interface SubMenuItem {
   id: string;
@@ -30,7 +32,8 @@ interface MenuItem {
   selector: 'app-sidebar',
   imports: [
     RouterLink,
-    CommonModule
+    CommonModule,
+    FormsModule
   ],
   templateUrl: './sidebar.component.html',
   styleUrl: './sidebar.component.css'
@@ -42,11 +45,39 @@ export class SidebarComponent implements OnInit {
   private readonly router = inject(Router);
 
   menuItems: MenuItem[] = [];
+  areas: AreaDto[] = [];
+  selectedArea: AreaDto | null = null;
 
   ngOnInit() {
+    this.areas = this.getUserAreas();
+    this.selectedArea = this.getInitialSelectedArea();
     this.buildMenuItems();
   }
 
+  getUserAreas(): AreaDto[] {
+    const user = localStorage.getItem('user');
+    return user ? (JSON.parse(user).areas || []) : [];
+  }
+
+  getInitialSelectedArea(): AreaDto | null {
+    const saved = localStorage.getItem('selectedArea');
+    if (saved) return JSON.parse(saved);
+    return this.areas.length > 0 ? this.areas[0] : null;
+  }
+
+  selectArea(area: AreaDto) {
+    this.selectedArea = area;
+    localStorage.setItem('selectedArea', JSON.stringify(area));
+    this.buildMenuItems();
+  }
+
+  onAreaChange(areaId: number) {
+    const area = this.areas.find(a => a.id === areaId);
+    if (area) {
+      this.selectArea(area);
+    }
+  }
+  
   logout() {
     this.authService.logout();
     this.router.navigate(['/login']);
@@ -134,7 +165,7 @@ export class SidebarComponent implements OnInit {
   }
 
   onMenuItemClick(menuItem: MenuItem) {
-    // Si tiene submenú, expandir/contraer
+    // Sí tiene submenú, expandir/contraer
     if (menuItem.hasSubmenu) {
       this.toggleSubmenu(menuItem);
       return;
@@ -142,7 +173,7 @@ export class SidebarComponent implements OnInit {
 
     // Lógica adicional al hacer clic en un elemento del menú
     console.log(`Navegando a: ${menuItem.label}`);
-    
+
     // Aquí podrías agregar analytics, tracking, etc.
     if (menuItem.notifications > 0) {
       // Limpiar notificaciones al hacer clic
@@ -169,7 +200,7 @@ export class SidebarComponent implements OnInit {
     return this.canViewIndicatorRecords() ? Math.floor(Math.random() * 2) : 0;
   }
 
-  // Métodos de autorización para usar en el template
+  // Métodos de autorización para usar en el
   isAdmin(): boolean {
     return this.authorizationService.isAdmin();
   }

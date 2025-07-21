@@ -3,63 +3,70 @@
     <h5 class="mb-0">Asignar Áreas a Usuario</h5>
   </div>
   <div class="card-body">
-    <form [formGroup]="assignForm" (ngSubmit)="onAssign()">
+    @if (user) {
       <div class="mb-3">
-        <label for="userId" class="form-label">Seleccionar Usuario</label>
-        <select class="form-select" id="userId" formControlName="userId">
-          <option value="">Seleccione un usuario</option>
-          <option *ngFor="let user of users" [value]="user.id">
-            {{ user.name }} {{ user.lastName }} - {{ user.email }}
-          </option>
-        </select>
-        <div class="invalid-feedback" *ngIf="assignForm.get('userId')?.invalid && assignForm.get('userId')?.touched">
-          Debe seleccionar un usuario
-        </div>
+        <h6>Usuario: {{ user.name }} {{ user.lastName }}</h6>
+        <p class="text-muted">{{ user.email }}</p>
       </div>
 
       <div class="mb-3">
         <label class="form-label">Seleccionar Áreas</label>
         <div class="row">
-          <div class="col-md-6" *ngFor="let area of areas">
-            <div class="form-check">
-              <input
-                class="form-check-input"
-                type="checkbox"
-                [id]="'area-' + area.id"
-                [value]="area.id"
-                (change)="onAreaChange($event, area.id)">
-              <label class="form-check-label" [for]="'area-' + area.id">
-                {{ area.name }}
-              </label>
+          @for (area of areas; track area.id) {
+            <div class="col-md-6">
+              <div class="form-check">
+                <input
+                  class="form-check-input"
+                  type="checkbox"
+                  [id]="'area-' + area.id"
+                  [checked]="isAreaSelected(area.id)"
+                  (change)="onAreaChange(area.id, $event)">
+                <label class="form-check-label" [for]="'area-' + area.id">
+                  {{ area.name }}
+                </label>
+              </div>
+            </div>
+          }
+        </div>
+      </div>
+
+      <button type="button" class="btn btn-primary" (click)="onSubmit()" [disabled]="loading">
+        @if (loading) {
+          <span class="spinner-border spinner-border-sm me-2"></span>
+        }
+        Asignar Áreas
+      </button>
+
+      @if (user.userAreas && user.userAreas.length > 0) {
+        <div class="mt-4">
+          <h6>Áreas Actuales del Usuario:</h6>
+          <div class="card">
+            <div class="card-body">
+              @for (userArea of user.userAreas; track userArea.id) {
+                <span class="badge bg-secondary me-2 mb-2">
+                  {{ userArea.area.name }}
+                </span>
+              }
             </div>
           </div>
         </div>
-        <div class="invalid-feedback" *ngIf="selectedAreas.length === 0 && submitted">
-          Debe seleccionar al menos una área
-        </div>
-      </div>
-
-      <button type="submit" class="btn btn-primary"
-              [disabled]="assignForm.invalid || selectedAreas.length === 0 || isLoading">
-        <span class="spinner-border spinner-border-sm me-2" *ngIf="isLoading"></span>
-        Asignar Áreas
-      </button>
-    </form>
-
-    <div class="mt-4" *ngIf="selectedUser">
-      <h6>Áreas Actuales del Usuario:</h6>
-      <div class="card">
-        <div class="card-body">
-          <div *ngIf="selectedUser.userAreas && selectedUser.userAreas.length > 0; else noAreas">
-                <span class="badge bg-secondary me-2 mb-2" *ngFor="let userArea of selectedUser.userAreas">
-                  {{ userArea.area.name }}
-                </span>
+      } @else {
+        <div class="mt-4">
+          <h6>Áreas Actuales del Usuario:</h6>
+          <div class="card">
+            <div class="card-body">
+              <p class="text-muted">El usuario no tiene áreas asignadas</p>
+            </div>
           </div>
-          <ng-template #noAreas>
-            <p class="text-muted">El usuario no tiene áreas asignadas</p>
-          </ng-template>
         </div>
+      }
+    } @else {
+      <div class="text-center">
+        <div class="spinner-border" role="status">
+          <span class="visually-hidden">Cargando...</span>
+        </div>
+        <p class="mt-2">Cargando información del usuario...</p>
       </div>
-    </div>
+    }
   </div>
 </div>

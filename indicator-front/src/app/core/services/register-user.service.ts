@@ -1,41 +1,61 @@
 import { Injectable } from '@angular/core';
-import { environment } from '../../../environmets/environment';
+import { HttpClient, HttpHeaders, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import {
-  ApiResponse,
-  CompleteActivationRequestDto,
-  CreateActivationRequestDto,
-  CreateActivationResponseDto
-} from '../models/user.model';
-import { PagedResult } from '../models/area.model';
-import { BaseService } from './base.service';
+import { environment } from '../../../environmets/environment';
+import { CreateActivationRequestDto, CreateActivationResponseDto, CompleteActivationRequestDto } from '../models/user.model';
+
+interface ApiResponse<T> {
+  data: T;
+  message: string;
+  success: boolean;
+}
+
+interface PagedResult<T> {
+  items: T[];
+  totalCount: number;
+  pageNumber: number;
+  pageSize: number;
+}
 
 @Injectable({
   providedIn: 'root'
 })
-export class RegisterUserService extends BaseService {
+export class RegisterUserService {
+  private baseUrl = environment.indicatorApiUrl;
 
-  protected get apiUrl(): string {
-    return `${environment.indicatorApiUrl}`;
+  constructor(private http: HttpClient) {}
+
+  private getHeaders(): HttpHeaders {
+    const token = localStorage.getItem('token');
+    return new HttpHeaders({
+      'Content-Type': 'application/json',
+      'Authorization': `Bearer ${token}`
+    });
   }
 
-  registerUser(requestDto: CreateActivationRequestDto): Observable<ApiResponse<string>> {
-    return this.post<ApiResponse<string>>('/admin/register-user', requestDto, true, 'Registrando usuario...');
+  registerUser(userData: CreateActivationRequestDto): Observable<ApiResponse<string>> {
+    return this.http.post<ApiResponse<string>>(`${this.baseUrl}/admin/register-user`, userData, {
+      headers: this.getHeaders()
+    });
   }
 
-  completeRegistration(requestDto: CompleteActivationRequestDto): Observable<ApiResponse<string>> {
-    return this.post<ApiResponse<string>>('/complete-registration', requestDto, true, 'Completando registro...');
+  completeRegistration(activationData: CompleteActivationRequestDto): Observable<ApiResponse<string>> {
+    return this.http.post<ApiResponse<string>>(`${this.baseUrl}/complete-registration`, activationData);
   }
 
   getInactiveUsers(): Observable<ApiResponse<CreateActivationResponseDto[]>> {
-    return this.get<ApiResponse<CreateActivationResponseDto[]>>('/inactive');
+    return this.http.get<ApiResponse<CreateActivationResponseDto[]>>(`${this.baseUrl}/inactive`, {
+      headers: this.getHeaders()
+    });
   }
 
-  resendActivationEmailAsync(email: string): Observable<ApiResponse<string>> {
-    return this.post<ApiResponse<string>>('/resend-activation', email, true, 'Reenviando email...');
+  resendActivationEmail(email: string): Observable<ApiResponse<string>> {
+    return this.http.post<ApiResponse<string>>(`${this.baseUrl}/resend-activation`, email);
   }
 
   getPagedInactiveUsers(pageNumber: number = 1, pageSize: number = 10): Observable<PagedResult<CreateActivationResponseDto>> {
-    return this.get<PagedResult<CreateActivationResponseDto>>(`/users/inactive-paged?pageNumber=${pageNumber}&pageSize=${pageSize}`);
+    return this.http.get<PagedResult<CreateActivationResponseDto>>(`${this.baseUrl}/users/inactive-paged?pageNumber=${pageNumber}&pageSize=${pageSize}`, {
+      headers: this.getHeaders()
+    });
   }
 }
