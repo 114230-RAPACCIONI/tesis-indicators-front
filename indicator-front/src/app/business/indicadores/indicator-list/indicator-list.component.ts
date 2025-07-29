@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormControl } from '@angular/forms';
 import { Router, RouterLink, NavigationEnd } from '@angular/router';
@@ -10,7 +10,6 @@ import { BadgeComponent } from '../../../shared/components/badges/badges.compone
 import * as XLSX from 'xlsx';
 import { HasPermissionDirective } from '../../../core/directives/permission.directive';
 import { LoadingService } from '../../../core/services/loading.service';
-import { inject } from '@angular/core';
 import { AuthorizationService } from '../../../core/services/authorization.service';
 
 @Component({
@@ -20,6 +19,12 @@ import { AuthorizationService } from '../../../core/services/authorization.servi
   styleUrls: ['./indicator-list.component.css']
 })
 export class IndicatorListComponent implements OnInit {
+  private readonly indicatorService = inject(IndicatorService);
+  private readonly toastService = inject(ToastService);
+  private readonly router = inject(Router);
+  private readonly loadingService = inject(LoadingService);
+  private readonly authorizationService = inject(AuthorizationService);
+
   indicators: IndicatorDto[] = [];
   filteredIndicators: IndicatorDto[] = [];
   allIndicators: IndicatorDto[] = [];
@@ -28,14 +33,7 @@ export class IndicatorListComponent implements OnInit {
   totalCount = 0;
   searchTerm = new FormControl('');
 
-  private readonly loadingService = inject(LoadingService);
-  private readonly authorizationService = inject(AuthorizationService);
-
-  constructor(
-    private indicatorService: IndicatorService,
-    private toastService: ToastService,
-    private router: Router
-  ) {
+  constructor() {
     this.router.events.pipe(
       filter(event => event instanceof NavigationEnd)
     ).subscribe((event) => {
@@ -194,14 +192,14 @@ export class IndicatorListComponent implements OnInit {
   }
 
   goToCreate(): void {
-    this.router.navigate(['/indicadores/create']);
+    this.router.navigate(['/indicadores/nuevo']);
   }
 
   goToEdit(id: number): void {
-    this.router.navigate(['/indicadores/edit', id]);
+    this.router.navigate(['/indicadores/editar', id]);
   }
 
   goToDetail(id: number): void {
-    this.router.navigate(['/indicadores/detail', id]);
+    this.router.navigate(['/indicadores/ver', id]);
   }
 }

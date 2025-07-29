@@ -1,0 +1,328 @@
+.reports-container {
+  padding: 20px;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.header-section {
+  margin-bottom: 30px;
+  text-align: center;
+}
+
+.page-title {
+  color: var(--color-texto);
+  font-weight: 600;
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+.page-title i {
+  color: var(--color-primario);
+  font-size: 1.2em;
+}
+
+.page-description {
+  color: var(--color-secundario);
+  font-size: 1.1em;
+  margin: 0;
+}
+
+.filters-section {
+  margin-bottom: 30px;
+}
+
+.card {
+  border: none;
+  border-radius: 12px;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+  transition: all 0.3s ease;
+}
+
+.card:hover {
+  box-shadow: 0 8px 15px rgba(0, 0, 0, 0.15);
+  transform: translateY(-2px);
+}
+
+.card-header {
+  background: var(--color-primario);
+  color: white;
+  border-radius: 12px 12px 0 0 !important;
+  border: none;
+  padding: 20px;
+}
+
+.card-title {
+  margin: 0;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.card-title i {
+  font-size: 1.2em;
+}
+
+.card-body {
+  padding: 25px;
+}
+
+.form-label {
+  font-weight: 600;
+  color: var(--color-texto);
+  margin-bottom: 8px;
+}
+
+.form-select,
+.form-control {
+  border-radius: 8px;
+  border: 2px solid var(--color-borde);
+  padding: 12px 15px;
+  transition: all 0.3s ease;
+}
+
+.form-select:focus,
+.form-control:focus {
+  border-color: var(--color-primario);
+  box-shadow: 0 0 0 0.2rem rgba(62, 144, 247, 0.25);
+}
+
+.btn {
+  border-radius: 8px;
+  padding: 12px 24px;
+  font-weight: 600;
+  transition: all 0.3s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+}
+
+.btn:disabled {
+  transform: none;
+  box-shadow: none;
+}
+
+.btn-primary {
+  background: var(--color-primario);
+  border: none;
+}
+
+.btn-success {
+  background: var(--color-exito);
+  border: none;
+}
+
+.btn-danger {
+  background: var(--color-peligro);
+  border: none;
+}
+
+.summary-section {
+  margin-bottom: 30px;
+}
+
+.summary-card {
+  border-radius: 12px;
+  padding: 20px;
+  text-align: center;
+  transition: all 0.3s ease;
+  margin-bottom: 20px;
+}
+
+.summary-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+}
+
+.summary-icon {
+  font-size: 2.5em;
+  margin-bottom: 15px;
+  opacity: 0.9;
+}
+
+.summary-content h4 {
+  font-size: 2em;
+  font-weight: 700;
+  margin: 0 0 5px 0;
+}
+
+.summary-content p {
+  margin: 0;
+  font-size: 0.9em;
+  opacity: 0.9;
+}
+
+.indicators-section {
+  margin-bottom: 30px;
+}
+
+.table {
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.table-dark {
+  background: var(--color-texto);
+  color: white;
+}
+
+.table-dark th {
+  border: none;
+  padding: 15px;
+  font-weight: 600;
+  text-transform: uppercase;
+  font-size: 0.9em;
+  letter-spacing: 0.5px;
+}
+
+.table tbody tr {
+  transition: all 0.3s ease;
+}
+
+.table tbody tr:hover {
+  background-color: var(--color-gris-claro);
+  transform: scale(1.01);
+}
+
+.table td {
+  padding: 15px;
+  vertical-align: middle;
+  border: none;
+  border-bottom: 1px solid var(--color-borde);
+}
+
+.badge {
+  padding: 8px 12px;
+  border-radius: 6px;
+  font-weight: 600;
+  font-size: 0.85em;
+}
+
+.bg-success {
+  background: var(--color-exito) !important;
+}
+
+.bg-danger {
+  background: var(--color-peligro) !important;
+}
+
+.bg-warning {
+  background: var(--color-amarillo) !important;
+}
+
+.bg-info {
+  background: var(--color-azul-claro) !important;
+}
+
+.bg-secondary {
+  background: var(--color-secundario) !important;
+}
+
+.text-success {
+  color: var(--color-exito) !important;
+}
+
+.text-info {
+  color: var(--color-primario) !important;
+}
+
+.text-warning {
+  color: var(--color-amarillo) !important;
+}
+
+.text-danger {
+  color: var(--color-peligro) !important;
+}
+
+.text-secondary {
+  color: var(--color-secundario) !important;
+}
+
+.no-data-section {
+  margin-bottom: 30px;
+}
+
+.no-data-section .card-body {
+  padding: 40px;
+}
+
+.display-1 {
+  font-size: 4em;
+  opacity: 0.3;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .reports-container {
+    padding: 15px;
+  }
+  
+  .card-body {
+    padding: 20px;
+  }
+  
+  .btn {
+    width: 100%;
+    margin-bottom: 10px;
+  }
+  
+  .summary-card {
+    margin-bottom: 15px;
+  }
+  
+  .table-responsive {
+    font-size: 0.9em;
+  }
+}
+
+/* Animaciones */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.filters-section,
+.summary-section,
+.indicators-section {
+  animation: fadeIn 0.6s ease-out;
+}
+
+/* Loading states */
+.loading {
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+/* Custom scrollbar */
+.table-responsive::-webkit-scrollbar {
+  height: 8px;
+}
+
+.table-responsive::-webkit-scrollbar-track {
+  background: var(--color-gris-claro);
+  border-radius: 4px;
+}
+
+.table-responsive::-webkit-scrollbar-thumb {
+  background: var(--color-primario);
+  border-radius: 4px;
+}
+
+.table-responsive::-webkit-scrollbar-thumb:hover {
+  background: #2580f5;
+}

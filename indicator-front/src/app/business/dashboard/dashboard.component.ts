@@ -67,7 +67,6 @@ export class DashboardComponent implements OnInit {
   recordsLoading = true;
 
   constructor() {
-    this.router = inject(Router);
     this.router.events.pipe(
       filter(event => event instanceof NavigationEnd)
     ).subscribe((event) => {

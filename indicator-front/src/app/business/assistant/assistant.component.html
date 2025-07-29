@@ -1,0 +1,210 @@
+<div class="assistant-container">
+  <div class="header-section">
+    <h2 class="page-title">
+      <i class="bi bi-robot"></i>
+      Asistente Virtual
+    </h2>
+    <p class="page-description">
+      Pregunta cualquier cosa sobre el sistema de indicadores hospitalarios
+    </p>
+  </div>
+
+  <div class="row">
+    <!-- Panel Principal -->
+    <div class="col-lg-8">
+      <div class="chat-section">
+        <div class="card">
+          <div class="card-header">
+            <h5 class="card-title">
+              <i class="bi bi-chat-dots"></i>
+              Chat con el Asistente
+            </h5>
+            <div class="header-actions">
+              <button 
+                type="button" 
+                class="btn btn-sm btn-outline-secondary me-2"
+                (click)="toggleHistory()">
+                <i class="bi bi-clock-history"></i>
+                {{ showHistory ? 'Ocultar' : 'Mostrar' }} Historial
+              </button>
+              <button 
+                type="button" 
+                class="btn btn-sm btn-outline-danger"
+                (click)="clearChatHistory()"
+                [disabled]="chatHistory.length === 0">
+                <i class="bi bi-trash"></i>
+                Limpiar Historial
+              </button>
+            </div>
+          </div>
+          <div class="card-body">
+            <!-- Área de Chat -->
+            <div class="chat-area">
+              @if (currentResponse) {
+                <div class="chat-message assistant-message">
+                  <div class="message-header">
+                    <i class="bi bi-robot"></i>
+                    <span class="assistant-name">Asistente</span>
+                    <span class="confidence-badge" [ngClass]="getConfidenceColor(currentResponse.confidence)">
+                      Confianza: {{ getConfidenceText(currentResponse.confidence) }}
+                    </span>
+                  </div>
+                  <div class="message-content">
+                    <p>{{ currentResponse.answer }}</p>
+                    @if (currentResponse.sources && currentResponse.sources.length > 0) {
+                      <div class="sources-section">
+                        <small class="text-muted">Fuentes:</small>
+                        <ul class="sources-list">
+                          @for (source of currentResponse.sources; track source) {
+                            <li>{{ source }}</li>
+                          }
+                        </ul>
+                      </div>
+                    }
+                  </div>
+                  <div class="message-footer">
+                    <small class="text-muted">{{ currentResponse.createdAt | date:'dd/MM/yyyy HH:mm' }}</small>
+                    <div class="rating-buttons">
+                      <button 
+                        type="button" 
+                        class="btn btn-sm btn-outline-success"
+                        (click)="rateResponse(currentResponse.id, 5)"
+                        title="Excelente">
+                        <i class="bi bi-star-fill"></i>
+                      </button>
+                      <button 
+                        type="button" 
+                        class="btn btn-sm btn-outline-warning"
+                        (click)="rateResponse(currentResponse.id, 3)"
+                        title="Regular">
+                        <i class="bi bi-star"></i>
+                      </button>
+                      <button 
+                        type="button" 
+                        class="btn btn-sm btn-outline-danger"
+                        (click)="rateResponse(currentResponse.id, 1)"
+                        title="Malo">
+                        <i class="bi bi-star-half"></i>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              }
+
+              <!-- Historial de Chat -->
+              @if (showHistory) {
+                <div class="chat-history">
+                  @for (chat of chatHistory; track chat.id) {
+                    <div class="chat-message user-message">
+                      <div class="message-header">
+                        <i class="bi bi-person"></i>
+                        <span class="user-name">Tú</span>
+                      </div>
+                      <div class="message-content">
+                        <p>{{ chat.question }}</p>
+                      </div>
+                      <div class="message-footer">
+                        <small class="text-muted">{{ chat.timestamp | date:'dd/MM/yyyy HH:mm' }}</small>
+                      </div>
+                    </div>
+                    <div class="chat-message assistant-message">
+                      <div class="message-header">
+                        <i class="bi bi-robot"></i>
+                        <span class="assistant-name">Asistente</span>
+                      </div>
+                      <div class="message-content">
+                        <p>{{ chat.answer }}</p>
+                      </div>
+                      <div class="message-footer">
+                        <small class="text-muted">{{ chat.timestamp | date:'dd/MM/yyyy HH:mm' }}</small>
+                      </div>
+                    </div>
+                  }
+                </div>
+              }
+            </div>
+
+            <!-- Formulario de Pregunta -->
+            <div class="question-form">
+              <div class="input-group">
+                <input 
+                  type="text" 
+                  class="form-control" 
+                  placeholder="Escribe tu pregunta aquí..."
+                  [(ngModel)]="question"
+                  (keyup.enter)="askQuestion()"
+                  [disabled]="loading">
+                <button 
+                  type="button" 
+                  class="btn btn-primary"
+                  (click)="askQuestion()"
+                  [disabled]="loading || !question.trim()">
+                  <i class="bi" [ngClass]="loading ? 'bi-hourglass-split' : 'bi-send'"></i>
+                  {{ loading ? 'Procesando...' : 'Enviar' }}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Panel Lateral -->
+    <div class="col-lg-4">
+      <!-- Sugerencias -->
+      <div class="suggestions-section mb-4">
+        <div class="card">
+          <div class="card-header">
+            <h6 class="card-title">
+              <i class="bi bi-lightbulb"></i>
+              Sugerencias
+              <button 
+                type="button" 
+                class="btn btn-sm btn-outline-secondary float-end"
+                (click)="toggleSuggestions()">
+                <i class="bi" [ngClass]="showSuggestions ? 'bi-chevron-up' : 'bi-chevron-down'"></i>
+              </button>
+            </h6>
+          </div>
+          @if (showSuggestions) {
+            <div class="card-body">
+              @for (suggestion of suggestions; track suggestion.id) {
+                <div class="suggestion-item" (click)="useSuggestion(suggestion)">
+                  <div class="suggestion-header">
+                    <h6 class="suggestion-title">{{ suggestion.title }}</h6>
+                    <span class="badge" [ngClass]="suggestion.category === 'Indicadores' ? 'bg-primary' : 
+                                                   suggestion.category === 'Reportes' ? 'bg-success' : 'bg-info'">
+                      {{ suggestion.category }}
+                    </span>
+                  </div>
+                  <p class="suggestion-description">{{ suggestion.description }}</p>
+                  <small class="text-muted">Relevancia: {{ suggestion.relevance }}%</small>
+                </div>
+              }
+            </div>
+          }
+        </div>
+      </div>
+
+      <!-- Preguntas Populares -->
+      <div class="popular-questions-section">
+        <div class="card">
+          <div class="card-header">
+            <h6 class="card-title">
+              <i class="bi bi-fire"></i>
+              Preguntas Populares
+            </h6>
+          </div>
+          <div class="card-body">
+            @for (question of popularQuestions; track question) {
+              <div class="popular-question-item" (click)="usePopularQuestion(question)">
+                <i class="bi bi-question-circle"></i>
+                <span>{{ question }}</span>
+              </div>
+            }
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

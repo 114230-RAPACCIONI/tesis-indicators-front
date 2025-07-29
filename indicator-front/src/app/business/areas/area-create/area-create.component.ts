@@ -65,7 +65,7 @@ export class AreaCreateComponent {
     });
   }
 
-  goBackOrDefault(defaultRoute: string = '/area') {
+  goBackOrDefault(defaultRoute: string = '/areas') {
     if (window.history.length > 1) {
       this.location.back();
     } else {

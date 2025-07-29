@@ -1,8 +1,10 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { NotificationTestService, NotificationTestRequest } from '../../core/services/notification-test.service';
 import { NotificationService } from '../../core/services/notification.service';
+import { ToastService } from '../../core/services/toast.service';
+import { LoadingService } from '../../core/services/loading.service';
 
 @Component({
   selector: 'app-notification-test',
@@ -11,6 +13,11 @@ import { NotificationService } from '../../core/services/notification.service';
   imports: [CommonModule, FormsModule]
 })
 export class NotificationTestComponent implements OnInit {
+  private readonly notificationTestService = inject(NotificationTestService);
+  private readonly notificationService = inject(NotificationService);
+  private readonly toastService = inject(ToastService);
+  private readonly loadingService = inject(LoadingService);
+
   alertRequest: NotificationTestRequest = {
     indicatorId: 1,
     message: 'El indicador ha superado el límite establecido',
@@ -42,22 +49,21 @@ export class NotificationTestComponent implements OnInit {
   notificationsCount = 0;
   unreadCount = 0;
 
-  constructor(
-    private notificationTestService: NotificationTestService,
-    private notificationService: NotificationService
-  ) {}
-
   ngOnInit(): void {
     this.refreshCounts();
   }
 
   createAlert(): void {
+    this.loadingService.show('Creando alerta...');
     this.notificationTestService.createIndicatorAlert(this.alertRequest).subscribe({
       next: (response) => {
-        console.log('Alerta creada:', response);
+        this.loadingService.hide();
+        this.toastService.success('Alerta creada exitosamente');
         this.refreshCounts();
       },
       error: (error) => {
+        this.loadingService.hide();
+        this.toastService.error('Error al crear alerta');
         console.error('Error al crear alerta:', error);
       }
     });

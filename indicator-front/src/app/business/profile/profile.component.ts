@@ -69,10 +69,10 @@ export class ProfileComponent  implements OnInit {
       if (this.userProfile) {
         this.patchFormWithUser(this.userProfile);
       } else {
-        console.warn('Usuario guardado incompleto, cargando desde API');
+        // Usuario guardado incompleto, cargando desde API
       }
     } else {
-      console.error('No hay usuario logueado en localStorage');
+      // No hay usuario logueado en localStorage
     }
 
     this.roleService.getAllRoles().subscribe({

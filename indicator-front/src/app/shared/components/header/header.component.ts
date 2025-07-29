@@ -4,6 +4,7 @@ import { AuthService } from '../../../core/services/auth.service';
 import { NotificationService, Notification } from '../../../core/services/notification.service';
 import { Subject, takeUntil } from 'rxjs';
 import {NgClass, NgStyle} from '@angular/common';
+import { NotificationsComponent } from '../notifications/notifications.component';
 
 @Component({
   selector: 'app-header',
@@ -11,7 +12,8 @@ import {NgClass, NgStyle} from '@angular/common';
   imports: [
     NgClass,
     NgStyle,
-    RouterLink
+    RouterLink,
+    NotificationsComponent
   ],
   styleUrls: ['./header.component.css']
 })

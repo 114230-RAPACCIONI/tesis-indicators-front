@@ -3,21 +3,18 @@ import {FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators} fr
 import {AreaService} from '../../../core/services/area.service';
 import {ActivatedRoute, Router} from '@angular/router';
 import {Location, NgClass} from '@angular/common';
-import {AreaDto, AreaUpdateDto} from '../../../core/models/area.model';
+import {AreaDto} from '../../../core/models/area.model';
 import {IndicatorService} from '../../../core/services/indicator.service';
 import {IndicatorUpdateDto} from '../../../core/models/indicator.model';
 import {ToastService} from '../../../core/services/toast.service';
 import { LoadingService } from '../../../core/services/loading.service';
-import {NgSelectComponent} from '@ng-select/ng-select';
-import { NgSelectModule } from '@ng-select/ng-select';
 
 @Component({
   selector: 'app-indicator-update',
   imports: [
     FormsModule,
     ReactiveFormsModule,
-    NgClass,
-    NgSelectModule
+    NgClass
   ],
   templateUrl: './indicator-update.component.html',
   styleUrl: './indicator-update.component.css'
@@ -56,10 +53,10 @@ export class IndicatorUpdateComponent implements OnInit {
   private loadIndicatorData(indicatorId: number) {
     this.indicatorService.getIndicatorById(indicatorId).subscribe({
       next: (response) => {
-        const area = response.data;
+        const indicator = response.data;
         this.form.patchValue({
-          name: area.name,
-          description: area.description,
+          name: indicator.name,
+          description: indicator.description,
         });
       },
       error: (err) => {

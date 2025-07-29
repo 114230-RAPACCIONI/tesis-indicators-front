@@ -6,16 +6,14 @@ import {IndicatorService} from '../../../core/services/indicator.service';
 import {AreaDto} from '../../../core/models/area.model';
 import {ToastService} from '../../../core/services/toast.service';
 import { LoadingService } from '../../../core/services/loading.service';
-import {NgSelectComponent} from '@ng-select/ng-select';
-import { NgSelectModule } from '@ng-select/ng-select';
+
 
 @Component({
   selector: 'app-indicator-detail',
   imports: [
     ReactiveFormsModule,
     NgClass,
-    RouterLink,
-    NgSelectModule
+    RouterLink
   ],
   templateUrl: './indicator-detail.component.html',
   styleUrl: './indicator-detail.component.css'
@@ -27,7 +25,7 @@ export class IndicatorDetailComponent implements OnInit {
   private readonly toastService = inject(ToastService);
   private readonly loadingService = inject(LoadingService);
 
-  areas: AreaDto[] = [];
+
   indicatorId: number = 0;
 
   goBack(): void {

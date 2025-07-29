@@ -67,6 +67,15 @@ export class ToastService {
     this.show(message, { ...options, type: 'info', title });
   }
 
+  // Métodos de conveniencia para compatibilidad
+  showSuccess(message: string, title?: string, options: ToastOptions = {}) {
+    this.success(message, title, options);
+  }
+
+  showError(message: string, title?: string, options: ToastOptions = {}) {
+    this.error(message, title, options);
+  }
+
   remove(toast: Toast) {
     const currentToasts = this.toastsSubject.value;
     this.toastsSubject.next(currentToasts.filter(t => t.id !== toast.id));

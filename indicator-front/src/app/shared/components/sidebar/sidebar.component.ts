@@ -93,11 +93,38 @@ export class SidebarComponent implements OnInit {
         expanded: false
       },
       {
+        id: 'reportes',
+        label: 'Reportes',
+        route: '/reportes',
+        icon: 'bi-file-earmark-text',
+        visible: isAdmin,
+        hasSubmenu: false,
+        expanded: false
+      },
+      {
+        id: 'asistente',
+        label: 'Asistente',
+        route: '/asistente',
+        icon: 'bi-robot',
+        visible: true,
+        hasSubmenu: false,
+        expanded: false
+      },
+      {
+        id: 'roles',
+        label: 'Roles',
+        route: '/roles',
+        icon: 'bi-shield-check',
+        visible: isAdmin,
+        hasSubmenu: false,
+        expanded: false
+      },
+      {
         id: 'usuarios',
         label: 'Usuarios',
         route: '/usuarios',
         icon: 'bi-people-fill',
-        visible: true,
+        visible: isAdmin,
         hasSubmenu: true,
         expanded: false,
         submenu: [
@@ -106,14 +133,14 @@ export class SidebarComponent implements OnInit {
             label: 'Lista de usuarios',
             route: '/usuarios',
             icon: 'bi-list-ul',
-            visible: true
+            visible: isAdmin
           },
           {
             id: 'usuarios-buscar',
             label: 'Buscar usuario',
             route: '/usuarios/buscar',
             icon: 'bi-search',
-            visible: true
+            visible: isAdmin
           },
           {
             id: 'usuarios-crear',
@@ -125,7 +152,7 @@ export class SidebarComponent implements OnInit {
           {
             id: 'usuarios-asignar-areas',
             label: 'Asignar áreas',
-            route: '/usuarios/asignar-areas',
+            route: '/usuarios',
             icon: 'bi-diagram-3-fill',
             visible: isAdmin
           }
@@ -136,7 +163,7 @@ export class SidebarComponent implements OnInit {
         label: 'Áreas',
         route: '/areas',
         icon: 'bi-building',
-        visible: true,
+        visible: isAdmin,
         hasSubmenu: true,
         expanded: false,
         submenu: [
@@ -145,7 +172,7 @@ export class SidebarComponent implements OnInit {
             label: 'Listar Áreas',
             route: '/areas',
             icon: 'bi-list-ul',
-            visible: true
+            visible: isAdmin
           },
           {
             id: 'areas-nuevo',
@@ -177,32 +204,57 @@ export class SidebarComponent implements OnInit {
             label: 'Nuevo Indicador',
             route: '/indicadores/nuevo',
             icon: 'bi-plus-circle',
-            visible: isAdmin
+            visible: isAdmin 
           }
         ]
       },
       {
-        id: 'registros',
-        label: 'Registros',
-        route: '/registros',
+        id: 'registro-indicador',
+        label: 'Registros de Indicadores',
+        route: '/registro-indicador',
         icon: 'bi-journal-text',
         visible: true,
         hasSubmenu: true,
         expanded: false,
         submenu: [
           {
-            id: 'registros-list',
+            id: 'registro-indicador-list',
             label: 'Listar Registros',
-            route: '/registros',
+            route: '/registro-indicador',
             icon: 'bi-list-ul',
             visible: true
           },
           {
-            id: 'registros-nuevo',
+            id: 'registro-indicador-nuevo',
             label: 'Nuevo Registro',
-            route: '/registros/nuevo',
+            route: '/registro-indicador/nuevo',
             icon: 'bi-plus-circle',
             visible: true
+          }
+        ]
+      },
+      {
+        id: 'registros',
+        label: 'Activaciones de Usuarios',
+        route: '/registros',
+        icon: 'bi-person-check-fill',
+        visible: isAdmin,
+        hasSubmenu: true,
+        expanded: false,
+        submenu: [
+          {
+            id: 'registros-list',
+            label: 'Listar Activaciones',
+            route: '/registros',
+            icon: 'bi-list-ul',
+            visible: isAdmin
+          },
+          {
+            id: 'registros-nuevo',
+            label: 'Nuevo Usuario',
+            route: '/registros/nuevo',
+            icon: 'bi-plus-circle',
+            visible: isAdmin
           }
         ]
       }

@@ -20,7 +20,7 @@
               <span class="input-group-text border-end-0 bg-transparent">
                 <i class="bi bi-tag text-muted"></i>
               </span>
-            <input type="text" formControlName="name" class="form-control " placeholder="Ingrese un nombre de área"
+            <input type="text" formControlName="name" class="form-control " placeholder="Ingrese un nombre de indicador"
                    [ngClass]="{
                   'is-invalid': form.get('name')?.invalid &&
                   (form.get('name')?.touched || form.get('name')?.dirty),
@@ -66,7 +66,7 @@
               formControlName="description"
               class="form-control "
               rows="4"
-              placeholder="Ingrese una descripción del área"
+              placeholder="Ingrese una descripción del indicador"
             ></textarea>
           </div>
         </div>

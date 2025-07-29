@@ -44,6 +44,29 @@ export const routes: Routes = [
         data: { requiredPermission: 'viewDashboard' }
       },
 
+      // Reportes - Solo Admin y Gestor
+      {
+        path: 'reportes', loadComponent: () =>
+          import('./business/reports/reports.component').then(m => m.ReportsComponent),
+        canActivate: [requireGestor],
+        data: { requiredPermission: 'viewReports' }
+      },
+
+      // Roles - Solo Admin
+      {
+        path: 'roles', loadComponent: () =>
+          import('./business/roles/roles.component').then(m => m.RolesComponent),
+        canActivate: [requireAdmin],
+        data: { requiredPermission: 'manageRoles' }
+      },
+
+      // Asistente - Todos los usuarios autenticados
+      {
+        path: 'asistente', loadComponent: () =>
+          import('./business/assistant/assistant.component').then(m => m.AssistantComponent),
+        data: { requiredPermission: 'useAssistant' }
+      },
+
       // Usuarios - Solo Admin y Gestor
       {
         path: 'usuarios', loadComponent: () =>
@@ -77,7 +100,7 @@ export const routes: Routes = [
         data: { requiredPermission: 'viewUsers' }
       },
       {
-        path: 'usuarios/asignar-areas', loadComponent: () =>
+        path: 'usuarios/asignar-areas/:id', loadComponent: () =>
           import('./business/usuarios/user-assign-areas/user-assign-areas.component').then(m => m.UserAssignAreasComponent),
         canActivate: [requireAdmin],
         data: { requiredPermission: 'editUsers' }
@@ -188,24 +211,6 @@ export const routes: Routes = [
       // Redirección por defecto
       {path: '', redirectTo: 'dashboard', pathMatch: "full"}
     ]
-  },
-
-  // Rutas de autenticación (fuera del layout)
-  {
-    path: 'login', loadComponent: () =>
-      import('./modules/auth/login/login.component').then(m => m.LoginComponent)
-  },
-  {
-    path: 'change-password', loadComponent: () =>
-      import('./modules/auth/change-password/change-password.component').then(m => m.ChangePasswordComponent)
-  },
-  {
-    path: 'forgot-password', loadComponent: () =>
-      import('./modules/auth/forgot-password/forgot-password.component').then(m => m.ForgotPasswordComponent)
-  },
-  {
-    path: 'complete-registration', loadComponent: () =>
-      import('./business/registros/user-complete/user-complete.component').then(m => m.UserCompleteComponent)
   },
 
   // Redirección por defecto a login

@@ -50,7 +50,6 @@ export class AreaListComponent implements OnInit {
       filter(event => event instanceof NavigationEnd)
     ).subscribe((event) => {
       this.loadAreas();
-      this.getAllAreas();
     });
   }
 
@@ -67,8 +66,6 @@ export class AreaListComponent implements OnInit {
     this.searchTerm.valueChanges.subscribe(term => {
       this.filteredAreas = this.filterAreas(term || '');
     })
-
-    this.getAllAreas();
   }
 
   loadAreas(): void {
@@ -239,17 +236,6 @@ export class AreaListComponent implements OnInit {
     });
   }
 
-  private getAllAreas() {
-    this.areaService.getVisibleAreas().subscribe({
-      next: (response: any) => {
-        this.areas = this.filterAreasByUserPermissions(response.data);
-      },
-      error: (err: any) => {
-        console.error('Error al cargar áreas:', err);
-        this.toastService.error('Error al cargar las áreas');
-      }
-    })
-  }
 
   onSearch(): void {
     if (!this.searchTerm.value?.trim()) {

@@ -31,7 +31,7 @@ export class AreaUpdateComponent implements OnInit {
     description: new FormControl(''),
   });
 
-  goBackOrDefault(defaultRoute: string = '/area') {
+  goBackOrDefault(defaultRoute: string = '/areas') {
     if (window.history.length > 1) {
       this.location.back();
     } else {
