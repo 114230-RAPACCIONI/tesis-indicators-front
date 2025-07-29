@@ -13,13 +13,13 @@ import {ToastService} from '../../../core/services/toast.service';
 import { Router } from '@angular/router';
 import {BadgeComponent} from '../../../shared/components/badges/badges.component';
 import { LoadingService } from '../../../core/services/loading.service';
+import { finalize } from 'rxjs/operators';
 
 @Component({
   selector: 'app-user-detail',
   imports: [
     ReactiveFormsModule,
     RouterLink,
-    BadgeComponent,
   ],
   templateUrl: './user-detail.component.html',
   styleUrl: './user-detail.component.css'
@@ -32,8 +32,12 @@ export class UserDetailComponent  implements OnInit {
   private readonly router = inject(Router);
   private readonly toastService = inject(ToastService);
   private readonly loadingService = inject(LoadingService);
+  private readonly roleService = inject(RoleService);
+  private readonly areaService = inject(AreaService);
 
   userId: number = 0;
+  roles: RoleDto[] = [];
+  allAreas: AreaDto[] = [];
 
   form: FormGroup = new FormGroup({
     id: new FormControl('', [Validators.required]),
@@ -43,7 +47,7 @@ export class UserDetailComponent  implements OnInit {
     email: new FormControl('', [Validators.required, Validators.email]),
     phoneNumber: new FormControl('', []),
     dni: new FormControl('', [Validators.minLength(8)]),
-    isActive: new FormControl(true),
+    isActive: new FormControl(false),
     gender: new FormControl(null),
     birthDate: new FormControl(''),
     documentType: new FormControl(null),
@@ -57,16 +61,86 @@ export class UserDetailComponent  implements OnInit {
     address: new FormControl(''),
     profilePicturePath: new FormControl(''),
     role: new FormControl('', Validators.required),
+    areaIds: new FormControl([]),
     userAreas: new FormControl([], Validators.required)
   });
 
 
   ngOnInit() {
     this.userId = Number(this.route.snapshot.paramMap.get('id'));
+    this.loadRoles();
+    this.loadAllAreas();
     if (this.userId) {
       this.loadUserData(this.userId);
     }
 
+  }
+
+  loadRoles(): void {
+    this.roleService.getAllRoles().subscribe({
+      next: (response: any) => {
+        this.roles = response.data || [];
+      },
+      error: () => {
+        this.roles = [];
+      }
+    });
+  }
+
+  loadAllAreas(): void {
+    this.areaService.getVisibleAreas().subscribe({
+      next: (response: any) => {
+        this.allAreas = response.data || [];
+      },
+      error: () => {
+        this.allAreas = [];
+      }
+    });
+  }
+
+  getProfilePicture(): string | null {
+    const path = this.form.get('profilePicturePath')?.value;
+    return path && path !== '' ? path : null;
+  }
+
+  getInitials(): string {
+    const name = this.form.get('name')?.value || '';
+    const lastName = this.form.get('lastName')?.value || '';
+    return (name.charAt(0) + lastName.charAt(0)).toUpperCase();
+  }
+
+  getRoleName(): string {
+    const roleId = this.roles.find(r => r.name === this.form.get('role')?.value)?.id;
+    const role = this.roles.find(r => r.id === roleId);
+    return role ? role.name : (this.form.get('role')?.value || 'No especificado');
+  }
+
+  getAreaName(areaId: number): string {
+    const area = this.allAreas.find(a => a.id === areaId);
+    return area ? area.name : 'Área desconocida';
+  }
+
+  getGenderOptions() {
+    return [
+      { value: 0, label: 'Masculino' },
+      { value: 1, label: 'Femenino' },
+      { value: 2, label: 'Otro' }
+    ];
+  }
+  getDocumentTypeOptions() {
+    return [
+      { value: 0, label: 'DNI' },
+      { value: 1, label: 'Pasaporte' },
+      { value: 2, label: 'Otro' }
+    ];
+  }
+  getShiftsOptions() {
+    return [
+      { value: 0, label: 'Mañana' },
+      { value: 1, label: 'Tarde' },
+      { value: 2, label: 'Noche' },
+      { value: 3, label: 'Rotativo' }
+    ];
   }
 
 
@@ -77,8 +151,10 @@ export class UserDetailComponent  implements OnInit {
         const user = response.data;
 
         const birthDateFormatted = user.birthDate ? new Date(user.birthDate).toISOString().split('T')[0] : '';
+        const hireDateFormatted = user.hireDate ? new Date(user.hireDate).toISOString().split('T')[0] : '';
+        const terminationDateFormatted = user.terminationDate ? new Date(user.terminationDate).toISOString().split('T')[0] : '';
         const userAreas = user.userAreas ?? [];
-
+        const areaIds = userAreas && userAreas.length > 0 ? userAreas.map((ua: any) => ua.area?.id).filter((id: any) => id != null) : [];
         this.form.patchValue({
           username: user.username,
           name: user.name,
@@ -86,13 +162,13 @@ export class UserDetailComponent  implements OnInit {
           email: user.email,
           phoneNumber: user.phoneNumber ?? '',
           dni: user.dni ?? '',
-          isActive: user.isActive,
+          isActive: !!user.isActive,
           gender: user.gender ?? null,
           birthDate: birthDateFormatted,
           documentType: user.documentType ?? null,
           cuil: user.cuil ?? '',
-          hireDate: user.hireDate ?? '',
-          terminationDate: user.terminationDate ?? '',
+          hireDate: hireDateFormatted,
+          terminationDate: terminationDateFormatted,
           professionalLicense: user.professionalLicense ?? '',
           shift: user.shift ?? null,
           entryTime: user.entryTime?.substring(0, 5) ?? '',
@@ -100,8 +176,10 @@ export class UserDetailComponent  implements OnInit {
           address: user.address ?? '',
           profilePicturePath: user.profilePicturePath ?? '',
           role: user.role?.name ?? '',
-          userAreas: userAreas
+          userAreas: userAreas,
+          areaIds: areaIds
         });
+        this.form.disable();
         this.loadingService.hide();
       },
       error: (error: any) => {
@@ -120,5 +198,6 @@ export class UserDetailComponent  implements OnInit {
     }
   }
 
-  protected readonly UserDtoHelper = UserDtoHelper;
+
+  protected readonly userDtoHelper = UserDtoHelper;
 }

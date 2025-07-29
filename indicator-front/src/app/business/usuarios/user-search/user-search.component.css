@@ -1,10 +1,4 @@
 /* Diseño moderno para buscador de usuarios */
-.user-search-container {
-  max-width: 800px;
-  margin: 0 auto;
-  padding: 2rem 1rem;
-}
-
 /* Header del buscador */
 .search-header {
   text-align: center;
@@ -43,12 +37,12 @@
 
 /* Formulario de búsqueda */
 .search-form-card {
-  background: white;
+  background: #fff;
   border-radius: 16px;
   padding: 2rem;
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.08);
+  box-shadow: 0 2px 8px rgba(0,0,0,0.05);
   margin-bottom: 2rem;
-  border: 1px solid #f0f0f0;
+  border: 1px solid #eeeeee;
 }
 
 .search-form {
@@ -61,78 +55,34 @@
   position: relative;
 }
 
-.search-input-wrapper {
-  position: relative;
-  display: flex;
-  align-items: center;
-}
-
-.search-input-icon {
-  position: absolute;
-  left: 1rem;
-  color: #A8DAEE;
-  font-size: 1.2rem;
-  z-index: 2;
-}
-
-.search-input {
-  width: 100%;
-  padding: 1rem 1rem 1rem 3rem;
-  border: 2px solid #e9ecef;
-  border-radius: 12px;
-  font-size: 1.1rem;
-  transition: all 0.3s ease;
-  background: #fafbfc;
-}
-
-.search-input:focus {
-  outline: none;
-  border-color: #A8DAEE;
-  background: white;
-  box-shadow: 0 0 0 3px rgba(168, 218, 238, 0.1);
-}
-
-.search-input.is-invalid {
-  border-color: #dc3545;
-  background: #fff5f5;
-}
-
-.search-error {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  color: #dc3545;
-  font-size: 0.9rem;
-  margin-top: 0.5rem;
-  font-weight: 500;
-}
 
 .search-button {
-  background: linear-gradient(135deg, #A8DAEE 0%, #7BB3D1 100%);
-  color: white;
+  background: var(--color-primario);
+  color: #fff;
   border: none;
-  padding: 1rem 2rem;
-  border-radius: 12px;
-  font-size: 1.1rem;
+  padding: 0.85rem 2rem;
+  border-radius: 10px;
+  font-size: 1.08rem;
   font-weight: 600;
   cursor: pointer;
-  transition: all 0.3s ease;
+  transition: all 0.2s;
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 0.8rem;
-  box-shadow: 0 4px 15px rgba(168, 218, 238, 0.3);
+  box-shadow: 0 2px 8px rgba(62, 144, 247, 0.08);
 }
 
 .search-button:hover:not(:disabled) {
-  transform: translateY(-2px);
-  box-shadow: 0 6px 20px rgba(168, 218, 238, 0.4);
+  background: #2580f5;
+  box-shadow: 0 4px 16px rgba(62, 144, 247, 0.13);
+  transform: translateY(-1px);
 }
 
 .search-button:disabled {
   opacity: 0.6;
   cursor: not-allowed;
-  transform: none;
+  background: var(--color-primario);
 }
 
 .search-spinner {
@@ -437,38 +387,38 @@
   .user-search-container {
     padding: 1rem 0.5rem;
   }
-  
+
   .search-header-content {
     padding: 2rem 1rem;
   }
-  
+
   .search-title {
     font-size: 1.8rem;
   }
-  
+
   .search-form-card {
     padding: 1.5rem;
   }
-  
+
   .user-card {
     padding: 1.5rem;
   }
-  
+
   .user-card-header {
     flex-direction: column;
     gap: 1rem;
     text-align: center;
   }
-  
+
   .user-actions {
     flex-direction: column;
   }
-  
+
   .detail-item {
     flex-direction: column;
     gap: 0.5rem;
   }
-  
+
   .detail-label {
     min-width: auto;
   }

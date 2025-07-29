@@ -52,10 +52,10 @@
               </span>
               <select formControlName="areaId" class="form-select"
                       [ngClass]="{
-                  'is-invalid': form.get('areaId')?.invalid &&
-                  (form.get('areaId')?.touched || form.get('areaId')?.dirty),
-                  'is-valid': form.get('areaId')?.valid && form.get('areaId')?.touched
-                }">
+                    'is-invalid': form.get('areaId')?.invalid &&
+                    (form.get('areaId')?.touched || form.get('areaId')?.dirty),
+                    'is-valid': form.get('areaId')?.valid && form.get('areaId')?.touched
+                  }">
                 <option value="">Seleccione...</option>
                 @for (area of areas; track $index) {
                   <option [value]="area.id">{{ area.name }}</option>

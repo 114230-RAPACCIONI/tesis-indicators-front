@@ -1,36 +1,18 @@
-<aside class="sidebar-main d-flex flex-column justify-content-between vh-100">
-  <!-- Logo/Naming -->
-  <div class="sidebar-header text-center py-2 mb-2">
-    <span class="sidebar-title">Maternidad</span>
-  </div>
-
-  <!-- Selector de área (si tiene varias) -->
-  @if (areas.length > 1) {
-    <div class="sidebar-area-selector mb-2 px-3">
-      <label for="areaSelect" class="form-label">Área actual:</label>
-      <select id="areaSelect" class="form-select"
-              [ngModel]="selectedArea?.id"
-              (ngModelChange)="onAreaChange($event)">
-        @for (area of areas; track area.id) {
-          <option [value]="area.id">{{ area.name }}</option>
-        }
-      </select>
-    </div>
-  }
-
+<aside class="sidebar-main" role="complementary" aria-label="Menú principal">
   <!-- Navegación principal -->
-  <nav class="sidebar-nav flex-grow-1">
-    <ul class="sidebar-menu list-unstyled mb-4">
+  <nav class="sidebar-nav" aria-label="Navegación principal">
+    <ul class="sidebar-menu list-unstyled">
       <li class="sidebar-menu-label">Menu</li>
       @for (menuItem of menuItems; track menuItem.id) {
         @if (menuItem.visible) {
           <li>
             @if (menuItem.hasSubmenu) {
-              <!-- Menú con submenús -->
               <div class="sidebar-submenu-container">
                 <a class="sidebar-link sidebar-submenu-toggle"
                    (click)="onMenuItemClick(menuItem)"
-                   [class.expanded]="menuItem.expanded">
+                   [class.expanded]="menuItem.expanded"
+                   aria-haspopup="true"
+                   [attr.aria-expanded]="menuItem.expanded">
                   <i [class]="menuItem.icon + ' sidebar-icon'"></i>
                   <span>{{ menuItem.label }}</span>
                   <i class="bi bi-chevron-down sidebar-submenu-arrow"></i>
@@ -42,8 +24,7 @@
                         <li>
                           <a class="sidebar-submenu-link"
                              [routerLink]="subItem.route"
-                             routerLinkActive="active"
-                             (click)="onSubmenuItemClick(subItem)">
+                             routerLinkActive="active">
                             <i [class]="subItem.icon + ' sidebar-submenu-icon'"></i>
                             <span>{{ subItem.label }}</span>
                           </a>
@@ -54,12 +35,11 @@
                 }
               </div>
             } @else {
-              <!-- Menú simple -->
               <a class="sidebar-link"
                  [routerLink]="menuItem.route"
                  routerLinkActive="active"
-                 [class.has-notifications]="menuItem.notifications > 0"
-                 (click)="onMenuItemClick(menuItem)">
+                 (click)="onMenuItemClick(menuItem)"
+                 [attr.aria-label]="menuItem.label">
                 <i [class]="menuItem.icon + ' sidebar-icon'"></i>
                 <span>{{ menuItem.label }}</span>
               </a>
@@ -68,17 +48,20 @@
         }
       }
     </ul>
-    <ul class="sidebar-menu list-unstyled mb-4">
+    
+    <hr class="sidebar-separator">
+    
+    <ul class="sidebar-menu list-unstyled">
       <li class="sidebar-menu-label">Otros</li>
       <li>
-        <a class="sidebar-link" routerLink="/profile" routerLinkActive="active">
+        <a class="sidebar-link" routerLink="/profile" routerLinkActive="active" aria-label="Perfil">
           <i class="bi bi-person-circle sidebar-icon"></i>
           <span>Perfil</span>
         </a>
       </li>
       @if (isAdmin()) {
         <li>
-          <a class="sidebar-link" routerLink="/config" routerLinkActive="active">
+          <a class="sidebar-link" routerLink="/config" routerLinkActive="active" aria-label="Configuración">
             <i class="bi bi-sliders2-vertical sidebar-icon"></i>
             <span>Configuración</span>
           </a>
@@ -87,9 +70,9 @@
     </ul>
   </nav>
 
-  <!-- Cerrar sesión abajo -->
-  <div class="sidebar-footer text-center pb-4">
-    <a class="sidebar-link logout" (click)="logout()">
+  <!-- Cerrar sesión -->
+  <div class="sidebar-footer">
+    <a class="sidebar-link logout" (click)="logout()" aria-label="Cerrar sesión">
       <i class="bi bi-box-arrow-left sidebar-icon"></i>
       <span>Cerrar sesión</span>
     </a>

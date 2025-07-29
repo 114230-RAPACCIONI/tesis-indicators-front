@@ -3,7 +3,8 @@ import { UserService } from '../../../core/services/user.service';
 import { UserDto, UserDtoHelper } from '../../../core/models/user.model';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { Location } from '@angular/common';
-import { Router } from '@angular/router';
+import { Router, NavigationEnd } from '@angular/router';
+import { filter } from 'rxjs/operators';
 import { RouterLink } from '@angular/router';
 import { NgxPaginationModule } from 'ngx-pagination';
 import jsPDF from 'jspdf';
@@ -21,8 +22,8 @@ declare var bootstrap: any;
     RouterLink,
     ReactiveFormsModule,
     NgxPaginationModule,
-    HasPermissionDirective,
-    BadgeComponent
+    BadgeComponent,
+    HasPermissionDirective
   ],
   templateUrl: './user-list.component.html',
   styleUrl: './user-list.component.css'
@@ -51,6 +52,11 @@ export class UserListComponent implements OnInit {
     this.searchTerm.valueChanges.subscribe(term => {
       this.filterUsers(term || '');
     });
+    this.router.events.pipe(
+      filter(event => event instanceof NavigationEnd)
+    ).subscribe((event) => {
+      this.loadUsers();
+    });
   }
 
   goBackOrDefault(defaultRoute: string = '/usuarios') {
@@ -77,6 +83,7 @@ export class UserListComponent implements OnInit {
       next: (response: any) => {
         this.users = response.items;
         this.totalItems = response.totalCount;
+        this.filterUsers(''); // Actualiza la tabla siempre
         this.loadingService.hide();
       },
       error: (error: any) => {
@@ -101,18 +108,15 @@ export class UserListComponent implements OnInit {
   }
 
   filterUsers(searchTerm: string): void {
-    if (!searchTerm.trim()) {
+    if (!searchTerm || searchTerm.trim() === '') {
       this.filteredUsers = this.users;
       return;
     }
-
-    searchTerm = searchTerm.toLowerCase().trim();
-    this.filteredUsers = this.users.filter(users =>
-      users.name.toLowerCase().includes(searchTerm) ||
-      users.lastName?.toLowerCase().includes(searchTerm) ||
-      users.email?.toLowerCase().includes(searchTerm) ||
-      users.role.name.toLowerCase().includes(searchTerm) ||
-      UserDtoHelper.getUserAreas(users).toLowerCase().includes(searchTerm)
+    const term = searchTerm.toLowerCase();
+    this.filteredUsers = this.users.filter(user =>
+      user.name.toLowerCase().includes(term) ||
+      user.lastName.toLowerCase().includes(term) ||
+      user.email.toLowerCase().includes(term)
     );
   }
 
@@ -159,13 +163,13 @@ export class UserListComponent implements OnInit {
         });
 
         const doc = new jsPDF();
-        
+
         // Título del documento
         doc.setFontSize(18);
         doc.text('Listado de Usuarios', 14, 22);
         doc.setFontSize(10);
         doc.text(`Generado el: ${new Date().toLocaleDateString('es-ES')}`, 14, 30);
-        
+
         autoTable(doc, {
           head: [['#', 'Nombre', 'Apellido', 'Email', 'Usuario', 'Rol', 'Áreas', 'Estado']],
           body: allUsers.map((user: any, index: any) => [
@@ -192,7 +196,7 @@ export class UserListComponent implements OnInit {
             fillColor: [245, 245, 245]
           }
         });
-        
+
         doc.save('usuarios.pdf');
         this.toastService.success('PDF descargado correctamente');
       },

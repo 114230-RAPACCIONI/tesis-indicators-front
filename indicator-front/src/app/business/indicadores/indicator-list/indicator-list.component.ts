@@ -1,7 +1,8 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormControl } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { Router, RouterLink, NavigationEnd } from '@angular/router';
+import { filter } from 'rxjs/operators';
 import { IndicatorService } from '../../../core/services/indicator.service';
 import { ToastService } from '../../../core/services/toast.service';
 import { IndicatorDto } from '../../../core/models/indicator.model';
@@ -34,7 +35,13 @@ export class IndicatorListComponent implements OnInit {
     private indicatorService: IndicatorService,
     private toastService: ToastService,
     private router: Router
-  ) { }
+  ) {
+    this.router.events.pipe(
+      filter(event => event instanceof NavigationEnd)
+    ).subscribe((event) => {
+      this.loadIndicators();
+    });
+  }
 
   ngOnInit(): void {
     this.loadIndicators();

@@ -8,7 +8,8 @@ import autoTable from 'jspdf-autotable';
 import * as XLSX from 'xlsx';
 import { saveAs } from 'file-saver';
 import { Location } from '@angular/common';
-import { Router } from '@angular/router';
+import { Router, NavigationEnd } from '@angular/router';
+import { filter } from 'rxjs/operators';
 import { ToastService } from '../../../core/services/toast.service';
 import { AuthorizationService } from '../../../core/services/authorization.service';
 import { HasPermissionDirective } from '../../../core/directives/permission.directive';
@@ -30,7 +31,6 @@ export class AreaListComponent implements OnInit {
 
   private readonly areaService = inject(AreaService);
   private readonly location = inject(Location);
-  private readonly router = inject(Router);
   private readonly toastService = inject(ToastService);
   private readonly authorizationService = inject(AuthorizationService);
   private readonly loadingService = inject(LoadingService);
@@ -44,6 +44,15 @@ export class AreaListComponent implements OnInit {
   currentPage = 1;
   pageSize = 10;
   totalCount = 0;
+
+  constructor(private router: Router) {
+    this.router.events.pipe(
+      filter(event => event instanceof NavigationEnd)
+    ).subscribe((event) => {
+      this.loadAreas();
+      this.getAllAreas();
+    });
+  }
 
   goBackOrDefault(defaultRoute: string = '/areas') {
     if (window.history.length > 1) {

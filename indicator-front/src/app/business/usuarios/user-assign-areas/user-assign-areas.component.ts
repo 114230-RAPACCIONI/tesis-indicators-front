@@ -26,11 +26,17 @@ export class UserAssignAreasComponent implements OnInit {
     private areaService: AreaService,
     private toastService: ToastService,
     private route: ActivatedRoute,
-    private router: Router
+    public router: Router
   ) { }
 
   ngOnInit(): void {
-    this.userId = Number(this.route.snapshot.paramMap.get('id'));
+    const idParam = this.route.snapshot.paramMap.get('id');
+    this.userId = Number(idParam);
+    if (!this.userId || isNaN(this.userId)) {
+      this.toastService.error('ID de usuario inválido.');
+      this.router.navigate(['/users']);
+      return;
+    }
     this.loadUser();
     this.loadAreas();
   }
@@ -44,7 +50,9 @@ export class UserAssignAreasComponent implements OnInit {
         this.loading = false;
       },
       error: (error: any) => {
-        this.toastService.error('Error al cargar el usuario');
+        const msg = error?.error?.message || 'Error al cargar el usuario';
+        this.toastService.error(msg);
+        this.user = null;
         this.loading = false;
       }
     });
@@ -56,7 +64,9 @@ export class UserAssignAreasComponent implements OnInit {
         this.areas = response.data;
       },
       error: (error: any) => {
-        this.toastService.error('Error al cargar las áreas');
+        const msg = error?.error?.message || 'Error al cargar las áreas';
+        this.toastService.error(msg);
+        this.areas = [];
       }
     });
   }
@@ -79,6 +89,10 @@ export class UserAssignAreasComponent implements OnInit {
   }
 
   onSubmit(): void {
+    if (this.selectedAreaIds.length === 0) {
+      this.toastService.error('Debes seleccionar al menos un área.');
+      return;
+    }
     this.loading = true;
 
     this.userService.assignAreas(this.userId, this.selectedAreaIds).subscribe({
@@ -88,7 +102,8 @@ export class UserAssignAreasComponent implements OnInit {
         this.loading = false;
       },
       error: (error: any) => {
-        this.toastService.error('Error al asignar áreas');
+        const msg = error?.error?.message || 'Error al asignar áreas';
+        this.toastService.error(msg);
         this.loading = false;
       }
     });

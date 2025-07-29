@@ -9,8 +9,8 @@ import {LoginDto} from '../../../core/models/auth.model';
   selector: 'app-login',
   imports: [
     ReactiveFormsModule,
-    NgClass,
-    RouterLink
+    RouterLink,
+    NgClass
   ],
   templateUrl: './login.component.html',
   styleUrl: './login.component.css'
@@ -24,16 +24,30 @@ export class LoginComponent {
   submitted = false;
   showPassword = false;
 
+  // Referencia al input de contraseña para accesibilidad
+  passwordInput: HTMLInputElement | null = null;
 
   form: FormGroup = new FormGroup({
     email: new FormControl('', [Validators.required, Validators.email]),
     password: new FormControl('', [Validators.required, Validators.minLength(6)])
   });
 
+  // Método para alternar la visibilidad de la contraseña
+  togglePasswordVisibility(input: HTMLInputElement) {
+    this.showPassword = !this.showPassword;
+    this.passwordInput = input;
+    setTimeout(() => input.focus(), 0); // Mantener el foco
+  }
+
+  // Limpiar error al escribir
+  onInputChange() {
+    if (this.loginError) this.loginError = null;
+  }
+
   onSubmit(): void {
     this.submitted = true;
 
-    if (this.form.valid) {
+    if (this.form.valid && !this.isLoading) {
       this.isLoading = true;
       this.loginError = null;
 
@@ -50,10 +64,11 @@ export class LoginComponent {
           if (response.success && response.data) {
             localStorage.setItem('token', response.data.token);
             localStorage.setItem('user', JSON.stringify(response.data.user));
-            console.log(loginData);
 
             // Redirigir a la página principal o dashboard
             this.router.navigate(['/dashboard']);
+          } else {
+            this.loginError = response.message || 'Credenciales incorrectas. Intenta nuevamente.';
           }
         },
         error: (error) => {

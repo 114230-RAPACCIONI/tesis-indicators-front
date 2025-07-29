@@ -6,12 +6,14 @@ import {CompleteActivationRequestDto} from '../../../core/models/user.model';
 import {NgClass} from '@angular/common';
 import {DocumentsType, Gender, Shift} from '../../../core/models/enum.model';
 import {ToastService} from '../../../core/services/toast.service';
+import {NgSelectModule} from '@ng-select/ng-select';
 
 @Component({
   selector: 'app-user-complete',
   imports: [
     ReactiveFormsModule,
-    NgClass
+    NgClass,
+    NgSelectModule
   ],
   templateUrl: './user-complete.component.html',
   styleUrl: './user-complete.component.css'
@@ -60,9 +62,8 @@ export class UserCompleteComponent implements OnInit {
         : null;
 
       const completeData: CompleteActivationRequestDto = {
-        email: this.form.value.email || '',
-        activationCode: this.token,
-        password: this.form.value.newPassword,
+        token: this.token,
+        newPassword: this.form.value.newPassword,
         username: this.form.value.username,
         phoneNumber: this.form.value.phoneNumber,
         dni: this.form.value.dni,

@@ -24,6 +24,9 @@ export class LayoutComponent implements AfterViewInit {
   public readonly loadingService = inject(LoadingService);
   public readonly toastService = inject(ToastService);
 
+  // Estado del sidebar
+  public sidebarCollapsed = false;
+
   constructor(private cdr: ChangeDetectorRef) {}
 
   ngAfterViewInit() {
@@ -31,5 +34,11 @@ export class LayoutComponent implements AfterViewInit {
     setTimeout(() => {
       this.cdr.detectChanges();
     }, 0);
+  }
+
+  // Método para alternar el estado del sidebar
+  toggleSidebar() {
+    this.sidebarCollapsed = !this.sidebarCollapsed;
+    this.cdr.detectChanges();
   }
 }

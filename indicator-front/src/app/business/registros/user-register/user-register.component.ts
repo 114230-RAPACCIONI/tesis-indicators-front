@@ -9,12 +9,14 @@ import {AreaDto} from '../../../core/models/area.model';
 import {RegisterUserService} from '../../../core/services/register-user.service';
 import {CreateActivationRequestDto} from '../../../core/models/user.model';
 import {ToastService} from '../../../core/services/toast.service';
+import { NgSelectModule } from '@ng-select/ng-select';
 
 @Component({
   selector: 'app-user-register',
   imports: [
     ReactiveFormsModule,
-    NgClass
+    NgClass,
+    NgSelectModule
   ],
   templateUrl: './user-register.component.html',
   styleUrl: './user-register.component.css'

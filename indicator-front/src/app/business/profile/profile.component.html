@@ -193,13 +193,9 @@
             <div class="col-md-6 mb-3">
               <label class="small text-secondary mb-1 fw-semibold">Turno</label>
               <p class="mb-0 fw-medium">
-                @if (userDtoHelper.getShiftName(form.get('shift')?.value)) {
                   <span class="badge bg-info bg-opacity-10 text-info border border-info border-opacity-25">
-                    {{ userDtoHelper.getShiftName(form.get('shift')?.value) }}
+                    {{ userDtoHelper.getShiftName(form.get('shift')?.value) || 'No especificado' }}
                   </span>
-                } @else {
-                  <span class="text-muted">No especificado</span>
-                }
               </p>
             </div>
 
@@ -208,9 +204,7 @@
               <p class="mb-0 fw-medium">
                 @if (userDtoHelper.formatEntryTime(form.value)) {
                   <i class="bi bi-clock-fill me-1 text-success"></i>
-                  {{ userDtoHelper.formatEntryTime(form.value) }}
-                } @else {
-                  <span class="text-muted">No especificada</span>
+                  {{ userDtoHelper.formatEntryTime(form.value) || 'No especificado'}}
                 }
               </p>
             </div>

@@ -8,13 +8,16 @@ import {IndicatorService} from '../../../core/services/indicator.service';
 import {IndicatorUpdateDto} from '../../../core/models/indicator.model';
 import {ToastService} from '../../../core/services/toast.service';
 import { LoadingService } from '../../../core/services/loading.service';
+import {NgSelectComponent} from '@ng-select/ng-select';
+import { NgSelectModule } from '@ng-select/ng-select';
 
 @Component({
   selector: 'app-indicator-update',
   imports: [
     FormsModule,
     ReactiveFormsModule,
-    NgClass
+    NgClass,
+    NgSelectModule
   ],
   templateUrl: './indicator-update.component.html',
   styleUrl: './indicator-update.component.css'
@@ -36,7 +39,7 @@ export class IndicatorUpdateComponent implements OnInit {
     description: new FormControl(''),
     areaId: new FormControl('', [Validators.required]),
   });
-  
+
   goBack(): void {
     this.location.back();
   }

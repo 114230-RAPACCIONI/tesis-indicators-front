@@ -1,31 +1,63 @@
-/* Header profesional tipo dashboard moderno - transparente */
+/* Header moderno tipo Ultima PrimeNG - CORREGIDO */
 .header-main {
-  background: transparent !important;
+  background: #ffffff !important;
   min-height: 70px;
   border: none !important;
-  box-shadow: none !important;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.08) !important;
   position: fixed;
   top: 0;
-  left: 250px;
+  left: 0;
   right: 0;
   z-index: 1100;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding-left: 2.5rem;
-  padding-right: 2.5rem;
+  padding: 0 2rem;
   border-top-right-radius: 0 !important;
   border-bottom-left-radius: 0 !important;
-  transition: none;
+  transition: all 0.3s ease;
+  border-bottom: 1px solid #e9ecef;
 }
 
-.app-title {
-  font-size: 1.35rem;
-  font-weight: 700;
-  color: #2c3e50;
+/* Logo en el header */
+.header-logo {
+  display: flex;
+  align-items: center;
+}
+
+.header-logo .app-title {
+  font-size: 1.5rem;
+  font-weight: 800;
+  background: linear-gradient(135deg, #2c3e50 0%, #1976d2 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
   letter-spacing: 0.5px;
   font-family: 'Inter', 'Nunito', 'Roboto', sans-serif;
+  position: relative;
+  text-shadow: 0 1px 2px rgba(0,0,0,0.1);
 }
+
+.header-logo .app-title::after {
+  content: '';
+  position: absolute;
+  bottom: -4px;
+  left: 0;
+  width: 40px;
+  height: 3px;
+  background: linear-gradient(90deg, #A8DAEE 0%, #1976d2 100%);
+  border-radius: 2px;
+}
+
+/* Separador entre logo y título */
+.header-separator {
+  width: 1px;
+  height: 30px;
+  background: #e9ecef;
+  margin: 0 1rem;
+}
+
+/* Título de sección */
 .section-title {
   font-weight: 500;
   color: #6c757d;
@@ -34,119 +66,414 @@
 }
 
 .header-icon-btn {
-  background: #f8fafc;
-  border-radius: 50%;
-  width: 42px;
-  height: 42px;
+  background: #f8f9fa;
+  border: 1px solid #e9ecef;
+  padding: 0.75rem;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
-  cursor: pointer;
-  position: relative;
-  transition: background 0.15s;
+  width: 44px;
+  height: 44px;
 }
+
 .header-icon-btn:hover {
   background: #e9ecef;
+  border-color: #A8DAEE;
+  transform: translateY(-1px);
+  box-shadow: 0 2px 8px rgba(25, 118, 210, 0.15);
 }
+
 .header-icon {
-  font-size: 1.35rem;
-  color: #1976d2;
-  transition: color 0.2s;
+  font-size: 1.25rem;
+  color: #495057;
+  transition: color 0.2s ease;
 }
+
+.header-icon-btn:hover .header-icon {
+  color: #1976d2;
+}
+
 .header-badge {
   position: absolute;
-  top: 7px;
-  right: 7px;
+  top: -6px;
+  right: -6px;
   font-size: 0.7rem;
-  padding: 0.2em 0.5em;
-  border-radius: 10px;
+  min-width: 20px;
+  height: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: #dc3545;
+  color: white;
   font-weight: 600;
-  box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+  animation: pulse 2s infinite;
+  border: 2px solid white;
+}
+
+@keyframes pulse {
+  0% { 
+    transform: scale(1); 
+  }
+  50% { 
+    transform: scale(1.1); 
+  }
+  100% { 
+    transform: scale(1); 
+  }
 }
 
 .header-user-btn {
-  background: #f8fafc !important;
-  border: none !important;
-  box-shadow: none !important;
-  font-size: 1.08rem;
-  font-weight: 500;
-  color: #2c3e50;
-  transition: background 0.15s, color 0.15s;
+  background: #f8f9fa !important;
+  border: 1px solid #e9ecef !important;
+  transition: all 0.2s ease;
+  border-radius: 8px !important;
+  padding: 0.75rem 1.25rem !important;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.05);
 }
-.header-user-btn:hover, .header-user-btn:focus {
+
+.header-user-btn:hover {
   background: #e9ecef !important;
+  border-color: #A8DAEE !important;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(25, 118, 210, 0.15);
 }
+
 .header-username {
-  font-size: 1.08rem;
-  font-weight: 700;
+  font-size: 0.9rem;
+  line-height: 1.2;
+  font-weight: 600;
   color: #2c3e50;
 }
+
 .header-userrole {
-  font-size: 0.95rem;
+  font-size: 0.75rem;
+  line-height: 1.2;
   color: #6c757d;
 }
 
 /* Modal de ayuda */
 .header-help-modal {
-  background: rgba(0, 32, 64, 0.25);
-  backdrop-filter: blur(2px);
+  background: rgba(0,0,0,0.5);
   z-index: 2000;
 }
+
 .bg-white.rounded-4 {
-  box-shadow: 0 8px 32px 0 rgba(13, 110, 253, 0.10), 0 1.5px 6px 0 rgba(0,0,0,0.08);
-  border-radius: 1.5rem !important;
+  box-shadow: 0 8px 32px 0 rgba(0,0,0,0.15);
+  border-radius: 1rem !important;
   border: none;
+  background: #ffffff;
 }
+
 .animate__animated.animate__fadeInDown {
-  animation: fadeInDown 0.4s;
+  animation: fadeInDown 0.4s ease;
 }
+
 @keyframes fadeInDown {
-  from { opacity: 0; transform: translateY(-40px); }
-  to { opacity: 1; transform: translateY(0); }
+  from { 
+    opacity: 0; 
+    transform: translateY(-20px); 
+  }
+  to { 
+    opacity: 1; 
+    transform: translateY(0); 
+  }
 }
 
 /* Menú de usuario */
 .dropdown-menu {
-  min-width: 200px;
-  font-size: 15px;
+  min-width: 220px;
+  font-size: 0.9rem;
+  border: none;
+  border-radius: 8px;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.12);
+  background: #ffffff;
+  padding: 0.5rem;
 }
+
+.dropdown-item {
+  border-radius: 6px;
+  margin: 0.125rem 0;
+  padding: 0.75rem 1rem;
+  transition: all 0.2s ease;
+  position: relative;
+}
+
 .dropdown-item i {
   font-size: 1.1em;
+  margin-right: 0.75rem;
+  transition: color 0.2s ease;
 }
+
+.dropdown-item:hover {
+  background: #f8f9fa;
+  color: #1976d2;
+}
+
+.dropdown-item:hover i {
+  color: #1976d2;
+}
+
 .dropdown-item:active, .dropdown-item:focus {
-  background: #f1f3f7;
+  background: #e9ecef;
+}
+
+.dropdown-divider {
+  border-color: #e9ecef;
+  margin: 0.5rem 0;
+}
+
+/* Panel de notificaciones */
+.header-notifications {
+  position: relative;
+}
+
+.header-notifications-panel {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  width: 400px;
+  max-width: 90vw;
+  background: #ffffff;
+  border-radius: 12px;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.15);
+  z-index: 1200;
+  margin-top: 8px;
+  border: 1px solid #e9ecef;
+  max-height: 500px;
+  overflow: hidden;
+  animation: slideDown 0.3s ease;
+}
+
+@keyframes slideDown {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.notifications-header {
+  background: #f8f9fa;
+  border-bottom: 1px solid #e9ecef;
+  padding: 1rem 1.5rem;
+}
+
+.notifications-list {
+  max-height: 350px;
+  overflow-y: auto;
+}
+
+.notification-item {
+  transition: background-color 0.2s ease;
+  cursor: pointer;
+  padding: 1rem 1.5rem;
+  border-bottom: 1px solid #f8f9fa;
+}
+
+.notification-item:hover {
+  background-color: #f8f9fa;
+}
+
+.notification-item.unread {
+  background-color: #f0f8ff;
+}
+
+.notification-item.unread:hover {
+  background-color: #e6f3ff;
+}
+
+.notification-actions {
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.notification-item:hover .notification-actions {
+  opacity: 1;
+}
+
+.notifications-footer {
+  background: #f8f9fa;
+  border-top: 1px solid #e9ecef;
+  padding: 1rem 1.5rem;
+}
+
+/* Toast notifications */
+.toast-notification {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  width: 350px;
+  max-width: 90vw;
+  background: #ffffff;
+  border-radius: 8px;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.15);
+  z-index: 2000;
+  animation: slideInRight 0.3s ease;
+  border-left: 4px solid;
+}
+
+.toast-notification.toast-success {
+  border-left-color: #198754;
+}
+
+.toast-notification.toast-warning {
+  border-left-color: #ffc107;
+}
+
+.toast-notification.toast-error {
+  border-left-color: #dc3545;
+}
+
+.toast-notification.toast-info {
+  border-left-color: #0d6efd;
+}
+
+@keyframes slideInRight {
+  from {
+    opacity: 0;
+    transform: translateX(100%);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.toast-header {
+  padding: 0.75rem 1rem 0.5rem;
+  border-bottom: 1px solid #e9ecef;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.toast-body {
+  padding: 0.5rem 1rem 0.75rem;
 }
 
 /* Responsive */
 @media (max-width: 1200px) {
   .header-main {
-    padding-left: 1rem;
-    padding-right: 1rem;
+    padding-left: 1.5rem;
+    padding-right: 1.5rem;
   }
 }
+
 @media (max-width: 900px) {
   .header-main {
-    left: 0 !important;
-    border-top-right-radius: 0 !important;
     padding-left: 1rem !important;
     padding-right: 1rem !important;
   }
+  
+  .header-notifications-panel {
+    width: 350px;
+    right: -50px;
+  }
 }
+
 @media (max-width: 600px) {
   .header-main {
     flex-direction: column;
     height: auto;
-    padding: 0.5rem 0.5rem;
+    padding: 0.75rem 1rem;
     border-radius: 0 !important;
   }
-  .app-title {
-    font-size: 1.1rem !important;
+  
+  .header-logo .app-title {
+    font-size: 1.2rem;
   }
+  
   .section-title {
     font-size: 0.85rem !important;
   }
+  
   .dropdown-menu {
-    min-width: 150px;
-    font-size: 13px;
+    min-width: 180px;
+    font-size: 0.85rem;
   }
+  
+  .header-notifications-panel {
+    width: 300px;
+    right: -75px;
+  }
+  
+  .toast-notification {
+    width: 300px;
+    right: 10px;
+  }
+}
+
+/* Botón cerrar notificaciones */
+.notifications-close-btn {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+  transition: all 0.2s ease;
+}
+
+.notifications-close-btn:hover {
+  background: #e9ecef;
+  border-color: #6c757d;
+}
+
+.notifications-close-btn .bi-x-lg {
+  font-size: 0.875rem;
+  color: #6c757d;
+}
+
+.notifications-close-btn:hover .bi-x-lg {
+  color: #495057;
+}
+
+/* Overlay para cerrar notificaciones */
+.notifications-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: transparent;
+  z-index: 1199;
+}
+
+/* Botón cerrar del modal de ayuda */
+.help-close-btn {
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  border: 1px solid #e9ecef;
+  transition: all 0.2s ease;
+  background: #ffffff;
+}
+
+.help-close-btn:hover {
+  background: #f8f9fa;
+  border-color: #6c757d;
+  transform: scale(1.05);
+}
+
+.help-close-btn .bi-x-lg {
+  font-size: 1rem;
+  color: #6c757d;
+  line-height: 1;
+}
+
+.help-close-btn:hover .bi-x-lg {
+  color: #495057;
 }

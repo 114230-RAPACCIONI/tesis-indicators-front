@@ -1,39 +1,38 @@
+<div class="profile-header bg-white border-0 shadow-sm p-4 rounded-3 mb-4 d-flex align-items-center">
+  <button class="btn btn-light rounded-circle me-3" (click)="goBackOrDefault()" title="Volver a la lista de usuarios">
+    <i class="bi bi-arrow-left text-primary"></i>
+  </button>
+  <h4 class="mb-0 fw-semibold flex-grow-1">Buscar usuario por email</h4>
+</div>
 <div class="user-search-container">
-  <!-- Header con título y descripción -->
-  <div class="search-header">
-    <div class="search-header-content">
-      <h2 class="search-title">
-        <i class="bi bi-search-heart"></i>
-        Buscar Usuario
-      </h2>
-      <p class="search-description">
-        Ingresa el email del usuario que deseas encontrar en el sistema
-      </p>
-    </div>
-  </div>
 
   <!-- Formulario de búsqueda -->
   <div class="search-form-card">
     <form [formGroup]="searchForm" (ngSubmit)="onSearch()" class="search-form">
       <div class="search-input-group">
-        <div class="search-input-wrapper">
-          <i class="bi bi-envelope search-input-icon"></i>
+        <div class="input-group input-group-merge">
+          <span class="input-group-text border-end-0 bg-transparent">
+            <i class="bi bi-envelope text-muted"></i>
+          </span>
           <input
             type="email"
-            class="search-input"
+            class="form-control"
             id="email"
             formControlName="email"
             placeholder="ejemplo@hospital.com"
-            [class.is-invalid]="searchForm.get('email')?.invalid && searchForm.get('email')?.touched">
+            [ngClass]="{
+              'is-invalid': searchForm.get('email')?.invalid && searchForm.get('email')?.touched,
+              'is-valid': searchForm.get('email')?.valid && searchForm.get('email')?.touched
+            }">
         </div>
         @if (searchForm.get('email')?.invalid && searchForm.get('email')?.touched) {
-          <div class="search-error">
+          <div class="invalid-feedback d-block">
             <i class="bi bi-exclamation-circle"></i>
             Email es requerido y debe ser válido
           </div>
         }
       </div>
-      
+
       <button type="submit" class="search-button" [disabled]="searchForm.invalid || isLoading">
         @if (isLoading) {
           <span class="search-spinner"></span>
@@ -56,7 +55,7 @@
           Usuario Encontrado
         </h3>
       </div>
-      
+
       <div class="user-card">
         <div class="user-card-header">
           <div class="user-avatar">
@@ -68,7 +67,7 @@
               </div>
             }
           </div>
-          
+
           <div class="user-status">
             <div class="status-badge" [class.active]="user.isActive" [class.inactive]="!user.isActive">
               <i class="bi" [ngClass]="user.isActive ? 'bi-check-circle-fill' : 'bi-x-circle-fill'"></i>
@@ -76,21 +75,21 @@
             </div>
           </div>
         </div>
-        
+
         <div class="user-info">
           <h4 class="user-name">{{ user.name }} {{ user.lastName }}</h4>
           <div class="user-email">
             <i class="bi bi-envelope"></i>
             {{ user.email }}
           </div>
-          
+
           <div class="user-details">
             <div class="detail-item">
               <i class="bi bi-person-badge"></i>
               <span class="detail-label">Rol:</span>
               <span class="detail-value">{{ user.role.name || 'Sin rol asignado' }}</span>
             </div>
-            
+
             @if (user.userAreas.length) {
               <div class="detail-item">
                 <i class="bi bi-diagram-3"></i>
@@ -104,7 +103,7 @@
                 </div>
               </div>
             }
-            
+
             @if (user.hireDate) {
               <div class="detail-item">
                 <i class="bi bi-calendar-check"></i>
@@ -112,7 +111,7 @@
                 <span class="detail-value">{{ user.hireDate | date:'dd/MM/yyyy' }}</span>
               </div>
             }
-            
+
             @if (user.terminationDate) {
               <div class="detail-item">
                 <i class="bi bi-calendar-x"></i>
@@ -122,7 +121,7 @@
             }
           </div>
         </div>
-        
+
         <div class="user-actions">
           <button class="action-button primary" routerLink="/usuarios/ver/{{ user.id }}">
             <i class="bi bi-eye"></i>
@@ -145,7 +144,7 @@
       </div>
       <h3 class="not-found-title">Usuario no encontrado</h3>
       <p class="not-found-description">
-        No se encontró ningún usuario con el email proporcionado. 
+        No se encontró ningún usuario con el email proporcionado.
         Verifica que el email sea correcto e intenta nuevamente.
       </p>
       <button class="retry-button" (click)="searchForm.reset()">

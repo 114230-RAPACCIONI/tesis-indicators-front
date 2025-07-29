@@ -1,0 +1,53 @@
+/* Layout simple y funcional */
+.layout-container {
+  display: flex;
+  height: 100vh;
+  overflow: hidden;
+}
+
+/* Header fijo arriba */
+.header-fixed {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 70px;
+  z-index: 1000;
+  background: white;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+}
+
+/* Sidebar */
+.sidebar-container {
+  position: fixed;
+  top: 70px;
+  left: 0;
+  width: 280px;
+  height: calc(100vh - 70px);
+  background: white;
+  box-shadow: 2px 0 8px rgba(0,0,0,0.06);
+  transition: transform 0.3s ease;
+  z-index: 999;
+}
+
+.sidebar-container.collapsed {
+  transform: translateX(-280px);
+}
+
+/* Contenido principal */
+.main-content {
+  margin-left: 280px;
+  margin-top: 70px;
+  flex: 1;
+  transition: margin-left 0.3s ease;
+}
+
+.main-content.expanded {
+  margin-left: 0;
+}
+
+.content-area {
+  height: calc(100vh - 70px);
+  overflow-y: auto;
+  padding: 2rem;
+}

@@ -6,14 +6,16 @@ import {IndicatorService} from '../../../core/services/indicator.service';
 import {AreaDto} from '../../../core/models/area.model';
 import {ToastService} from '../../../core/services/toast.service';
 import { LoadingService } from '../../../core/services/loading.service';
+import {NgSelectComponent} from '@ng-select/ng-select';
+import { NgSelectModule } from '@ng-select/ng-select';
 
 @Component({
   selector: 'app-indicator-detail',
   imports: [
-    FormsModule,
     ReactiveFormsModule,
     NgClass,
-    RouterLink
+    RouterLink,
+    NgSelectModule
   ],
   templateUrl: './indicator-detail.component.html',
   styleUrl: './indicator-detail.component.css'

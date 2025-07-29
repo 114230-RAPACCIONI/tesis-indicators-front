@@ -37,6 +37,13 @@ export const routes: Routes = [
         data: { requiredPermission: 'viewDashboard' }
       },
 
+      // Prueba de Notificaciones
+      {
+        path: 'notification-test', loadComponent: () =>
+          import('./business/notification-test/notification-test.component').then(m => m.NotificationTestComponent),
+        data: { requiredPermission: 'viewDashboard' }
+      },
+
       // Usuarios - Solo Admin y Gestor
       {
         path: 'usuarios', loadComponent: () =>

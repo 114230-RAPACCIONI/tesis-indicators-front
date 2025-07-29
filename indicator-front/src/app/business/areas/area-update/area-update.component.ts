@@ -30,9 +30,13 @@ export class AreaUpdateComponent implements OnInit {
     name: new FormControl('', [Validators.required, Validators.minLength(4)]),
     description: new FormControl(''),
   });
-  
-  goBack(): void {
-    this.location.back();
+
+  goBackOrDefault(defaultRoute: string = '/area') {
+    if (window.history.length > 1) {
+      this.location.back();
+    } else {
+      this.router.navigate([defaultRoute]);
+    }
   }
 
   ngOnInit(): void {
@@ -44,7 +48,7 @@ export class AreaUpdateComponent implements OnInit {
 
   private loadAreaData(areaId: number) {
     console.log('AreaUpdateComponent - Cargando área con ID:', areaId);
-    
+
     this.areaService.getAreaById(areaId).subscribe({
       next: (response) => {
         console.log('AreaUpdateComponent - Respuesta exitosa:', response);
@@ -60,7 +64,7 @@ export class AreaUpdateComponent implements OnInit {
       }
     });
   }
-  
+
   onSubmit(): void {
     if (this.form.valid) {
       this.loadingService.show('Actualizando área...');

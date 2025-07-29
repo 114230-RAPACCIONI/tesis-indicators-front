@@ -72,9 +72,8 @@ export interface CreateActivationResponseDto {
 }
 
 export interface CompleteActivationRequestDto {
-  email: string;
-  activationCode: string;
-  password: string;
+  token: string;
+  newPassword: string;
   username: string;
   phoneNumber: string;
   dni?: string;

@@ -21,8 +21,6 @@ export class AreaDetailComponent implements OnInit {
   private readonly router = inject(Router)
   private location = inject(Location);
 
-  errorMessage = '';
-  successMessage = '';
   areaId: number = 0;
 
   goBack(): void {
@@ -58,5 +56,12 @@ export class AreaDetailComponent implements OnInit {
     });
   }
 
+  goBackOrDefault(defaultRoute: string = '/area') {
+    if (window.history.length > 1) {
+      this.location.back();
+    } else {
+      this.router.navigate([defaultRoute]);
+    }
+  }
 
 }

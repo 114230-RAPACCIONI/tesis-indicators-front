@@ -33,7 +33,6 @@ export class ProfileComponent  implements OnInit {
   roles: RoleDto[] = [];
   areas: AreaDto[] = [];
 
-  editMode = false;
   initialProfile: any = {};
 
   form: FormGroup = new FormGroup({
@@ -108,45 +107,6 @@ export class ProfileComponent  implements OnInit {
       error: (error: any) => {
         this.loadingService.hide();
         this.toastService.error('Error al cargar el perfil');
-      }
-    });
-  }
-
-  enableEdit() {
-    this.editMode = true;
-  }
-
-  cancelEdit() {
-    this.editMode = false;
-    this.userProfile = { ...this.initialProfile };
-  }
-
-  saveProfile() {
-    if (!this.userProfile) return;
-    this.loadingService.show('Actualizando perfil...');
-    // Solo enviar los campos modificados
-    const updatedFields: any = {};
-    Object.keys(this.userProfile || {}).forEach(key => {
-      if (this.userProfile && this.initialProfile && (this.userProfile as any)[key] !== (this.initialProfile as any)[key]) {
-        updatedFields[key] = (this.userProfile as any)[key];
-      }
-    });
-    if (Object.keys(updatedFields).length === 0) {
-      this.loadingService.hide();
-      this.toastService.info('No hay cambios para guardar');
-      this.editMode = false;
-      return;
-    }
-    this.userService.updateUser(this.userProfile.id, updatedFields).subscribe({
-      next: (response: any) => {
-        this.loadingService.hide();
-        this.toastService.success('Perfil actualizado correctamente');
-        this.editMode = false;
-        this.initialProfile = { ...this.userProfile };
-      },
-      error: (error: any) => {
-        this.loadingService.hide();
-        this.toastService.error(error.error?.message || 'Error al actualizar el perfil');
       }
     });
   }

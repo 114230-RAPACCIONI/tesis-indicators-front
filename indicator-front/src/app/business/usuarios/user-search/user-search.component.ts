@@ -1,11 +1,11 @@
 import { Component, inject } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { CommonModule } from '@angular/common';
+import {CommonModule, Location} from '@angular/common';
 import { UserService } from '../../../core/services/user.service';
 import { UserDto } from '../../../core/models/user.model';
 import { ToastService } from '../../../core/services/toast.service';
 import {BadgeComponent} from '../../../shared/components/badges/badges.component';
-import {RouterLink} from '@angular/router';
+import {Router, RouterLink} from '@angular/router';
 import { LoadingService } from '../../../core/services/loading.service';
 
 @Component({
@@ -15,6 +15,8 @@ import { LoadingService } from '../../../core/services/loading.service';
   styleUrl: './user-search.component.css'
 })
 export class UserSearchComponent {
+  private readonly location = inject(Location);
+  private readonly router = inject(Router);
   private readonly userService = inject(UserService);
   private readonly toastService = inject(ToastService);
   private readonly loadingService = inject(LoadingService);
@@ -53,6 +55,14 @@ export class UserSearchComponent {
           console.error('Error al buscar usuario:', error);
         }
       });
+    }
+  }
+
+  goBackOrDefault(defaultRoute: string = '/usuarios') {
+    if (window.history.length > 1) {
+      this.location.back();
+    } else {
+      this.router.navigate([defaultRoute]);
     }
   }
 }

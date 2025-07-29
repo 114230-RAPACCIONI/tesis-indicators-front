@@ -1,26 +1,36 @@
-<div class="d-flex vh-100 overflow-hidden">
-  <app-sidebar class="position-fixed h-100" style="width: 250px; z-index: 1000;"></app-sidebar>
-  <div class="flex-grow-1 d-flex flex-column" style="margin-left: 250px;">
-    <app-header class="position-fixed top-0 w-100" style=" z-index: 1001;"></app-header>
-    <main class="flex-grow-1 overflow-auto" style="margin-top: 60px;">
+<div class="layout-container">
+  <!-- Header fijo arriba -->
+  <app-header 
+    class="header-fixed"
+    (sidebarToggle)="toggleSidebar()">
+  </app-header>
+  
+  <!-- Sidebar -->
+  <div class="sidebar-container" [class.collapsed]="sidebarCollapsed">
+    <app-sidebar></app-sidebar>
+  </div>
+  
+  <!-- Contenido principal -->
+  <div class="main-content" [class.expanded]="sidebarCollapsed">
+    <main class="content-area">
       <router-outlet></router-outlet>
     </main>
   </div>
 </div>
 
 <!-- Loading Global -->
-<app-loading 
+<app-loading
   [isLoading]="(loadingService.loading$ | async)?.isLoading || false"
   [message]="(loadingService.loading$ | async)?.message || 'Cargando...'">
 </app-loading>
 
 <!-- Toast Container -->
 <div class="toast-container position-fixed top-0 end-0 p-3" style="z-index: 9999;">
-  <div *ngFor="let toast of toastService.toasts$ | async" 
-       class="toast show" 
+  <div *ngFor="let toast of toastService.toasts$ | async"
+       class="toast show"
        [class]="toast.classname"
-       role="alert" 
-       aria-live="assertive" 
+       role="alert"
+       aria-live="assertive"
        aria-atomic="true">
     <div class="toast-header" *ngIf="toast.title">
       <strong class="me-auto">{{ toast.title }}</strong>

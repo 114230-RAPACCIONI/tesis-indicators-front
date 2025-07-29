@@ -1,10 +1,21 @@
-import {Component, inject, OnInit} from '@angular/core';
-import {Router, RouterLink} from '@angular/router';
-import {AuthService} from '../../../core/services/auth.service';
-import {AuthorizationService} from '../../../core/services/authorization.service';
-import {CommonModule} from '@angular/common';
+import { Component, OnInit } from '@angular/core';
+import {Router, RouterLink, RouterLinkActive} from '@angular/router';
+import { AuthService } from '../../../core/services/auth.service';
+import { AreaService } from '../../../core/services/area.service';
 import { AreaDto } from '../../../core/models/area.model';
+import {NgSelectComponent} from '@ng-select/ng-select';
 import {FormsModule} from '@angular/forms';
+
+interface MenuItem {
+  id: string;
+  label: string;
+  route: string;
+  icon: string;
+  visible: boolean;
+  hasSubmenu: boolean;
+  expanded: boolean;
+  submenu?: SubMenuItem[];
+}
 
 interface SubMenuItem {
   id: string;
@@ -12,94 +23,81 @@ interface SubMenuItem {
   route: string;
   icon: string;
   visible: boolean;
-  permission?: string;
-}
-
-interface MenuItem {
-  id: string;
-  label: string;
-  route?: string;
-  icon: string;
-  visible: boolean;
-  notifications: number;
-  permission?: string;
-  hasSubmenu?: boolean;
-  expanded?: boolean;
-  submenu?: SubMenuItem[];
 }
 
 @Component({
   selector: 'app-sidebar',
-  imports: [
-    RouterLink,
-    CommonModule,
-    FormsModule
-  ],
   templateUrl: './sidebar.component.html',
-  styleUrl: './sidebar.component.css'
+  imports: [
+    FormsModule,
+    RouterLink,
+    RouterLinkActive
+  ],
+  styleUrls: ['./sidebar.component.css']
 })
 export class SidebarComponent implements OnInit {
-
-  private readonly authService = inject(AuthService);
-  private readonly authorizationService = inject(AuthorizationService);
-  private readonly router = inject(Router);
-
   menuItems: MenuItem[] = [];
   areas: AreaDto[] = [];
-  selectedArea: AreaDto | null = null;
+  selectedAreaId: number | null = null;
 
-  ngOnInit() {
-    this.areas = this.getUserAreas();
-    this.selectedArea = this.getInitialSelectedArea();
-    this.buildMenuItems();
+  constructor(
+    private router: Router,
+    private authService: AuthService,
+    private areaService: AreaService
+  ) {}
+
+  ngOnInit(): void {
+    this.loadAreas();
+    this.generateMenuItems();
   }
 
-  getUserAreas(): AreaDto[] {
-    const user = localStorage.getItem('user');
-    return user ? (JSON.parse(user).areas || []) : [];
+  private loadAreas(): void {
+    this.areaService.getVisibleAreas().subscribe({
+      next: (response) => {
+        this.areas = response.data;
+        if (this.areas.length > 0) {
+          this.selectedAreaId = this.areas[0].id;
+        }
+      },
+      error: (error: any) => {
+        console.error('Error loading areas:', error);
+      }
+    });
   }
 
-  getInitialSelectedArea(): AreaDto | null {
-    const saved = localStorage.getItem('selectedArea');
-    if (saved) return JSON.parse(saved);
-    return this.areas.length > 0 ? this.areas[0] : null;
-  }
+  private generateMenuItems(): void {
+    const user = this.getCurrentUser();
+    const isAdmin = user?.role?.name === 'Administrador';
 
-  selectArea(area: AreaDto) {
-    this.selectedArea = area;
-    localStorage.setItem('selectedArea', JSON.stringify(area));
-    this.buildMenuItems();
-  }
+    console.log('Usuario actual:', user);
+    console.log('Es admin?', isAdmin);
+    console.log('Rol del usuario:', user?.role?.name);
 
-  onAreaChange(areaId: number) {
-    const area = this.areas.find(a => a.id === areaId);
-    if (area) {
-      this.selectArea(area);
-    }
-  }
-  
-  logout() {
-    this.authService.logout();
-    this.router.navigate(['/login']);
-  }
-
-  private buildMenuItems() {
     this.menuItems = [
       {
         id: 'dashboard',
         label: 'Dashboard',
         route: '/dashboard',
-        icon: 'bi bi-house',
-        visible: this.canViewDashboard(),
-        notifications: 0
+        icon: 'bi-house-door-fill',
+        visible: true,
+        hasSubmenu: false,
+        expanded: false
+      },
+      {
+        id: 'notification-test',
+        label: 'Prueba Notificaciones',
+        route: '/notification-test',
+        icon: 'bi-bell-fill',
+        visible: true,
+        hasSubmenu: false,
+        expanded: false
       },
       {
         id: 'usuarios',
         label: 'Usuarios',
-        icon: 'bi bi-people-fill',
-        visible: this.canViewUsers(),
-        notifications: this.getUserNotifications(),
-        permission: 'viewUsers',
+        route: '/usuarios',
+        icon: 'bi-people-fill',
+        visible: true,
         hasSubmenu: true,
         expanded: false,
         submenu: [
@@ -107,15 +105,29 @@ export class SidebarComponent implements OnInit {
             id: 'usuarios-lista',
             label: 'Lista de usuarios',
             route: '/usuarios',
-            icon: 'bi bi-list-ul',
-            visible: this.canViewUsers()
+            icon: 'bi-list-ul',
+            visible: true
           },
           {
             id: 'usuarios-buscar',
             label: 'Buscar usuario',
             route: '/usuarios/buscar',
-            icon: 'bi bi-search',
-            visible: this.canViewUsers()
+            icon: 'bi-search',
+            visible: true
+          },
+          {
+            id: 'usuarios-crear',
+            label: 'Crear usuario',
+            route: '/registros/nuevo',
+            icon: 'bi-person-plus-fill',
+            visible: isAdmin
+          },
+          {
+            id: 'usuarios-asignar-areas',
+            label: 'Asignar áreas',
+            route: '/usuarios/asignar-areas',
+            icon: 'bi-diagram-3-fill',
+            visible: isAdmin
           }
         ]
       },
@@ -123,134 +135,104 @@ export class SidebarComponent implements OnInit {
         id: 'areas',
         label: 'Áreas',
         route: '/areas',
-        icon: 'bi bi-diagram-3-fill',
-        visible: this.canViewAreas(),
-        notifications: 0,
-        permission: 'viewAreas'
+        icon: 'bi-building',
+        visible: true,
+        hasSubmenu: true,
+        expanded: false,
+        submenu: [
+          {
+            id: 'areas-list',
+            label: 'Listar Áreas',
+            route: '/areas',
+            icon: 'bi-list-ul',
+            visible: true
+          },
+          {
+            id: 'areas-nuevo',
+            label: 'Nueva Área',
+            route: '/areas/nuevo',
+            icon: 'bi-plus-circle',
+            visible: isAdmin
+          }
+        ]
       },
       {
         id: 'indicadores',
         label: 'Indicadores',
         route: '/indicadores',
-        icon: 'bi bi-bar-chart-fill',
-        visible: this.canViewIndicators(),
-        notifications: this.getIndicatorNotifications(),
-        permission: 'viewIndicators'
-      },
-      {
-        id: 'registros-indicadores',
-        label: 'Registros Indicadores',
-        route: '/registro-indicador',
-        icon: 'bi bi-bar-chart-line',
-        visible: this.canViewIndicatorRecords(),
-        notifications: this.getRecordNotifications(),
-        permission: 'viewIndicatorRecords'
+        icon: 'bi-graph-up-arrow',
+        visible: true,
+        hasSubmenu: true,
+        expanded: false,
+        submenu: [
+          {
+            id: 'indicadores-list',
+            label: 'Listar Indicadores',
+            route: '/indicadores',
+            icon: 'bi-list-ul',
+            visible: true
+          },
+          {
+            id: 'indicadores-nuevo',
+            label: 'Nuevo Indicador',
+            route: '/indicadores/nuevo',
+            icon: 'bi-plus-circle',
+            visible: isAdmin
+          }
+        ]
       },
       {
         id: 'registros',
         label: 'Registros',
         route: '/registros',
-        icon: 'bi bi-journal-medical',
-        visible: this.isAdmin(),
-        notifications: 0,
-        permission: 'viewUsers'
+        icon: 'bi-journal-text',
+        visible: true,
+        hasSubmenu: true,
+        expanded: false,
+        submenu: [
+          {
+            id: 'registros-list',
+            label: 'Listar Registros',
+            route: '/registros',
+            icon: 'bi-list-ul',
+            visible: true
+          },
+          {
+            id: 'registros-nuevo',
+            label: 'Nuevo Registro',
+            route: '/registros/nuevo',
+            icon: 'bi-plus-circle',
+            visible: true
+          }
+        ]
       }
     ];
   }
 
-  toggleSubmenu(menuItem: MenuItem) {
+  private getCurrentUser(): any {
+    const userStr = localStorage.getItem('user');
+    return userStr ? JSON.parse(userStr) : null;
+  }
+
+  onMenuItemClick(menuItem: MenuItem): void {
     if (menuItem.hasSubmenu) {
       menuItem.expanded = !menuItem.expanded;
     }
   }
 
-  onMenuItemClick(menuItem: MenuItem) {
-    // Sí tiene submenú, expandir/contraer
-    if (menuItem.hasSubmenu) {
-      this.toggleSubmenu(menuItem);
-      return;
-    }
-
-    // Lógica adicional al hacer clic en un elemento del menú
-    console.log(`Navegando a: ${menuItem.label}`);
-
-    // Aquí podrías agregar analytics, tracking, etc.
-    if (menuItem.notifications > 0) {
-      // Limpiar notificaciones al hacer clic
-      menuItem.notifications = 0;
-    }
+  onAreaChange(areaId: number): void {
+    this.selectedAreaId = areaId;
+    // Aquí puedes implementar la lógica para cambiar el contexto del área
+    console.log('Área seleccionada:', areaId);
   }
 
-  onSubmenuItemClick(subItem: SubMenuItem) {
-    console.log(`Navegando a submenú: ${subItem.label}`);
-  }
-
-  private getUserNotifications(): number {
-    // Simular notificaciones de usuarios pendientes
-    return this.isAdmin() ? Math.floor(Math.random() * 3) : 0;
-  }
-
-  private getIndicatorNotifications(): number {
-    // Simular notificaciones de indicadores sin datos recientes
-    return this.canViewIndicators() ? Math.floor(Math.random() * 5) : 0;
-  }
-
-  private getRecordNotifications(): number {
-    // Simular notificaciones de registros pendientes
-    return this.canViewIndicatorRecords() ? Math.floor(Math.random() * 2) : 0;
-  }
-
-  // Métodos de autorización para usar en el
   isAdmin(): boolean {
-    return this.authorizationService.isAdmin();
+    const user = this.getCurrentUser();
+    return user?.role?.name === 'Administrador';
   }
 
-  isGestor(): boolean {
-    return this.authorizationService.isGestor();
-  }
-
-  isUser(): boolean {
-    return this.authorizationService.isUser();
-  }
-
-  canViewUsers(): boolean {
-    return this.authorizationService.canViewUsers();
-  }
-
-  canViewAreas(): boolean {
-    return this.authorizationService.canViewAreas();
-  }
-
-  canViewIndicators(): boolean {
-    return this.authorizationService.canViewIndicators();
-  }
-
-  canViewIndicatorRecords(): boolean {
-    return this.authorizationService.canViewIndicatorRecords();
-  }
-
-  canViewDashboard(): boolean {
-    return this.authorizationService.canViewDashboard();
-  }
-
-  canViewReports(): boolean {
-    return this.authorizationService.canViewReports();
-  }
-
-  getCurrentUserRoleName(): string {
-    return this.authorizationService.getCurrentUserRoleName();
-  }
-
-  getCurrentUserAreaNames(): string[] {
-    return this.authorizationService.getCurrentUserAreaNames();
-  }
-
-  hasMultipleAreas(): boolean {
-    return this.authorizationService.hasMultipleAreas();
-  }
-
-  getPrimaryAreaName(): string {
-    const primaryArea = this.authorizationService.getPrimaryArea();
-    return primaryArea?.name || 'Sin área asignada';
+  logout(): void {
+    this.authService.logout();
+    this.router.navigate(['/login']);
   }
 }

@@ -4,7 +4,8 @@ import {Chart, registerables} from 'chart.js';
 import {AuthorizationService} from '../../core/services/authorization.service';
 import { TooltipModule } from 'ngx-bootstrap/tooltip';
 import { FormsModule } from '@angular/forms';
-import {Router} from '@angular/router';
+import {Router, NavigationEnd} from '@angular/router';
+import { filter } from 'rxjs/operators';
 import { AreaDto } from '../../core/models/area.model';
 import { DashboardService, KpiDashboardDto } from '../../core/services/dashboard.service';
 import { forkJoin } from 'rxjs';
@@ -64,6 +65,21 @@ export class DashboardComponent implements OnInit {
   executiveLoading = true;
   alertsLoading = true;
   recordsLoading = true;
+
+  constructor() {
+    this.router = inject(Router);
+    this.router.events.pipe(
+      filter(event => event instanceof NavigationEnd)
+    ).subscribe((event) => {
+      this.loadExecutiveSummary();
+      this.loadAreas();
+      this.loadKpis();
+      this.loadAlerts();
+      this.loadCriticalIndicators();
+      this.loadRecentRecords();
+      this.loadCharts();
+    });
+  }
 
   ngOnInit(): void {
     this.isAdmin = this.authorizationService.isAdmin();
@@ -166,7 +182,7 @@ export class DashboardComponent implements OnInit {
           labels: compData.areas,
           datasets: [
             {
-              data: compData.data[0],
+              data: (compData.data && compData.data.length > 0) ? compData.data[0] : [],
               backgroundColor: ['#1976d2', '#43a047', '#fbc02d', '#e53935', '#8e24aa', '#00bcd4', '#f57c00'],
               borderWidth: 2,
               borderColor: '#fff',

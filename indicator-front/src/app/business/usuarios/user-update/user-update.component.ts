@@ -262,7 +262,7 @@ export class UserUpdateComponent implements OnInit {
       this.loadingService.show('Actualizando usuario...');
       const updateData = {
         username: this.form.value.username,
-        name: this.form.value.firstName, // Mapear de vuelta a 'name'
+        name: this.form.value.name, 
         lastName: this.form.value.lastName,
         email: this.form.value.email,
         phoneNumber: this.form.value.phoneNumber || null,
@@ -284,17 +284,11 @@ export class UserUpdateComponent implements OnInit {
         profilePicturePath: this.form.value.profilePicturePath || null
       };
 
-      console.log('Datos de actualizacion a enviar:', updateData);
-
       this.userService.updateUser(this.userId, updateData).subscribe({
         next: (response: any) => {
           this.loadingService.hide();
           this.toastService.success('Usuario actualizado exitosamente');
           this.form.markAsPristine();
-
-          setTimeout(() => {
-            this.router.navigate(['/usuarios']);
-          }, 2000);
         },
         error: (error: any) => {
           this.loadingService.hide();
@@ -302,8 +296,6 @@ export class UserUpdateComponent implements OnInit {
           console.error('Error:', error);
         }
       });
-
-
     } else {
       this.markFormGroupTouched(this.form);
       this.toastService.error('Por favor completa todos los campos requeridos');

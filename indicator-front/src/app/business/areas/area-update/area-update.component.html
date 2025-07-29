@@ -1,13 +1,12 @@
+<!-- Header -->
+<div class="profile-header bg-white border-0 shadow-sm p-4 rounded-3 mb-4 d-flex align-items-center">
+  <button class="btn btn-light rounded-circle me-3" (click)="goBackOrDefault()" title="Volver a la lista de areas">
+    <i class="bi bi-arrow-left text-primary"></i>
+  </button>
+  <h4 class="mb-0 fw-semibold flex-grow-1">Actualizar área</h4>
+</div>
+
 <div class="card border-0 shadow-sm rounded-3">
-    <!-- Header -->
-    <div class="card-header bg-white border-0 pt-4 pb-3 position-relative">
-      <div class="d-flex align-items-center">
-        <button class="btn btn-light rounded-circle me-3" (click)="goBack()">
-          <i class="bi bi-arrow-left text-primary"></i>
-        </button>
-        <h5 class="fw-semibold mb-0">Editar área</h5>
-      </div>
-    </div>
 
     <!-- Formulario -->
     <div class="card-body p-4">
@@ -62,7 +61,7 @@
 
         <!-- Botones de acción -->
         <div class="d-flex justify-content-end gap-2 mt-4 pt-3 border-top">
-          <button type="button" class="btn btn-light px-4" (click)="goBack()">
+          <button type="button" class="btn btn-light px-4" (click)="goBackOrDefault()">
             Cancelar
           </button>
           <button

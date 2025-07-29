@@ -1,14 +1,12 @@
-<div class="card border-0 shadow-sm rounded-3">
-    <!-- Header -->
-    <div class="card-header bg-white border-0 pt-4 pb-3 position-relative">
-      <div class="d-flex align-items-center">
-        <button class="btn btn-light rounded-circle me-3" (click)="goBackOrDefault()" title="Volver a la lista de usuarios">
-          <i class="bi bi-arrow-left text-primary"></i>
-        </button>
-        <h5 class="fw-semibold mb-0">Listado de Usuarios</h5>
-      </div>
-    </div>
+<div class="profile-header bg-white border-0 shadow-sm p-4 rounded-3 mb-4 d-flex align-items-center">
+  <button class="btn btn-light rounded-circle me-3" (click)="goBackOrDefault()" title="Volver a la lista de usuarios">
+    <i class="bi bi-arrow-left text-primary"></i>
+  </button>
+  <h4 class="mb-0 fw-semibold flex-grow-1">Listado de Usuarios</h4>
+</div>
 
+<!-- Card principal -->
+<div class="card border-0 shadow-sm rounded-3">
     <!-- Búsqueda y acciones -->
     <div class="d-flex justify-content-between align-items-center px-4 py-3">
       <div class="position-relative" style="max-width: 300px;">
@@ -23,7 +21,7 @@
 
       <div class="d-flex gap-2">
         <!-- Solo Admin puede crear usuarios -->
-        <button type="button" class="btn btn-primary d-flex align-items-center" 
+        <button type="button" class="btn btn-primary d-flex align-items-center"
                 [routerLink]="['/registros', 'nuevo']"
                 *appHasPermission="'createUsers'">
           <i class="bi bi-plus-lg me-2"></i> Nuevo
@@ -79,8 +77,8 @@
                   </div>
                 </td>
                 <td>
-                  <app-badge 
-                    [type]="user.isActive ? 'success' : 'error'" 
+                  <app-badge
+                    [type]="user.isActive ? 'success' : 'error'"
                     size="small"
                     [animated]="true">
                     {{ user.isActive ? 'Activo' : 'Inactivo' }}
