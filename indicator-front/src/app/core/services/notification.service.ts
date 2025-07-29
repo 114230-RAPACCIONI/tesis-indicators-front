@@ -8,11 +8,14 @@ export interface Notification {
   userId: number;
   title: string;
   message: string;
-  type: 'info' | 'warning' | 'error' | 'success';
+  type: string; // Cambiado para coincidir con el backend
   isRead: boolean;
   createdDate: string;
   readDate?: string;
-  data?: any;
+  additionalData?: string;
+  priority: string;
+  indicatorId?: number;
+  areaId?: number;
 }
 
 @Injectable({
@@ -50,7 +53,7 @@ export class NotificationService {
 
       // @ts-ignore - SignalR está disponible globalmente
       this.hubConnection = new signalR.HubConnectionBuilder()
-        .withUrl(`${environment.indicatorApiUrl}/notification-hub?access_token=${token}`)
+        .withUrl(`http://localhost:5125/notification-hub?access_token=${token}`)
         .withAutomaticReconnect()
         .build();
 
