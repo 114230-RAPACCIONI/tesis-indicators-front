@@ -9,13 +9,15 @@ import {saveAs} from 'file-saver';
 import {RegisterUserService} from '../../../core/services/register-user.service';
 import {CreateActivationResponseDto} from '../../../core/models/user.model';
 import {ToastService} from '../../../core/services/toast.service';
+import {BadgeComponent} from '../../../shared/components/badges/badges.component';
 
 @Component({
   selector: 'app-user-register-list',
   imports: [
     FormsModule,
     ReactiveFormsModule,
-    RouterLink
+    RouterLink,
+    BadgeComponent
   ],
   templateUrl: './user-activations-list.component.html',
   styleUrl: './user-activations-list.component.css'
@@ -60,7 +62,7 @@ export class UserActivationsListComponent implements OnInit {
       }
     });
   }
-  
+
   changePage(page: number) {
     if (page < 1 || page > this.totalPages()) return;
     this.currentPage = page;
@@ -87,19 +89,19 @@ export class UserActivationsListComponent implements OnInit {
 
   downloadPDF(): void {
     this.toastService.info('Descargando PDF...');
-    
+
     this.registerUserService.getInactiveUsers().subscribe({
       next: (response) => {
         this.toastService.clear();
         const requestDtos = response.data;
         const doc = new jsPDF();
-        
+
         // Título del documento
         doc.setFontSize(18);
         doc.text('Registros de Activación de Usuarios', 14, 22);
         doc.setFontSize(10);
         doc.text(`Generado el: ${new Date().toLocaleDateString('es-ES')}`, 14, 30);
-        
+
         autoTable(doc, {
           head: [['#', 'Nombre Completo', 'Email', 'Rol', 'Área']],
           body: requestDtos.map((user, index) => [
@@ -123,7 +125,7 @@ export class UserActivationsListComponent implements OnInit {
             fillColor: [245, 245, 245]
           }
         });
-        
+
         doc.save('activaciones-usuarios.pdf');
         this.toastService.success('PDF descargado correctamente');
       },
@@ -137,12 +139,12 @@ export class UserActivationsListComponent implements OnInit {
 
   downloadExcel(): void {
     this.toastService.info('Descargando Excel...');
-    
+
     this.registerUserService.getInactiveUsers().subscribe({
       next: (response) => {
         this.toastService.clear();
         const requestDtos = response.data;
-        
+
         // Preparar datos para Excel
         const excelData = requestDtos.map((user, index) => ({
           '#': index + 1,
@@ -151,12 +153,12 @@ export class UserActivationsListComponent implements OnInit {
           'Rol': user.role.name,
           'Área': user.area.name
         }));
-        
+
         // Crear workbook y worksheet
         const ws: XLSX.WorkSheet = XLSX.utils.json_to_sheet(excelData);
         const wb: XLSX.WorkBook = XLSX.utils.book_new();
         XLSX.utils.book_append_sheet(wb, ws, 'Activaciones');
-        
+
         // Ajustar ancho de columnas
         const colWidths = [
           { wch: 5 },   // #
@@ -166,7 +168,7 @@ export class UserActivationsListComponent implements OnInit {
           { wch: 20 }   // Área
         ];
         ws['!cols'] = colWidths;
-        
+
         // Guardar archivo
         XLSX.writeFile(wb, 'activaciones-usuarios.xlsx');
         this.toastService.success('Excel descargado correctamente');

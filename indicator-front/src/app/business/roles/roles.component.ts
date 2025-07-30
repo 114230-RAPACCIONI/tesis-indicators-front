@@ -1,19 +1,25 @@
-import { Component, OnInit } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { FormsModule, ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
+import {Component, inject, OnInit} from '@angular/core';
+import {CommonModule, Location} from '@angular/common';
+import { FormsModule, ReactiveFormsModule, FormBuilder, FormGroup, Validators, FormControl } from '@angular/forms';
 import { RoleService, RoleDto, RoleCreateDto, RoleUpdateDto } from '../../core/services/role.service';
 import { LoadingService } from '../../core/services/loading.service';
 import { ToastService } from '../../core/services/toast.service';
+import {BadgeComponent} from '../../shared/components/badges/badges.component';
+import {Router} from '@angular/router';
 
 @Component({
   selector: 'app-roles',
   standalone: true,
-  imports: [CommonModule, FormsModule, ReactiveFormsModule],
+  imports: [CommonModule, FormsModule, ReactiveFormsModule, BadgeComponent],
   templateUrl: './roles.component.html',
   styleUrls: ['./roles.component.css']
 })
 export class RolesComponent implements OnInit {
+  private readonly location = inject(Location);
+  private readonly router = inject(Router);
+
   roles: RoleDto[] = [];
+  filteredRoles: RoleDto[] = [];
   loading = false;
   showCreateForm = false;
   showEditForm = false;
@@ -22,7 +28,8 @@ export class RolesComponent implements OnInit {
   pageSize = 10;
   totalItems = 0;
   totalPages = 0;
-  Math = Math; 
+  Math = Math;
+  searchTerm = new FormControl('');
 
   createRoleForm: FormGroup;
   editRoleForm: FormGroup;
@@ -47,6 +54,28 @@ export class RolesComponent implements OnInit {
 
   ngOnInit(): void {
     this.loadRoles();
+    this.setupSearch();
+  }
+
+  goBackOrDefault(defaultRoute: string = '/roles') {
+    if (window.history.length > 1) {
+      this.location.back();
+    } else {
+      this.router.navigate([defaultRoute]);
+    }
+  }
+
+  setupSearch(): void {
+    this.searchTerm.valueChanges.subscribe(searchValue => {
+      if (searchValue) {
+        this.filteredRoles = this.roles.filter(role =>
+          role.name.toLowerCase().includes(searchValue.toLowerCase()) ||
+          (role.description && role.description.toLowerCase().includes(searchValue.toLowerCase()))
+        );
+      } else {
+        this.filteredRoles = this.roles;
+      }
+    });
   }
 
   loadRoles(): void {
@@ -56,6 +85,7 @@ export class RolesComponent implements OnInit {
     this.roleService.getPagedRoles(this.currentPage, this.pageSize).subscribe({
       next: (response) => {
         this.roles = response.items;
+        this.filteredRoles = this.roles;
         this.totalItems = response.totalCount;
         this.totalPages = Math.ceil(this.totalItems / this.pageSize);
       },
@@ -68,6 +98,14 @@ export class RolesComponent implements OnInit {
         this.loadingService.hide();
       }
     });
+  }
+
+  downloadPDF(): void {
+    this.toastService.showSuccess('Funcionalidad de exportación a PDF en desarrollo');
+  }
+
+  downloadExcel(): void {
+    this.toastService.showSuccess('Funcionalidad de exportación a Excel en desarrollo');
   }
 
   createRole(): void {

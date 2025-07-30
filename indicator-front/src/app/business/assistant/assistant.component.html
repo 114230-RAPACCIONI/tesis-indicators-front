@@ -1,207 +1,306 @@
-<div class="assistant-container">
-  <div class="header-section">
-    <h2 class="page-title">
-      <i class="bi bi-robot"></i>
-      Asistente Virtual
-    </h2>
-    <p class="page-description">
-      Pregunta cualquier cosa sobre el sistema de indicadores hospitalarios
-    </p>
+
+
+<!-- Card principal -->
+<div class="card border-0 shadow-sm rounded-3">
+  <!-- Header del asistente -->
+  <div class="assistant-header bg-primary text-white p-4 rounded-top">
+    <div class="d-flex align-items-center justify-content-between">
+      <div class="d-flex align-items-center">
+        <div class="assistant-avatar me-3">
+          <i class="bi bi-robot-fill fs-2"></i>
+        </div>
+        <div>
+          <h5 class="mb-1 fw-bold">Asistente Virtual</h5>
+          <p class="mb-0 opacity-75">Pregunta cualquier cosa sobre el sistema de indicadores hospitalarios</p>
+        </div>
+      </div>
+      <div class="assistant-status">
+        <span class="badge bg-success">
+          <i class="bi bi-circle-fill me-1"></i>En línea
+        </span>
+      </div>
+    </div>
   </div>
 
-  <div class="row">
-    <!-- Panel Principal -->
-    <div class="col-lg-8">
-      <div class="chat-section">
-        <div class="card">
-          <div class="card-header">
-            <h5 class="card-title">
-              <i class="bi bi-chat-dots"></i>
-              Chat con el Asistente
-            </h5>
-            <div class="header-actions">
-              <button 
-                type="button" 
-                class="btn btn-sm btn-outline-secondary me-2"
-                (click)="toggleHistory()">
-                <i class="bi bi-clock-history"></i>
-                {{ showHistory ? 'Ocultar' : 'Mostrar' }} Historial
-              </button>
-              <button 
-                type="button" 
-                class="btn btn-sm btn-outline-danger"
-                (click)="clearChatHistory()"
-                [disabled]="chatHistory.length === 0">
-                <i class="bi bi-trash"></i>
-                Limpiar Historial
-              </button>
-            </div>
+  <div class="row g-0 h-70">
+    <!-- Panel de Chat -->
+    <div class="col-lg-8 d-flex flex-column">
+      <div class="chat-container p-4 flex-grow-1 d-flex flex-column">
+        <!-- Controles del chat -->
+        <div class="chat-controls mb-3">
+          <div class="d-flex gap-2">
+            <button 
+              type="button" 
+              class="btn btn-light d-flex align-items-center"
+              (click)="toggleHistory()">
+              <i class="bi bi-clock-history me-2"></i>
+              {{ showHistory ? 'Ocultar' : 'Mostrar' }} Historial
+            </button>
+            <button 
+              type="button" 
+              class="btn btn-outline-danger d-flex align-items-center"
+              (click)="clearChatHistory()"
+              [disabled]="chatHistory.length === 0">
+              <i class="bi bi-trash3 me-2"></i>
+              Limpiar Historial
+            </button>
           </div>
-          <div class="card-body">
-            <!-- Área de Chat -->
-            <div class="chat-area">
-              @if (currentResponse) {
-                <div class="chat-message assistant-message">
-                  <div class="message-header">
-                    <i class="bi bi-robot"></i>
-                    <span class="assistant-name">Asistente</span>
-                    <span class="confidence-badge" [ngClass]="getConfidenceColor(currentResponse.confidence)">
-                      Confianza: {{ getConfidenceText(currentResponse.confidence) }}
-                    </span>
-                  </div>
-                  <div class="message-content">
-                    <p>{{ currentResponse.answer }}</p>
-                    @if (currentResponse.sources && currentResponse.sources.length > 0) {
-                      <div class="sources-section">
-                        <small class="text-muted">Fuentes:</small>
-                        <ul class="sources-list">
-                          @for (source of currentResponse.sources; track source) {
-                            <li>{{ source }}</li>
-                          }
-                        </ul>
-                      </div>
-                    }
-                  </div>
-                  <div class="message-footer">
-                    <small class="text-muted">{{ currentResponse.createdAt | date:'dd/MM/yyyy HH:mm' }}</small>
-                    <div class="rating-buttons">
-                      <button 
-                        type="button" 
-                        class="btn btn-sm btn-outline-success"
-                        (click)="rateResponse(currentResponse.id, 5)"
-                        title="Excelente">
-                        <i class="bi bi-star-fill"></i>
-                      </button>
-                      <button 
-                        type="button" 
-                        class="btn btn-sm btn-outline-warning"
-                        (click)="rateResponse(currentResponse.id, 3)"
-                        title="Regular">
-                        <i class="bi bi-star"></i>
-                      </button>
-                      <button 
-                        type="button" 
-                        class="btn btn-sm btn-outline-danger"
-                        (click)="rateResponse(currentResponse.id, 1)"
-                        title="Malo">
-                        <i class="bi bi-star-half"></i>
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              }
+        </div>
 
-              <!-- Historial de Chat -->
-              @if (showHistory) {
-                <div class="chat-history">
-                  @for (chat of chatHistory; track chat.id) {
-                    <div class="chat-message user-message">
-                      <div class="message-header">
-                        <i class="bi bi-person"></i>
-                        <span class="user-name">Tú</span>
+        <!-- Área de Chat -->
+        <div class="chat-area flex-grow-1" #chatArea>
+          @if (currentResponse) {
+            <div class="chat-message assistant-message">
+              <div class="message-avatar">
+                <i class="bi bi-robot-fill text-primary"></i>
+              </div>
+              <div class="message-content">
+                <div class="message-header">
+                  <span class="message-author">Asistente</span>
+                  <span class="confidence-badge" [ngClass]="getConfidenceColor(currentResponse.confidence)">
+                    <i class="bi bi-shield-check me-1"></i>
+                    {{ getConfidenceText(currentResponse.confidence) }}
+                  </span>
+                </div>
+                <div class="message-text">
+                  <p>{{ currentResponse.answer }}</p>
+                  @if (currentResponse.sources && currentResponse.sources.length > 0) {
+                    <div class="sources-section">
+                      <div class="sources-header">
+                        <i class="bi bi-link-45deg me-2"></i>
+                        <small class="fw-semibold">Fuentes consultadas:</small>
                       </div>
-                      <div class="message-content">
-                        <p>{{ chat.question }}</p>
-                      </div>
-                      <div class="message-footer">
-                        <small class="text-muted">{{ chat.timestamp | date:'dd/MM/yyyy HH:mm' }}</small>
-                      </div>
-                    </div>
-                    <div class="chat-message assistant-message">
-                      <div class="message-header">
-                        <i class="bi bi-robot"></i>
-                        <span class="assistant-name">Asistente</span>
-                      </div>
-                      <div class="message-content">
-                        <p>{{ chat.answer }}</p>
-                      </div>
-                      <div class="message-footer">
-                        <small class="text-muted">{{ chat.timestamp | date:'dd/MM/yyyy HH:mm' }}</small>
+                      <div class="sources-list">
+                        @for (source of currentResponse.sources; track source) {
+                          <div class="source-item">
+                            <i class="bi bi-file-text me-2"></i>
+                            <span>{{ source }}</span>
+                          </div>
+                        }
                       </div>
                     </div>
                   }
                 </div>
-              }
-            </div>
-
-            <!-- Formulario de Pregunta -->
-            <div class="question-form">
-              <div class="input-group">
-                <input 
-                  type="text" 
-                  class="form-control" 
-                  placeholder="Escribe tu pregunta aquí..."
-                  [(ngModel)]="question"
-                  (keyup.enter)="askQuestion()"
-                  [disabled]="loading">
-                <button 
-                  type="button" 
-                  class="btn btn-primary"
-                  (click)="askQuestion()"
-                  [disabled]="loading || !question.trim()">
-                  <i class="bi" [ngClass]="loading ? 'bi-hourglass-split' : 'bi-send'"></i>
-                  {{ loading ? 'Procesando...' : 'Enviar' }}
-                </button>
+                <div class="message-footer">
+                  <small class="text-muted">
+                    <i class="bi bi-clock me-1"></i>
+                    {{ currentResponse.createdAt | date:'dd/MM/yyyy HH:mm' }}
+                  </small>
+                  <div class="rating-buttons">
+                    <button 
+                      type="button" 
+                      class="btn btn-sm btn-outline-success"
+                      (click)="rateResponse(currentResponse.id, 5)"
+                      title="Excelente respuesta">
+                      <i class="bi bi-star-fill"></i>
+                    </button>
+                    <button 
+                      type="button" 
+                      class="btn btn-sm btn-outline-warning"
+                      (click)="rateResponse(currentResponse.id, 3)"
+                      title="Respuesta regular">
+                      <i class="bi bi-star"></i>
+                    </button>
+                    <button 
+                      type="button" 
+                      class="btn btn-sm btn-outline-danger"
+                      (click)="rateResponse(currentResponse.id, 1)"
+                      title="Respuesta insatisfactoria">
+                      <i class="bi bi-star-half"></i>
+                    </button>
+                  </div>
+                </div>
               </div>
             </div>
+          }
+
+          <!-- Historial de Chat -->
+          @if (showHistory) {
+            <div class="chat-history">
+              @for (chat of chatHistory; track chat.id) {
+                <div class="chat-message user-message">
+                  <div class="message-content">
+                    <div class="message-header">
+                      <span class="message-author">Tú</span>
+                    </div>
+                    <div class="message-text">
+                      <p>{{ chat.question }}</p>
+                    </div>
+                    <div class="message-footer">
+                      <small class="text-muted">
+                        <i class="bi bi-clock me-1"></i>
+                        {{ chat.timestamp | date:'dd/MM/yyyy HH:mm' }}
+                      </small>
+                    </div>
+                  </div>
+                  <div class="message-avatar">
+                    <i class="bi bi-person-fill text-secondary"></i>
+                  </div>
+                </div>
+                <div class="chat-message assistant-message">
+                  <div class="message-avatar">
+                    <i class="bi bi-robot-fill text-primary"></i>
+                  </div>
+                  <div class="message-content">
+                    <div class="message-header">
+                      <span class="message-author">Asistente</span>
+                    </div>
+                    <div class="message-text">
+                      <p>{{ chat.answer }}</p>
+                    </div>
+                    <div class="message-footer">
+                      <small class="text-muted">
+                        <i class="bi bi-clock me-1"></i>
+                        {{ chat.timestamp | date:'dd/MM/yyyy HH:mm' }}
+                      </small>
+                    </div>
+                  </div>
+                </div>
+              }
+            </div>
+          }
+
+          <!-- Estado de carga -->
+          @if (loading) {
+            <div class="chat-message assistant-message">
+              <div class="message-avatar">
+                <i class="bi bi-robot-fill text-primary"></i>
+              </div>
+              <div class="message-content">
+                <div class="message-header">
+                  <span class="message-author">Asistente</span>
+                </div>
+                <div class="message-text">
+                  <div class="typing-indicator">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                  </div>
+                  <p class="text-muted">Procesando tu pregunta...</p>
+                </div>
+              </div>
+            </div>
+          }
+
+          <!-- Mensaje de bienvenida cuando no hay historial -->
+          @if (!showHistory && chatHistory.length === 0 && !currentResponse && !loading) {
+            <div class="welcome-message">
+              <div class="text-center py-5">
+                <div class="welcome-icon mb-3">
+                  <i class="bi bi-robot-fill text-primary fs-1"></i>
+                </div>
+                <h5 class="text-muted mb-3">¡Hola! Soy tu asistente virtual</h5>
+                <p class="text-muted mb-4">
+                  Puedes preguntarme cualquier cosa sobre el sistema de indicadores hospitalarios. 
+                  Estoy aquí para ayudarte a entender mejor los indicadores, reportes y funcionalidades del sistema.
+                </p>
+                <div class="welcome-suggestions">
+                  <p class="text-muted small mb-2">Prueba preguntando:</p>
+                  <div class="d-flex flex-wrap gap-2 justify-content-center">
+                    <span class="badge bg-light text-dark border">¿Cómo calcular indicadores?</span>
+                    <span class="badge bg-light text-dark border">¿Qué son los reportes?</span>
+                    <span class="badge bg-light text-dark border">¿Cómo usar el sistema?</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          }
+        </div>
+
+        <!-- Formulario de Pregunta -->
+        <div class="question-form">
+          <div class="input-group">
+            <input 
+              type="text" 
+              class="form-control border-0 shadow-sm"
+              placeholder="Escribe tu pregunta aquí..."
+              [(ngModel)]="question"
+              (keyup.enter)="askQuestion()"
+              [disabled]="loading"
+              style="border-radius: 25px 0 0 25px; padding: 15px 20px;">
+            <button 
+              type="button" 
+              class="btn btn-primary border-0 shadow-sm"
+              (click)="askQuestion()"
+              [disabled]="loading || !question.trim()"
+              style="border-radius: 0 25px 25px 0; padding: 15px 25px;">
+              <i class="bi" [ngClass]="loading ? 'bi-hourglass-split' : 'bi-send'"></i>
+              {{ loading ? 'Procesando...' : 'Enviar' }}
+            </button>
           </div>
         </div>
       </div>
     </div>
 
     <!-- Panel Lateral -->
-    <div class="col-lg-4">
-      <!-- Sugerencias -->
-      <div class="suggestions-section mb-4">
-        <div class="card">
-          <div class="card-header">
-            <h6 class="card-title">
-              <i class="bi bi-lightbulb"></i>
-              Sugerencias
-              <button 
-                type="button" 
-                class="btn btn-sm btn-outline-secondary float-end"
-                (click)="toggleSuggestions()">
-                <i class="bi" [ngClass]="showSuggestions ? 'bi-chevron-up' : 'bi-chevron-down'"></i>
-              </button>
-            </h6>
-          </div>
-          @if (showSuggestions) {
-            <div class="card-body">
-              @for (suggestion of suggestions; track suggestion.id) {
-                <div class="suggestion-item" (click)="useSuggestion(suggestion)">
-                  <div class="suggestion-header">
-                    <h6 class="suggestion-title">{{ suggestion.title }}</h6>
-                    <span class="badge" [ngClass]="suggestion.category === 'Indicadores' ? 'bg-primary' : 
-                                                   suggestion.category === 'Reportes' ? 'bg-success' : 'bg-info'">
-                      {{ suggestion.category }}
-                    </span>
+    <div class="col-lg-4 d-flex flex-column">
+      <div class="sidebar-container p-4 flex-grow-1 d-flex flex-column">
+        <!-- Sugerencias -->
+        <div class="suggestions-section mb-4">
+          <div class="card border-0 shadow-sm rounded-3">
+            <div class="card-header bg-light border-0 pt-4 pb-3">
+              <h6 class="fw-semibold mb-0 d-flex align-items-center justify-content-between">
+                <span>
+                  <i class="bi bi-lightbulb-fill text-warning me-2"></i>
+                  Sugerencias
+                </span>
+                <button 
+                  type="button" 
+                  class="btn btn-sm btn-light"
+                  (click)="toggleSuggestions()">
+                  <i class="bi" [ngClass]="showSuggestions ? 'bi-chevron-up' : 'bi-chevron-down'"></i>
+                </button>
+              </h6>
+            </div>
+            @if (showSuggestions) {
+              <div class="card-body">
+                @for (suggestion of suggestions; track suggestion.id) {
+                  <div class="suggestion-item" (click)="useSuggestion(suggestion)">
+                    <div class="suggestion-header">
+                      <h6 class="suggestion-title">{{ suggestion.title }}</h6>
+                      <span class="badge" [ngClass]="suggestion.category === 'Indicadores' ? 'bg-primary' : 
+                                                     suggestion.category === 'Reportes' ? 'bg-success' : 'bg-info'">
+                        {{ suggestion.category }}
+                      </span>
+                    </div>
+                    <p class="suggestion-description">{{ suggestion.description }}</p>
+                    <div class="suggestion-meta">
+                      <small class="text-muted">
+                        <i class="bi bi-graph-up me-1"></i>
+                        Relevancia: {{ suggestion.relevance }}%
+                      </small>
+                    </div>
                   </div>
-                  <p class="suggestion-description">{{ suggestion.description }}</p>
-                  <small class="text-muted">Relevancia: {{ suggestion.relevance }}%</small>
+                }
+              </div>
+            }
+          </div>
+        </div>
+
+        <!-- Preguntas Populares -->
+        <div class="popular-questions-section">
+          <div class="card border-0 shadow-sm rounded-3">
+            <div class="card-header bg-light border-0 pt-4 pb-3">
+              <h6 class="fw-semibold mb-0">
+                <i class="bi bi-fire-fill text-danger me-2"></i>
+                Preguntas Populares
+              </h6>
+            </div>
+            <div class="card-body">
+              @for (question of popularQuestions; track question) {
+                <div class="popular-question-item" (click)="usePopularQuestion(question)">
+                  <div class="question-icon">
+                    <i class="bi bi-question-circle-fill text-primary"></i>
+                  </div>
+                  <div class="question-content">
+                    <span class="question-text">{{ question }}</span>
+                  </div>
+                  <div class="question-arrow">
+                    <i class="bi bi-arrow-right text-muted"></i>
+                  </div>
                 </div>
               }
             </div>
-          }
-        </div>
-      </div>
-
-      <!-- Preguntas Populares -->
-      <div class="popular-questions-section">
-        <div class="card">
-          <div class="card-header">
-            <h6 class="card-title">
-              <i class="bi bi-fire"></i>
-              Preguntas Populares
-            </h6>
-          </div>
-          <div class="card-body">
-            @for (question of popularQuestions; track question) {
-              <div class="popular-question-item" (click)="usePopularQuestion(question)">
-                <i class="bi bi-question-circle"></i>
-                <span>{{ question }}</span>
-              </div>
-            }
           </div>
         </div>
       </div>

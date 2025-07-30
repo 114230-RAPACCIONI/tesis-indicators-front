@@ -1,6 +1,7 @@
 import { Component, OnInit, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { CommonModule, Location } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { Router } from '@angular/router';
 import { AssistantService, AskRequest, AssistantResponse, ChatHistory, AssistantSuggestion } from '../../core/services/assistant.service';
 import { LoadingService } from '../../core/services/loading.service';
 import { ToastService } from '../../core/services/toast.service';
@@ -16,6 +17,8 @@ export class AssistantComponent implements OnInit {
   private readonly assistantService = inject(AssistantService);
   private readonly loadingService = inject(LoadingService);
   private readonly toastService = inject(ToastService);
+  private readonly location = inject(Location);
+  private readonly router = inject(Router);
 
   question: string = '';
   chatHistory: ChatHistory[] = [];
@@ -32,6 +35,14 @@ export class AssistantComponent implements OnInit {
     this.loadChatHistory();
   }
 
+  goBackOrDefault(defaultRoute: string = '/dashboard') {
+    if (window.history.length > 1) {
+      this.location.back();
+    } else {
+      this.router.navigate([defaultRoute]);
+    }
+  }
+
   askQuestion(): void {
     if (!this.question.trim()) {
       this.toastService.error('Por favor ingrese una pregunta');
@@ -41,6 +52,28 @@ export class AssistantComponent implements OnInit {
     this.loading = true;
     this.loadingService.show();
 
+    // Simular respuesta del asistente basada en la pregunta
+    setTimeout(() => {
+      const response = this.generateResponse(this.question.toLowerCase());
+      this.currentResponse = {
+        id: Date.now(),
+        question: this.question,
+        answer: response.answer,
+        confidence: response.confidence,
+        sources: response.sources,
+        createdAt: new Date().toISOString(),
+        userId: 1
+      };
+      
+      this.addToChatHistory(this.question, this.currentResponse.answer);
+      this.question = '';
+      this.loading = false;
+      this.loadingService.hide();
+      this.toastService.success('Respuesta generada exitosamente');
+    }, 2000);
+
+    // Comentado el código original para pruebas
+    /*
     const request: AskRequest = {
       question: this.question.trim(),
       context: 'Sistema de indicadores hospitalarios'
@@ -66,9 +99,124 @@ export class AssistantComponent implements OnInit {
         this.loadingService.hide();
       }
     });
+    */
+  }
+
+  generateResponse(question: string): { answer: string; confidence: number; sources: string[] } {
+    // Respuestas dinámicas basadas en palabras clave
+    if (question.includes('indicador') || question.includes('indicadores')) {
+      if (question.includes('calcular') || question.includes('cálculo')) {
+        return {
+          answer: 'Los indicadores se calculan utilizando fórmulas específicas según el tipo. Por ejemplo, la tasa de ocupación se calcula dividiendo el número de camas ocupadas entre el total de camas disponibles, multiplicado por 100. Para indicadores de calidad, se consideran eventos adversos y resultados de salud.',
+          confidence: 0.92,
+          sources: ['Manual de Indicadores Hospitalarios', 'Protocolos de Cálculo', 'Guía de Métricas']
+        };
+      } else if (question.includes('tipos') || question.includes('clases')) {
+        return {
+          answer: 'Los indicadores hospitalarios se clasifican en: 1) Indicadores de Proceso (eficiencia operativa), 2) Indicadores de Resultado (calidad de atención), 3) Indicadores de Estructura (recursos disponibles), y 4) Indicadores de Seguridad (eventos adversos). Cada tipo mide aspectos diferentes del funcionamiento hospitalario.',
+          confidence: 0.88,
+          sources: ['Clasificación de Indicadores', 'Estándares de Calidad Hospitalaria']
+        };
+      } else {
+        return {
+          answer: 'Los indicadores hospitalarios son métricas que permiten medir y evaluar la calidad de la atención médica, eficiencia operativa y resultados de salud. Incluyen tasas de ocupación, mortalidad, infecciones nosocomiales, tiempo de espera y satisfacción del paciente.',
+          confidence: 0.85,
+          sources: ['Manual de Indicadores Hospitalarios', 'Protocolos de Calidad']
+        };
+      }
+    } else if (question.includes('reporte') || question.includes('reportes')) {
+      if (question.includes('generar') || question.includes('crear')) {
+        return {
+          answer: 'Para generar reportes: 1) Ve a la sección "Reportes", 2) Selecciona el tipo de reporte (mensual, trimestral, anual), 3) Define el período de tiempo, 4) Selecciona los indicadores a incluir, 5) Haz clic en "Generar Reporte". Los reportes se pueden exportar en PDF o Excel.',
+          confidence: 0.90,
+          sources: ['Manual de Usuario - Reportes', 'Guía de Exportación']
+        };
+      } else {
+        return {
+          answer: 'Los reportes del sistema incluyen: Reportes de Indicadores (tendencias y comparativas), Reportes de Áreas (desempeño por departamento), Reportes de Alertas (eventos que requieren atención), y Reportes de Auditoría (cumplimiento de estándares).',
+          confidence: 0.87,
+          sources: ['Catálogo de Reportes', 'Manual de Usuario']
+        };
+      }
+    } else if (question.includes('sistema') || question.includes('usar')) {
+      return {
+        answer: 'El sistema de indicadores hospitalarios permite: 1) Registrar datos de indicadores, 2) Visualizar tendencias y comparativas, 3) Generar reportes automáticos, 4) Configurar alertas, 5) Gestionar usuarios y permisos. Para comenzar, navega por las diferentes secciones del menú principal.',
+        confidence: 0.89,
+        sources: ['Manual de Usuario', 'Guía de Primeros Pasos']
+      };
+    } else if (question.includes('mortalidad') || question.includes('tasa')) {
+      return {
+        answer: 'La tasa de mortalidad hospitalaria se calcula como: (Número de fallecimientos / Número total de egresos) × 100. Se considera un indicador crítico de calidad y se monitorea mensualmente. Los valores esperados varían según el tipo de hospital y complejidad de casos.',
+        confidence: 0.94,
+        sources: ['Protocolos de Cálculo', 'Estándares de Calidad', 'Guía de Métricas']
+      };
+    } else if (question.includes('ocupación') || question.includes('camas')) {
+      return {
+        answer: 'La tasa de ocupación de camas se calcula: (Camas ocupadas / Total de camas disponibles) × 100. Una ocupación óptima está entre 70-85%. Valores muy altos pueden indicar sobrecarga del sistema, mientras que valores muy bajos sugieren subutilización de recursos.',
+        confidence: 0.91,
+        sources: ['Manual de Indicadores', 'Protocolos de Gestión Hospitalaria']
+      };
+    } else if (question.includes('obligatorio') || question.includes('requerido')) {
+      return {
+        answer: 'Los indicadores obligatorios incluyen: Tasa de mortalidad, Tasa de ocupación, Tiempo promedio de estadía, Tasa de reinternación, Tasa de infecciones nosocomiales, y Satisfacción del paciente. Estos son requeridos por las autoridades sanitarias y deben reportarse mensualmente.',
+        confidence: 0.93,
+        sources: ['Reglamentación Sanitaria', 'Estándares Obligatorios', 'Guía de Cumplimiento']
+      };
+    } else if (question.includes('gráfico') || question.includes('tendencia')) {
+      return {
+        answer: 'Los gráficos de tendencia muestran la evolución de los indicadores a lo largo del tiempo. Para interpretarlos: 1) Identifica la línea de tendencia (ascendente, descendente o estable), 2) Observa los picos y valles (eventos especiales), 3) Compara con metas establecidas, 4) Analiza la variabilidad de los datos.',
+        confidence: 0.86,
+        sources: ['Guía de Interpretación de Gráficos', 'Manual de Análisis de Datos']
+      };
+    } else if (question.includes('exportar') || question.includes('excel')) {
+      return {
+        answer: 'Para exportar datos: 1) Ve a la sección correspondiente (Indicadores, Reportes, etc.), 2) Aplica los filtros deseados, 3) Haz clic en el botón "Exportar a Excel" (ícono verde), 4) El archivo se descargará automáticamente. También puedes exportar a PDF usando el botón rojo.',
+        confidence: 0.88,
+        sources: ['Manual de Exportación', 'Guía de Usuario']
+      };
+    } else if (question.includes('diferencia') || question.includes('proceso') || question.includes('resultado')) {
+      return {
+        answer: 'Indicadores de Proceso: Miden las actividades y procedimientos (ej: tiempo de espera, protocolos seguidos). Indicadores de Resultado: Miden los efectos finales en el paciente (ej: mortalidad, satisfacción, complicaciones). Los de proceso son más fáciles de modificar, mientras que los de resultado son más importantes para evaluar calidad.',
+        confidence: 0.89,
+        sources: ['Clasificación de Indicadores', 'Manual de Calidad Hospitalaria']
+      };
+    } else {
+      return {
+        answer: 'Entiendo tu pregunta sobre el sistema de indicadores hospitalarios. Te recomiendo ser más específico para obtener una respuesta más precisa. Puedes preguntar sobre: cálculo de indicadores, tipos de reportes, uso del sistema, tasas específicas, o cualquier otra funcionalidad.',
+        confidence: 0.75,
+        sources: ['Manual de Usuario', 'Guía de Preguntas Frecuentes']
+      };
+    }
   }
 
   loadSuggestions(): void {
+    // Datos de prueba para sugerencias
+    this.suggestions = [
+      {
+        id: 1,
+        title: '¿Cómo calcular el indicador de ocupación?',
+        description: 'Aprende a calcular el porcentaje de ocupación de camas en el hospital',
+        category: 'Indicadores',
+        relevance: 95
+      },
+      {
+        id: 2,
+        title: '¿Qué son los indicadores de calidad?',
+        description: 'Descubre los diferentes tipos de indicadores de calidad hospitalaria',
+        category: 'Reportes',
+        relevance: 88
+      },
+      {
+        id: 3,
+        title: '¿Cómo generar reportes mensuales?',
+        description: 'Guía paso a paso para generar reportes de indicadores mensuales',
+        category: 'Reportes',
+        relevance: 92
+      }
+    ];
+
+    // Comentado el código original para pruebas
+    /*
     this.assistantService.getSuggestions().subscribe({
       next: (response) => {
         if (response.success) {
@@ -79,9 +227,21 @@ export class AssistantComponent implements OnInit {
         console.error('Error loading suggestions:', error);
       }
     });
+    */
   }
 
   loadPopularQuestions(): void {
+    // Datos de prueba para preguntas populares
+    this.popularQuestions = [
+      '¿Cómo se calcula la tasa de mortalidad?',
+      '¿Qué indicadores son obligatorios?',
+      '¿Cómo interpretar los gráficos de tendencia?',
+      '¿Cuál es la diferencia entre indicadores de proceso y resultado?',
+      '¿Cómo exportar datos a Excel?'
+    ];
+
+    // Comentado el código original para pruebas
+    /*
     this.assistantService.getPopularQuestions().subscribe({
       next: (response) => {
         if (response.success) {
@@ -92,9 +252,30 @@ export class AssistantComponent implements OnInit {
         console.error('Error loading popular questions:', error);
       }
     });
+    */
   }
 
   loadChatHistory(): void {
+    // Datos de prueba para historial de chat
+    this.chatHistory = [
+      {
+        id: 1,
+        question: '¿Cómo funciona el sistema de indicadores?',
+        answer: 'El sistema de indicadores hospitalarios permite monitorear y evaluar la calidad de la atención médica a través de métricas específicas.',
+        timestamp: new Date(Date.now() - 3600000).toISOString(),
+        userId: 1
+      },
+      {
+        id: 2,
+        question: '¿Qué indicadores son más importantes?',
+        answer: 'Los indicadores más importantes incluyen la tasa de mortalidad, ocupación de camas, tiempo de espera y satisfacción del paciente.',
+        timestamp: new Date(Date.now() - 7200000).toISOString(),
+        userId: 1
+      }
+    ];
+
+    // Comentado el código original para pruebas
+    /*
     const user = JSON.parse(localStorage.getItem('user') || '{}');
     if (user.id) {
       this.assistantService.getChatHistory(user.id).subscribe({
@@ -108,6 +289,7 @@ export class AssistantComponent implements OnInit {
         }
       });
     }
+    */
   }
 
   addToChatHistory(question: string, answer: string): void {
@@ -131,6 +313,11 @@ export class AssistantComponent implements OnInit {
   }
 
   clearChatHistory(): void {
+    this.chatHistory = [];
+    this.toastService.success('Historial de chat limpiado');
+    
+    // Comentado el código original para pruebas
+    /*
     const user = JSON.parse(localStorage.getItem('user') || '{}');
     if (user.id) {
       this.assistantService.clearChatHistory(user.id).subscribe({
@@ -141,14 +328,19 @@ export class AssistantComponent implements OnInit {
           }
         },
         error: (error) => {
-                      this.toastService.error('Error al limpiar el historial');
+          this.toastService.error('Error al limpiar el historial');
           console.error('Error clearing chat history:', error);
         }
       });
     }
+    */
   }
 
   rateResponse(responseId: number, rating: number): void {
+    this.toastService.success('Calificación enviada');
+    
+    // Comentado el código original para pruebas
+    /*
     this.assistantService.rateResponse(responseId, rating).subscribe({
       next: (response) => {
         if (response.success) {
@@ -159,12 +351,13 @@ export class AssistantComponent implements OnInit {
         console.error('Error rating response:', error);
       }
     });
+    */
   }
 
   getConfidenceColor(confidence: number): string {
-    if (confidence >= 0.8) return 'text-success';
-    if (confidence >= 0.6) return 'text-warning';
-    return 'text-danger';
+    if (confidence >= 0.8) return 'high';
+    if (confidence >= 0.6) return 'medium';
+    return 'low';
   }
 
   getConfidenceText(confidence: number): string {
