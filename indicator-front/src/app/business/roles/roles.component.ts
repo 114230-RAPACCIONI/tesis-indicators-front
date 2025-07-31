@@ -6,11 +6,12 @@ import { LoadingService } from '../../core/services/loading.service';
 import { ToastService } from '../../core/services/toast.service';
 import {BadgeComponent} from '../../shared/components/badges/badges.component';
 import {Router} from '@angular/router';
+import { HasPermissionDirective } from '../../core/directives/permission.directive';
 
 @Component({
   selector: 'app-roles',
   standalone: true,
-  imports: [CommonModule, FormsModule, ReactiveFormsModule, BadgeComponent],
+  imports: [CommonModule, FormsModule, ReactiveFormsModule, BadgeComponent, HasPermissionDirective],
   templateUrl: './roles.component.html',
   styleUrls: ['./roles.component.css']
 })
