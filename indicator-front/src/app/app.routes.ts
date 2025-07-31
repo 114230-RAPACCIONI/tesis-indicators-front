@@ -55,9 +55,27 @@ export const routes: Routes = [
       // Roles - Solo Admin
       {
         path: 'roles', loadComponent: () =>
-          import('./business/roles/roles.component').then(m => m.RolesComponent),
+          import('./business/roles/role-list/role-list.component').then(m => m.RoleListComponent),
         canActivate: [requireAdmin],
         data: { requiredPermission: 'manageRoles' }
+      },
+      {
+        path: 'roles/nuevo', loadComponent: () =>
+          import('./business/roles/role-create/role-create.component').then(m => m.RoleCreateComponent),
+        canActivate: [requireAdmin],
+        data: { requiredPermission: 'createRoles' }
+      },
+      {
+        path: 'roles/ver/:id', loadComponent: () =>
+          import('./business/roles/role-detail/role-detail.component').then(m => m.RoleDetailComponent),
+        canActivate: [requireAdmin],
+        data: { requiredPermission: 'viewRoles' }
+      },
+      {
+        path: 'roles/editar/:id', loadComponent: () =>
+          import('./business/roles/role-update/role-update.component').then(m => m.RoleUpdateComponent),
+        canActivate: [requireAdmin],
+        data: { requiredPermission: 'editRoles' }
       },
 
       // Asistente - Todos los usuarios autenticados

@@ -3,40 +3,9 @@ import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environmets/environment';
 import { map } from 'rxjs/operators';
+import {ApiResponse, PagedResult} from '../models/area.model';
+import {RoleCreateDto, RoleDto, RoleUpdateDto} from '../models/role.model';
 
-export interface RoleDto {
-  id: number;
-  name: string;
-  description?: string;
-  isActive: boolean;
-  createdAt?: string;
-  updatedAt?: string;
-}
-
-export interface RoleCreateDto {
-  name: string;
-  description?: string;
-}
-
-export interface RoleUpdateDto {
-  name?: string;
-  description?: string;
-  isActive?: boolean;
-}
-
-interface ApiResponse<T> {
-  data: T;
-  message: string;
-  success: boolean;
-  statusCode: number;
-}
-
-interface PagedResult<T> {
-  items: T[];
-  totalCount: number;
-  pageNumber: number;
-  pageSize: number;
-}
 
 @Injectable({
   providedIn: 'root'

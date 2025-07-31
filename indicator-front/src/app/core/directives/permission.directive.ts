@@ -64,6 +64,16 @@ export class HasPermissionDirective {
         return this.authService.canViewReports();
       case 'exportData':
         return this.authService.canExportData();
+      case 'manageRoles':
+        return this.authService.canManageRoles();
+      case 'viewRoles':
+        return this.authService.canViewRoles();
+      case 'createRoles':
+        return this.authService.canCreateRoles();
+      case 'editRoles':
+        return this.authService.canEditRoles();
+      case 'deleteRoles':
+        return this.authService.canDeleteRoles();
       default:
         return false;
     }

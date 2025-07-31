@@ -15,6 +15,7 @@ interface MenuItem {
   hasSubmenu: boolean;
   expanded: boolean;
   submenu?: SubMenuItem[];
+  isSectionTitle?: boolean;
 }
 
 interface SubMenuItem {
@@ -84,24 +85,6 @@ export class SidebarComponent implements OnInit {
         expanded: false
       },
       {
-        id: 'notification-test',
-        label: 'Prueba Notificaciones',
-        route: '/notification-test',
-        icon: 'bi-bell-fill',
-        visible: true,
-        hasSubmenu: false,
-        expanded: false
-      },
-      {
-        id: 'reportes',
-        label: 'Reportes',
-        route: '/reportes',
-        icon: 'bi-file-earmark-text',
-        visible: isAdmin,
-        hasSubmenu: false,
-        expanded: false
-      },
-      {
         id: 'asistente',
         label: 'Asistente',
         route: '/asistente',
@@ -111,77 +94,14 @@ export class SidebarComponent implements OnInit {
         expanded: false
       },
       {
-        id: 'roles',
-        label: 'Roles',
-        route: '/roles',
-        icon: 'bi-shield-check',
-        visible: isAdmin,
+        id: 'section-indicadores',
+        label: 'INDICADORES',
+        route: '',
+        icon: '',
+        visible: true,
         hasSubmenu: false,
-        expanded: false
-      },
-      {
-        id: 'usuarios',
-        label: 'Usuarios',
-        route: '/usuarios',
-        icon: 'bi-people-fill',
-        visible: isAdmin,
-        hasSubmenu: true,
         expanded: false,
-        submenu: [
-          {
-            id: 'usuarios-lista',
-            label: 'Lista de usuarios',
-            route: '/usuarios',
-            icon: 'bi-list-ul',
-            visible: isAdmin
-          },
-          {
-            id: 'usuarios-buscar',
-            label: 'Buscar usuario',
-            route: '/usuarios/buscar',
-            icon: 'bi-search',
-            visible: isAdmin
-          },
-          {
-            id: 'usuarios-crear',
-            label: 'Crear usuario',
-            route: '/registros/nuevo',
-            icon: 'bi-person-plus-fill',
-            visible: isAdmin
-          },
-          {
-            id: 'usuarios-asignar-areas',
-            label: 'Asignar áreas',
-            route: '/usuarios',
-            icon: 'bi-diagram-3-fill',
-            visible: isAdmin
-          }
-        ]
-      },
-      {
-        id: 'areas',
-        label: 'Áreas',
-        route: '/areas',
-        icon: 'bi-building',
-        visible: isAdmin,
-        hasSubmenu: true,
-        expanded: false,
-        submenu: [
-          {
-            id: 'areas-list',
-            label: 'Listar Áreas',
-            route: '/areas',
-            icon: 'bi-list-ul',
-            visible: isAdmin
-          },
-          {
-            id: 'areas-nuevo',
-            label: 'Nueva Área',
-            route: '/areas/nuevo',
-            icon: 'bi-plus-circle',
-            visible: isAdmin
-          }
-        ]
+        isSectionTitle: true
       },
       {
         id: 'indicadores',
@@ -234,29 +154,157 @@ export class SidebarComponent implements OnInit {
         ]
       },
       {
-        id: 'registros',
-        label: 'Activaciones de Usuarios',
-        route: '/registros',
-        icon: 'bi-person-check-fill',
+        id: 'section-administracion',
+        label: 'ADMINISTRACIÓN',
+        route: '',
+        icon: '',
+        visible: isAdmin,
+        hasSubmenu: false,
+        expanded: false,
+        isSectionTitle: true
+      },
+      {
+        id: 'areas',
+        label: 'Áreas',
+        route: '/areas',
+        icon: 'bi-building',
         visible: isAdmin,
         hasSubmenu: true,
         expanded: false,
         submenu: [
           {
-            id: 'registros-list',
-            label: 'Listar Activaciones',
-            route: '/registros',
+            id: 'areas-list',
+            label: 'Listar Áreas',
+            route: '/areas',
             icon: 'bi-list-ul',
             visible: isAdmin
           },
           {
-            id: 'registros-nuevo',
-            label: 'Nuevo Usuario',
-            route: '/registros/nuevo',
+            id: 'areas-nuevo',
+            label: 'Nueva Área',
+            route: '/areas/nuevo',
             icon: 'bi-plus-circle',
             visible: isAdmin
           }
         ]
+      },
+      {
+        id: 'usuarios',
+        label: 'Usuarios',
+        route: '/usuarios',
+        icon: 'bi-people-fill',
+        visible: isAdmin,
+        hasSubmenu: true,
+        expanded: false,
+        submenu: [
+          {
+            id: 'usuarios-lista',
+            label: 'Lista de usuarios',
+            route: '/usuarios',
+            icon: 'bi-list-ul',
+            visible: isAdmin
+          },
+          {
+            id: 'usuarios-buscar',
+            label: 'Buscar usuario',
+            route: '/usuarios/buscar',
+            icon: 'bi-search',
+            visible: isAdmin
+          },
+          {
+            id: 'usuarios-crear',
+            label: 'Crear usuario',
+            route: '/registros/nuevo',
+            icon: 'bi-person-plus-fill',
+            visible: isAdmin
+          },
+          {
+            id: 'usuarios-asignar-areas',
+            label: 'Asignar áreas',
+            route: '/usuarios',
+            icon: 'bi-diagram-3-fill',
+            visible: isAdmin
+          },
+          {
+            id: 'usuarios-activaciones',
+            label: 'Activaciones de Usuarios',
+            route: '/registros',
+            icon: 'bi-person-check-fill',
+            visible: isAdmin
+          }
+        ]
+      },
+      {
+        id: 'roles',
+        label: 'Roles',
+        route: '/roles',
+        icon: 'bi-shield-check',
+        visible: isAdmin,
+        hasSubmenu: true,
+        expanded: false,
+        submenu: [
+          {
+            id: 'roles-list',
+            label: 'Listar Roles',
+            route: '/roles',
+            icon: 'bi-list-ul',
+            visible: isAdmin
+          },
+          {
+            id: 'roles-nuevo',
+            label: 'Nuevo Rol',
+            route: '/roles/nuevo',
+            icon: 'bi-plus-circle',
+            visible: isAdmin
+          }
+        ]
+      },
+      {
+        id: 'reportes',
+        label: 'Reportes',
+        route: '/reportes',
+        icon: 'bi-file-earmark-text',
+        visible: isAdmin,
+        hasSubmenu: false,
+        expanded: false
+      },
+      {
+        id: 'section-herramientas',
+        label: 'HERRAMIENTAS',
+        route: '',
+        icon: '',
+        visible: true,
+        hasSubmenu: false,
+        expanded: false,
+        isSectionTitle: true
+      },
+      {
+        id: 'notification-test',
+        label: 'Prueba Notificaciones',
+        route: '/notification-test',
+        icon: 'bi-bell-fill',
+        visible: true,
+        hasSubmenu: false,
+        expanded: false
+      },
+      {
+        id: 'section-cuenta',
+        label: 'CUENTA',
+        route: '',
+        icon: '',
+        visible: true,
+        hasSubmenu: false,
+        expanded: false,
+        isSectionTitle: true
+      },
+      {
+        id: 'logout',
+        label: 'Cerrar Sesión',
+        route: '',
+        icon: 'bi-box-arrow-left',
+        visible: true,
+        hasSubmenu: false,
+        expanded: false
       }
     ];
   }
@@ -267,6 +315,11 @@ export class SidebarComponent implements OnInit {
   }
 
   onMenuItemClick(menuItem: MenuItem): void {
+    if (menuItem.id === 'logout') {
+      this.logout();
+      return;
+    }
+    
     if (menuItem.hasSubmenu) {
       menuItem.expanded = !menuItem.expanded;
     }

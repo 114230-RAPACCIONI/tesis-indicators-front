@@ -153,7 +153,6 @@ Se han implementado todas las funcionalidades faltantes del frontend para comple
 - **Características**: Filtros, resúmenes, exportación
 
 ### RolesComponent
-- **Archivos**: `roles.component.ts`, `roles.component.html`, `roles.component.css`
 - **Funcionalidad**: Gestión completa de roles
 - **Características**: CRUD, paginación, validación
 

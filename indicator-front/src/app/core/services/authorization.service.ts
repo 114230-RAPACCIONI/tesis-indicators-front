@@ -290,4 +290,39 @@ export class AuthorizationService {
     const areas = this.getUserAreas();
     return areas.length > 0 ? areas[0] : null;
   }
+
+  /**
+   * Verifica si el usuario puede gestionar roles
+   */
+  canManageRoles(): boolean {
+    return this.isAdmin();
+  }
+
+  /**
+   * Verifica si el usuario puede ver roles
+   */
+  canViewRoles(): boolean {
+    return this.isAdmin();
+  }
+
+  /**
+   * Verifica si el usuario puede crear roles
+   */
+  canCreateRoles(): boolean {
+    return this.isAdmin();
+  }
+
+  /**
+   * Verifica si el usuario puede editar roles
+   */
+  canEditRoles(): boolean {
+    return this.isAdmin();
+  }
+
+  /**
+   * Verifica si el usuario puede eliminar roles
+   */
+  canDeleteRoles(): boolean {
+    return this.isAdmin();
+  }
 } 

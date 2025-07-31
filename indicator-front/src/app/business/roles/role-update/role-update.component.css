@@ -1,0 +1,51 @@
+/* Estilos específicos para el componente de actualización de roles */
+.input-group-merge .input-group-text {
+  border-right: none;
+}
+
+.input-group-merge .form-control {
+  border-left: none;
+}
+
+.input-group-merge .form-control:focus {
+  border-left: none;
+  box-shadow: none;
+}
+
+.input-group-merge .input-group-text {
+  background-color: transparent;
+}
+
+.form-control:focus {
+  border-color: #0d6efd;
+  box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.25);
+}
+
+.is-valid {
+  border-color: #198754 !important;
+}
+
+.is-invalid {
+  border-color: #dc3545 !important;
+}
+
+.invalid-feedback {
+  display: block;
+  color: #dc3545;
+  font-size: 0.875rem;
+  margin-top: 0.25rem;
+}
+
+.form-check-input {
+  cursor: pointer;
+}
+
+.form-check-input:checked {
+  background-color: #0d6efd;
+  border-color: #0d6efd;
+}
+
+.form-check-label {
+  cursor: pointer;
+  user-select: none;
+} 

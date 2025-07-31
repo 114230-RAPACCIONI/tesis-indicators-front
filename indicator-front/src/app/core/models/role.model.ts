@@ -13,3 +13,17 @@ export interface RoleUpdateDto {
   name: string;
 }
 
+
+interface ApiResponse<T> {
+  data: T;
+  message: string;
+  success: boolean;
+  statusCode: number;
+}
+
+interface PagedResult<T> {
+  items: T[];
+  totalCount: number;
+  pageNumber: number;
+  pageSize: number;
+}
