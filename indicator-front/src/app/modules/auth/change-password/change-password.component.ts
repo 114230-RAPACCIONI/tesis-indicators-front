@@ -1,7 +1,7 @@
 import { Component, inject, OnInit } from '@angular/core';
 import { FormControl, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { NgClass } from '@angular/common';
-import { ActivatedRoute, Router } from '@angular/router';
+import {ActivatedRoute, Router, RouterLink} from '@angular/router';
 import { AuthService } from '../../../core/services/auth.service';
 import { ChangePasswordDto } from '../../../core/models/auth.model';
 import { ToastService } from '../../../core/services/toast.service';
@@ -11,7 +11,8 @@ import { ToastService } from '../../../core/services/toast.service';
   standalone: true,
   imports: [
     ReactiveFormsModule,
-    NgClass
+    NgClass,
+    RouterLink
   ],
   templateUrl: './change-password.component.html',
   styleUrl: './change-password.component.css'

@@ -1,61 +1,71 @@
+<!-- Header -->
 <div class="profile-header bg-white border-0 shadow-sm p-4 rounded-3 mb-4 d-flex align-items-center">
   <button class="btn btn-light rounded-circle me-3" (click)="goBackOrDefault()" title="Volver a la lista de usuarios">
     <i class="bi bi-arrow-left text-primary"></i>
   </button>
   <h4 class="mb-0 fw-semibold flex-grow-1">Buscar usuario por email</h4>
 </div>
-<div class="user-search-container">
 
-  <!-- Formulario de búsqueda -->
-  <div class="search-form-card">
-    <form [formGroup]="searchForm" (ngSubmit)="onSearch()" class="search-form">
-      <div class="search-input-group">
-        <div class="input-group input-group-merge">
-          <span class="input-group-text border-end-0 bg-transparent">
-            <i class="bi bi-envelope text-muted"></i>
-          </span>
-          <input
-            type="email"
-            class="form-control"
-            id="email"
-            formControlName="email"
-            placeholder="ejemplo@hospital.com"
-            [ngClass]="{
-              'is-invalid': searchForm.get('email')?.invalid && searchForm.get('email')?.touched,
-              'is-valid': searchForm.get('email')?.valid && searchForm.get('email')?.touched
-            }">
-        </div>
-        @if (searchForm.get('email')?.invalid && searchForm.get('email')?.touched) {
-          <div class="invalid-feedback d-block">
-            <i class="bi bi-exclamation-circle"></i>
-            Email es requerido y debe ser válido
+<!-- Formulario estandarizado -->
+<div class="user-search-wrapper">
+  <div class="form-container">
+
+    <div class="form-body">
+    <form [formGroup]="searchForm" (ngSubmit)="onSearch()">
+      <div class="form-section">
+
+        <div class="form-group">
+          <label class="form-label">Email del usuario</label>
+          <div class="input-group">
+            <span class="input-group-text">
+              <i class="bi bi-envelope"></i>
+            </span>
+            <input
+              type="email"
+              class="form-control"
+              formControlName="email"
+              placeholder="ejemplo@hospital.com"
+              [ngClass]="{
+                'is-invalid': searchForm.get('email')?.invalid && searchForm.get('email')?.touched,
+                'is-valid': searchForm.get('email')?.valid && searchForm.get('email')?.touched
+              }">
           </div>
-        }
+          @if (searchForm.get('email')?.invalid && searchForm.get('email')?.touched) {
+            <div class="invalid-feedback">
+              <i class="bi bi-exclamation-circle me-1"></i>
+              Email es requerido y debe ser válido
+            </div>
+          }
+        </div>
       </div>
 
-      <button type="submit" class="search-button" [disabled]="searchForm.invalid || isLoading">
-        @if (isLoading) {
-          <span class="search-spinner"></span>
-        } @else {
-          <i class="bi bi-search"></i>
-        }
-        Buscar Usuario
-      </button>
-    </form>
+      <!-- Acciones del formulario -->
+      <div class="d-flex justify-content-end gap-2 mt-4 pt-3 border-top">
+        <button type="submit" class="btn btn-primary" [disabled]="searchForm.invalid || isLoading">
+          @if (isLoading) {
+            <span class="spinner-border spinner-border-sm me-2" role="status"></span>
+            Buscando...
+          } @else {
+            <i class="bi bi-search me-2"></i> Buscar Usuario
+          }
+        </button>
+      </div>
+      </form>
+    </div>
   </div>
+</div>
 
-  <!-- Eliminar cualquier spinner o feedback de loading local, ya que el loading global se muestra automáticamente -->
+<!-- Usuario encontrado -->
+@if (user) {
+  <div class="form-container mt-4">
+    <div class="form-header">
+      <h3 class="form-section-title">
+        <i class="bi bi-check-circle-fill text-success me-2"></i>
+        Usuario Encontrado
+      </h3>
+    </div>
 
-  <!-- Usuario encontrado -->
-  @if (user) {
-    <div class="user-result-container">
-      <div class="result-header">
-        <h3 class="result-title">
-          <i class="bi bi-check-circle-fill text-success"></i>
-          Usuario Encontrado
-        </h3>
-      </div>
-
+    <div class="form-body">
       <div class="user-card">
         <div class="user-card-header">
           <div class="user-avatar">
@@ -123,34 +133,28 @@
         </div>
 
         <div class="user-actions">
-          <button class="action-button primary" routerLink="/usuarios/ver/{{ user.id }}">
-            <i class="bi bi-eye"></i>
-            Ver Detalles
+          <button class="btn btn-primary" routerLink="/usuarios/ver/{{ user.id }}">
+            <i class="bi bi-eye me-2"></i> Ver Detalles
           </button>
-          <button class="action-button secondary" routerLink="/usuarios/editar/{{ user.id }}">
-            <i class="bi bi-pencil"></i>
-            Editar
+          <button class="btn btn-warning" routerLink="/usuarios/editar/{{ user.id }}">
+            <i class="bi bi-pencil me-2"></i> Editar
           </button>
         </div>
       </div>
     </div>
-  }
+  </div>
+}
 
-  <!-- No encontrado -->
-  @if (!user && searched && !isLoading) {
-    <div class="not-found-container">
-      <div class="not-found-icon">
-        <i class="bi bi-search"></i>
-      </div>
-      <h3 class="not-found-title">Usuario no encontrado</h3>
-      <p class="not-found-description">
-        No se encontró ningún usuario con el email proporcionado.
-        Verifica que el email sea correcto e intenta nuevamente.
-      </p>
-      <button class="retry-button" (click)="searchForm.reset()">
-        <i class="bi bi-arrow-clockwise"></i>
-        Intentar con otro email
+<!-- No encontrado -->
+@if (!user && searched && !isLoading) {
+  <div class="form-container mt-4">
+    <div class="empty-state">
+      <i class="bi bi-search"></i>
+      <h3>Usuario no encontrado</h3>
+      <p>No se encontró ningún usuario con el email proporcionado. Verifica que el email sea correcto e intenta nuevamente.</p>
+      <button class="btn btn-light" (click)="searchForm.reset()">
+        <i class="bi bi-arrow-clockwise me-2"></i> Intentar con otro email
       </button>
     </div>
-  }
-</div>
+  </div>
+}

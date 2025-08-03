@@ -1,85 +1,414 @@
-<div class="card border-0 shadow-sm rounded-3">
-  <!-- Header -->
-  <div class="card-header bg-white border-0 pt-4 pb-3 position-relative">
-    <div class="d-flex align-items-center">
-      <button class="btn btn-light rounded-circle me-3" (click)="goBack()">
-        <i class="bi bi-arrow-left text-primary"></i>
-      </button>
-      <h5 class="fw-semibold mb-0">Crear nuevo indicador</h5>
-    </div>
-  </div>
+<!-- Header -->
+<div class="profile-header bg-white border-0 shadow-sm p-4 rounded-3 mb-4 d-flex align-items-center">
+  <button class="btn btn-light rounded-circle me-3" (click)="goBack()" title="Volver a la lista de indicadores">
+    <i class="bi bi-arrow-left text-primary"></i>
+  </button>
+  <h4 class="mb-0 fw-semibold flex-grow-1">Crear nuevo indicador</h4>
+</div>
 
-  <!-- Formulario -->
-  <div class="card-body p-4">
+<!-- Formulario estandarizado -->
+<div class="form-container">
+  <div class="form-body">
     <form [formGroup]="form" (ngSubmit)="onSubmit()">
-      <div class="row g-4">
-        <!-- Nombre -->
-        <div class="col-md-6">
-          <label class="form-label fw-medium mb-2">Nombre</label>
-          <div class="input-group input-group-merge">
-              <span class="input-group-text border-end-0 bg-transparent">
-                <i class="bi bi-tag text-muted"></i>
+      <div class="form-section">
+        <h3 class="form-section-title">Información básica del indicador</h3>
+
+        <div class="form-row">
+          <!-- Nombre -->
+          <div class="form-group">
+            <label class="form-label">Nombre</label>
+            <div class="input-group">
+              <span class="input-group-text">
+                <i class="bi bi-tag"></i>
               </span>
-            <input type="text" formControlName="name" class="form-control " placeholder="Ingrese un nombre de indicador"
-                   [ngClass]="{
+              <input 
+                type="text" 
+                formControlName="name" 
+                class="form-control" 
+                placeholder="Ingrese un nombre de indicador"
+                [ngClass]="{
                   'is-invalid': form.get('name')?.invalid &&
                   (form.get('name')?.touched || form.get('name')?.dirty),
                   'is-valid': form.get('name')?.valid && form.get('name')?.touched
                 }">
+            </div>
             @if (form.get('name')?.invalid && (form.get('name')?.touched || form.get('name')?.dirty)) {
               <div class="invalid-feedback">
                 @if (form.get('name')?.getError('required')) {
                   <span><i class="bi bi-exclamation-circle me-1"></i> El nombre es requerido</span>
                 } @else if (form.get('name')?.getError('minlength')) {
                   <span><i class="bi bi-exclamation-circle me-1"></i> Debe tener al menos 4 caracteres</span>
+                } @else if (form.get('name')?.getError('maxlength')) {
+                  <span><i class="bi bi-exclamation-circle me-1"></i> No puede tener más de 150 caracteres</span>
+                }
+              </div>
+            }
+            @if (form.get('name')?.valid && form.get('name')?.touched) {
+              <div class="valid-feedback">
+                <i class="bi bi-check-circle me-1"></i> El nombre es válido
+              </div>
+            }
+          </div>
+
+          <!-- Área (selector) -->
+          <div class="form-group">
+            <label class="form-label">Área</label>
+            <div class="input-group">
+              <span class="input-group-text">
+                <i class="bi bi-diagram-3"></i>
+              </span>
+              <select 
+                formControlName="areaId"
+                class="form-control"
+                [ngClass]="{
+                  'is-invalid': form.get('areaId')?.invalid &&
+                  (form.get('areaId')?.touched || form.get('areaId')?.dirty),
+                  'is-valid': form.get('areaId')?.valid && form.get('areaId')?.touched
+                }">
+                <option value="">Seleccione un área</option>
+                @for (area of areas; track area.id) {
+                  <option [value]="area.id">{{ area.name }}</option>
+                }
+              </select>
+            </div>
+            @if (form.get('areaId')?.invalid && (form.get('areaId')?.touched || form.get('areaId')?.dirty)) {
+              <div class="invalid-feedback">
+                @if (form.get('areaId')?.getError('required')) {
+                  <span><i class="bi bi-exclamation-circle me-1"></i> El área es requerida</span>
+                }
+              </div>
+            }
+            @if (form.get('areaId')?.valid && form.get('areaId')?.touched) {
+              <div class="valid-feedback">
+                <i class="bi bi-check-circle me-1"></i> El área es válida
+              </div>
+            }
+          </div>
+        </div>
+
+        <div class="form-row">
+          <!-- Tipo de indicador -->
+          <div class="form-group">
+            <label class="form-label">Tipo de indicador</label>
+            <div class="input-group">
+              <span class="input-group-text">
+                <i class="bi bi-graph-up"></i>
+              </span>
+              <select 
+                formControlName="type"
+                class="form-control"
+                [ngClass]="{
+                  'is-invalid': form.get('type')?.invalid &&
+                  (form.get('type')?.touched || form.get('type')?.dirty),
+                  'is-valid': form.get('type')?.valid && form.get('type')?.touched
+                }">
+                <option value="">Seleccione el tipo</option>
+                @for (type of indicatorTypes; track type) {
+                  <option [value]="type">{{ indicatorTypeLabels[type] }}</option>
+                }
+              </select>
+            </div>
+            @if (form.get('type')?.invalid && (form.get('type')?.touched || form.get('type')?.dirty)) {
+              <div class="invalid-feedback">
+                @if (form.get('type')?.getError('required')) {
+                  <span><i class="bi bi-exclamation-circle me-1"></i> El tipo es requerido</span>
                 }
               </div>
             }
           </div>
-          @if (form.get('name')?.valid && form.get('name')?.touched) {
-            <div class="text-success small mt-1">
-              <i class="bi bi-check-circle me-1"></i> El nombre es válido
+
+          <!-- Frecuencia de medición -->
+          <div class="form-group">
+            <label class="form-label">Frecuencia de medición</label>
+            <div class="input-group">
+              <span class="input-group-text">
+                <i class="bi bi-calendar-event"></i>
+              </span>
+              <select 
+                formControlName="frequency"
+                class="form-control"
+                [ngClass]="{
+                  'is-invalid': form.get('frequency')?.invalid &&
+                  (form.get('frequency')?.touched || form.get('frequency')?.dirty),
+                  'is-valid': form.get('frequency')?.valid && form.get('frequency')?.touched
+                }">
+                <option value="">Seleccione la frecuencia</option>
+                @for (frequency of measurementFrequencies; track frequency) {
+                  <option [value]="frequency">{{ measurementFrequencyLabels[frequency] }}</option>
+                }
+              </select>
             </div>
-          }
+            @if (form.get('frequency')?.invalid && (form.get('frequency')?.touched || form.get('frequency')?.dirty)) {
+              <div class="invalid-feedback">
+                @if (form.get('frequency')?.getError('required')) {
+                  <span><i class="bi bi-exclamation-circle me-1"></i> La frecuencia es requerida</span>
+                }
+              </div>
+            }
+          </div>
         </div>
 
-        <!-- Área (readonly) -->
-        <div class="col-md-5">
-          <label class="form-label fw-medium mb-2">Área</label>
-          <div class="input-group input-group-merge">
-              <span class="input-group-text border-end-0 bg-transparent">
-                <i class="bi bi-diagram-3 text-muted"></i>
+        <div class="form-row">
+          <!-- Unidad -->
+          <div class="form-group">
+            <label class="form-label">Unidad</label>
+            <div class="input-group">
+              <span class="input-group-text">
+                <i class="bi bi-rulers"></i>
               </span>
-            <input type="text" class="form-control" [value]="area?.name || '-'" readonly tabindex="-1" style="background: #f8fafc; color: #2c3e50;">
+              <input 
+                type="text" 
+                formControlName="unit" 
+                class="form-control" 
+                placeholder="Ej: %, kg, horas, etc."
+                [ngClass]="{
+                  'is-invalid': form.get('unit')?.invalid &&
+                  (form.get('unit')?.touched || form.get('unit')?.dirty),
+                  'is-valid': form.get('unit')?.valid && form.get('unit')?.touched
+                }">
+            </div>
+            @if (form.get('unit')?.invalid && (form.get('unit')?.touched || form.get('unit')?.dirty)) {
+              <div class="invalid-feedback">
+                @if (form.get('unit')?.getError('maxlength')) {
+                  <span><i class="bi bi-exclamation-circle me-1"></i> No puede tener más de 50 caracteres</span>
+                }
+              </div>
+            }
+          </div>
+
+          <!-- Color de alerta -->
+          <div class="form-group">
+            <label class="form-label">Color de alerta</label>
+            <div class="input-group">
+              <span class="input-group-text">
+                <i class="bi bi-palette"></i>
+              </span>
+              <select 
+                formControlName="alertColor"
+                class="form-control"
+                [ngClass]="{
+                  'is-invalid': form.get('alertColor')?.invalid &&
+                  (form.get('alertColor')?.touched || form.get('alertColor')?.dirty),
+                  'is-valid': form.get('alertColor')?.valid && form.get('alertColor')?.touched
+                }">
+                <option value="">Seleccione el color</option>
+                @for (color of alertColors; track color) {
+                  <option [value]="color">{{ alertColorLabels[color] }}</option>
+                }
+              </select>
+            </div>
+            @if (form.get('alertColor')?.invalid && (form.get('alertColor')?.touched || form.get('alertColor')?.dirty)) {
+              <div class="invalid-feedback">
+                @if (form.get('alertColor')?.getError('required')) {
+                  <span><i class="bi bi-exclamation-circle me-1"></i> El color es requerido</span>
+                }
+              </div>
+            }
           </div>
         </div>
 
         <!-- Descripción -->
-        <div class="col-md-8">
-          <label for="description" class="form-label fw-medium mb-2">Descripción</label>
-          <div class="input-group input-group-merge">
-              <span class="input-group-text border-end-0 bg-transparent">
-                <i class="bi bi-text-paragraph text-muted"></i>
-              </span>
+        <div class="form-group">
+          <label class="form-label">Descripción</label>
+          <div class="input-group">
+            <span class="input-group-text">
+              <i class="bi bi-text-paragraph"></i>
+            </span>
             <textarea
-              id="description"
               formControlName="description"
-              class="form-control "
-              rows="4"
+              class="form-control"
+              rows="3"
               placeholder="Ingrese una descripción del indicador"
-            ></textarea>
+              [ngClass]="{
+                'is-invalid': form.get('description')?.invalid &&
+                (form.get('description')?.touched || form.get('description')?.dirty),
+                'is-valid': form.get('description')?.valid && form.get('description')?.touched
+              }">
+            </textarea>
+          </div>
+          @if (form.get('description')?.invalid && (form.get('description')?.touched || form.get('description')?.dirty)) {
+            <div class="invalid-feedback">
+              @if (form.get('description')?.getError('maxlength')) {
+                <span><i class="bi bi-exclamation-circle me-1"></i> No puede tener más de 500 caracteres</span>
+              }
+            </div>
+          }
+        </div>
+      </div>
+
+      <div class="form-section">
+        <h3 class="form-section-title">Configuración de límites y objetivos</h3>
+        
+        <div class="form-row">
+          <!-- Objetivo -->
+          <div class="form-group">
+            <label class="form-label">Objetivo</label>
+            <div class="input-group">
+              <span class="input-group-text">
+                <i class="bi bi-bullseye"></i>
+              </span>
+              <input 
+                type="number" 
+                formControlName="target" 
+                class="form-control" 
+                placeholder="0.00"
+                step="0.01"
+                min="0.01"
+                [ngClass]="{
+                  'is-invalid': form.get('target')?.invalid &&
+                  (form.get('target')?.touched || form.get('target')?.dirty),
+                  'is-valid': form.get('target')?.valid && form.get('target')?.touched
+                }">
+            </div>
+            @if (form.get('target')?.invalid && (form.get('target')?.touched || form.get('target')?.dirty)) {
+              <div class="invalid-feedback">
+                @if (form.get('target')?.getError('required')) {
+                  <span><i class="bi bi-exclamation-circle me-1"></i> El objetivo es requerido</span>
+                } @else if (form.get('target')?.getError('min')) {
+                  <span><i class="bi bi-exclamation-circle me-1"></i> Debe ser mayor a 0</span>
+                }
+              </div>
+            }
+          </div>
+
+          <!-- Límite mínimo -->
+          <div class="form-group">
+            <label class="form-label">Límite mínimo</label>
+            <div class="input-group">
+              <span class="input-group-text">
+                <i class="bi bi-arrow-down"></i>
+              </span>
+              <input 
+                type="number" 
+                formControlName="minLimit" 
+                class="form-control" 
+                placeholder="0.00"
+                step="0.01"
+                min="0"
+                [ngClass]="{
+                  'is-invalid': form.get('minLimit')?.invalid &&
+                  (form.get('minLimit')?.touched || form.get('minLimit')?.dirty),
+                  'is-valid': form.get('minLimit')?.valid && form.get('minLimit')?.touched
+                }">
+            </div>
+            @if (form.get('minLimit')?.invalid && (form.get('minLimit')?.touched || form.get('minLimit')?.dirty)) {
+              <div class="invalid-feedback">
+                @if (form.get('minLimit')?.getError('required')) {
+                  <span><i class="bi bi-exclamation-circle me-1"></i> El límite mínimo es requerido</span>
+                } @else if (form.get('minLimit')?.getError('min')) {
+                  <span><i class="bi bi-exclamation-circle me-1"></i> Debe ser mayor o igual a 0</span>
+                }
+              </div>
+            }
+          </div>
+
+          <!-- Límite máximo -->
+          <div class="form-group">
+            <label class="form-label">Límite máximo</label>
+            <div class="input-group">
+              <span class="input-group-text">
+                <i class="bi bi-arrow-up"></i>
+              </span>
+              <input 
+                type="number" 
+                formControlName="maxLimit" 
+                class="form-control" 
+                placeholder="0.00"
+                step="0.01"
+                min="0"
+                [ngClass]="{
+                  'is-invalid': form.get('maxLimit')?.invalid &&
+                  (form.get('maxLimit')?.touched || form.get('maxLimit')?.dirty),
+                  'is-valid': form.get('maxLimit')?.valid && form.get('maxLimit')?.touched
+                }">
+            </div>
+            @if (form.get('maxLimit')?.invalid && (form.get('maxLimit')?.touched || form.get('maxLimit')?.dirty)) {
+              <div class="invalid-feedback">
+                @if (form.get('maxLimit')?.getError('required')) {
+                  <span><i class="bi bi-exclamation-circle me-1"></i> El límite máximo es requerido</span>
+                } @else if (form.get('maxLimit')?.getError('min')) {
+                  <span><i class="bi bi-exclamation-circle me-1"></i> Debe ser mayor o igual a 0</span>
+                } @else if (form.get('maxLimit')?.getError('invalidLimits')) {
+                  <span><i class="bi bi-exclamation-circle me-1"></i> Debe ser mayor al límite mínimo</span>
+                }
+              </div>
+            }
           </div>
         </div>
       </div>
 
-      <!-- Botones -->
+      <div class="form-section">
+        <h3 class="form-section-title">Configuración adicional</h3>
+        
+        <div class="form-row">
+          <!-- Estado activo -->
+          <div class="form-group">
+            <label class="form-label">Estado</label>
+            <div class="form-check form-switch">
+              <input 
+                class="form-check-input" 
+                type="checkbox" 
+                formControlName="isActive"
+                id="isActiveSwitch">
+              <label class="form-check-label" for="isActiveSwitch">
+                Indicador activo
+              </label>
+            </div>
+          </div>
+
+          <!-- Requiere justificación -->
+          <div class="form-group">
+            <label class="form-label">Justificación</label>
+            <div class="form-check form-switch">
+              <input 
+                class="form-check-input" 
+                type="checkbox" 
+                formControlName="requiresJustification"
+                id="requiresJustificationSwitch">
+              <label class="form-check-label" for="requiresJustificationSwitch">
+                Requiere justificación
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- Fórmula -->
+        <div class="form-group">
+          <label class="form-label">Fórmula de cálculo</label>
+          <div class="input-group">
+            <span class="input-group-text">
+              <i class="bi bi-calculator"></i>
+            </span>
+            <textarea
+              formControlName="formula"
+              class="form-control"
+              rows="3"
+              placeholder="Ingrese la fórmula de cálculo (opcional)"
+              [ngClass]="{
+                'is-invalid': form.get('formula')?.invalid &&
+                (form.get('formula')?.touched || form.get('formula')?.dirty),
+                'is-valid': form.get('formula')?.valid && form.get('formula')?.touched
+              }">
+            </textarea>
+          </div>
+          @if (form.get('formula')?.invalid && (form.get('formula')?.touched || form.get('formula')?.dirty)) {
+            <div class="invalid-feedback">
+              @if (form.get('formula')?.getError('maxlength')) {
+                <span><i class="bi bi-exclamation-circle me-1"></i> No puede tener más de 1000 caracteres</span>
+              }
+            </div>
+          }
+        </div>
+      </div>
+
+      <!-- Acciones del formulario -->
       <div class="d-flex justify-content-end gap-2 mt-4 pt-3 border-top">
-        <button type="button" class="btn btn-light px-4" (click)="goBack()">
+        <button type="button" class="btn btn-light" (click)="goBack()">
           Cancelar
         </button>
         <button
           type="submit"
-          class="btn btn-primary px-4 d-flex align-items-center"
+          class="btn btn-primary"
           [disabled]="form.invalid">
           <i class="bi bi-check2 me-2"></i> Guardar indicador
         </button>

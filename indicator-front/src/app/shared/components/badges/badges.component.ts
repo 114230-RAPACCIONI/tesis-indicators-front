@@ -9,16 +9,8 @@ export type BadgeVariant = 'filled' | 'outline';
   selector: 'app-badge',
   standalone: true,
   imports: [CommonModule],
-  template: `
-    <span 
-      class="badge"
-      [class]="badgeClasses"
-      [attr.aria-label]="ariaLabel">
-      <svg *ngIf="icon" [innerHTML]="icon" class="badge-icon"></svg>
-      <ng-content></ng-content>
-    </span>
-  `,
-  styleUrls: ['./badges.component.css']
+  templateUrl: './badges.component.html',
+  styleUrls: ['./badges.component.css'],
 })
 export class BadgeComponent {
   @Input() type: BadgeType = 'info';
@@ -30,32 +22,32 @@ export class BadgeComponent {
 
   get badgeClasses(): string {
     const classes = ['badge'];
-    
+
     // Tipo de badge
     if (this.type) {
       classes.push(`badge--${this.type}`);
     }
-    
+
     // Tamaño
     if (this.size !== 'normal') {
       classes.push(`badge--${this.size}`);
     }
-    
+
     // Variante
     if (this.variant === 'outline') {
       classes.push('badge--outline');
     }
-    
+
     // Icono
     if (this.icon) {
       classes.push('badge--with-icon');
     }
-    
+
     // Animación
     if (this.animated) {
       classes.push('badge--animated');
     }
-    
+
     return classes.join(' ');
   }
-} 
+}

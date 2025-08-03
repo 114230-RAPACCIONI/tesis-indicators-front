@@ -1,35 +1,38 @@
-import { Component, inject, OnInit } from '@angular/core';
-import { UserService } from '../../../core/services/user.service';
-import { UserDto, UserDtoHelper } from '../../../core/models/user.model';
-import { FormControl, ReactiveFormsModule } from '@angular/forms';
+import { Component, OnInit, inject } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { ReactiveFormsModule, FormControl } from '@angular/forms';
+import { Router, RouterLink } from '@angular/router';
 import { Location } from '@angular/common';
-import { Router, NavigationEnd } from '@angular/router';
-import { filter } from 'rxjs/operators';
-import { RouterLink } from '@angular/router';
-import { NgxPaginationModule } from 'ngx-pagination';
-import jsPDF from 'jspdf';
-import autoTable from 'jspdf-autotable';
-import * as XLSX from 'xlsx';
-import { ToastService } from '../../../core/services/toast.service';
-import { HasPermissionDirective } from '../../../core/directives/permission.directive';
+import { UserService } from '../../../core/services/user.service';
+import { UserDto } from '../../../core/models/user.model';
 import { BadgeComponent } from '../../../shared/components/badges/badges.component';
+import { HasPermissionDirective } from '../../../core/directives/permission.directive';
 import { LoadingService } from '../../../core/services/loading.service';
+import { ToastService } from '../../../core/services/toast.service';
+import { ConfirmModalComponent, ConfirmModalConfig } from '../../../shared/components/confirm-modal/confirm-modal.component';
+import { TableFilterComponent, FilterConfig } from '../../../shared/components/table-filter/table-filter.component';
+import * as XLSX from 'xlsx';
+import { debounceTime } from 'rxjs/operators';
+
 declare var bootstrap: any;
+declare var jsPDF: any;
+declare var autoTable: any;
 
 @Component({
   selector: 'app-user-list',
   imports: [
-    RouterLink,
+    CommonModule,
     ReactiveFormsModule,
-    NgxPaginationModule,
+    RouterLink,
     BadgeComponent,
-    HasPermissionDirective
+    HasPermissionDirective,
+    ConfirmModalComponent,
+    TableFilterComponent
   ],
   templateUrl: './user-list.component.html',
-  styleUrl: './user-list.component.css'
+  styleUrls: ['./user-list.component.css']
 })
 export class UserListComponent implements OnInit {
-
   private readonly userService = inject(UserService);
   private readonly location = inject(Location);
   private readonly router = inject(Router);
@@ -47,28 +50,46 @@ export class UserListComponent implements OnInit {
   allUsers: any[] = [];
   totalItems = 0;
 
+  // Configuración del modal de confirmación
+  modalConfig: ConfirmModalConfig = {
+    title: '¿Desactivar usuario?',
+    message: 'El usuario será desactivado y no podrá acceder al sistema. Esta acción se puede revertir desde el panel de administración.',
+    confirmText: 'Desactivar',
+    cancelText: 'Cancelar',
+    confirmIcon: 'bi-person-x',
+    cancelIcon: 'bi-x-circle',
+    type: 'danger'
+  };
+
+  // Configuración del filtro
+  filterConfig: FilterConfig = {
+    placeholder: 'Buscar usuario...',
+    fields: ['name', 'lastName', 'email', 'username'],
+    debounceTime: 300,
+    showFilterButton: true
+  };
+
   ngOnInit(): void {
     this.loadUsers();
-    this.searchTerm.valueChanges.subscribe(term => {
-      this.filterUsers(term || '');
-    });
-    this.router.events.pipe(
-      filter(event => event instanceof NavigationEnd)
-    ).subscribe((event) => {
-      this.loadUsers();
+    this.loadAllUsers();
+
+    // Suscribirse a cambios en el término de búsqueda
+    this.searchTerm.valueChanges.pipe(
+      debounceTime(300)
+    ).subscribe(searchValue => {
+      if (searchValue && searchValue.trim()) {
+        this.filterUsers(searchValue);
+      } else {
+        this.loadUsers();
+      }
     });
   }
 
   goBackOrDefault(defaultRoute: string = '/usuarios') {
-    if (window.history.length > 1) {
-      this.location.back();
-    } else {
-      this.router.navigate([defaultRoute]);
-    }
+    this.location.back();
   }
 
   changePage(page: number) {
-    if (page < 1 || page > this.totalPages()) return;
     this.currentPage = page;
     this.loadUsers();
   }
@@ -81,43 +102,65 @@ export class UserListComponent implements OnInit {
     this.loadingService.show('Cargando usuarios...');
     this.userService.getPagedUsers(this.currentPage, this.pageSize).subscribe({
       next: (response: any) => {
-        this.users = response.items;
-        this.totalItems = response.totalCount;
-        this.filterUsers(''); // Actualiza la tabla siempre
+        this.users = response.items || response.Items || [];
+        this.filteredUsers = [...this.users];
+        this.totalCount = response.totalCount || response.TotalCount || this.users.length;
         this.loadingService.hide();
       },
       error: (error: any) => {
-        this.toastService.error('Error al cargar usuarios');
+        console.error('Error al cargar usuarios:', error);
+        this.toastService.error('Error al cargar los usuarios');
         this.loadingService.hide();
       }
     });
   }
 
   loadAllUsers(): void {
-    this.loadingService.show('Cargando todos los usuarios...');
     this.userService.getAllUsers().subscribe({
       next: (response: any) => {
-        this.allUsers = response.data;
-        this.loadingService.hide();
+        this.allUsers = response.data || response.Data || [];
+        this.totalItems = this.allUsers.length;
       },
       error: (error: any) => {
-        this.toastService.error('Error al cargar todos los usuarios');
-        this.loadingService.hide();
+        console.error('Error al cargar todos los usuarios:', error);
       }
     });
   }
 
   filterUsers(searchTerm: string): void {
-    if (!searchTerm || searchTerm.trim() === '') {
-      this.filteredUsers = this.users;
-      return;
+    this.loadingService.show('Buscando usuarios...');
+    this.userService.getAllUsers().subscribe({
+      next: (response: any) => {
+        this.users = response.data || response.Data || [];
+        this.filteredUsers = this.users.filter(user =>
+          user.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+          user.lastName.toLowerCase().includes(searchTerm.toLowerCase()) ||
+          user.email.toLowerCase().includes(searchTerm.toLowerCase()) ||
+          user.username.toLowerCase().includes(searchTerm.toLowerCase())
+        );
+        this.totalCount = this.filteredUsers.length;
+        this.loadingService.hide();
+      },
+      error: (error: any) => {
+        console.error('Error al buscar usuarios:', error);
+        this.toastService.error('Error al buscar usuarios');
+        this.loadingService.hide();
+      }
+    });
+  }
+
+  onFilterChange(searchValue: string): void {
+    if (searchValue && searchValue.trim()) {
+      this.filterUsers(searchValue);
+    } else {
+      this.loadUsers();
     }
-    const term = searchTerm.toLowerCase();
-    this.filteredUsers = this.users.filter(user =>
-      user.name.toLowerCase().includes(term) ||
-      user.lastName.toLowerCase().includes(term) ||
-      user.email.toLowerCase().includes(term)
-    );
+  }
+
+  onFilterButtonClick(): void {
+    // El filtro ya se aplica automáticamente con debounce
+    // Este método se puede usar para acciones adicionales si es necesario
+    console.log('Botón de filtrar clickeado');
   }
 
   openDeleteModal(userId: number) {
@@ -128,10 +171,9 @@ export class UserListComponent implements OnInit {
       this.confirmModal = new bootstrap.Modal(modalElement);
       this.confirmModal.show();
     }
-
   }
 
-  confirmDelete() {
+  onConfirmDelete() {
     if (!this.userIdToDelete) return;
 
     this.userService.updateUserStatus(this.userIdToDelete, false).subscribe({
@@ -145,6 +187,10 @@ export class UserListComponent implements OnInit {
         this.confirmModal.hide();
       }
     });
+  }
+
+  confirmDelete() {
+    this.onConfirmDelete();
   }
 
   downloadPDF(): void {
@@ -297,5 +343,4 @@ export class UserListComponent implements OnInit {
       }
     });
   }
-
 }

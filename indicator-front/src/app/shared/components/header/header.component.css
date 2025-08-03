@@ -1,9 +1,9 @@
-/* Header moderno tipo Ultima PrimeNG - CORREGIDO */
+/* Header moderno tipo Ultima PrimeNG - ACTUALIZADO */
 .header-main {
-  background: #ffffff !important;
+  background: linear-gradient(135deg, #1e3a8a 0%, #1e40af 100%) !important;
   min-height: 70px;
   border: none !important;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.08) !important;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.15) !important;
   position: fixed;
   top: 0;
   left: 0;
@@ -16,59 +16,81 @@
   border-top-right-radius: 0 !important;
   border-bottom-left-radius: 0 !important;
   transition: all 0.3s ease;
-  border-bottom: 1px solid #e9ecef;
+  border-bottom: 1px solid rgba(255,255,255,0.1);
 }
 
 /* Logo en el header */
 .header-logo {
   display: flex;
   align-items: center;
+  gap: 0.75rem;
+}
+
+.logo-container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  background: rgba(255,255,255,0.1);
+  border-radius: 8px;
+  transition: all 0.3s ease;
+}
+
+.logo-icon {
+  font-size: 1.5rem;
+  color: #ffffff;
 }
 
 .header-logo .app-title {
   font-size: 1.5rem;
   font-weight: 800;
-  background: linear-gradient(135deg, #2c3e50 0%, #1976d2 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-  letter-spacing: 0.5px;
+  color: #ffffff;
+  letter-spacing: 1px;
   font-family: 'Inter', 'Nunito', 'Roboto', sans-serif;
+  text-transform: uppercase;
+}
+
+/* Botón toggle del sidebar - alineado con el sidebar */
+.header-toggle-btn {
+  background: #fbbf24 !important;
+  border: none !important;
+  border-radius: 50% !important;
+  width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.3s ease;
+  box-shadow: 0 2px 8px rgba(251, 191, 36, 0.3);
+  padding: 0;
   position: relative;
-  text-shadow: 0 1px 2px rgba(0,0,0,0.1);
+  z-index: 1200;
 }
 
-.header-logo .app-title::after {
-  content: '';
-  position: absolute;
-  bottom: -4px;
-  left: 0;
-  width: 40px;
-  height: 3px;
-  background: linear-gradient(90deg, #A8DAEE 0%, #1976d2 100%);
-  border-radius: 2px;
+.header-toggle-btn:hover {
+  background: #f59e0b !important;
+  transform: scale(1.05);
+  box-shadow: 0 4px 12px rgba(251, 191, 36, 0.4);
 }
 
-/* Separador entre logo y título */
-.header-separator {
-  width: 1px;
-  height: 30px;
-  background: #e9ecef;
-  margin: 0 1rem;
+.toggle-icon {
+  font-size: 1.25rem;
+  color: #ffffff;
+  transition: all 0.3s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
-/* Título de sección */
-.section-title {
-  font-weight: 500;
-  color: #6c757d;
-  font-size: 0.98rem;
-  margin-top: 0.1rem;
+.header-toggle-btn:hover .toggle-icon {
+  transform: scale(1.1);
 }
 
+/* Iconos del header */
 .header-icon-btn {
-  background: #f8f9fa;
-  border: 1px solid #e9ecef;
-  padding: 0.75rem;
+  background: rgba(255,255,255,0.1);
+  border: 1px solid rgba(255,255,255,0.2);
   border-radius: 8px;
   cursor: pointer;
   transition: all 0.2s ease;
@@ -78,110 +100,74 @@
   justify-content: center;
   width: 44px;
   height: 44px;
+  padding: 0;
 }
 
 .header-icon-btn:hover {
-  background: #e9ecef;
-  border-color: #A8DAEE;
+  background: rgba(255,255,255,0.2);
+  border-color: rgba(255,255,255,0.3);
   transform: translateY(-1px);
-  box-shadow: 0 2px 8px rgba(25, 118, 210, 0.15);
+  box-shadow: 0 2px 8px rgba(255,255,255,0.15);
 }
 
 .header-icon {
   font-size: 1.25rem;
-  color: #495057;
+  color: #ffffff;
   transition: color 0.2s ease;
-}
-
-.header-icon-btn:hover .header-icon {
-  color: #1976d2;
-}
-
-.header-badge {
-  position: absolute;
-  top: -6px;
-  right: -6px;
-  font-size: 0.7rem;
-  min-width: 20px;
-  height: 20px;
   display: flex;
   align-items: center;
   justify-content: center;
-  border-radius: 50%;
-  background: #dc3545;
-  color: white;
-  font-weight: 600;
-  animation: pulse 2s infinite;
-  border: 2px solid white;
 }
 
-@keyframes pulse {
-  0% { 
-    transform: scale(1); 
-  }
-  50% { 
-    transform: scale(1.1); 
-  }
-  100% { 
-    transform: scale(1); 
-  }
+.header-icon-btn:hover .header-icon {
+  color: #fbbf24;
 }
 
+/* Usuario con mejor contraste */
 .header-user-btn {
-  background: #f8f9fa !important;
-  border: 1px solid #e9ecef !important;
+  background: rgba(255,255,255,0.15) !important;
+  border: 1px solid rgba(255,255,255,0.3) !important;
   transition: all 0.2s ease;
   border-radius: 8px !important;
   padding: 0.75rem 1.25rem !important;
-  box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  min-height: 44px;
 }
 
 .header-user-btn:hover {
-  background: #e9ecef !important;
-  border-color: #A8DAEE !important;
+  background: rgba(255,255,255,0.25) !important;
+  border-color: rgba(255,255,255,0.4) !important;
   transform: translateY(-1px);
-  box-shadow: 0 4px 12px rgba(25, 118, 210, 0.15);
+  box-shadow: 0 4px 12px rgba(255,255,255,0.2);
+}
+
+.user-avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.3);
+  color: #ffffff;
+  font-size: 1.5rem;
+  border: 2px solid rgba(255,255,255,0.5);
 }
 
 .header-username {
   font-size: 0.9rem;
   line-height: 1.2;
-  font-weight: 600;
-  color: #2c3e50;
+  font-weight: 700;
+  color: #ffffff;
+  text-shadow: 0 1px 2px rgba(0,0,0,0.3);
 }
 
 .header-userrole {
   font-size: 0.75rem;
   line-height: 1.2;
-  color: #6c757d;
-}
-
-/* Modal de ayuda */
-.header-help-modal {
-  background: rgba(0,0,0,0.5);
-  z-index: 2000;
-}
-
-.bg-white.rounded-4 {
-  box-shadow: 0 8px 32px 0 rgba(0,0,0,0.15);
-  border-radius: 1rem !important;
-  border: none;
-  background: #ffffff;
-}
-
-.animate__animated.animate__fadeInDown {
-  animation: fadeInDown 0.4s ease;
-}
-
-@keyframes fadeInDown {
-  from { 
-    opacity: 0; 
-    transform: translateY(-20px); 
-  }
-  to { 
-    opacity: 1; 
-    transform: translateY(0); 
-  }
+  color: rgba(255,255,255,0.9);
+  font-weight: 500;
+  text-shadow: 0 1px 2px rgba(0,0,0,0.2);
 }
 
 /* Menú de usuario */
@@ -225,6 +211,201 @@
 .dropdown-divider {
   border-color: #e9ecef;
   margin: 0.5rem 0;
+}
+
+/* Modal de ayuda mejorado */
+.header-help-modal {
+  background: rgba(0,0,0,0.6);
+  z-index: 2000;
+  backdrop-filter: blur(4px);
+}
+
+.bg-white.rounded-4 {
+  box-shadow: 0 20px 60px rgba(0,0,0,0.25);
+  border-radius: 1rem !important;
+  border: none;
+  background: #ffffff;
+  max-width: 700px;
+  width: 95%;
+  max-height: 85vh;
+  overflow: hidden;
+}
+
+/* Header del modal de ayuda */
+.help-modal-header {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  padding: 1.5rem 2rem;
+  border-radius: 1rem 1rem 0 0;
+  position: relative;
+  overflow: hidden;
+}
+
+.help-modal-header::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(45deg, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0.05) 100%);
+  pointer-events: none;
+}
+
+.help-modal-header-content {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.help-modal-icon {
+  width: 60px;
+  height: 60px;
+  background: rgba(255,255,255,0.2);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2rem;
+  color: white;
+  border: 3px solid rgba(255,255,255,0.3);
+  backdrop-filter: blur(10px);
+}
+
+.help-modal-title {
+  flex: 1;
+}
+
+.help-modal-title h4 {
+  margin: 0;
+  font-weight: 700;
+  font-size: 1.5rem;
+  text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+}
+
+.help-modal-title p {
+  margin: 0.5rem 0 0 0;
+  opacity: 0.9;
+  font-size: 0.95rem;
+}
+
+/* Botón cerrar del modal de ayuda */
+.help-close-btn {
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  border: 2px solid rgba(255,255,255,0.3);
+  transition: all 0.3s ease;
+  background: rgba(255,255,255,0.1);
+  backdrop-filter: blur(10px);
+  color: white;
+}
+
+.help-close-btn:hover {
+  background: rgba(255,255,255,0.2);
+  border-color: rgba(255,255,255,0.5);
+  transform: scale(1.1);
+}
+
+.help-close-btn .bi-x-lg {
+  font-size: 1.2rem;
+  color: white;
+  line-height: 1;
+}
+
+/* Contenido del modal de ayuda */
+.help-modal-body {
+  padding: 2rem;
+  max-height: 60vh;
+  overflow-y: auto;
+  background: #ffffff;
+}
+
+.help-modal-body h5 {
+  color: #2c3e50;
+  font-weight: 700;
+  margin-bottom: 1rem;
+  font-size: 1.3rem;
+  border-bottom: 2px solid #e9ecef;
+  padding-bottom: 0.5rem;
+}
+
+.help-modal-body h6 {
+  color: #34495e;
+  font-weight: 600;
+  margin: 1.5rem 0 0.75rem 0;
+  font-size: 1.1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.help-modal-body h6 strong {
+  color: #2c3e50;
+}
+
+.help-modal-body p {
+  color: #555;
+  line-height: 1.6;
+  margin-bottom: 1rem;
+}
+
+.help-modal-body ul {
+  margin: 0.75rem 0;
+  padding-left: 1.5rem;
+}
+
+.help-modal-body li {
+  color: #555;
+  line-height: 1.6;
+  margin-bottom: 0.5rem;
+  padding-left: 0.5rem;
+}
+
+.help-modal-body li strong {
+  color: #2c3e50;
+  font-weight: 600;
+}
+
+/* Scrollbar personalizado para el modal */
+.help-modal-body::-webkit-scrollbar {
+  width: 8px;
+}
+
+.help-modal-body::-webkit-scrollbar-track {
+  background: #f1f1f1;
+  border-radius: 4px;
+}
+
+.help-modal-body::-webkit-scrollbar-thumb {
+  background: #c1c1c1;
+  border-radius: 4px;
+}
+
+.help-modal-body::-webkit-scrollbar-thumb:hover {
+  background: #a8a8a8;
+}
+
+/* Animación del modal */
+.animate__animated.animate__fadeInDown {
+  animation: fadeInDown 0.5s ease;
+}
+
+@keyframes fadeInDown {
+  from { 
+    opacity: 0; 
+    transform: translateY(-30px) scale(0.95); 
+  }
+  to { 
+    opacity: 1; 
+    transform: translateY(0) scale(1); 
+  }
 }
 
 /* Panel de notificaciones */
@@ -391,10 +572,6 @@
     font-size: 1.2rem;
   }
   
-  .section-title {
-    font-size: 0.85rem !important;
-  }
-  
   .dropdown-menu {
     min-width: 180px;
     font-size: 0.85rem;
@@ -408,6 +585,24 @@
   .toast-notification {
     width: 300px;
     right: 10px;
+  }
+
+  .help-modal-header {
+    padding: 1rem 1.5rem;
+  }
+
+  .help-modal-icon {
+    width: 50px;
+    height: 50px;
+    font-size: 1.5rem;
+  }
+
+  .help-modal-title h4 {
+    font-size: 1.3rem;
+  }
+
+  .help-modal-body {
+    padding: 1.5rem;
   }
 }
 
@@ -446,34 +641,4 @@
   height: 100vh;
   background: transparent;
   z-index: 1199;
-}
-
-/* Botón cerrar del modal de ayuda */
-.help-close-btn {
-  width: 36px;
-  height: 36px;
-  padding: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 50%;
-  border: 1px solid #e9ecef;
-  transition: all 0.2s ease;
-  background: #ffffff;
-}
-
-.help-close-btn:hover {
-  background: #f8f9fa;
-  border-color: #6c757d;
-  transform: scale(1.05);
-}
-
-.help-close-btn .bi-x-lg {
-  font-size: 1rem;
-  color: #6c757d;
-  line-height: 1;
-}
-
-.help-close-btn:hover .bi-x-lg {
-  color: #495057;
 }

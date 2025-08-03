@@ -6,7 +6,7 @@ Chart.register(...registerables);
 @Component({
   selector: 'app-pie-chart',
   standalone: true,
-  template: `<canvas #pieChartCanvas></canvas>`,
+  templateUrl: './pie-chart.component.html',
   styleUrls: ['./pie-chart.component.css']
 })
 export class PieChartComponent implements AfterViewInit, OnChanges {
@@ -45,4 +45,4 @@ export class PieChartComponent implements AfterViewInit, OnChanges {
       this.renderChart();
     }
   }
-} 
+}

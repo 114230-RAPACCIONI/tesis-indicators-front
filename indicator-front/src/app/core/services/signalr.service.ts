@@ -66,8 +66,14 @@ export class SignalRService {
     // Escuchar nuevas notificaciones
     this.hubConnection.on('ReceiveNotification', (notification: NotificationDto) => {
       console.log('New notification received:', notification);
+      
+      // Verificar si la notificación ya existe para evitar duplicados
       const currentNotifications = this.notificationsSubject.value;
-      this.notificationsSubject.next([notification, ...currentNotifications]);
+      const existingNotification = currentNotifications.find(n => n.id === notification.id);
+      
+      if (!existingNotification) {
+        this.notificationsSubject.next([notification, ...currentNotifications]);
+      }
     });
 
     // Escuchar actualización del contador

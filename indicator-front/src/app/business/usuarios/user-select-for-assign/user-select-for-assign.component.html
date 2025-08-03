@@ -1,0 +1,103 @@
+<!-- Header -->
+<div class="profile-header bg-white border-0 shadow-sm p-4 rounded-3 mb-4 d-flex align-items-center">
+  <button class="btn btn-light rounded-circle me-3" (click)="goBack()" title="Volver">
+    <i class="bi bi-arrow-left text-primary"></i>
+  </button>
+  <h4 class="mb-0 fw-semibold flex-grow-1">Seleccionar Usuario para Asignar Áreas</h4>
+</div>
+
+<!-- Tabla estandarizada -->
+<div class="user-select-for-assign-wrapper">
+  <div class="table-container">
+  <div class="table-header">
+    <div class="table-actions w-100 d-flex flex-wrap gap-2 align-items-center justify-content-between">
+      <div class="position-relative" style="max-width: 300px; width: 100%;">
+        <i class="bi bi-search position-absolute ms-3" style="top: 50%; left: 12px; transform: translateY(-50%); color: var(--color-texto-lighter);"></i>
+        <input
+          type="text"
+          class="form-control ps-5"
+          style="padding-left: 2.2rem; height: 40px;"
+          placeholder="Buscar usuario..."
+          [formControl]="searchTerm">
+      </div>
+    </div>
+  </div>
+
+  <div class="table-responsive">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Nombre</th>
+          <th>Email</th>
+          <th>Rol</th>
+          <th>Área</th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (user of filteredUsers; track $index) {
+          <tr>
+            <td>{{ $index + 1 }}</td>
+            <td class="fw-medium">{{ user.name }} {{ user.lastName }}</td>
+            <td class="fw-medium">{{ user.email }}</td>
+            <td>
+              <app-badge type="info" size="small" [animated]="true">
+                {{ user.role.name }}
+              </app-badge>
+            </td>
+            <td>
+              <div class="d-flex flex-wrap gap-1">
+                @for (userArea of user.userAreas; track userArea.id) {
+                  <app-badge type="warning" size="small">
+                    {{ userArea.area.name }}
+                  </app-badge>
+                }
+              </div>
+            </td>
+            <td class="table-actions-cell">
+              <button class="btn btn-action btn-sm btn-primary"
+                      [routerLink]="['/usuarios/asignar-areas', user.id]" title="Asignar áreas">
+                <i class="bi bi-diagram-3"></i>
+              </button>
+            </td>
+          </tr>
+        }
+        @if (filteredUsers.length === 0) {
+          <tr>
+            <td colspan="6">
+              <div class="empty-state">
+                <i class="bi bi-search"></i>
+                <p>No se encontraron usuarios</p>
+              </div>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Paginación -->
+  <div class="d-flex justify-content-center align-items-center p-3 border-top">
+    <div class="btn-group">
+      <button
+        class="btn btn-light"
+        (click)="changePage(currentPage - 1)"
+        [disabled]="currentPage === 1">
+        <i class="bi bi-chevron-left"></i>
+      </button>
+      <button class="btn btn-light disabled">
+        <span class="text-muted">
+          Página <strong>{{ currentPage }}</strong> de <strong>{{ totalPages() }}</strong>
+        </span>
+      </button>
+      <button
+        class="btn btn-light"
+        (click)="changePage(currentPage + 1)"
+        [disabled]="currentPage >= totalPages()">
+        <i class="bi bi-chevron-right"></i>
+      </button>
+      </div>
+    </div>
+  </div>
+</div> 

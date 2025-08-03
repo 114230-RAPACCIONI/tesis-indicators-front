@@ -1,15 +1,15 @@
 <div class="layout-container">
   <!-- Header fijo arriba -->
-  <app-header 
+  <app-header
     class="header-fixed"
     (sidebarToggle)="toggleSidebar()">
   </app-header>
-  
+
   <!-- Sidebar -->
   <div class="sidebar-container" [class.collapsed]="sidebarCollapsed">
     <app-sidebar></app-sidebar>
   </div>
-  
+
   <!-- Contenido principal -->
   <div class="main-content" [class.expanded]="sidebarCollapsed">
     <main class="content-area">
@@ -25,17 +25,19 @@
 </app-loading>
 
 <!-- Toast Container -->
-<div class="toast-container position-fixed top-0 end-0 p-3" style="z-index: 9999;">
+<div class="toast-container">
   <div *ngFor="let toast of toastService.toasts$ | async"
        class="toast show"
        [class]="toast.classname"
        role="alert"
        aria-live="assertive"
        aria-atomic="true">
-    <div class="toast-header" *ngIf="toast.title">
-      <strong class="me-auto">{{ toast.title }}</strong>
-      <button type="button" class="btn-close" (click)="toastService.remove(toast)"></button>
-    </div>
+    @if (toast.title) {
+      <div class="toast-header">
+        <strong class="me-auto">{{ toast.title }}</strong>
+        <button type="button" class="btn-close" (click)="toastService.remove(toast)"></button>
+      </div>
+    }
     <div class="toast-body">
       {{ toast.textOrTpl }}
     </div>

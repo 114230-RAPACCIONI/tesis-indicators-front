@@ -2,6 +2,7 @@ import { Component, OnInit, OnDestroy, Output, EventEmitter } from '@angular/cor
 import {Router, RouterLink} from '@angular/router';
 import { AuthService } from '../../../core/services/auth.service';
 import { NotificationService, Notification } from '../../../core/services/notification.service';
+import { HelpService, HelpContent } from '../../../core/services/help.service';
 import { Subject, takeUntil } from 'rxjs';
 import {NgClass, NgStyle} from '@angular/common';
 import { NotificationsComponent } from '../notifications/notifications.component';
@@ -11,7 +12,6 @@ import { NotificationsComponent } from '../notifications/notifications.component
   templateUrl: './header.component.html',
   imports: [
     NgClass,
-    NgStyle,
     RouterLink,
     NotificationsComponent
   ],
@@ -23,34 +23,27 @@ export class HeaderComponent implements OnInit, OnDestroy {
   notifications: Notification[] = [];
   notificationsCount = 0;
   showNotifications = false;
+  isSidebarOpen = true; // Estado del sidebar
+  helpContent: HelpContent;
   private destroy$ = new Subject<void>();
 
   // Evento para comunicar con el layout
   @Output() sidebarToggle = new EventEmitter<void>();
 
-  helpContent = {
-    title: 'Ayuda Contextual',
-    icon: 'bi-info-circle',
-    color: '#0d6efd',
-    html: `
-      <p>Esta es la ayuda contextual para la sección actual.</p>
-      <ul>
-        <li>Puedes navegar usando el menú lateral</li>
-        <li>Las notificaciones aparecen en el icono de campana</li>
-        <li>Tu perfil está disponible en el menú de usuario</li>
-      </ul>
-    `
-  };
-
   constructor(
     private authService: AuthService,
     private router: Router,
-    private notificationService: NotificationService
-  ) {}
+    private notificationService: NotificationService,
+    private helpService: HelpService
+  ) {
+    // Inicializar el contenido de ayuda
+    this.helpContent = this.helpService.getHelpContent();
+  }
 
   ngOnInit(): void {
     this.loadUserProfile();
     this.initializeNotifications();
+    this.initializeHelpContent();
   }
 
   ngOnDestroy(): void {
@@ -61,7 +54,13 @@ export class HeaderComponent implements OnInit, OnDestroy {
 
   // Método para alternar el sidebar
   toggleSidebar(): void {
+    this.isSidebarOpen = !this.isSidebarOpen;
     this.sidebarToggle.emit();
+  }
+
+  // Método para regresar a la página anterior
+  goBack(): void {
+    window.history.back();
   }
 
   private loadUserProfile(): void {
@@ -97,6 +96,15 @@ export class HeaderComponent implements OnInit, OnDestroy {
       });
   }
 
+  private initializeHelpContent(): void {
+    // Suscribirse a cambios de ruta para actualizar la ayuda
+    this.router.events
+      .pipe(takeUntil(this.destroy$))
+      .subscribe(() => {
+        this.helpContent = this.helpService.getHelpContent();
+      });
+  }
+
   private showNotificationToast(notification: Notification): void {
     // Crear y mostrar un toast de notificación
     const toast = document.createElement('div');
@@ -110,12 +118,12 @@ export class HeaderComponent implements OnInit, OnDestroy {
         ${notification.message}
       </div>
     `;
-    
+
     // Agregar al contenedor de toasts
     const container = document.querySelector('.toast-container');
     if (container) {
       container.appendChild(toast);
-      
+
       // Remover después de 5 segundos
       setTimeout(() => {
         if (toast.parentElement) {
@@ -136,7 +144,7 @@ export class HeaderComponent implements OnInit, OnDestroy {
       '/profile': 'Mi Perfil',
       '/config': 'Configuración'
     };
-    
+
     return routeMap[currentRoute] || 'Sistema de Indicadores';
   }
 
@@ -203,7 +211,7 @@ export class HeaderComponent implements OnInit, OnDestroy {
     const date = new Date(dateString);
     const now = new Date();
     const diffInHours = Math.floor((now.getTime() - date.getTime()) / (1000 * 60 * 60));
-    
+
     if (diffInHours < 1) {
       return 'Hace unos minutos';
     } else if (diffInHours < 24) {

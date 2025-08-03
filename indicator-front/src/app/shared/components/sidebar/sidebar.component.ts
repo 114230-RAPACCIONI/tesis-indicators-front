@@ -221,7 +221,7 @@ export class SidebarComponent implements OnInit {
           {
             id: 'usuarios-asignar-areas',
             label: 'Asignar áreas',
-            route: '/usuarios',
+            route: '/usuarios/seleccionar-para-asignar',
             icon: 'bi-diagram-3-fill',
             visible: isAdmin
           },

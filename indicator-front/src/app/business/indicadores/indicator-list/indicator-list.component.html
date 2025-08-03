@@ -6,149 +6,150 @@
   <h4 class="mb-0 fw-semibold flex-grow-1">Listado de Indicadores</h4>
 </div>
 
-<!-- Card principal -->
-<div class="card border-0 shadow-sm rounded-3">
-    <!-- Búsqueda y acciones -->
-    <div class="d-flex justify-content-between align-items-center px-4 py-3">
-      <div class="position-relative" style="max-width: 300px;">
-        <i class="bi bi-search position-absolute ms-3" style="top: 10px; color: #adb5bd;"></i>
-        <input
-          type="text"
-          class="form-control bg-light border-0 ps-5"
-          placeholder="Buscar indicador..."
-          style="border-radius: 20px; height: 40px;"
-          [formControl]="searchTerm">
-      </div>
+<!-- Tabla estandarizada -->
+<div class="table-container" [ngClass]="{'search-active': currentFilters.searchTerm || currentFilters.areaId || currentFilters.type !== undefined || currentFilters.status !== undefined}">
+  <div class="table-header">
+    <div class="table-actions w-100 d-flex flex-wrap gap-2 align-items-center justify-content-between">
+      <app-table-filter
+        [config]="filterConfig"
+        (advancedFilterChange)="onFilterChange($event)"
+        (clearFilters)="onClearFilters()">
+      </app-table-filter>
 
       <div class="d-flex gap-2">
-        <!-- Solo Admin y Gestor pueden crear indicadores -->
-        <button type="button" class="btn btn-primary d-flex align-items-center" 
+        <button type="button" class="btn btn-sm btn-primary"
                 [routerLink]="['/indicadores', 'nuevo']"
                 *appHasPermission="'createIndicators'">
-          <i class="bi bi-plus-lg me-2"></i> Nuevo
+          <i class="bi bi-plus-lg"></i>
+          <span class="d-none d-md-inline ms-2">Nuevo</span>
         </button>
-        <button class="btn btn-light d-flex align-items-center justify-content-center"
-                style="width: 40px; height: 40px; border-radius: 8px;"
+        <button class="btn btn-action btn-sm btn-outline-danger"
                 (click)="downloadPDF()" title="Exportar a PDF"
                 *appHasPermission="'exportData'">
-          <i class="bi bi-file-earmark-pdf text-danger"></i>
+          <i class="bi bi-file-earmark-pdf"></i>
         </button>
-        <button class="btn btn-light d-flex align-items-center justify-content-center"
-                style="width: 40px; height: 40px; border-radius: 8px;"
+        <button class="btn btn-action btn-sm btn-outline-success"
                 (click)="downloadExcel()" title="Exportar a Excel"
                 *appHasPermission="'exportData'">
-          <i class="bi bi-file-earmark-excel text-success"></i>
-        </button>
-      </div>
-    </div>
-
-    <div class="card-body px-4 pt-0">
-      <div class="table-responsive">
-        <table class="table table-sm table-hover align-middle">
-          <thead>
-          <tr class="bg">
-            <th class="py-3 text-secondary fw-semibold" style="font-size: 14px;">#</th>
-            <th class="py-3 text-secondary fw-semibold" style="font-size: 14px;">Nombre</th>
-            <th class="py-3 text-secondary fw-semibold" style="font-size: 14px;">Descripción</th>
-            <th class="py-3 text-secondary fw-semibold" style="font-size: 14px;">Area</th>
-            <th class="py-3 text-secondary fw-semibold" style="font-size: 14px; width: 150px;">Acciones</th>
-          </tr>
-          </thead>
-          <tbody>
-            @for (indicator of filteredIndicators; track $index) {
-              <tr>
-                <th class="fw-medium">{{ $index + 1 }}</th>
-                <td class="fw-medium">{{ indicator.name }}</td>
-                <td>{{ indicator.description }}</td>
-                <td class="fw-medium">
-                   <app-badge type="primary" size="small">
-                        {{ indicator.area.name }}
-                   </app-badge>
-                </td>
-                <td class="fw-medium">
-                  <div class="d-flex justify-content-end gap-2">
-                    <!-- Ver detalles - Todos los usuarios autenticados -->
-                    <button class="btn btn-light btn-sm rounded-3 d-flex align-items-center justify-content-center"
-                            style="width: 34px; height: 34px;"
-                            [routerLink]="['/indicadores','ver', indicator.id]" title="Ver detalles"
-                            *appHasPermission="'viewIndicators'">
-                      <i class="bi bi-eye text-primary"></i>
-                    </button>
-                    <!-- Editar - Solo Admin y Gestor -->
-                    <button class="btn btn-light btn-sm rounded-3 d-flex align-items-center justify-content-center"
-                            style="width: 34px; height: 34px;"
-                            [routerLink]="['/indicadores', 'editar', indicator.id]" title="Editar"
-                            *appHasPermission="'editIndicators'">
-                      <i class="bi bi-pencil text-success"></i>
-                    </button>
-                    <!-- Eliminar - Solo Admin y Gestor -->
-                    <button class="btn btn-light btn-sm rounded-3 d-flex align-items-center justify-content-center"
-                            style="width: 34px; height: 34px;"
-                            (click)="openDeleteModal(indicator.id!)" title="Eliminar"
-                            *appHasPermission="'deleteIndicators'">
-                      <i class="bi bi-trash3 text-danger"></i>
-                    </button>
-                  </div>
-                </td>
-              </tr>
-            }
-            @if (filteredIndicators.length === 0) {
-              <tr>
-                <td colspan="5" class="text-center py-4">
-                  <div class="d-flex flex-column align-items-center text-muted">
-                    <i class="bi bi-search fs-2 mb-2"></i>
-                    <p class="mb-0">No se encontraron indicadores</p>
-                  </div>
-                </td>
-              </tr>
-            }
-          </tbody>
-        </table>
-      </div>
-    </div>
-
-    <!-- Paginación -->
-    <div class="d-flex justify-content-center align-items-center p-3 border-top">
-      <div class="btn-group">
-        <button
-          class="btn btn-light"
-          (click)="changePage(currentPage - 1)"
-          [disabled]="currentPage === 1">
-          <i class="bi bi-chevron-left"></i>
-        </button>
-        <button class="btn btn-light disabled">
-          <span class="text-muted">
-            Página <strong>{{ currentPage }}</strong> de <strong>{{ totalPages() }}</strong>
-          </span>
-        </button>
-        <button
-          class="btn btn-light"
-          (click)="changePage(currentPage + 1)"
-          [disabled]="currentPage >= totalPages()">
-          <i class="bi bi-chevron-right"></i>
+          <i class="bi bi-file-earmark-excel"></i>
         </button>
       </div>
     </div>
   </div>
 
-<!-- Modal de confirmación moderno -->
-<div class="modal fade" id="confirmDeleteModal" tabindex="-1" aria-labelledby="confirmDeleteLabel" aria-hidden="true">
-  <div class="modal-dialog modal-dialog-centered">
-    <div class="modal-content border-0 shadow">
-      <div class="modal-body p-4">
-        <div class="text-center mb-4">
-          <div class="bg-danger bg-opacity-10 rounded-circle d-inline-flex align-items-center justify-content-center mb-3"
-               style="width: 80px; height: 80px;">
-            <i class="bi bi-exclamation-triangle-fill text-danger fs-1"></i>
-          </div>
-          <h5 class="modal-title mb-2" id="confirmDeleteLabel">Confirmar eliminación</h5>
-          <p class="text-muted">¿Estás seguro de que deseas eliminar este indicador?</p>
-        </div>
-        <div class="d-flex justify-content-center gap-2">
-          <button type="button" class="btn btn-light px-4" data-bs-dismiss="modal">Cancelar</button>
-          <button type="button" class="btn btn-danger px-4" (click)="confirmDelete()">Eliminar</button>
-        </div>
-      </div>
+  <div class="table-responsive">
+    <table class="table table-hover">
+      <thead class="table-light">
+        <tr>
+          <th style="width: 5%">#</th>
+          <th style="width: 35%">Nombre</th>
+          <th style="width: 15%">Área</th>
+          <th style="width: 15%">Frecuencia</th>
+          <th style="width: 15%">Objetivo</th>
+          <th style="width: 15%">Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (indicator of displayedIndicators; track $index) {
+          <tr>
+            <td class="text-center">{{ $index + 1 }}</td>
+            <td>
+              <div class="d-flex flex-column">
+                <span class="fw-medium text-primary">{{ indicator.name }}</span>
+                @if (indicator.description) {
+                  <small class="text-muted">{{ indicator.description }}</small>
+                }
+              </div>
+            </td>
+            <td>
+              @if (indicator.area?.name) {
+                <span class="badge bg-primary-subtle text-primary border border-primary-subtle">{{ indicator.area.name }}</span>
+              } @else {
+                <span class="text-muted">-</span>
+              }
+            </td>
+            <td>
+              @if (indicator.frequency) {
+                <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle">{{ measurementFrequencyLabels[indicator.frequency] || indicator.frequency }}</span>
+              } @else {
+                <span class="text-muted">-</span>
+              }
+            </td>
+            <td>
+              @if (indicator.target !== undefined && indicator.target !== null) {
+                <span class="fw-bold text-success">{{ indicator.target }}</span>
+              } @else {
+                <span class="text-muted">-</span>
+              }
+            </td>
+            <td>
+              <div class="d-flex align-items-center justify-content-center gap-1">
+                <button class="btn btn-sm btn-outline-primary rounded-circle action-btn"
+                        [routerLink]="['/indicadores','ver', indicator.id]" 
+                        title="Ver detalles"
+                        *appHasPermission="'viewIndicators'">
+                  <i class="bi bi-eye"></i>
+                </button>
+                <button class="btn btn-sm btn-outline-warning rounded-circle action-btn"
+                        [routerLink]="['/indicadores', 'editar', indicator.id]" 
+                        title="Editar"
+                        *appHasPermission="'editIndicators'">
+                  <i class="bi bi-pencil"></i>
+                </button>
+                <button class="btn btn-sm btn-outline-danger rounded-circle action-btn"
+                        (click)="openDeleteModal(indicator.id!)" 
+                        title="Eliminar"
+                        *appHasPermission="'deleteIndicators'">
+                  <i class="bi bi-trash3"></i>
+                </button>
+              </div>
+            </td>
+          </tr>
+        }
+        @if (displayedIndicators.length === 0) {
+          <tr>
+            <td colspan="6">
+              <div class="empty-state text-center py-4">
+                <i class="bi bi-search text-muted" style="font-size: 2rem;"></i>
+                <p class="text-muted mt-2">No se encontraron indicadores</p>
+              </div>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Paginación -->
+  <div class="d-flex justify-content-center align-items-center p-3 border-top">
+    <div class="btn-group">
+      <button
+        class="btn btn-light"
+        (click)="changePage(currentPage - 1)"
+        [disabled]="currentPage === 1">
+        <i class="bi bi-chevron-left"></i>
+      </button>
+      <button class="btn btn-light disabled">
+        <span class="text-muted">
+          @if (currentFilters.searchTerm || currentFilters.areaId || currentFilters.type !== undefined || currentFilters.status !== undefined) {
+            Mostrando {{ displayedIndicators.length }} de {{ totalCount }} resultados
+          } @else {
+            Página <strong>{{ currentPage }}</strong> de <strong>{{ totalPages() }}</strong>
+          }
+        </span>
+      </button>
+      <button
+        class="btn btn-light"
+        (click)="changePage(currentPage + 1)"
+        [disabled]="currentPage >= totalPages()">
+        <i class="bi bi-chevron-right"></i>
+      </button>
     </div>
   </div>
 </div>
+
+<!-- Modal de confirmación reutilizable -->
+<app-confirm-modal
+  [config]="modalConfig"
+  (confirmed)="onConfirmDelete()">
+</app-confirm-modal>

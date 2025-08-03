@@ -9,6 +9,7 @@ import {Location, NgClass} from '@angular/common';
   selector: 'app-role-detail',
   imports: [
     ReactiveFormsModule,
+    RouterLink,
   ],
   templateUrl: './role-detail.component.html',
   styleUrl: './role-detail.component.css'
@@ -20,10 +21,6 @@ export class RoleDetailComponent implements OnInit {
   private location = inject(Location);
 
   roleId: number = 0;
-
-  goBack(): void {
-    this.location.back();
-  }
 
   form: FormGroup = new FormGroup({
     name: new FormControl('', Validators.required),

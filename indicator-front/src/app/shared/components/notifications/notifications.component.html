@@ -1,0 +1,48 @@
+<div class="dropdown">
+  <div class="header-icon-btn"
+       title="Notificaciones"
+       tabindex="0"
+       aria-label="Notificaciones"
+       data-bs-toggle="dropdown"
+       aria-expanded="false">
+    <i class="bi bi-bell header-icon"></i>
+    @if (unreadCount > 0) {
+      <span class="notification-badge">
+            {{ unreadCount }}
+          </span>
+    }
+  </div>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><h6 class="dropdown-header">Notificaciones</h6></li>
+    @if (notifications.length === 0) {
+      <li><span class="dropdown-item-text text-muted">No hay notificaciones</span></li>
+    } @else {
+      @for (notification of notifications; track notification.id) {
+        <li>
+          <a class="dropdown-item"
+             [class.fw-bold]="!notification.isRead"
+             (click)="markAsRead(notification.id)">
+            <div class="d-flex align-items-start">
+              <div class="flex-grow-1">
+                <div class="fw-semibold">{{ notification.title }}</div>
+                <div class="small text-muted">{{ notification.message }}</div>
+                <div class="small text-muted">{{ formatDate(notification.createdDate) }}</div>
+              </div>
+              @if (!notification.isRead) {
+                <div class="ms-2">
+                  <span class="badge bg-primary">Nuevo</span>
+                </div>
+              }
+            </div>
+          </a>
+        </li>
+      }
+    }
+    <li><hr class="dropdown-divider"></li>
+    <li>
+      <a class="dropdown-item text-center" routerLink="/notifications">
+        Ver todas las notificaciones
+      </a>
+    </li>
+  </ul>
+</div>

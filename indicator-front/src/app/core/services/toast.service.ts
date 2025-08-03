@@ -52,19 +52,43 @@ export class ToastService {
   }
 
   success(message: string, title?: string, options: ToastOptions = {}) {
-    this.show(message, { ...options, type: 'success', title });
+    this.show(message, { 
+      ...options, 
+      type: 'success', 
+      title: title || undefined, // Solo mostrar título si se proporciona explícitamente
+      delay: options.delay || 3000,
+      autoClose: options.autoClose !== false
+    });
   }
 
   error(message: string, title?: string, options: ToastOptions = {}) {
-    this.show(message, { ...options, type: 'error', title });
+    this.show(message, { 
+      ...options, 
+      type: 'error', 
+      title,
+      delay: options.delay || 5000,
+      autoClose: options.autoClose !== false
+    });
   }
 
   warning(message: string, title?: string, options: ToastOptions = {}) {
-    this.show(message, { ...options, type: 'warning', title });
+    this.show(message, { 
+      ...options, 
+      type: 'warning', 
+      title,
+      delay: options.delay || 4000,
+      autoClose: options.autoClose !== false
+    });
   }
 
   info(message: string, title?: string, options: ToastOptions = {}) {
-    this.show(message, { ...options, type: 'info', title });
+    this.show(message, { 
+      ...options, 
+      type: 'info', 
+      title,
+      delay: options.delay || 4000,
+      autoClose: options.autoClose !== false
+    });
   }
 
   // Métodos de conveniencia para compatibilidad

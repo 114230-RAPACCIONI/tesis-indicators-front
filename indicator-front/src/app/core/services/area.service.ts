@@ -39,6 +39,12 @@ export class AreaService {
     });
   }
 
+  getUserAreas(): Observable<ApiResponse<AreaDto[]>> {
+    return this.http.get<ApiResponse<AreaDto[]>>(`${this.baseUrl}/area`, {
+      headers: this.getHeaders()
+    });
+  }
+
   getAllAreas(): Observable<ApiResponse<AreaDto[]>> {
     return this.http.get<ApiResponse<AreaDto[]>>(`${this.baseUrl}/area`, {
       headers: this.getHeaders()

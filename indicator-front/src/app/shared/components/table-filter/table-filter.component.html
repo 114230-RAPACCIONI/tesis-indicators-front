@@ -1,0 +1,86 @@
+<div class="filter-container">
+  <!-- Filtro básico de búsqueda -->
+  <div class="basic-filter">
+    <div class="search-container">
+      <div class="position-relative">
+        <i class="bi bi-search search-icon"></i>
+        <input
+          type="text"
+          class="form-control search-input"
+          [placeholder]="config.placeholder"
+          [formControl]="searchControl">
+      </div>
+    </div>
+
+    @if (config.showFilterButton) {
+      <button class="btn btn-primary filter-toggle-btn"
+              (click)="toggleAdvancedFilters()"
+              title="Filtros avanzados">
+        <i class="bi bi-funnel"></i>
+        <span>Filtros</span>
+      </button>
+    }
+
+    @if (searchControl.value) {
+      <button class="btn btn-outline-secondary clear-search-btn"
+              (click)="clearFilter()"
+              title="Limpiar búsqueda">
+        <i class="bi bi-x-lg"></i>
+      </button>
+    }
+  </div>
+
+  <!-- Filtros avanzados -->
+  @if (showAdvancedFilters) {
+    <div class="advanced-filters">
+      <div class="filters-grid">
+        <div class="filter-group">
+          <label class="form-label">Área</label>
+          <select class="form-select" [formControl]="areaIdControl">
+            <option value="">Todas las áreas</option>
+            @for (area of config.areas; track area.value) {
+              <option [value]="area.value">{{ area.label }}</option>
+            }
+          </select>
+        </div>
+
+        <div class="filter-group">
+          <label class="form-label">Tipo</label>
+          <select class="form-select" [formControl]="typeControl">
+            <option value="">Todos los tipos</option>
+            @for (type of config.types; track type.value) {
+              <option [value]="type.value">{{ type.label }}</option>
+            }
+          </select>
+        </div>
+
+        <div class="filter-group">
+          <label class="form-label">Estado</label>
+          <select class="form-select" [formControl]="statusControl">
+            <option value="">Todos los estados</option>
+            @for (status of config.statuses; track status.value) {
+              <option [value]="status.value">{{ status.label }}</option>
+            }
+          </select>
+        </div>
+
+        <div class="filter-actions">
+          <button
+            class="btn btn-primary apply-btn"
+            (click)="onApplyFilters()"
+            type="button">
+            <i class="bi bi-check-lg"></i>
+            <span>Aplicar</span>
+          </button>
+          <button
+            class="btn btn-outline-secondary clear-btn"
+            (click)="onClearFilters()"
+            type="button">
+            <i class="bi bi-x-lg"></i>
+            <span>Limpiar</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+</div>

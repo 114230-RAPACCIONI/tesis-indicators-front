@@ -6,124 +6,117 @@
   <h4 class="mb-0 fw-semibold flex-grow-1">Listado de Roles</h4>
 </div>
 
-<div class="card border-0 shadow-sm rounded-3">
-
-    <!-- Búsqueda y acciones -->
-    <div class="d-flex justify-content-between align-items-center px-4 py-3">
-      <div class="position-relative" style="max-width: 300px;">
-        <i class="bi bi-search position-absolute ms-3" style="top: 10px; color: #adb5bd;"></i>
+<!-- Tabla estandarizada -->
+<div class="table-container">
+  <div class="table-header">
+    <div class="table-actions w-100 d-flex flex-wrap gap-2 align-items-center justify-content-between">
+      <div class="position-relative" style="max-width: 300px; width: 100%;">
+        <i class="bi bi-search position-absolute ms-3" style="top: 50%; left: 12px; transform: translateY(-50%); color: var(--color-texto-lighter);"></i>
         <input
           type="text"
-          class="form-control bg-light border-0 ps-5"
+          class="form-control ps-5"
+          style="padding-left: 2.2rem; height: 40px;"
           placeholder="Buscar rol..."
-          style="border-radius: 20px; height: 40px;"
           [formControl]="searchTerm">
       </div>
-
+      
       <div class="d-flex gap-2">
-        <button type="button" class="btn btn-primary d-flex align-items-center"
+        <button type="button" class="btn btn-sm btn-primary"
                 [routerLink]="['/roles', 'nuevo']"
                 *appHasPermission="'createRoles'">
-          <i class="bi bi-plus-lg me-2"></i> Nuevo
+          <i class="bi bi-plus-lg"></i>
+          <span class="d-none d-md-inline ms-2">Nuevo</span>
         </button>
-        <button class="btn btn-light d-flex align-items-center justify-content-center"
-                style="width: 40px; height: 40px; border-radius: 8px;"
+        <button class="btn btn-action btn-sm btn-danger"
                 (click)="downloadPDF()" title="Exportar a PDF"
                 *appHasPermission="'exportData'">
-          <i class="bi bi-file-earmark-pdf text-danger"></i>
+          <i class="bi bi-file-earmark-pdf"></i>
         </button>
-        <button class="btn btn-light d-flex align-items-center justify-content-center"
-                style="width: 40px; height: 40px; border-radius: 8px;"
+        <button class="btn btn-action btn-sm btn-success"
                 (click)="downloadExcel()" title="Exportar a Excel"
                 *appHasPermission="'exportData'">
-          <i class="bi bi-file-earmark-excel text-success"></i>
-        </button>
-      </div>
-    </div>
-
-    <div class="card-body px-4 pt-0">
-      <div class="table-responsive">
-        <table class="table table-sm table-hover align-middle">
-          <thead>
-          <tr class="bg">
-            <th class="py-3 text-secondary fw-semibold" style="font-size: 14px;">#</th>
-            <th class="py-3 text-secondary fw-semibold" style="font-size: 14px;">Nombre</th>
-            <th class="py-3 text-secondary fw-semibold" style="font-size: 14px; width: 150px;">Acciones</th>
-          </tr>
-          </thead>
-          <tbody>
-            @for (role of filteredRoles; track $index) {
-              <tr>
-                <th class="fw-medium">{{ $index + 1 }}</th>
-                <td class="fw-medium">{{ role.name }}</td>
-                <td>
-                  <div class="d-flex justify-content-end gap-2">
-                    <button class="btn btn-light btn-sm rounded-3 d-flex align-items-center justify-content-center"
-                            style="width: 34px; height: 34px;"
-                            [routerLink]="['/roles','ver', role.id]" title="Ver detalles"
-                            *appHasPermission="'viewRoles'">
-                      <i class="bi bi-eye text-primary"></i>
-                    </button>
-                    <button class="btn btn-light btn-sm rounded-3 d-flex align-items-center justify-content-center"
-                            style="width: 34px; height: 34px;"
-                            [routerLink]="['/roles', 'editar', role.id]" title="Editar"
-                            *appHasPermission="'editRoles'">
-                      <i class="bi bi-pencil text-success"></i>
-                    </button>
-                    <button class="btn btn-light btn-sm rounded-3 d-flex align-items-center justify-content-center"
-                            style="width: 34px; height: 34px;"
-                            (click)="openDeleteModal(role.id!)" title="Eliminar"
-                            *appHasPermission="'deleteRoles'">
-                      <i class="bi bi-trash3 text-danger"></i>
-                    </button>
-                  </div>
-                </td>
-              </tr>
-            }
-            @if (filteredRoles.length === 0) {
-              <tr>
-                <td colspan="3" class="text-center py-4">
-                  <div class="d-flex flex-column align-items-center text-muted">
-                    <i class="bi bi-search fs-2 mb-2"></i>
-                    <p class="mb-0">No se encontraron roles</p>
-                  </div>
-                </td>
-              </tr>
-            }
-          </tbody>
-        </table>
-      </div>
-    </div>
-
-    <!-- Paginación -->
-    <div class="d-flex justify-content-center align-items-center p-3 border-top">
-      <div class="btn-group">
-        <button
-          class="btn btn-light"
-          (click)="changePage(currentPage - 1)"
-          [disabled]="currentPage === 1">
-          <i class="bi bi-chevron-left"></i>
-        </button>
-        <button class="btn btn-light disabled">
-          <span class="text-muted">
-            Página <strong>{{ currentPage }}</strong> de <strong>{{ totalPages() }}</strong>
-          </span>
-        </button>
-        <button
-          class="btn btn-light"
-          (click)="changePage(currentPage + 1)"
-          [disabled]="currentPage >= totalPages()">
-          <i class="bi bi-chevron-right"></i>
+          <i class="bi bi-file-earmark-excel"></i>
         </button>
       </div>
     </div>
   </div>
 
+  <div class="table-responsive">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Nombre</th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (role of filteredRoles; track $index) {
+          <tr>
+            <td>{{ $index + 1 }}</td>
+            <td class="fw-medium">{{ role.name }}</td>
+            <td class="table-actions-cell">
+              <button class="btn btn-action btn-sm btn-primary"
+                      [routerLink]="['/roles','ver', role.id]" title="Ver detalles"
+                      *appHasPermission="'viewRoles'">
+                <i class="bi bi-eye"></i>
+              </button>
+              <button class="btn btn-action btn-sm btn-warning"
+                      [routerLink]="['/roles', 'editar', role.id]" title="Editar"
+                      *appHasPermission="'editRoles'">
+                <i class="bi bi-pencil"></i>
+              </button>
+              <button class="btn btn-action btn-sm btn-danger"
+                      (click)="openDeleteModal(role.id!)" title="Eliminar"
+                      *appHasPermission="'deleteRoles'">
+                <i class="bi bi-trash3"></i>
+              </button>
+            </td>
+          </tr>
+        }
+        @if (filteredRoles.length === 0) {
+          <tr>
+            <td colspan="3">
+              <div class="empty-state">
+                <i class="bi bi-search"></i>
+                <p>No se encontraron roles</p>
+              </div>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Paginación -->
+  <div class="d-flex justify-content-center align-items-center p-3 border-top">
+    <div class="btn-group">
+      <button
+        class="btn btn-light"
+        (click)="changePage(currentPage - 1)"
+        [disabled]="currentPage === 1">
+        <i class="bi bi-chevron-left"></i>
+      </button>
+      <button class="btn btn-light disabled">
+        <span class="text-muted">
+          Página <strong>{{ currentPage }}</strong> de <strong>{{ totalPages() }}</strong>
+        </span>
+      </button>
+      <button
+        class="btn btn-light"
+        (click)="changePage(currentPage + 1)"
+        [disabled]="currentPage >= totalPages()">
+        <i class="bi bi-chevron-right"></i>
+      </button>
+    </div>
+  </div>
+</div>
+
 <!-- Modal de confirmación moderno -->
 <div class="modal fade" id="confirmDeleteModal" tabindex="-1" aria-labelledby="confirmDeleteLabel" aria-hidden="true">
   <div class="modal-dialog modal-dialog-centered">
-    <div class="modal-content border-0 shadow">
-      <div class="modal-body p-4">
+    <div class="modal-content">
+      <div class="modal-body">
         <div class="text-center mb-4">
           <div class="bg-danger bg-opacity-10 rounded-circle d-inline-flex align-items-center justify-content-center mb-3"
                style="width: 80px; height: 80px;">
@@ -133,8 +126,8 @@
           <p class="text-muted">¿Estás seguro de que deseas eliminar este rol?</p>
         </div>
         <div class="d-flex justify-content-center gap-2">
-          <button type="button" class="btn btn-light px-4" data-bs-dismiss="modal">Cancelar</button>
-          <button type="button" class="btn btn-danger px-4" (click)="confirmDelete()">Eliminar</button>
+          <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancelar</button>
+          <button type="button" class="btn btn-danger" (click)="confirmDelete()">Eliminar</button>
         </div>
       </div>
     </div>

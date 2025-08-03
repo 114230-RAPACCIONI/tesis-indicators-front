@@ -118,8 +118,8 @@ export const routes: Routes = [
         data: { requiredPermission: 'viewUsers' }
       },
       {
-        path: 'usuarios/asignar-areas/:id', loadComponent: () =>
-          import('./business/usuarios/user-assign-areas/user-assign-areas.component').then(m => m.UserAssignAreasComponent),
+        path: 'usuarios/seleccionar-para-asignar', loadComponent: () =>
+          import('./business/usuarios/user-select-for-assign/user-select-for-assign.component').then(m => m.UserSelectForAssignComponent),
         canActivate: [requireAdmin],
         data: { requiredPermission: 'editUsers' }
       },

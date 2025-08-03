@@ -9,76 +9,13 @@ import { ToastService } from '../../../core/services/toast.service';
   selector: 'app-notifications',
   standalone: true,
   imports: [CommonModule, RouterLink],
-  template: `
-    <div class="dropdown">
-      <button class="btn btn-light position-relative" type="button" data-bs-toggle="dropdown" aria-expanded="false">
-        <i class="bi bi-bell"></i>
-        @if (unreadCount > 0) {
-          <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
-            {{ unreadCount }}
-          </span>
-        }
-      </button>
-      <ul class="dropdown-menu dropdown-menu-end" style="width: 350px; max-height: 400px; overflow-y: auto;">
-        <li><h6 class="dropdown-header">Notificaciones</h6></li>
-        @if (notifications.length === 0) {
-          <li><span class="dropdown-item-text text-muted">No hay notificaciones</span></li>
-        } @else {
-          @for (notification of notifications; track notification.id) {
-            <li>
-              <a class="dropdown-item" 
-                 [class.fw-bold]="!notification.isRead"
-                 (click)="markAsRead(notification.id)">
-                <div class="d-flex align-items-start">
-                  <div class="flex-grow-1">
-                    <div class="fw-semibold">{{ notification.title }}</div>
-                    <div class="small text-muted">{{ notification.message }}</div>
-                    <div class="small text-muted">{{ formatDate(notification.createdDate) }}</div>
-                  </div>
-                  @if (!notification.isRead) {
-                    <div class="ms-2">
-                      <span class="badge bg-primary">Nuevo</span>
-                    </div>
-                  }
-                </div>
-              </a>
-            </li>
-          }
-        }
-        <li><hr class="dropdown-divider"></li>
-        <li>
-          <a class="dropdown-item text-center" routerLink="/notifications">
-            Ver todas las notificaciones
-          </a>
-        </li>
-      </ul>
-    </div>
-  `,
-  styles: [`
-    .dropdown-menu {
-      border: none;
-      box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15);
-    }
-    
-    .dropdown-item {
-      cursor: pointer;
-      padding: 0.75rem 1rem;
-      border-bottom: 1px solid #f8f9fa;
-    }
-    
-    .dropdown-item:hover {
-      background-color: #f8f9fa;
-    }
-    
-    .dropdown-item:last-child {
-      border-bottom: none;
-    }
-  `]
+  templateUrl: './notifications.component.html',
+  styleUrls: ['./notifications.component.css']
 })
 export class NotificationsComponent implements OnInit, OnDestroy {
   private readonly signalRService = inject(SignalRService);
   private readonly toastService = inject(ToastService);
-  
+
   notifications: NotificationDto[] = [];
   unreadCount = 0;
   private subscriptions: Subscription[] = [];
@@ -123,7 +60,7 @@ export class NotificationsComponent implements OnInit, OnDestroy {
     try {
       await this.signalRService.markAsRead(notificationId);
       // Actualizar la notificación localmente
-      this.notifications = this.notifications.map(n => 
+      this.notifications = this.notifications.map(n =>
         n.id === notificationId ? { ...n, isRead: true } : n
       );
     } catch (error) {
@@ -135,7 +72,7 @@ export class NotificationsComponent implements OnInit, OnDestroy {
     const date = new Date(dateString);
     const now = new Date();
     const diffInHours = (now.getTime() - date.getTime()) / (1000 * 60 * 60);
-    
+
     if (diffInHours < 1) {
       return 'Hace unos minutos';
     } else if (diffInHours < 24) {
@@ -150,4 +87,4 @@ export class NotificationsComponent implements OnInit, OnDestroy {
       });
     }
   }
-} 
+}

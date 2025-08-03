@@ -6,7 +6,7 @@ Chart.register(...registerables);
 @Component({
   selector: 'app-bar-chart',
   standalone: true,
-  template: `<canvas #barChartCanvas></canvas>`,
+  templateUrl: './bar-chart.component.html',
   styleUrls: ['./bar-chart.component.css']
 })
 export class BarChartComponent implements AfterViewInit, OnChanges {
@@ -45,4 +45,4 @@ export class BarChartComponent implements AfterViewInit, OnChanges {
       this.renderChart();
     }
   }
-} 
+}

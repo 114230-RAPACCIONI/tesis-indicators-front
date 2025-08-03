@@ -1,0 +1,11 @@
+/* Estilos específicos del componente user-select-for-assign */
+.user-select-for-assign-wrapper {
+  padding: var(--spacing-md);
+}
+
+/* Responsive */
+@media (max-width: 900px) {
+  .user-select-for-assign-wrapper {
+    padding: var(--spacing-sm);
+  }
+} 

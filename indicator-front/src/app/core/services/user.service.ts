@@ -69,8 +69,12 @@ export class UserService {
     });
   }
 
-  getPagedUsers(pageNumber: number = 1, pageSize: number = 10): Observable<PagedResult<UserDto>> {
-    return this.http.get<PagedResult<UserDto>>(`${this.baseUrl}/user/paged?pageNumber=${pageNumber}&pageSize=${pageSize}`, {
+  getPagedUsers(pageNumber: number = 1, pageSize: number = 10, searchTerm?: string): Observable<PagedResult<UserDto>> {
+    let url = `${this.baseUrl}/user/paged?pageNumber=${pageNumber}&pageSize=${pageSize}`;
+    if (searchTerm) {
+      url += `&searchTerm=${encodeURIComponent(searchTerm)}`;
+    }
+    return this.http.get<PagedResult<UserDto>>(url, {
       headers: this.getHeaders()
     });
   }

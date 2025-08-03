@@ -4,14 +4,15 @@ import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angula
 import { NgClass } from '@angular/common';
 import { CreateActivationRequestDto } from '../../../core/models/user.model';
 import { ForgotPasswordDto } from '../../../core/models/auth.model';
-import { Router } from '@angular/router';
+import {Router, RouterLink} from '@angular/router';
 import { ToastService } from '../../../core/services/toast.service';
 
 @Component({
   selector: 'app-forgot-password',
   imports: [
     ReactiveFormsModule,
-    NgClass
+    NgClass,
+    RouterLink
   ],
   templateUrl: './forgot-password.component.html',
   styleUrl: './forgot-password.component.css'
