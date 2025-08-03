@@ -7,14 +7,14 @@ import { IndicatorDto } from '../../../core/models/indicator.model';
 import { UserDto } from '../../../core/models/user.model';
 import { IndicatorRecordDto, IndicatorRecordCreateDto } from '../../../core/models/indicatorRecord.model';
 import { Router, ActivatedRoute } from '@angular/router';
-import { Location, NgClass } from '@angular/common';
+import {DatePipe, Location, NgClass} from '@angular/common';
 import { ToastService } from '../../../core/services/toast.service';
 import { LoadingService } from '../../../core/services/loading.service';
 
 @Component({
   selector: 'app-registros-update',
   standalone: true,
-  imports: [ReactiveFormsModule, NgClass],
+  imports: [ReactiveFormsModule, NgClass, DatePipe],
   templateUrl: './registros-update.component.html',
   styleUrl: './registros-update.component.css'
 })
@@ -101,7 +101,8 @@ export class RegistrosUpdateComponent implements OnInit {
         recordDate: this.form.value.recordDate,
         total: Number(this.form.value.total)
       };
-      // Usar updateIndicatorRecord si existe, si no, solo create
+
+      // Intentar usar updateIndicatorRecord si existe, si no, usar create
       if ((this.indicatorRecordsService as any).updateIndicatorRecord) {
         (this.indicatorRecordsService as any).updateIndicatorRecord(this.recordId, updateData).subscribe({
           next: () => {
@@ -146,4 +147,4 @@ export class RegistrosUpdateComponent implements OnInit {
   goBack(): void {
     this.location.back();
   }
-} 
+}

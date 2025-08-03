@@ -1,8 +1,5 @@
 <!-- Header -->
 <div class="profile-header bg-white border-0 shadow-sm p-4 rounded-3 mb-4 d-flex align-items-center">
-  <button class="btn btn-light rounded-circle me-3" (click)="goBackOrDefault()" title="Volver a la lista de registros">
-    <i class="bi bi-arrow-left text-primary"></i>
-  </button>
   <h4 class="mb-0 fw-semibold flex-grow-1">Listado de Registros de Indicadores</h4>
 </div>
 
@@ -152,6 +149,41 @@
         </div>
       </div>
 
+      <!-- Filtro de Rango de Fechas -->
+      <div class="filter-group">
+        <div class="filter-dropdown"
+             [class.active]="showDateRangeFilter || selectedDateRange"
+             (click)="toggleDateRangeFilter()">
+          <span class="filter-label">
+            <i class="bi bi-calendar-range me-1"></i>
+            {{ selectedDateRangeLabel || 'Rango de fechas' }}
+          </span>
+          <i class="bi bi-chevron-down filter-arrow" [class.rotated]="showDateRangeFilter"></i>
+        </div>
+        <div class="filter-options date-range-filter" [class.show]="showDateRangeFilter">
+          <div class="date-range-inputs">
+            <div class="form-group mb-2">
+              <label class="form-label small">Fecha inicio:</label>
+              <input type="date" class="form-control form-control-sm" [(ngModel)]="startDate">
+            </div>
+            <div class="form-group mb-2">
+              <label class="form-label small">Fecha fin:</label>
+              <input type="date" class="form-control form-control-sm" [(ngModel)]="endDate">
+            </div>
+            <div class="d-flex gap-2">
+              <button class="btn btn-primary btn-sm" (click)="selectDateRange()" [disabled]="!startDate || !endDate">
+                <i class="bi bi-check me-1"></i>
+                Aplicar
+              </button>
+              <button class="btn btn-outline-secondary btn-sm" (click)="clearDateRange()">
+                <i class="bi bi-x me-1"></i>
+                Limpiar
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
       <!-- Botón Limpiar Filtros -->
       @if (hasActiveFilters()) {
         <button class="btn btn-outline-secondary btn-sm clear-filters-btn"
@@ -214,6 +246,12 @@
                         title="Ver detalles"
                         *appHasPermission="'viewIndicatorRecords'">
                   <i class="bi bi-eye"></i>
+                </button>
+                <button class="btn btn-sm btn-outline-warning rounded-circle action-btn"
+                        [routerLink]="['/registro-indicador', 'editar', record.id]"
+                        title="Editar"
+                        *appHasPermission="'editIndicators'">
+                  <i class="bi bi-pencil"></i>
                 </button>
                 <button class="btn btn-sm btn-outline-danger rounded-circle action-btn"
                         (click)="openDeleteModal(record.id!)"

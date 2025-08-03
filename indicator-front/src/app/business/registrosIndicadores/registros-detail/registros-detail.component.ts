@@ -1,13 +1,12 @@
 import { Component, inject, OnInit } from '@angular/core';
-import { FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { Location, NgClass } from '@angular/common';
 import { IndicatorRecordsService } from '../../../core/services/indicator-records.service';
 import { IndicatorService } from '../../../core/services/indicator.service';
 import { ToastService } from '../../../core/services/toast.service';
 import { LoadingService } from '../../../core/services/loading.service';
 import { IndicatorRecordDto } from '../../../core/models/indicatorRecord.model';
 import { IndicatorDto } from '../../../core/models/indicator.model';
+import {FormControl, FormGroup, ReactiveFormsModule, Validators} from '@angular/forms';
 
 @Component({
   selector: 'app-registros-detail',
@@ -81,7 +80,6 @@ export class RegistrosDetailComponent implements OnInit {
     this.indicatorService.getIndicatorById(indicatorId).subscribe({
       next: (response) => {
         this.selectedIndicator = response.data;
-        console.log('Indicador cargado:', this.selectedIndicator);
       },
       error: (err) => {
         console.error('Error al cargar información del indicador', err);

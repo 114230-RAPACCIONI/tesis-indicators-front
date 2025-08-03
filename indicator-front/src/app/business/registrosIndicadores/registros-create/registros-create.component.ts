@@ -34,18 +34,36 @@ export class RegistrosCreateComponent implements OnInit {
 
   areas: AreaDto[] = [];
   indicators: IndicatorDto[] = [];
+  filteredIndicators: IndicatorDto[] = [];
   selectedArea: AreaDto | null = null;
   selectedIndicator: IndicatorDto | null = null;
 
+  // Propiedades para validación de límites
+  isValueWithinLimits: boolean = true;
+  limitMessage: string = '';
+  limitMessageType: 'success' | 'warning' | 'danger' = 'success';
+
   form: FormGroup = new FormGroup({
+    areaId: new FormControl('', [Validators.required]),
     indicatorId: new FormControl('', [Validators.required]),
     total: new FormControl('', [Validators.required, Validators.min(0)]),
-    recordDate: new FormControl('', [Validators.required])
+    recordDate: new FormControl('', [Validators.required]),
+    recordTime: new FormControl(''),
+    justification: new FormControl('', [Validators.maxLength(500)]),
+    observations: new FormControl('', [Validators.maxLength(1000)]),
+    isActive: new FormControl(true)
   });
 
   ngOnInit(): void {
     this.loadUserAreas();
     this.loadIndicators();
+
+    // Suscribirse a cambios en el área seleccionada
+    this.form.get('areaId')?.valueChanges.subscribe(areaId => {
+      if (areaId) {
+        this.onAreaChange(areaId.toString());
+      }
+    });
 
     // Suscribirse a cambios en el indicador seleccionado
     this.form.get('indicatorId')?.valueChanges.subscribe(indicatorId => {
@@ -54,9 +72,21 @@ export class RegistrosCreateComponent implements OnInit {
       }
     });
 
-    // Establecer fecha actual por defecto
-    const today = new Date().toISOString().split('T')[0];
-    this.form.patchValue({ recordDate: today });
+    // Suscribirse a cambios en el valor para validar límites
+    this.form.get('total')?.valueChanges.subscribe(value => {
+      if (value && this.selectedIndicator) {
+        this.validateValueLimits(parseFloat(value));
+      }
+    });
+
+    // Establecer fecha y hora actual por defecto
+    const now = new Date();
+    const today = now.toISOString().split('T')[0];
+    const currentTime = now.toTimeString().split(' ')[0];
+    this.form.patchValue({ 
+      recordDate: today,
+      recordTime: currentTime
+    });
   }
 
   loadUserAreas(): void {
@@ -106,9 +136,68 @@ export class RegistrosCreateComponent implements OnInit {
     });
   }
 
+  onAreaChange(areaId: string): void {
+    const areaIdNumber = parseInt(areaId, 10);
+    this.selectedArea = this.areas.find(area => area.id === areaIdNumber) || null;
+    
+    // Filtrar indicadores por área
+    if (this.selectedArea) {
+      this.filteredIndicators = this.indicators.filter(indicator => 
+        indicator.area?.id === this.selectedArea?.id
+      );
+    } else {
+      this.filteredIndicators = this.indicators;
+    }
+
+    // Resetear indicador seleccionado si no pertenece al área
+    if (this.selectedIndicator && this.selectedArea) {
+      const indicatorInArea = this.filteredIndicators.find(i => i.id === this.selectedIndicator?.id);
+      if (!indicatorInArea) {
+        this.selectedIndicator = null;
+        this.form.patchValue({ indicatorId: '' });
+      }
+    }
+  }
+
   onIndicatorChange(indicatorId: string): void {
     const indicatorIdNumber = parseInt(indicatorId, 10);
     this.selectedIndicator = this.indicators.find(indicator => indicator.id === indicatorIdNumber) || null;
+    
+    // Validar límites si hay un valor
+    const currentValue = this.form.get('total')?.value;
+    if (currentValue && this.selectedIndicator) {
+      this.validateValueLimits(parseFloat(currentValue));
+    }
+  }
+
+  validateValueLimits(value: number): void {
+    if (!this.selectedIndicator) return;
+
+    const minLimit = this.selectedIndicator.minLimit;
+    const maxLimit = this.selectedIndicator.maxLimit;
+    const target = this.selectedIndicator.target;
+
+    if (value < minLimit) {
+      this.isValueWithinLimits = false;
+      this.limitMessage = `El valor está por debajo del límite mínimo (${minLimit})`;
+      this.limitMessageType = 'danger';
+    } else if (value > maxLimit) {
+      this.isValueWithinLimits = false;
+      this.limitMessage = `El valor está por encima del límite máximo (${maxLimit})`;
+      this.limitMessageType = 'danger';
+    } else if (value === target) {
+      this.isValueWithinLimits = true;
+      this.limitMessage = '¡Excelente! El valor coincide exactamente con el objetivo';
+      this.limitMessageType = 'success';
+    } else if (Math.abs(value - target) <= (maxLimit - minLimit) * 0.1) {
+      this.isValueWithinLimits = true;
+      this.limitMessage = 'El valor está muy cerca del objetivo';
+      this.limitMessageType = 'success';
+    } else {
+      this.isValueWithinLimits = true;
+      this.limitMessage = 'El valor está dentro de los límites aceptables';
+      this.limitMessageType = 'warning';
+    }
   }
 
   onSubmit(): void {
@@ -119,16 +208,18 @@ export class RegistrosCreateComponent implements OnInit {
         return;
       }
 
+      // Combinar fecha y hora
+      const recordDate = this.form.value.recordDate;
+      const recordTime = this.form.value.recordTime || '00:00:00';
+      const fullDateTime = `${recordDate}T${recordTime}`;
+
       this.loadingService.show('Creando registro...');
       const createData: IndicatorRecordCreateDto = {
         indicatorId: this.selectedIndicator.id!,
         userId: currentUser.id,
         total: parseFloat(this.form.value.total),
-        recordDate: this.form.value.recordDate
+        recordDate: fullDateTime
       };
-
-      console.log('Datos a enviar:', createData);
-      console.log('Form values:', this.form.value);
 
       this.indicatorRecordsService.createIndicatorRecord(createData).subscribe({
         next: (response) => {
@@ -138,9 +229,15 @@ export class RegistrosCreateComponent implements OnInit {
             autoClose: true
           });
           this.form.reset();
-          // Establecer fecha actual por defecto
-          const today = new Date().toISOString().split('T')[0];
-          this.form.patchValue({ recordDate: today });
+          // Establecer fecha y hora actual por defecto
+          const now = new Date();
+          const today = now.toISOString().split('T')[0];
+          const currentTime = now.toTimeString().split(' ')[0];
+          this.form.patchValue({ 
+            recordDate: today,
+            recordTime: currentTime,
+            isActive: true
+          });
           setTimeout(() => {
             this.router.navigate(['/registros']);
           }, 2000);

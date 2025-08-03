@@ -15,7 +15,6 @@ import { ConfirmModalConfig } from '../../../shared/components/confirm-modal/con
 import { BadgeComponent } from '../../../shared/components/badges/badges.component';
 import * as XLSX from 'xlsx';
 import { HasPermissionDirective } from '../../../core/directives/permission.directive';
-import { TableFilterComponent, FilterConfig, FilterCriteria } from '../../../shared/components/table-filter/table-filter.component';
 import { PaginationComponent, PaginationConfig } from '../../../shared/components/pagination/pagination.component';
 import { UserService } from '../../../core/services/user.service';
 import { IndicatorService } from '../../../core/services/indicator.service';
@@ -57,30 +56,27 @@ export class RegistrosListComponent implements OnInit {
   pageSize: number = 5;
   totalCount: number = 0;
   recordIdToDelete?: number;
-  confirmModal: any;
 
   // Propiedades para filtros elegantes
   showUserFilter: boolean = false;
   showIndicatorFilter: boolean = false;
   showDateFilter: boolean = false;
+  showDateRangeFilter: boolean = false;
   selectedUserLabel: string = '';
   selectedIndicatorLabel: string = '';
   selectedDateLabel: string = '';
+  selectedDateRangeLabel: string = '';
 
   // Propiedades para filtros unificados
   searchTerm: string = '';
   selectedUser: string = '';
   selectedIndicator: string = '';
   selectedDate: string = '';
+  selectedDateRange: string = '';
+  startDate: string = '';
+  endDate: string = '';
   users: UserDto[] = [];
   indicators: IndicatorDto[] = [];
-
-  currentFilters: any = {
-    searchTerm: '',
-    userId: undefined,
-    indicatorId: undefined,
-    date: undefined
-  };
 
   // Configuración de paginación
   paginationConfig: PaginationConfig = {
@@ -99,52 +95,6 @@ export class RegistrosListComponent implements OnInit {
     return indicator.id?.toString() ?? '';
   }
 
-  // Métodos de paginación
-  onPageChange(page: number): void {
-    this.currentPage = page;
-    this.paginationConfig.currentPage = page;
-    this.applyUnifiedFilters();
-  }
-
-  resetPagination(): void {
-    this.currentPage = 1;
-    this.pageSize = 5;
-    this.updatePaginationConfig();
-  }
-
-  onPageSizeChange(newPageSize: number): void {
-    console.log('RegistrosListComponent: onPageSizeChange called with:', newPageSize);
-    console.log('RegistrosListComponent: Type of newPageSize:', typeof newPageSize);
-    console.log('RegistrosListComponent: Current pageSize before change:', this.pageSize);
-    
-    // Asegurar que sea un número
-    const pageSize = parseInt(newPageSize.toString());
-    console.log('RegistrosListComponent: Parsed pageSize:', pageSize);
-    
-    this.pageSize = pageSize;
-    this.currentPage = 1; // Resetear a la primera página
-    this.paginationConfig.pageSize = pageSize;
-    this.paginationConfig.currentPage = 1; // Resetear configuración también
-    
-    console.log('RegistrosListComponent: After change - pageSize:', this.pageSize, 'currentPage:', this.currentPage);
-    
-    this.applyUnifiedFilters();
-  }
-
-  updatePaginationConfig(): void {
-    // Crear una nueva referencia del objeto para que Angular detecte el cambio
-    this.paginationConfig = {
-      currentPage: this.currentPage,
-      pageSize: this.pageSize,
-      totalCount: this.totalCount,
-      pageSizeOptions: [5, 10, 25, 50]
-    };
-    console.log('Pagination config updated:', this.paginationConfig);
-    
-    // Forzar la detección de cambios
-    this.cdr.detectChanges();
-  }
-
   // Configuración del modal de confirmación
   modalConfig: ConfirmModalConfig = {
     title: '¿Eliminar registro?',
@@ -154,26 +104,6 @@ export class RegistrosListComponent implements OnInit {
     confirmIcon: 'bi-trash3',
     cancelIcon: 'bi-x-circle',
     type: 'danger'
-  };
-
-  // Configuración del filtro avanzado
-  filterConfig: FilterConfig = {
-    placeholder: 'Buscar registro...',
-    fields: ['indicatorName', 'userFullName', 'recordDate'],
-    debounceTime: 300,
-    showFilterButton: true,
-    areas: [],
-    types: [
-      { value: 'Today', label: 'Hoy' },
-      { value: 'Week', label: 'Esta semana' },
-      { value: 'Month', label: 'Este mes' },
-      { value: 'Year', label: 'Este año' }
-    ],
-    statuses: [
-      { value: true, label: 'Activo' },
-      { value: false, label: 'Inactivo' }
-    ],
-    showAdvancedFilters: false
   };
 
   ngOnInit(): void {
@@ -196,57 +126,103 @@ export class RegistrosListComponent implements OnInit {
     });
   }
 
+  // Métodos de paginación
+  onPageChange(page: number): void {
+    this.currentPage = page;
+    this.paginationConfig.currentPage = page;
+    this.applyUnifiedFilters();
+  }
+
+  onPageSizeChange(newPageSize: number): void {
+    const pageSize = parseInt(newPageSize.toString());
+    this.pageSize = pageSize;
+    this.currentPage = 1;
+    this.paginationConfig.pageSize = pageSize;
+    this.paginationConfig.currentPage = 1;
+    this.applyUnifiedFilters();
+  }
+
+  updatePaginationConfig(): void {
+    this.paginationConfig = {
+      currentPage: this.currentPage,
+      pageSize: this.pageSize,
+      totalCount: this.totalCount,
+      pageSizeOptions: [5, 10, 25, 50]
+    };
+    this.cdr.detectChanges();
+  }
+
   // Métodos para filtros elegantes
   toggleUserFilter(): void {
     this.showUserFilter = !this.showUserFilter;
     this.showIndicatorFilter = false;
     this.showDateFilter = false;
+    this.showDateRangeFilter = false;
   }
 
   toggleIndicatorFilter(): void {
     this.showIndicatorFilter = !this.showIndicatorFilter;
     this.showUserFilter = false;
     this.showDateFilter = false;
+    this.showDateRangeFilter = false;
   }
 
   toggleDateFilter(): void {
     this.showDateFilter = !this.showDateFilter;
     this.showUserFilter = false;
     this.showIndicatorFilter = false;
+    this.showDateRangeFilter = false;
+  }
+
+  toggleDateRangeFilter(): void {
+    this.showDateRangeFilter = !this.showDateRangeFilter;
+    this.showUserFilter = false;
+    this.showIndicatorFilter = false;
+    this.showDateFilter = false;
   }
 
   closeAllFilters(): void {
     this.showUserFilter = false;
     this.showIndicatorFilter = false;
     this.showDateFilter = false;
+    this.showDateRangeFilter = false;
   }
 
   selectUser(userId: string): void {
-    console.log('selectUser called with:', userId);
     this.selectedUser = userId;
     this.selectedUserLabel = userId ? UserDtoHelper.getFullName(this.users.find(u => u.id?.toString() === userId)!) || '' : '';
-    console.log('selectedUser updated to:', this.selectedUser);
-    console.log('selectedUserLabel updated to:', this.selectedUserLabel);
     this.closeAllFilters();
     this.onFilterChange();
   }
 
   selectIndicator(indicatorId: string): void {
-    console.log('selectIndicator called with:', indicatorId);
     this.selectedIndicator = indicatorId;
     this.selectedIndicatorLabel = indicatorId ? this.indicators.find(i => i.id?.toString() === indicatorId)?.name || '' : '';
-    console.log('selectedIndicator updated to:', this.selectedIndicator);
-    console.log('selectedIndicatorLabel updated to:', this.selectedIndicatorLabel);
     this.closeAllFilters();
     this.onFilterChange();
   }
 
   selectDate(date: string): void {
-    console.log('selectDate called with:', date);
     this.selectedDate = date;
     this.selectedDateLabel = date ? this.getDateLabel(date) : '';
-    console.log('selectedDate updated to:', this.selectedDate);
-    console.log('selectedDateLabel updated to:', this.selectedDateLabel);
+    this.closeAllFilters();
+    this.onFilterChange();
+  }
+
+  selectDateRange(): void {
+    if (this.startDate && this.endDate) {
+      this.selectedDateRange = `${this.startDate}_${this.endDate}`;
+      this.selectedDateRangeLabel = `${this.startDate} - ${this.endDate}`;
+      this.closeAllFilters();
+      this.onFilterChange();
+    }
+  }
+
+  clearDateRange(): void {
+    this.startDate = '';
+    this.endDate = '';
+    this.selectedDateRange = '';
+    this.selectedDateRangeLabel = '';
     this.closeAllFilters();
     this.onFilterChange();
   }
@@ -266,7 +242,6 @@ export class RegistrosListComponent implements OnInit {
     this.userService.getAllUsers().subscribe({
       next: (response: any) => {
         this.users = response.data || [];
-        console.log('Usuarios cargados:', this.users);
         this.loadingService.hide();
       },
       error: (error: any) => {
@@ -282,7 +257,6 @@ export class RegistrosListComponent implements OnInit {
     this.indicatorService.getAllIndicators().subscribe({
       next: (response: any) => {
         this.indicators = response.data || [];
-        console.log('Indicadores cargados:', this.indicators);
         this.loadingService.hide();
       },
       error: (error: any) => {
@@ -303,7 +277,8 @@ export class RegistrosListComponent implements OnInit {
       next: (response: any) => {
         this.records = response.data || [];
         this.totalCount = this.records.length;
-        this.resetPagination(); // Resetear paginación al cargar datos
+        this.currentPage = 1;
+        this.pageSize = 5;
         this.applyUnifiedFilters();
         this.loadingService.hide();
       },
@@ -332,8 +307,6 @@ export class RegistrosListComponent implements OnInit {
   }
 
   applyUnifiedFilters(): void {
-    console.log('applyUnifiedFilters called with pageSize:', this.pageSize, 'currentPage:', this.currentPage);
-    
     // Aplicar filtros
     this.filteredRecords = this.records.filter(record => {
       const matchesSearch = !this.searchTerm ||
@@ -350,7 +323,10 @@ export class RegistrosListComponent implements OnInit {
       const matchesDate = !this.selectedDate ||
         this.matchesDateFilter(record.recordDate, this.selectedDate);
 
-      return matchesSearch && matchesUser && matchesIndicator && matchesDate;
+      const matchesDateRange = !this.selectedDateRange ||
+        this.matchesDateRangeFilter(record.recordDate, this.selectedDateRange);
+
+      return matchesSearch && matchesUser && matchesIndicator && matchesDate && matchesDateRange;
     });
 
     // Actualizar total y configuración de paginación
@@ -370,20 +346,6 @@ export class RegistrosListComponent implements OnInit {
 
     // Obtener elementos para la página actual
     this.displayedRecords = this.filteredRecords.slice(startIndex, endIndex);
-
-    console.log('Filtros aplicados:', {
-      searchTerm: this.searchTerm,
-      selectedUser: this.selectedUser,
-      selectedIndicator: this.selectedIndicator,
-      selectedDate: this.selectedDate,
-      totalFiltered: this.filteredRecords.length,
-      displayed: this.displayedRecords.length,
-      currentPage: this.currentPage,
-      pageSize: this.pageSize,
-      maxPage: maxPage,
-      startIndex: startIndex,
-      endIndex: endIndex
-    });
   }
 
   matchesDateFilter(recordDate: string, filterDate: string): boolean {
@@ -407,52 +369,20 @@ export class RegistrosListComponent implements OnInit {
     }
   }
 
-  onClearFilters(): void {
-    this.currentFilters = {
-      searchTerm: '',
-      userId: undefined,
-      indicatorId: undefined,
-      date: undefined
-    };
-    this.currentPage = 1;
-    this.loadRecords();
-  }
-
-  applyFilters(filters: any): void {
-    this.filteredRecords = this.records.filter(record => {
-      // Filtro de búsqueda
-      if (filters.searchTerm) {
-        const searchTerm = filters.searchTerm.toLowerCase();
-        const matchesSearch =
-          record.indicatorName?.toLowerCase().includes(searchTerm) ||
-          record.userFullName?.toLowerCase().includes(searchTerm) ||
-          record.recordDate?.toLowerCase().includes(searchTerm);
-
-        if (!matchesSearch) return false;
-      }
-
-      // Filtro por usuario
-      if (filters.userId && filters.userId !== '') {
-        const filterUserId = parseInt(filters.userId);
-        if (record.userId !== filterUserId) return false;
-      }
-
-      // Filtro por indicador
-      if (filters.indicatorId && filters.indicatorId !== '') {
-        const filterIndicatorId = parseInt(filters.indicatorId);
-        if (record.indicatorId !== filterIndicatorId) return false;
-      }
-
-      // Filtro por fecha
-      if (filters.date && filters.date !== '') {
-        if (!this.matchesDateFilter(record.recordDate, filters.date)) return false;
-      }
-
-      return true;
-    });
-
-    this.currentPage = 1;
-    this.updateDisplayedRecords();
+  matchesDateRangeFilter(recordDate: string, dateRange: string): boolean {
+    if (!recordDate || !dateRange) return true;
+    
+    const [startDateStr, endDateStr] = dateRange.split('_');
+    if (!startDateStr || !endDateStr) return true;
+    
+    const recordDateObj = new Date(recordDate);
+    const startDate = new Date(startDateStr);
+    const endDate = new Date(endDateStr);
+    
+    // Ajustar endDate para incluir todo el día
+    endDate.setHours(23, 59, 59, 999);
+    
+    return recordDateObj >= startDate && recordDateObj <= endDate;
   }
 
   downloadPDF(): void {
@@ -505,43 +435,20 @@ export class RegistrosListComponent implements OnInit {
     });
   }
 
-  changePage(page: number): void {
-    if (page >= 1 && page <= this.totalPages()) {
-      this.currentPage = page;
-      this.applyUnifiedFilters();
-    }
-  }
-
-  totalPages(): number {
-    return Math.ceil(this.totalCount / this.pageSize);
-  }
-
   openDeleteModal(id: number): void {
     this.recordIdToDelete = id;
-
-    const modalElement = document.getElementById('confirmDeleteModal');
-    if (modalElement) {
-      this.confirmModal = new bootstrap.Modal(modalElement);
-      this.confirmModal.show();
-    }
   }
 
   onConfirmDelete(): void {
     if (!this.recordIdToDelete) return;
-
-    // Verificar permisos del usuario
-    const canDelete = this.authorizationService.canDeleteIndicatorRecords();
-    const userRole = this.authorizationService.getCurrentUserRoleName();
 
     this.loadingService.show('Eliminando registro...');
     this.indicatorRecordsService.deleteIndicatorRecord(this.recordIdToDelete).subscribe({
       next: (response: any) => {
         this.loadingService.hide();
         this.toastService.success('Registro eliminado correctamente');
-        this.confirmModal.hide();
 
         // Remover el registro de la lista local
-        const initialCount = this.filteredRecords.length;
         this.records = this.records.filter(record => record.id !== this.recordIdToDelete);
         this.filteredRecords = this.filteredRecords.filter(record => record.id !== this.recordIdToDelete);
 
@@ -556,20 +463,6 @@ export class RegistrosListComponent implements OnInit {
 
         // Actualizar el contador total
         this.totalCount = Math.max(0, this.totalCount - 1);
-
-        // Si no hay registros en la página actual, recargar desde el servidor
-        if (this.filteredRecords.length === 0) {
-          const hasFilters = this.currentFilters.searchTerm ||
-                            this.currentFilters.userId !== undefined ||
-                            this.currentFilters.indicatorId !== undefined ||
-                            this.currentFilters.date !== undefined;
-
-          if (hasFilters) {
-            this.applyFilters(this.currentFilters);
-          } else {
-            this.loadRecords();
-          }
-        }
       },
       error: (error: any) => {
         console.error('Error al eliminar registro:', error);
@@ -585,66 +478,27 @@ export class RegistrosListComponent implements OnInit {
         }
 
         this.toastService.error(errorMessage);
-        this.confirmModal.hide();
       }
     });
   }
 
-  confirmDelete(): void {
-    this.onConfirmDelete();
-  }
-
-  goToCreate(): void {
-    this.router.navigate(['/registro-indicador/nuevo']);
-  }
-
-  goToEdit(id: number): void {
-    this.router.navigate(['/registro-indicador/editar', id]);
-  }
-
-  goToDetail(id: number): void {
-    this.router.navigate(['/registro-indicador/ver', id]);
-  }
-
   // Métodos para filtros activos y chips
   hasActiveFilters(): boolean {
-    return !!(this.selectedUser || this.selectedIndicator || this.selectedDate);
-  }
-
-  getActiveFiltersCount(): number {
-    let count = 0;
-    if (this.selectedUser) count++;
-    if (this.selectedIndicator) count++;
-    if (this.selectedDate) count++;
-    return count;
+    return !!(this.selectedUser || this.selectedIndicator || this.selectedDate || this.selectedDateRange);
   }
 
   clearAllFilters(): void {
     this.selectedUser = '';
     this.selectedIndicator = '';
     this.selectedDate = '';
+    this.selectedDateRange = '';
+    this.startDate = '';
+    this.endDate = '';
     this.selectedUserLabel = '';
     this.selectedIndicatorLabel = '';
     this.selectedDateLabel = '';
+    this.selectedDateRangeLabel = '';
     this.closeAllFilters();
-    this.applyUnifiedFilters();
-  }
-
-  removeFilter(filterType: 'user' | 'indicator' | 'date'): void {
-    switch (filterType) {
-      case 'user':
-        this.selectedUser = '';
-        this.selectedUserLabel = '';
-        break;
-      case 'indicator':
-        this.selectedIndicator = '';
-        this.selectedIndicatorLabel = '';
-        break;
-      case 'date':
-        this.selectedDate = '';
-        this.selectedDateLabel = '';
-        break;
-    }
     this.applyUnifiedFilters();
   }
 }

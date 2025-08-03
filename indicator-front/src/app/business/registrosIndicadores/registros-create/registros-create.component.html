@@ -14,9 +14,44 @@
         <h3 class="form-section-title">Información del registro</h3>
 
         <div class="form-row">
+          <!-- Área -->
+          <div class="form-group">
+            <label class="form-label">Área <span class="text-danger">*</span></label>
+            <div class="input-group">
+              <span class="input-group-text">
+                <i class="bi bi-building"></i>
+              </span>
+              <select
+                formControlName="areaId"
+                class="form-control"
+                [ngClass]="{
+                  'is-invalid': form.get('areaId')?.invalid &&
+                  (form.get('areaId')?.touched || form.get('areaId')?.dirty),
+                  'is-valid': form.get('areaId')?.valid && form.get('areaId')?.touched
+                }">
+                <option value="">Seleccione un área</option>
+                @for (area of areas; track area.id) {
+                  <option [value]="area.id">{{ area.name }}</option>
+                }
+              </select>
+            </div>
+            @if (form.get('areaId')?.invalid && (form.get('areaId')?.touched || form.get('areaId')?.dirty)) {
+              <div class="invalid-feedback">
+                @if (form.get('areaId')?.getError('required')) {
+                  <span><i class="bi bi-exclamation-circle me-1"></i> El área es requerida</span>
+                }
+              </div>
+            }
+            @if (form.get('areaId')?.valid && form.get('areaId')?.touched) {
+              <div class="valid-feedback">
+                <i class="bi bi-check-circle me-1"></i> El área es válida
+              </div>
+            }
+          </div>
+
           <!-- Indicador -->
           <div class="form-group">
-            <label class="form-label">Indicador</label>
+            <label class="form-label">Indicador <span class="text-danger">*</span></label>
             <div class="input-group">
               <span class="input-group-text">
                 <i class="bi bi-graph-up"></i>
@@ -28,9 +63,10 @@
                   'is-invalid': form.get('indicatorId')?.invalid &&
                   (form.get('indicatorId')?.touched || form.get('indicatorId')?.dirty),
                   'is-valid': form.get('indicatorId')?.valid && form.get('indicatorId')?.touched
-                }">
+                }"
+                [disabled]="!selectedArea">
                 <option value="">Seleccione un indicador</option>
-                @for (indicator of indicators; track indicator.id) {
+                @for (indicator of filteredIndicators; track indicator.id) {
                   <option [value]="indicator.id">{{ indicator.name }}</option>
                 }
               </select>
@@ -48,10 +84,12 @@
               </div>
             }
           </div>
+        </div>
 
+        <div class="form-row">
           <!-- Fecha -->
           <div class="form-group">
-            <label class="form-label">Fecha del registro</label>
+            <label class="form-label">Fecha del registro <span class="text-danger">*</span></label>
             <div class="input-group">
               <span class="input-group-text">
                 <i class="bi bi-calendar-event"></i>
@@ -79,12 +117,26 @@
               </div>
             }
           </div>
+
+          <!-- Hora -->
+          <div class="form-group">
+            <label class="form-label">Hora del registro</label>
+            <div class="input-group">
+              <span class="input-group-text">
+                <i class="bi bi-clock"></i>
+              </span>
+              <input
+                type="time"
+                formControlName="recordTime"
+                class="form-control">
+            </div>
+          </div>
         </div>
 
         <div class="form-row">
           <!-- Valor -->
           <div class="form-group">
-            <label class="form-label">Valor del indicador</label>
+            <label class="form-label">Valor del indicador <span class="text-danger">*</span></label>
             <div class="input-group">
               <span class="input-group-text">
                 <i class="bi bi-123"></i>
@@ -117,6 +169,93 @@
               </div>
             }
           </div>
+
+          <!-- Estado -->
+          <div class="form-group">
+            <label class="form-label">Estado del registro</label>
+            <div class="input-group">
+              <span class="input-group-text">
+                <i class="bi bi-toggle-on"></i>
+              </span>
+              <select
+                formControlName="isActive"
+                class="form-control">
+                <option [value]="true">Activo</option>
+                <option [value]="false">Inactivo</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Validación de límites -->
+        @if (selectedIndicator && form.get('total')?.value) {
+          <div class="alert alert-{{ limitMessageType }} alert-dismissible fade show mt-3" role="alert">
+            <i class="bi bi-info-circle me-2"></i>
+            {{ limitMessage }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+          </div>
+        }
+
+        <!-- Justificación -->
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Justificación</label>
+            <div class="input-group">
+              <span class="input-group-text">
+                <i class="bi bi-chat-text"></i>
+              </span>
+              <textarea
+                formControlName="justification"
+                class="form-control"
+                rows="3"
+                placeholder="Explique brevemente el valor registrado..."
+                [ngClass]="{
+                  'is-invalid': form.get('justification')?.invalid &&
+                  (form.get('justification')?.touched || form.get('justification')?.dirty)
+                }"></textarea>
+            </div>
+            @if (form.get('justification')?.invalid && (form.get('justification')?.touched || form.get('justification')?.dirty)) {
+              <div class="invalid-feedback">
+                @if (form.get('justification')?.getError('maxlength')) {
+                  <span><i class="bi bi-exclamation-circle me-1"></i> Máximo 500 caracteres</span>
+                }
+              </div>
+            }
+            <div class="form-text">
+              <small class="text-muted">{{ form.get('justification')?.value?.length || 0 }}/500 caracteres</small>
+            </div>
+          </div>
+        </div>
+
+        <!-- Observaciones -->
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Observaciones adicionales</label>
+            <div class="input-group">
+              <span class="input-group-text">
+                <i class="bi bi-sticky"></i>
+              </span>
+              <textarea
+                formControlName="observations"
+                class="form-control"
+                rows="4"
+                placeholder="Agregue observaciones adicionales, notas importantes, contexto del registro..."
+                [ngClass]="{
+                  'is-invalid': form.get('observations')?.invalid &&
+                  (form.get('observations')?.touched || form.get('observations')?.dirty)
+                }"></textarea>
+            </div>
+            @if (form.get('observations')?.invalid && (form.get('observations')?.touched || form.get('observations')?.dirty)) {
+              <div class="invalid-feedback">
+                @if (form.get('observations')?.getError('maxlength')) {
+                  <span><i class="bi bi-exclamation-circle me-1"></i> Máximo 1000 caracteres</span>
+                }
+              </div>
+            }
+            <div class="form-text">
+              <small class="text-muted">{{ form.get('observations')?.value?.length || 0 }}/1000 caracteres</small>
+            </div>
+          </div>
         </div>
 
         <!-- Información del indicador seleccionado -->
@@ -136,6 +275,7 @@
                   @if (selectedIndicator.unit) {
                     <p><strong>Unidad:</strong> {{ selectedIndicator.unit }}</p>
                   }
+                  <p><strong>Área:</strong> {{ selectedIndicator.area?.name }}</p>
                 </div>
                 <div class="col-md-6">
                   <p><strong>Tipo:</strong> {{ selectedIndicator.type }}</p>
@@ -143,11 +283,12 @@
                   @if (selectedIndicator.target !== undefined && selectedIndicator.target !== null) {
                     <p><strong>Objetivo:</strong> {{ selectedIndicator.target }}</p>
                   }
+                  <p><strong>Límites:</strong> {{ selectedIndicator.minLimit }} - {{ selectedIndicator.maxLimit }}</p>
                 </div>
               </div>
-              @if (selectedIndicator.minLimit !== undefined && selectedIndicator.maxLimit !== undefined) {
-                <div class="limits-info">
-                  <p><strong>Límites:</strong> {{ selectedIndicator.minLimit }} - {{ selectedIndicator.maxLimit }}</p>
+              @if (selectedIndicator.formula) {
+                <div class="formula-info mt-3">
+                  <p><strong>Fórmula:</strong> <code>{{ selectedIndicator.formula }}</code></p>
                 </div>
               }
             </div>
