@@ -1,70 +1,92 @@
-import {Component, inject, OnInit} from '@angular/core';
-import {FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators} from '@angular/forms';
-import {IndicatorService} from '../../../core/services/indicator.service';
-import {ActivatedRoute, RouterLink} from '@angular/router';
-import {DatePipe, Location, NgClass} from '@angular/common';
-import {AreaDto} from '../../../core/models/area.model';
-import {IndicatorRecordsService} from '../../../core/services/indicator-records.service';
-import {UserDtoHelper} from '../../../core/models/user.model';
-import {ToastService} from '../../../core/services/toast.service';
+import { Component, inject, OnInit } from '@angular/core';
+import { FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { Location, NgClass } from '@angular/common';
+import { IndicatorRecordsService } from '../../../core/services/indicator-records.service';
+import { IndicatorService } from '../../../core/services/indicator.service';
+import { ToastService } from '../../../core/services/toast.service';
+import { LoadingService } from '../../../core/services/loading.service';
+import { IndicatorRecordDto } from '../../../core/models/indicatorRecord.model';
+import { IndicatorDto } from '../../../core/models/indicator.model';
 
 @Component({
   selector: 'app-registros-detail',
   imports: [
-    FormsModule,
     ReactiveFormsModule,
+    RouterLink
   ],
   templateUrl: './registros-detail.component.html',
   styleUrl: './registros-detail.component.css'
 })
-export class RegistrosDetailComponent  implements OnInit {
-  private readonly indicatorService = inject(IndicatorRecordsService);
-  private readonly route = inject(ActivatedRoute)
-  private location = inject(Location);
+export class RegistrosDetailComponent implements OnInit {
+  private readonly indicatorRecordsService = inject(IndicatorRecordsService);
+  private readonly indicatorService = inject(IndicatorService);
+  private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
   private readonly toastService = inject(ToastService);
+  private readonly loadingService = inject(LoadingService);
 
-  areas: AreaDto[] = [];
-  indicatorId: number = 0;
+  recordId: number = 0;
+  record: IndicatorRecordDto | null = null;
+  selectedIndicator: IndicatorDto | null = null;
 
-  goBack(): void {
-    this.location.back();
+  goBackOrDefault(): void {
+    this.router.navigate(['/registro-indicador']);
   }
 
   form: FormGroup = new FormGroup({
-    total: new FormControl('', Validators.required),
-    recordDate: new FormControl(''),
     indicatorName: new FormControl('', Validators.required),
     userFullName: new FormControl('', Validators.required),
+    recordDate: new FormControl('', Validators.required),
+    total: new FormControl('', Validators.required)
   });
 
   ngOnInit(): void {
-    this.indicatorId = Number(this.route.snapshot.paramMap.get('id'));
-    if (this.indicatorId) {
-      this.loadIndicatorData(this.indicatorId);
+    this.recordId = Number(this.route.snapshot.paramMap.get('id'));
+    if (this.recordId) {
+      this.loadRecordData(this.recordId);
     }
   }
 
-  private loadIndicatorData(indicatorId: number) {
-    this.indicatorService.getIndicatorRecordById(indicatorId).subscribe({
+  private loadRecordData(recordId: number) {
+    this.loadingService.show('Cargando registro...');
+    this.indicatorRecordsService.getIndicatorRecordById(recordId).subscribe({
       next: (response) => {
-        const indicator = response.data;
+        this.record = response.data;
 
-        const recordDateFormatted = indicator.recordDate ? new Date(indicator.recordDate).toLocaleDateString() : '';
+        // Cargar información del indicador asociado INMEDIATAMENTE
+        if (this.record?.indicatorId) {
+          this.loadIndicatorInfo(this.record.indicatorId);
+        }
+
         this.form.patchValue({
-          total: indicator.total,
-          recordDate: recordDateFormatted,
-          indicatorName: indicator.indicatorName,
-          userFullName: indicator.userFullName
+          indicatorName: this.record?.indicatorName || '',
+          userFullName: this.record?.userFullName || '',
+          recordDate: this.record?.recordDate ? new Date(this.record.recordDate).toLocaleDateString('es-ES') : '',
+          total: this.record?.total || ''
         });
 
         this.form.disable();
+        this.loadingService.hide();
       },
       error: (err) => {
-        console.error('Error al cargar el indicador', err);
-        this.toastService.error('Error al cargar el registro del indicador. Verifica la conexión con el servidor.');
+        this.loadingService.hide();
+        console.error('Error al cargar el registro', err);
+        this.toastService.error('Error al cargar el registro. Verifica la conexión con el servidor.');
       }
     });
   }
 
-  protected readonly userDtoHelper = UserDtoHelper;
+  private loadIndicatorInfo(indicatorId: number) {
+    this.indicatorService.getIndicatorById(indicatorId).subscribe({
+      next: (response) => {
+        this.selectedIndicator = response.data;
+        console.log('Indicador cargado:', this.selectedIndicator);
+      },
+      error: (err) => {
+        console.error('Error al cargar información del indicador', err);
+        this.toastService.error('Error al cargar información del indicador');
+      }
+    });
+  }
 }

@@ -204,6 +204,11 @@ export const routes: Routes = [
           import('./business/registrosIndicadores/registros-detail/registros-detail.component').then(m => m.RegistrosDetailComponent),
         data: { requiredPermission: 'viewIndicatorRecords' }
       },
+      {
+        path: 'registro-indicador/editar/:id', loadComponent: () =>
+          import('./business/registrosIndicadores/registros-update/registros-update.component').then(m => m.RegistrosUpdateComponent),
+        data: { requiredPermission: 'viewIndicatorRecords' }
+      },
 
       // Registro - Solo Admin
       {

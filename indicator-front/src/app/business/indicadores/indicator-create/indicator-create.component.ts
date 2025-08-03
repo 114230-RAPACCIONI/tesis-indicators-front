@@ -158,13 +158,13 @@ export class IndicatorCreateComponent implements OnInit {
         requiresJustification: this.form.value.requiresJustification,
         formula: this.form.value.formula || undefined
       };
-      
+
       console.log('Datos a enviar:', createData);
       console.log('Form values:', this.form.value);
       console.log('Type value:', this.form.value.type, typeof this.form.value.type);
       console.log('Frequency value:', this.form.value.frequency, typeof this.form.value.frequency);
       console.log('AlertColor value:', this.form.value.alertColor, typeof this.form.value.alertColor);
-      
+
       this.indicatorService.createIndicator(createData).subscribe({
         next: (response) => {
           this.loadingService.hide();
@@ -204,7 +204,7 @@ export class IndicatorCreateComponent implements OnInit {
     });
   }
 
-  goBack(): void {
-    this.location.back();
+  goBackOrDefault(): void {
+    this.router.navigate(['/indicadores']);
   }
 }

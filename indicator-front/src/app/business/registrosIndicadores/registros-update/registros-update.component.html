@@ -8,15 +8,11 @@
 
 <!-- Formulario estandarizado -->
 <div class="form-container">
-  <div class="form-header">
-    <!-- Título eliminado para evitar duplicidad -->
-  </div>
-  
   <div class="form-body">
     <form [formGroup]="form" (ngSubmit)="onSubmit()">
       <div class="form-section">
         <h3 class="form-section-title">Información del registro</h3>
-        
+
         <div class="form-row">
           <!-- Indicador -->
           <div class="form-group">
@@ -25,8 +21,8 @@
               <span class="input-group-text">
                 <i class="bi bi-bar-chart"></i>
               </span>
-              <select 
-                formControlName="indicatorId" 
+              <select
+                formControlName="indicatorId"
                 class="form-select"
                 [ngClass]="{
                   'is-invalid': form.get('indicatorId')?.invalid &&
@@ -53,8 +49,8 @@
               <span class="input-group-text">
                 <i class="bi bi-person"></i>
               </span>
-              <select 
-                formControlName="userId" 
+              <select
+                formControlName="userId"
                 class="form-select"
                 [ngClass]="{
                   'is-invalid': form.get('userId')?.invalid &&
@@ -83,9 +79,9 @@
               <span class="input-group-text">
                 <i class="bi bi-calendar"></i>
               </span>
-              <input 
-                type="date" 
-                formControlName="recordDate" 
+              <input
+                type="date"
+                formControlName="recordDate"
                 class="form-control"
                 [ngClass]="{
                   'is-invalid': form.get('recordDate')?.invalid &&
@@ -107,11 +103,11 @@
               <span class="input-group-text">
                 <i class="bi bi-123"></i>
               </span>
-              <input 
-                type="number" 
-                formControlName="total" 
-                class="form-control" 
-                min="0" 
+              <input
+                type="number"
+                formControlName="total"
+                class="form-control"
+                min="0"
                 step="any"
                 placeholder="Ingrese el valor"
                 [ngClass]="{
@@ -143,4 +139,4 @@
       </div>
     </form>
   </div>
-</div> 
+</div>

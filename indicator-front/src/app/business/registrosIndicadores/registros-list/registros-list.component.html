@@ -6,85 +6,231 @@
   <h4 class="mb-0 fw-semibold flex-grow-1">Listado de Registros de Indicadores</h4>
 </div>
 
-<!-- Tabla estandarizada -->
-<div class="table-container">
-  <div class="table-header">
-    <div class="table-actions w-100 d-flex flex-wrap gap-2 align-items-center justify-content-between">
-      <div class="position-relative" style="max-width: 300px; width: 100%;">
-        <i class="bi bi-search position-absolute ms-3" style="top: 50%; left: 12px; transform: translateY(-50%); color: var(--color-texto-lighter);"></i>
+<!-- Sección unificada de controles -->
+<div class="unified-controls">
+  <div class="controls-row">
+    <!-- Buscador -->
+    <div class="search-section">
+      <div class="search-container">
+        <i class="bi bi-search search-icon"></i>
         <input
           type="text"
-          class="form-control ps-5"
-          style="padding-left: 2.2rem; height: 40px;"
+          class="form-control search-input"
           placeholder="Buscar registro..."
-          [formControl]="searchTerm">
+          [(ngModel)]="searchTerm"
+          (input)="onSearchChange()">
       </div>
-      
-      <div class="d-flex gap-2">
-        <button type="button" class="btn btn-sm btn-primary"
-                [routerLink]="['/registro-indicador', 'nuevo']"
-                *appHasPermission="'createIndicatorRecords'">
-          <i class="bi bi-plus-lg"></i>
-          <span class="d-none d-md-inline ms-2">Nuevo</span>
-        </button>
-        <button class="btn btn-action btn-sm btn-danger"
-                (click)="downloadPDF()" title="Exportar a PDF"
+    </div>
+
+    <!-- Botones de acción -->
+    <div class="action-buttons">
+      <button type="button" class="btn btn-primary"
+              [routerLink]="['/registro-indicador', 'nuevo']"
+              *appHasPermission="'createIndicatorRecords'">
+        <i class="bi bi-plus-lg me-2"></i>
+        Nuevo
+      </button>
+
+      <div class="export-buttons">
+        <button class="btn btn-outline-danger"
+                (click)="downloadPDF()"
+                title="Exportar a PDF"
                 *appHasPermission="'exportData'">
           <i class="bi bi-file-earmark-pdf"></i>
         </button>
-        <button class="btn btn-action btn-sm btn-success"
-                (click)="downloadExcel()" title="Exportar a Excel"
+        <button class="btn btn-outline-success"
+                (click)="downloadExcel()"
+                title="Exportar a Excel"
                 *appHasPermission="'exportData'">
           <i class="bi bi-file-earmark-excel"></i>
         </button>
       </div>
     </div>
-  </div>
 
+    <!-- Filtros elegantes -->
+    <div class="filters-section">
+      <!-- Filtro de Usuario -->
+      <div class="filter-group">
+        <div class="filter-dropdown"
+             [class.active]="showUserFilter || selectedUser"
+             (click)="toggleUserFilter()">
+          <span class="filter-label">
+            <i class="bi bi-person me-1"></i>
+            {{ selectedUserLabel || 'Todos los usuarios' }}
+          </span>
+          <i class="bi bi-chevron-down filter-arrow" [class.rotated]="showUserFilter"></i>
+        </div>
+        <div class="filter-options" [class.show]="showUserFilter">
+          <div class="filter-option" (click)="selectUser('')">
+            <span>Todos los usuarios</span>
+            @if (!selectedUser) {
+              <i class="bi bi-check"></i>
+            }
+          </div>
+          @for (user of users; track user.id) {
+            <div class="filter-option" (click)="selectUser(getUserId(user))">
+              <span>{{ user.name }} {{ user.lastName }}</span>
+              @if (selectedUser === getUserId(user)) {
+                <i class="bi bi-check"></i>
+              }
+            </div>
+          }
+        </div>
+      </div>
+
+      <!-- Filtro de Indicador -->
+      <div class="filter-group">
+        <div class="filter-dropdown"
+             [class.active]="showIndicatorFilter || selectedIndicator"
+             (click)="toggleIndicatorFilter()">
+          <span class="filter-label">
+            <i class="bi bi-graph-up me-1"></i>
+            {{ selectedIndicatorLabel || 'Todos los indicadores' }}
+          </span>
+          <i class="bi bi-chevron-down filter-arrow" [class.rotated]="showIndicatorFilter"></i>
+        </div>
+        <div class="filter-options" [class.show]="showIndicatorFilter">
+          <div class="filter-option" (click)="selectIndicator('')">
+            <span>Todos los indicadores</span>
+            @if (!selectedIndicator) {
+              <i class="bi bi-check"></i>
+            }
+          </div>
+          @for (indicator of indicators; track indicator.id) {
+            <div class="filter-option" (click)="selectIndicator(getIndicatorId(indicator))">
+              <span>{{ indicator.name }}</span>
+              @if (selectedIndicator === getIndicatorId(indicator)) {
+                <i class="bi bi-check"></i>
+              }
+            </div>
+          }
+        </div>
+      </div>
+
+      <!-- Filtro de Fecha -->
+      <div class="filter-group">
+        <div class="filter-dropdown"
+             [class.active]="showDateFilter || selectedDate"
+             (click)="toggleDateFilter()">
+          <span class="filter-label">
+            <i class="bi bi-calendar me-1"></i>
+            {{ selectedDateLabel || 'Todas las fechas' }}
+          </span>
+          <i class="bi bi-chevron-down filter-arrow" [class.rotated]="showDateFilter"></i>
+        </div>
+        <div class="filter-options" [class.show]="showDateFilter">
+          <div class="filter-option" (click)="selectDate('')">
+            <span>Todas las fechas</span>
+            @if (!selectedDate) {
+              <i class="bi bi-check"></i>
+            }
+          </div>
+          <div class="filter-option" (click)="selectDate('Today')">
+            <span>Hoy</span>
+            @if (selectedDate === 'Today') {
+              <i class="bi bi-check"></i>
+            }
+          </div>
+          <div class="filter-option" (click)="selectDate('Week')">
+            <span>Esta semana</span>
+            @if (selectedDate === 'Week') {
+              <i class="bi bi-check"></i>
+            }
+          </div>
+          <div class="filter-option" (click)="selectDate('Month')">
+            <span>Este mes</span>
+            @if (selectedDate === 'Month') {
+              <i class="bi bi-check"></i>
+            }
+          </div>
+          <div class="filter-option" (click)="selectDate('Year')">
+            <span>Este año</span>
+            @if (selectedDate === 'Year') {
+              <i class="bi bi-check"></i>
+            }
+          </div>
+        </div>
+      </div>
+
+      <!-- Botón Limpiar Filtros -->
+      @if (hasActiveFilters()) {
+        <button class="btn btn-outline-secondary btn-sm clear-filters-btn"
+                (click)="clearAllFilters()"
+                title="Limpiar todos los filtros">
+          <i class="bi bi-x-circle me-1"></i>
+          Limpiar
+        </button>
+      }
+    </div>
+
+</div>
+
+<!-- Tabla estandarizada -->
+<div class="table-container">
   <div class="table-responsive">
-    <table class="table">
-      <thead>
+    <table class="table table-hover">
+      <thead class="table-light">
         <tr>
-          <th>#</th>
-          <th>Usuario</th>
-          <th>Nombre</th>
-          <th>Fecha</th>
-          <th>Valor</th>
-          <th>Acciones</th>
+          <th style="width: 5%">#</th>
+          <th style="width: 25%">Usuario</th>
+          <th style="width: 35%">Indicador</th>
+          <th style="width: 20%">Fecha</th>
+          <th style="width: 15%">Valor</th>
+          <th style="width: 10%">Acciones</th>
         </tr>
       </thead>
       <tbody>
-        @for (indicator of filteredRecords; track $index) {
+        @for (record of displayedRecords; track $index) {
           <tr>
-            <td>{{ $index + 1 }}</td>
+            <td class="text-center">{{ $index + 1 }}</td>
             <td>
-              <app-badge type="primary" size="small">
-                {{ indicator.userFullName }}
-              </app-badge>
+              <div class="d-flex flex-column">
+                <span class="fw-medium text-primary">{{ record.userFullName }}</span>
+              </div>
             </td>
-            <td class="fw-medium">{{ indicator.indicatorName }}</td>
-            <td>{{ indicator.recordDate | date:'dd/MM/yyyy' }}</td>
-            <td>{{ indicator.total }}</td>
-            <td class="table-actions-cell">
-              <button class="btn btn-action btn-sm btn-primary"
-                      [routerLink]="['/registro-indicador','ver', indicator.id]" title="Ver detalles"
-                      *appHasPermission="'viewIndicatorRecords'">
-                <i class="bi bi-eye"></i>
-              </button>
-              <button class="btn btn-action btn-sm btn-danger"
-                      (click)="openDeleteModal(indicator.id!)" title="Eliminar"
-                      *appHasPermission="'deleteIndicatorRecords'">
-                <i class="bi bi-trash3"></i>
-              </button>
+            <td>
+              <div class="d-flex flex-column">
+                <span class="fw-medium">{{ record.indicatorName }}</span>
+              </div>
+            </td>
+            <td>
+              @if (record.recordDate) {
+                <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle">{{ record.recordDate | date:'dd/MM/yyyy' }}</span>
+              } @else {
+                <span class="text-muted">-</span>
+              }
+            </td>
+            <td>
+              @if (record.total !== undefined && record.total !== null) {
+                <span class="fw-bold text-success">{{ record.total }}</span>
+              } @else {
+                <span class="text-muted">-</span>
+              }
+            </td>
+            <td>
+              <div class="d-flex align-items-center justify-content-center gap-1">
+                <button class="btn btn-sm btn-outline-primary rounded-circle action-btn"
+                        [routerLink]="['/registro-indicador','ver', record.id]"
+                        title="Ver detalles"
+                        *appHasPermission="'viewIndicatorRecords'">
+                  <i class="bi bi-eye"></i>
+                </button>
+                <button class="btn btn-sm btn-outline-danger rounded-circle action-btn"
+                        (click)="openDeleteModal(record.id!)"
+                        title="Eliminar"
+                        *appHasPermission="'deleteIndicatorRecords'">
+                  <i class="bi bi-trash3"></i>
+                </button>
+              </div>
             </td>
           </tr>
         }
-        @if (filteredRecords.length === 0) {
+        @if (displayedRecords.length === 0) {
           <tr>
             <td colspan="6">
-              <div class="empty-state">
-                <i class="bi bi-search"></i>
-                <p>No se encontraron registros</p>
+              <div class="empty-state text-center py-4">
+                <i class="bi bi-search text-muted" style="font-size: 2rem;"></i>
+                <p class="text-muted mt-2">No se encontraron registros</p>
               </div>
             </td>
           </tr>
@@ -93,49 +239,14 @@
     </table>
   </div>
 
-  <!-- Paginación -->
-  <div class="d-flex justify-content-center align-items-center p-3 border-top">
-    <div class="btn-group">
-      <button
-        class="btn btn-light"
-        (click)="changePage(currentPage - 1)"
-        [disabled]="currentPage === 1">
-        <i class="bi bi-chevron-left"></i>
-      </button>
-      <button class="btn btn-light disabled">
-        <span class="text-muted">
-          Página <strong>{{ currentPage }}</strong> de <strong>{{ totalPages() }}</strong>
-        </span>
-      </button>
-      <button
-        class="btn btn-light"
-        (click)="changePage(currentPage + 1)"
-        [disabled]="currentPage >= totalPages()">
-        <i class="bi bi-chevron-right"></i>
-      </button>
-    </div>
-  </div>
+  <!-- Paginación mejorada -->
+  <app-pagination
+    [config]="paginationConfig"
+    (pageChange)="onPageChange($event)"
+    (pageSizeChange)="onPageSizeChange($event)">
+  </app-pagination>
+</div>
 </div>
 
-<!-- Modal de confirmación moderno -->
-<div class="modal fade" id="confirmDeleteModal" tabindex="-1" aria-labelledby="confirmDeleteLabel" aria-hidden="true">
-  <div class="modal-dialog modal-dialog-centered">
-    <div class="modal-content">
-      <div class="modal-body">
-        <div class="text-center mb-4">
-          <div
-            class="bg-danger bg-opacity-10 rounded-circle d-inline-flex align-items-center justify-content-center mb-3"
-            style="width: 80px; height: 80px;">
-            <i class="bi bi-exclamation-triangle-fill text-danger fs-1"></i>
-          </div>
-          <h5 class="modal-title mb-2" id="confirmDeleteLabel">Confirmar eliminación</h5>
-          <p class="text-muted">¿Estás seguro de que deseas eliminar este registro?</p>
-        </div>
-        <div class="d-flex justify-content-center gap-2">
-          <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancelar</button>
-          <button type="button" class="btn btn-danger" (click)="confirmDelete()">Eliminar</button>
-        </div>
-      </div>
-    </div>
-  </div>
-</div>
+<!-- Modal de confirmación reutilizable -->
+<app-confirm-modal [config]="modalConfig" (confirmed)="onConfirmDelete()"></app-confirm-modal>

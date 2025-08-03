@@ -1,9 +1,7 @@
 import {Component, inject, OnInit} from '@angular/core';
-import {FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators} from '@angular/forms';
+import {FormControl, FormGroup, ReactiveFormsModule, Validators} from '@angular/forms';
 import {ActivatedRoute, Router, RouterLink} from '@angular/router';
-import {Location, NgClass} from '@angular/common';
 import {IndicatorService} from '../../../core/services/indicator.service';
-import {AreaDto} from '../../../core/models/area.model';
 import {ToastService} from '../../../core/services/toast.service';
 import { LoadingService } from '../../../core/services/loading.service';
 import { IndicatorDto } from '../../../core/models/indicator.model';
@@ -13,7 +11,6 @@ import {AlertColor, IndicatorType, MeasurementFrequency} from '../../../core/mod
   selector: 'app-indicator-detail',
   imports: [
     ReactiveFormsModule,
-    NgClass,
     RouterLink
   ],
   templateUrl: './indicator-detail.component.html',
@@ -22,7 +19,7 @@ import {AlertColor, IndicatorType, MeasurementFrequency} from '../../../core/mod
 export class IndicatorDetailComponent implements OnInit {
   private readonly indicatorService = inject(IndicatorService);
   private readonly route = inject(ActivatedRoute)
-  private location = inject(Location);
+  private readonly router = inject(Router);
   private readonly toastService = inject(ToastService);
   private readonly loadingService = inject(LoadingService);
 
@@ -53,8 +50,8 @@ export class IndicatorDetailComponent implements OnInit {
     [AlertColor.Red]: 'Rojo'
   };
 
-  goBack(): void {
-    this.location.back();
+  goBackOrDefault(): void {
+    this.router.navigate(['/indicadores']);
   }
 
   form: FormGroup = new FormGroup({

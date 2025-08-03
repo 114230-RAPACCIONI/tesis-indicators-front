@@ -2,7 +2,6 @@ import { Injectable, inject } from '@angular/core';
 import { AuthService } from './auth.service';
 import { UserDto, UserDtoHelper } from '../models/user.model';
 import { AreaDto } from '../models/area.model';
-import { RoleDto } from '../models/role.model';
 import { IndicatorRecordDto } from '../models/indicatorRecord.model';
 
 export interface Permission {
@@ -232,7 +231,7 @@ export class AuthorizationService {
    */
   filterByUserAreas<T extends { areaId?: number; area?: AreaDto }>(items: T[]): T[] {
     if (this.isAdmin()) return items; // Admin ve todo
-    
+
     const userAreaIds = this.getUserAreaIds();
     return items.filter(item => {
       const itemAreaId = item.areaId || item.area?.id;
@@ -249,12 +248,12 @@ export class AuthorizationService {
 
   /**
    * Filtra registros de indicadores basados en las áreas del usuario
-   * Nota: Los registros de indicadores no tienen área directamente, 
+   * Nota: Los registros de indicadores no tienen área directamente,
    * por lo que por ahora mostramos todos los registros para usuarios autenticados
    */
   filterIndicatorRecordsByUserAreas(records: IndicatorRecordDto[]): IndicatorRecordDto[] {
     if (this.isAdmin()) return records; // Admin ve todo
-    
+
     // Por ahora, todos los usuarios autenticados pueden ver los registros
     // En el futuro, esto podría filtrarse basándose en el indicador asociado
     return records;
@@ -325,4 +324,4 @@ export class AuthorizationService {
   canDeleteRoles(): boolean {
     return this.isAdmin();
   }
-} 
+}

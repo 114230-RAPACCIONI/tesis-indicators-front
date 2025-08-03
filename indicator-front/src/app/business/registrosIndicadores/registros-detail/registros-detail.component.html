@@ -1,6 +1,6 @@
 <!-- Header -->
 <div class="profile-header bg-white border-0 shadow-sm p-4 rounded-3 mb-4 d-flex align-items-center">
-  <button class="btn btn-light rounded-circle me-3" (click)="goBack()" title="Volver a la lista de registros">
+  <button class="btn btn-light rounded-circle me-3" (click)="goBackOrDefault()" title="Volver a la lista de registros">
     <i class="bi bi-arrow-left text-primary"></i>
   </button>
   <h4 class="mb-0 fw-semibold flex-grow-1">Detalles del registro de indicador</h4>
@@ -8,84 +8,134 @@
 
 <!-- Formulario estandarizado -->
 <div class="form-container">
-  <div class="form-header">
-    <!-- Título eliminado para evitar duplicidad -->
-  </div>
-  
   <div class="form-body">
     <form [formGroup]="form">
       <div class="form-section">
-        <h3 class="form-section-title">Información del usuario</h3>
-        
+        <h3 class="form-section-title">Información del registro</h3>
+
         <div class="form-row">
+          <!-- Indicador -->
+          <div class="form-group">
+            <label class="form-label">Indicador</label>
+            <div class="input-group">
+              <span class="input-group-text">
+                <i class="bi bi-graph-up"></i>
+              </span>
+              <input
+                type="text"
+                formControlName="indicatorName"
+                class="form-control"
+                readonly>
+            </div>
+          </div>
+
+          <!-- Usuario -->
           <div class="form-group">
             <label class="form-label">Usuario</label>
             <div class="input-group">
               <span class="input-group-text">
                 <i class="bi bi-person"></i>
               </span>
-              <input 
-                type="text" 
-                formControlName="userFullName" 
-                class="form-control" 
+              <input
+                type="text"
+                formControlName="userFullName"
+                class="form-control"
                 readonly>
             </div>
           </div>
-          
+        </div>
+
+        <div class="form-row">
+          <!-- Fecha del registro -->
           <div class="form-group">
-            <label class="form-label">Nombre del indicador</label>
+            <label class="form-label">Fecha del registro</label>
             <div class="input-group">
               <span class="input-group-text">
-                <i class="bi bi-bar-chart"></i>
+                <i class="bi bi-calendar-event"></i>
               </span>
-              <input 
-                type="text" 
-                formControlName="indicatorName" 
-                class="form-control" 
+              <input
+                type="text"
+                formControlName="recordDate"
+                class="form-control"
+                readonly>
+            </div>
+          </div>
+
+          <!-- Valor del indicador -->
+          <div class="form-group">
+            <label class="form-label">Valor del indicador</label>
+            <div class="input-group">
+              <span class="input-group-text">
+                <i class="bi bi-calculator"></i>
+              </span>
+              <input
+                type="text"
+                formControlName="total"
+                class="form-control"
                 readonly>
             </div>
           </div>
         </div>
       </div>
 
-      <div class="form-section">
-        <h3 class="form-section-title">Datos del registro</h3>
-        
-        <div class="form-row">
-          <div class="form-group">
-            <label class="form-label">Fecha</label>
-            <div class="input-group">
-              <span class="input-group-text">
-                <i class="bi bi-calendar"></i>
-              </span>
-              <input 
-                type="text" 
-                formControlName="recordDate" 
-                class="form-control" 
-                readonly>
-            </div>
-          </div>
-          
-          <div class="form-group">
-            <label class="form-label">Total</label>
-            <div class="input-group">
-              <span class="input-group-text">
-                <i class="bi bi-123"></i>
-              </span>
-              <input 
-                type="text" 
-                formControlName="total" 
-                class="form-control" 
-                readonly>
+      <!-- Información del indicador seleccionado -->
+      @if (selectedIndicator) {
+        <div class="form-section">
+          <h3 class="form-section-title">Información del indicador</h3>
+
+          <div class="indicator-info-card bg-light p-4 rounded-3 mb-4">
+            <div class="row">
+              <div class="col-md-6">
+                <div class="mb-3">
+                  <strong class="text-primary">Nombre:</strong>
+                  <span class="ms-2">{{ selectedIndicator.name }}</span>
+                </div>
+                <div class="mb-3">
+                  <strong class="text-primary">Descripción:</strong>
+                  <span class="ms-2">{{ selectedIndicator.description || 'Sin descripción' }}</span>
+                </div>
+                <div class="mb-3">
+                  <strong class="text-primary">Unidad:</strong>
+                  <span class="ms-2">{{ selectedIndicator.unit || 'No especificada' }}</span>
+                </div>
+                <div class="mb-3">
+                  <strong class="text-primary">Tipo:</strong>
+                  <span class="ms-2">{{ selectedIndicator.type }}</span>
+                </div>
+              </div>
+              <div class="col-md-6">
+                <div class="mb-3">
+                  <strong class="text-primary">Frecuencia:</strong>
+                  <span class="ms-2">{{ selectedIndicator.frequency }}</span>
+                </div>
+                <div class="mb-3">
+                  <strong class="text-primary">Objetivo:</strong>
+                  <span class="ms-2">{{ selectedIndicator.target || 'No especificado' }}</span>
+                </div>
+                <div class="mb-3">
+                  <strong class="text-primary">Límite mínimo:</strong>
+                  <span class="ms-2">{{ selectedIndicator.minLimit || 'No especificado' }}</span>
+                </div>
+                <div class="mb-3">
+                  <strong class="text-primary">Límite máximo:</strong>
+                  <span class="ms-2">{{ selectedIndicator.maxLimit || 'No especificado' }}</span>
+                </div>
+              </div>
             </div>
           </div>
         </div>
-      </div>
+      }
 
       <!-- Acciones del formulario -->
       <div class="d-flex justify-content-end gap-2 mt-4 pt-3 border-top">
-        <button type="button" class="btn btn-light" (click)="goBack()">
-          Cancelar
+        <button type="button" class="btn btn-light" (click)="goBackOrDefault()">
+          Volver
+        </button>
+        <button
+          type="button"
+          class="btn btn-warning"
+          [routerLink]="['/registro-indicador', 'editar', recordId]">
+          <i class="bi bi-pencil me-2"></i> Editar
         </button>
       </div>
     </form>

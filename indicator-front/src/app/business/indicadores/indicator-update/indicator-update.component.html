@@ -1,6 +1,6 @@
 <!-- Header -->
 <div class="profile-header bg-white border-0 shadow-sm p-4 rounded-3 mb-4 d-flex align-items-center">
-  <button class="btn btn-light rounded-circle me-3" (click)="goBack()" title="Volver a la lista de indicadores">
+  <button class="btn btn-light rounded-circle me-3" (click)="goBackOrDefault()" title="Volver a la lista de indicadores">
     <i class="bi bi-arrow-left text-primary"></i>
   </button>
   <h4 class="mb-0 fw-semibold flex-grow-1">Editar indicador</h4>
@@ -8,15 +8,11 @@
 
 <!-- Formulario estandarizado -->
 <div class="form-container">
-  <div class="form-header">
-    <!-- Título eliminado para evitar duplicidad -->
-  </div>
-  
   <div class="form-body">
     <form [formGroup]="form" (ngSubmit)="onSubmit()">
       <div class="form-section">
         <h3 class="form-section-title">Información básica del indicador</h3>
-        
+
         <div class="form-row">
           <!-- Nombre -->
           <div class="form-group">
@@ -25,10 +21,10 @@
               <span class="input-group-text">
                 <i class="bi bi-tag"></i>
               </span>
-              <input 
-                type="text" 
-                formControlName="name" 
-                class="form-control" 
+              <input
+                type="text"
+                formControlName="name"
+                class="form-control"
                 placeholder="Ingrese un nombre de indicador"
                 [ngClass]="{
                   'is-invalid': form.get('name')?.invalid &&
@@ -61,8 +57,8 @@
               <span class="input-group-text">
                 <i class="bi bi-diagram-3"></i>
               </span>
-              <select 
-                formControlName="areaId" 
+              <select
+                formControlName="areaId"
                 class="form-select"
                 [ngClass]="{
                   'is-invalid': form.get('areaId')?.invalid &&
@@ -96,7 +92,7 @@
               <span class="input-group-text">
                 <i class="bi bi-graph-up"></i>
               </span>
-              <select 
+              <select
                 formControlName="type"
                 class="form-control"
                 [ngClass]="{
@@ -126,7 +122,7 @@
               <span class="input-group-text">
                 <i class="bi bi-calendar-event"></i>
               </span>
-              <select 
+              <select
                 formControlName="frequency"
                 class="form-control"
                 [ngClass]="{
@@ -158,10 +154,10 @@
               <span class="input-group-text">
                 <i class="bi bi-rulers"></i>
               </span>
-              <input 
-                type="text" 
-                formControlName="unit" 
-                class="form-control" 
+              <input
+                type="text"
+                formControlName="unit"
+                class="form-control"
                 placeholder="Ej: %, kg, horas, etc."
                 [ngClass]="{
                   'is-invalid': form.get('unit')?.invalid &&
@@ -185,7 +181,7 @@
               <span class="input-group-text">
                 <i class="bi bi-palette"></i>
               </span>
-              <select 
+              <select
                 formControlName="alertColor"
                 class="form-control"
                 [ngClass]="{
@@ -240,7 +236,7 @@
 
       <div class="form-section">
         <h3 class="form-section-title">Configuración de límites y objetivos</h3>
-        
+
         <div class="form-row">
           <!-- Objetivo -->
           <div class="form-group">
@@ -249,10 +245,10 @@
               <span class="input-group-text">
                 <i class="bi bi-bullseye"></i>
               </span>
-              <input 
-                type="number" 
-                formControlName="target" 
-                class="form-control" 
+              <input
+                type="number"
+                formControlName="target"
+                class="form-control"
                 placeholder="0.00"
                 step="0.01"
                 min="0.01"
@@ -280,10 +276,10 @@
               <span class="input-group-text">
                 <i class="bi bi-arrow-down"></i>
               </span>
-              <input 
-                type="number" 
-                formControlName="minLimit" 
-                class="form-control" 
+              <input
+                type="number"
+                formControlName="minLimit"
+                class="form-control"
                 placeholder="0.00"
                 step="0.01"
                 min="0"
@@ -311,10 +307,10 @@
               <span class="input-group-text">
                 <i class="bi bi-arrow-up"></i>
               </span>
-              <input 
-                type="number" 
-                formControlName="maxLimit" 
-                class="form-control" 
+              <input
+                type="number"
+                formControlName="maxLimit"
+                class="form-control"
                 placeholder="0.00"
                 step="0.01"
                 min="0"
@@ -341,15 +337,15 @@
 
       <div class="form-section">
         <h3 class="form-section-title">Configuración adicional</h3>
-        
+
         <div class="form-row">
           <!-- Estado activo -->
           <div class="form-group">
             <label class="form-label">Estado</label>
             <div class="form-check form-switch">
-              <input 
-                class="form-check-input" 
-                type="checkbox" 
+              <input
+                class="form-check-input"
+                type="checkbox"
                 formControlName="isActive"
                 id="isActiveSwitch">
               <label class="form-check-label" for="isActiveSwitch">
@@ -362,9 +358,9 @@
           <div class="form-group">
             <label class="form-label">Justificación</label>
             <div class="form-check form-switch">
-              <input 
-                class="form-check-input" 
-                type="checkbox" 
+              <input
+                class="form-check-input"
+                type="checkbox"
                 formControlName="requiresJustification"
                 id="requiresJustificationSwitch">
               <label class="form-check-label" for="requiresJustificationSwitch">
@@ -405,7 +401,7 @@
 
       <!-- Acciones del formulario -->
       <div class="d-flex justify-content-end gap-2 mt-4 pt-3 border-top">
-        <button type="button" class="btn btn-light" (click)="goBack()">
+        <button type="button" class="btn btn-light" (click)="goBackOrDefault()">
           Cancelar
         </button>
         <button

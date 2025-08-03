@@ -2,7 +2,7 @@ import {Component, inject, OnInit} from '@angular/core';
 import {FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators} from '@angular/forms';
 import {AreaService} from '../../../core/services/area.service';
 import {ActivatedRoute, Router} from '@angular/router';
-import {Location, NgClass} from '@angular/common';
+import { NgClass} from '@angular/common';
 import {AreaDto} from '../../../core/models/area.model';
 import {IndicatorService} from '../../../core/services/indicator.service';
 import {IndicatorUpdateDto} from '../../../core/models/indicator.model';
@@ -26,7 +26,6 @@ export class IndicatorUpdateComponent implements OnInit {
   private readonly areaService = inject(AreaService);
   private readonly route = inject(ActivatedRoute)
   private readonly router = inject(Router)
-  private location = inject(Location);
   private readonly toastService = inject(ToastService);
   private readonly loadingService = inject(LoadingService);
   private readonly authorizationService = inject(AuthorizationService);
@@ -79,8 +78,8 @@ export class IndicatorUpdateComponent implements OnInit {
     formula: new FormControl('', [Validators.maxLength(1000)])
   });
 
-  goBack(): void {
-    this.location.back();
+  goBackOrDefault(): void {
+    this.router.navigate(['/indicadores']);
   }
 
   ngOnInit(): void {

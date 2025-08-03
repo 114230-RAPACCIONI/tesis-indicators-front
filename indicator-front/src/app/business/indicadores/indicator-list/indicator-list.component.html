@@ -51,7 +51,7 @@
     <div class="filters-section">
       <!-- Filtro de Área -->
       <div class="filter-group">
-        <div class="filter-dropdown" 
+        <div class="filter-dropdown"
              [class.active]="showAreaFilter || selectedArea"
              (click)="toggleAreaFilter()">
           <span class="filter-label">
@@ -80,7 +80,7 @@
 
       <!-- Filtro de Tipo -->
       <div class="filter-group">
-        <div class="filter-dropdown" 
+        <div class="filter-dropdown"
              [class.active]="showTypeFilter || selectedType"
              (click)="toggleTypeFilter()">
           <span class="filter-label">
@@ -109,7 +109,7 @@
 
       <!-- Filtro de Estado -->
       <div class="filter-group">
-        <div class="filter-dropdown" 
+        <div class="filter-dropdown"
              [class.active]="showStatusFilter || selectedStatus"
              (click)="toggleStatusFilter()">
           <span class="filter-label">
@@ -142,7 +142,7 @@
 
       <!-- Botón Limpiar Filtros -->
       @if (hasActiveFilters()) {
-        <button class="btn btn-outline-secondary btn-sm clear-filters-btn" 
+        <button class="btn btn-outline-secondary btn-sm clear-filters-btn"
                 (click)="clearAllFilters()"
                 title="Limpiar todos los filtros">
           <i class="bi bi-x-circle me-1"></i>
@@ -244,6 +244,7 @@
     (pageChange)="onPageChange($event)"
     (pageSizeChange)="onPageSizeChange($event)">
   </app-pagination>
+</div>
 </div>
 
 <!-- Modal de confirmación reutilizable -->
