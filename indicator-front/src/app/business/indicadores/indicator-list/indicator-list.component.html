@@ -51,12 +51,14 @@
     <div class="filters-section">
       <!-- Filtro de Área -->
       <div class="filter-group">
-        <div class="filter-dropdown" (click)="toggleAreaFilter()">
+        <div class="filter-dropdown" 
+             [class.active]="showAreaFilter || selectedArea"
+             (click)="toggleAreaFilter()">
           <span class="filter-label">
             <i class="bi bi-building me-1"></i>
             {{ selectedAreaLabel || 'Todas las áreas' }}
           </span>
-          <i class="bi bi-chevron-down filter-arrow"></i>
+          <i class="bi bi-chevron-down filter-arrow" [class.rotated]="showAreaFilter"></i>
         </div>
         <div class="filter-options" [class.show]="showAreaFilter">
           <div class="filter-option" (click)="selectArea('')">
@@ -78,12 +80,14 @@
 
       <!-- Filtro de Tipo -->
       <div class="filter-group">
-        <div class="filter-dropdown" (click)="toggleTypeFilter()">
+        <div class="filter-dropdown" 
+             [class.active]="showTypeFilter || selectedType"
+             (click)="toggleTypeFilter()">
           <span class="filter-label">
             <i class="bi bi-tag me-1"></i>
             {{ selectedTypeLabel || 'Todos los tipos' }}
           </span>
-          <i class="bi bi-chevron-down filter-arrow"></i>
+          <i class="bi bi-chevron-down filter-arrow" [class.rotated]="showTypeFilter"></i>
         </div>
         <div class="filter-options" [class.show]="showTypeFilter">
           <div class="filter-option" (click)="selectType('')">
@@ -105,12 +109,14 @@
 
       <!-- Filtro de Estado -->
       <div class="filter-group">
-        <div class="filter-dropdown" (click)="toggleStatusFilter()">
+        <div class="filter-dropdown" 
+             [class.active]="showStatusFilter || selectedStatus"
+             (click)="toggleStatusFilter()">
           <span class="filter-label">
             <i class="bi bi-toggle-on me-1"></i>
             {{ selectedStatusLabel || 'Todos los estados' }}
           </span>
-          <i class="bi bi-chevron-down filter-arrow"></i>
+          <i class="bi bi-chevron-down filter-arrow" [class.rotated]="showStatusFilter"></i>
         </div>
         <div class="filter-options" [class.show]="showStatusFilter">
           <div class="filter-option" (click)="selectStatus('')">
@@ -133,8 +139,18 @@
           </div>
         </div>
       </div>
+
+      <!-- Botón Limpiar Filtros -->
+      @if (hasActiveFilters()) {
+        <button class="btn btn-outline-secondary btn-sm clear-filters-btn" 
+                (click)="clearAllFilters()"
+                title="Limpiar todos los filtros">
+          <i class="bi bi-x-circle me-1"></i>
+          Limpiar
+        </button>
+      }
     </div>
-  </div>
+
 </div>
 
 <!-- Tabla estandarizada -->

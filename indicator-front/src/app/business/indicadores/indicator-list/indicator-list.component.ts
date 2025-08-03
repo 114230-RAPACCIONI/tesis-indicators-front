@@ -239,19 +239,31 @@ export class IndicatorListComponent implements OnInit {
   }
 
   selectArea(areaId: string): void {
+    console.log('selectArea called with:', areaId);
+    this.selectedArea = areaId;
     this.selectedAreaLabel = areaId ? this.areas.find(a => a.id.toString() === areaId)?.name || '' : '';
+    console.log('selectedArea updated to:', this.selectedArea);
+    console.log('selectedAreaLabel updated to:', this.selectedAreaLabel);
     this.closeAllFilters();
     this.onFilterChange();
   }
 
   selectType(type: string): void {
+    console.log('selectType called with:', type);
+    this.selectedType = type;
     this.selectedTypeLabel = type ? this.indicatorTypes.find(t => t.value === type)?.label || '' : '';
+    console.log('selectedType updated to:', this.selectedType);
+    console.log('selectedTypeLabel updated to:', this.selectedTypeLabel);
     this.closeAllFilters();
     this.onFilterChange();
   }
 
   selectStatus(status: string): void {
+    console.log('selectStatus called with:', status);
+    this.selectedStatus = status;
     this.selectedStatusLabel = status === 'true' ? 'Activo' : status === 'false' ? 'Inactivo' : '';
+    console.log('selectedStatus updated to:', this.selectedStatus);
+    console.log('selectedStatusLabel updated to:', this.selectedStatusLabel);
     this.closeAllFilters();
     this.onFilterChange();
   }
@@ -584,5 +596,47 @@ export class IndicatorListComponent implements OnInit {
       default:
         return 'secondary';
     }
+  }
+
+  // Métodos para filtros activos y chips
+  hasActiveFilters(): boolean {
+    return !!(this.selectedArea || this.selectedType || this.selectedStatus);
+  }
+
+  getActiveFiltersCount(): number {
+    let count = 0;
+    if (this.selectedArea) count++;
+    if (this.selectedType) count++;
+    if (this.selectedStatus) count++;
+    return count;
+  }
+
+  clearAllFilters(): void {
+    this.selectedArea = '';
+    this.selectedType = '';
+    this.selectedStatus = '';
+    this.selectedAreaLabel = '';
+    this.selectedTypeLabel = '';
+    this.selectedStatusLabel = '';
+    this.closeAllFilters();
+    this.applyUnifiedFilters();
+  }
+
+  removeFilter(filterType: 'area' | 'type' | 'status'): void {
+    switch (filterType) {
+      case 'area':
+        this.selectedArea = '';
+        this.selectedAreaLabel = '';
+        break;
+      case 'type':
+        this.selectedType = '';
+        this.selectedTypeLabel = '';
+        break;
+      case 'status':
+        this.selectedStatus = '';
+        this.selectedStatusLabel = '';
+        break;
+    }
+    this.applyUnifiedFilters();
   }
 }
