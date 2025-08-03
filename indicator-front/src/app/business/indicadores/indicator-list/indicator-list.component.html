@@ -6,37 +6,139 @@
   <h4 class="mb-0 fw-semibold flex-grow-1">Listado de Indicadores</h4>
 </div>
 
-<!-- Tabla estandarizada -->
-<div class="table-container" [ngClass]="{'search-active': currentFilters.searchTerm || currentFilters.areaId || currentFilters.type !== undefined || currentFilters.status !== undefined}">
-  <div class="table-header">
-    <div class="table-actions w-100 d-flex flex-wrap gap-2 align-items-center justify-content-between">
-      <app-table-filter
-        [config]="filterConfig"
-        (advancedFilterChange)="onFilterChange($event)"
-        (clearFilters)="onClearFilters()">
-      </app-table-filter>
+<!-- Sección unificada de controles -->
+<div class="unified-controls">
+  <div class="controls-row">
+    <!-- Buscador -->
+    <div class="search-section">
+      <div class="search-container">
+        <i class="bi bi-search search-icon"></i>
+        <input
+          type="text"
+          class="form-control search-input"
+          placeholder="Buscar indicador..."
+          [(ngModel)]="searchTerm"
+          (input)="onSearchChange()">
+      </div>
+    </div>
 
-      <div class="d-flex gap-2">
-        <button type="button" class="btn btn-sm btn-primary"
-                [routerLink]="['/indicadores', 'nuevo']"
-                *appHasPermission="'createIndicators'">
-          <i class="bi bi-plus-lg"></i>
-          <span class="d-none d-md-inline ms-2">Nuevo</span>
-        </button>
-        <button class="btn btn-action btn-sm btn-outline-danger"
-                (click)="downloadPDF()" title="Exportar a PDF"
+    <!-- Botones de acción -->
+    <div class="action-buttons">
+      <button type="button" class="btn btn-primary"
+              [routerLink]="['/indicadores', 'nuevo']"
+              *appHasPermission="'createIndicators'">
+        <i class="bi bi-plus-lg me-2"></i>
+        Nuevo
+      </button>
+
+      <div class="export-buttons">
+        <button class="btn btn-outline-danger"
+                (click)="downloadPDF()"
+                title="Exportar a PDF"
                 *appHasPermission="'exportData'">
           <i class="bi bi-file-earmark-pdf"></i>
         </button>
-        <button class="btn btn-action btn-sm btn-outline-success"
-                (click)="downloadExcel()" title="Exportar a Excel"
+        <button class="btn btn-outline-success"
+                (click)="downloadExcel()"
+                title="Exportar a Excel"
                 *appHasPermission="'exportData'">
           <i class="bi bi-file-earmark-excel"></i>
         </button>
       </div>
     </div>
-  </div>
 
+    <!-- Filtros elegantes -->
+    <div class="filters-section">
+      <!-- Filtro de Área -->
+      <div class="filter-group">
+        <div class="filter-dropdown" (click)="toggleAreaFilter()">
+          <span class="filter-label">
+            <i class="bi bi-building me-1"></i>
+            {{ selectedAreaLabel || 'Todas las áreas' }}
+          </span>
+          <i class="bi bi-chevron-down filter-arrow"></i>
+        </div>
+        <div class="filter-options" [class.show]="showAreaFilter">
+          <div class="filter-option" (click)="selectArea('')">
+            <span>Todas las áreas</span>
+            @if (!selectedArea) {
+              <i class="bi bi-check"></i>
+            }
+          </div>
+          @for (area of areas; track area.id) {
+            <div class="filter-option" (click)="selectArea(area.id.toString())">
+              <span>{{ area.name }}</span>
+              @if (selectedArea === area.id.toString()) {
+                <i class="bi bi-check"></i>
+              }
+            </div>
+          }
+        </div>
+      </div>
+
+      <!-- Filtro de Tipo -->
+      <div class="filter-group">
+        <div class="filter-dropdown" (click)="toggleTypeFilter()">
+          <span class="filter-label">
+            <i class="bi bi-tag me-1"></i>
+            {{ selectedTypeLabel || 'Todos los tipos' }}
+          </span>
+          <i class="bi bi-chevron-down filter-arrow"></i>
+        </div>
+        <div class="filter-options" [class.show]="showTypeFilter">
+          <div class="filter-option" (click)="selectType('')">
+            <span>Todos los tipos</span>
+            @if (!selectedType) {
+              <i class="bi bi-check"></i>
+            }
+          </div>
+          @for (type of indicatorTypes; track type.value) {
+            <div class="filter-option" (click)="selectType(type.value)">
+              <span>{{ type.label }}</span>
+              @if (selectedType === type.value) {
+                <i class="bi bi-check"></i>
+              }
+            </div>
+          }
+        </div>
+      </div>
+
+      <!-- Filtro de Estado -->
+      <div class="filter-group">
+        <div class="filter-dropdown" (click)="toggleStatusFilter()">
+          <span class="filter-label">
+            <i class="bi bi-toggle-on me-1"></i>
+            {{ selectedStatusLabel || 'Todos los estados' }}
+          </span>
+          <i class="bi bi-chevron-down filter-arrow"></i>
+        </div>
+        <div class="filter-options" [class.show]="showStatusFilter">
+          <div class="filter-option" (click)="selectStatus('')">
+            <span>Todos los estados</span>
+            @if (!selectedStatus) {
+              <i class="bi bi-check"></i>
+            }
+          </div>
+          <div class="filter-option" (click)="selectStatus('true')">
+            <span>Activo</span>
+            @if (selectedStatus === 'true') {
+              <i class="bi bi-check"></i>
+            }
+          </div>
+          <div class="filter-option" (click)="selectStatus('false')">
+            <span>Inactivo</span>
+            @if (selectedStatus === 'false') {
+              <i class="bi bi-check"></i>
+            }
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Tabla estandarizada -->
+<div class="table-container">
   <div class="table-responsive">
     <table class="table table-hover">
       <thead class="table-light">
@@ -85,19 +187,19 @@
             <td>
               <div class="d-flex align-items-center justify-content-center gap-1">
                 <button class="btn btn-sm btn-outline-primary rounded-circle action-btn"
-                        [routerLink]="['/indicadores','ver', indicator.id]" 
+                        [routerLink]="['/indicadores','ver', indicator.id]"
                         title="Ver detalles"
                         *appHasPermission="'viewIndicators'">
                   <i class="bi bi-eye"></i>
                 </button>
                 <button class="btn btn-sm btn-outline-warning rounded-circle action-btn"
-                        [routerLink]="['/indicadores', 'editar', indicator.id]" 
+                        [routerLink]="['/indicadores', 'editar', indicator.id]"
                         title="Editar"
                         *appHasPermission="'editIndicators'">
                   <i class="bi bi-pencil"></i>
                 </button>
                 <button class="btn btn-sm btn-outline-danger rounded-circle action-btn"
-                        (click)="openDeleteModal(indicator.id!)" 
+                        (click)="openDeleteModal(indicator.id!)"
                         title="Eliminar"
                         *appHasPermission="'deleteIndicators'">
                   <i class="bi bi-trash3"></i>
@@ -120,32 +222,12 @@
     </table>
   </div>
 
-  <!-- Paginación -->
-  <div class="d-flex justify-content-center align-items-center p-3 border-top">
-    <div class="btn-group">
-      <button
-        class="btn btn-light"
-        (click)="changePage(currentPage - 1)"
-        [disabled]="currentPage === 1">
-        <i class="bi bi-chevron-left"></i>
-      </button>
-      <button class="btn btn-light disabled">
-        <span class="text-muted">
-          @if (currentFilters.searchTerm || currentFilters.areaId || currentFilters.type !== undefined || currentFilters.status !== undefined) {
-            Mostrando {{ displayedIndicators.length }} de {{ totalCount }} resultados
-          } @else {
-            Página <strong>{{ currentPage }}</strong> de <strong>{{ totalPages() }}</strong>
-          }
-        </span>
-      </button>
-      <button
-        class="btn btn-light"
-        (click)="changePage(currentPage + 1)"
-        [disabled]="currentPage >= totalPages()">
-        <i class="bi bi-chevron-right"></i>
-      </button>
-    </div>
-  </div>
+  <!-- Paginación mejorada -->
+  <app-pagination
+    [config]="paginationConfig"
+    (pageChange)="onPageChange($event)"
+    (pageSizeChange)="onPageSizeChange($event)">
+  </app-pagination>
 </div>
 
 <!-- Modal de confirmación reutilizable -->

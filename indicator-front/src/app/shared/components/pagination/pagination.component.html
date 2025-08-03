@@ -1,0 +1,41 @@
+<div class="pagination-section">
+  <div class="pagination-info">
+        <span class="text-muted">
+          Mostrando {{ startIndex + 1 }} a {{ endIndex }} de {{ totalCount }} resultados
+        </span>
+  </div>
+
+  <div class="pagination-controls">
+    <div class="page-size-selector">
+      <label class="form-label me-2">Mostrar:</label>
+      <select class="form-select form-select-sm"
+              [ngModel]="config.pageSize"
+              (ngModelChange)="onPageSizeChange($event)"
+              (change)="onSelectChange($event)">
+        @for (size of config.pageSizeOptions; track size) {
+          <option [value]="size">{{ size }}</option>
+        }
+      </select>
+    </div>
+
+    <div class="btn-group">
+      <button
+        class="btn btn-light"
+        (click)="onPageChange(config.currentPage - 1)"
+        [disabled]="config.currentPage === 1">
+        <i class="bi bi-chevron-left"></i>
+      </button>
+      <button class="btn btn-light disabled">
+            <span class="text-muted">
+              Página <strong>{{ config.currentPage }}</strong> de <strong>{{ totalPages }}</strong>
+            </span>
+      </button>
+      <button
+        class="btn btn-light"
+        (click)="onPageChange(config.currentPage + 1)"
+        [disabled]="config.currentPage >= totalPages">
+        <i class="bi bi-chevron-right"></i>
+      </button>
+    </div>
+  </div>
+</div>

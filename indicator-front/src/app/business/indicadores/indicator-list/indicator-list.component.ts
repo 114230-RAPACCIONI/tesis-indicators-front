@@ -1,33 +1,36 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ReactiveFormsModule, FormControl } from '@angular/forms';
-import { Router, RouterLink, NavigationEnd } from '@angular/router';
-import { filter, debounceTime, distinctUntilChanged } from 'rxjs/operators';
+import { Router, ActivatedRoute, RouterLink, NavigationEnd } from '@angular/router';
+import { FormsModule } from '@angular/forms';
+import { filter } from 'rxjs/operators';
 import { IndicatorService } from '../../../core/services/indicator.service';
 import { AreaService } from '../../../core/services/area.service';
 import { ToastService } from '../../../core/services/toast.service';
+import { LoadingService } from '../../../core/services/loading.service';
+import { AuthorizationService } from '../../../core/services/authorization.service';
 import { IndicatorDto } from '../../../core/models/indicator.model';
+import { AreaDto } from '../../../core/models/area.model';
+import { ConfirmModalComponent } from '../../../shared/components/confirm-modal/confirm-modal.component';
+import { ConfirmModalConfig } from '../../../shared/components/confirm-modal/confirm-modal.component';
 import { IndicatorType, MeasurementFrequency, AlertColor } from '../../../core/models/enum.model';
 import { BadgeComponent } from '../../../shared/components/badges/badges.component';
 import * as XLSX from 'xlsx';
 import { HasPermissionDirective } from '../../../core/directives/permission.directive';
-import { LoadingService } from '../../../core/services/loading.service';
-import { AuthorizationService } from '../../../core/services/authorization.service';
-import { ConfirmModalComponent, ConfirmModalConfig } from '../../../shared/components/confirm-modal/confirm-modal.component';
 import { TableFilterComponent, FilterConfig, FilterCriteria } from '../../../shared/components/table-filter/table-filter.component';
+import { PaginationComponent, PaginationConfig } from '../../../shared/components/pagination/pagination.component';
 
 declare var bootstrap: any;
 
 @Component({
   selector: 'app-indicator-list',
+  standalone: true,
   imports: [
     CommonModule,
-    ReactiveFormsModule,
+    FormsModule,
     RouterLink,
-    BadgeComponent,
     ConfirmModalComponent,
-    TableFilterComponent,
-    HasPermissionDirective,
+    PaginationComponent,
+    HasPermissionDirective
   ],
   templateUrl: './indicator-list.component.html',
   styleUrls: ['./indicator-list.component.css']
@@ -39,26 +42,106 @@ export class IndicatorListComponent implements OnInit {
   private readonly router = inject(Router);
   private readonly loadingService = inject(LoadingService);
   private readonly authorizationService = inject(AuthorizationService);
+  private readonly route = inject(ActivatedRoute);
+  private readonly cdr = inject(ChangeDetectorRef);
 
   indicators: IndicatorDto[] = [];
   filteredIndicators: IndicatorDto[] = [];
   displayedIndicators: IndicatorDto[] = [];
-  currentPage = 1;
-  pageSize = 10;
-  totalCount = 0;
+  currentPage: number = 1;
+  pageSize: number = 5;
+  totalCount: number = 0;
   indicatorIdToDelete?: number;
   confirmModal: any;
-  currentFilters: FilterCriteria = {
+
+
+  // Propiedades para filtros elegantes
+  showAreaFilter: boolean = false;
+  showTypeFilter: boolean = false;
+  showStatusFilter: boolean = false;
+  selectedAreaLabel: string = '';
+  selectedTypeLabel: string = '';
+  selectedStatusLabel: string = '';
+
+  // Propiedades para filtros unificados
+  searchTerm: string = '';
+  selectedArea: string = '';
+  selectedType: string = '';
+  selectedStatus: string = '';
+  areas: any[] = [];
+  indicatorTypes = [
+    { value: 'Quantity', label: 'Cantidad' },
+    { value: 'Percentage', label: 'Porcentaje' },
+    { value: 'Time', label: 'Tiempo' },
+    { value: 'Rate', label: 'Tasa' },
+    { value: 'Index', label: 'Índice' }
+  ];
+
+  currentFilters: any = {
     searchTerm: '',
     areaId: undefined,
     type: undefined,
     status: undefined
   };
 
+  // Configuración de paginación
+  paginationConfig: PaginationConfig = {
+    currentPage: 1,
+    pageSize: 5,
+    totalCount: 0,
+    pageSizeOptions: [5, 10, 25, 50]
+  };
+
+  // Métodos de paginación
+  onPageChange(page: number): void {
+    this.currentPage = page;
+    this.paginationConfig.currentPage = page;
+    this.applyUnifiedFilters();
+  }
+
+  resetPagination(): void {
+    this.currentPage = 1;
+    this.pageSize = 5;
+    this.updatePaginationConfig();
+  }
+
+  onPageSizeChange(newPageSize: number): void {
+    console.log('IndicatorListComponent: onPageSizeChange called with:', newPageSize);
+    console.log('IndicatorListComponent: Type of newPageSize:', typeof newPageSize);
+    console.log('IndicatorListComponent: Current pageSize before change:', this.pageSize);
+    
+    // Asegurar que sea un número
+    const pageSize = parseInt(newPageSize.toString());
+    console.log('IndicatorListComponent: Parsed pageSize:', pageSize);
+    
+    this.pageSize = pageSize;
+    this.currentPage = 1; // Resetear a la primera página
+    this.paginationConfig.pageSize = pageSize;
+    this.paginationConfig.currentPage = 1; // Resetear configuración también
+    
+    console.log('IndicatorListComponent: After change - pageSize:', this.pageSize, 'currentPage:', this.currentPage);
+    
+    this.applyUnifiedFilters();
+  }
+
+  updatePaginationConfig(): void {
+    // Crear una nueva referencia del objeto para que Angular detecte el cambio
+    this.paginationConfig = {
+      currentPage: this.currentPage,
+      pageSize: this.pageSize,
+      totalCount: this.totalCount,
+      pageSizeOptions: [5, 10, 25, 50]
+    };
+    console.log('Pagination config updated:', this.paginationConfig);
+    
+    // Forzar la detección de cambios
+    this.cdr.detectChanges();
+  }
+
   // Labels para mostrar nombres amigables de los enums
   indicatorTypeLabels: { [key: string]: string } = {
     'Quantity': 'Cantidad',
-    'Percentage': 'Porcentaje', 
+    'Percentage': 'Porcentaje',
     'Time': 'Tiempo',
     'Rate': 'Tasa',
     'Index': 'Índice'
@@ -111,29 +194,73 @@ export class IndicatorListComponent implements OnInit {
     showAdvancedFilters: false
   };
 
-  constructor() {
+  ngOnInit(): void {
+    this.loadIndicators();
+    this.loadAreas();
+
+    // Cerrar filtros al hacer clic fuera
+    document.addEventListener('click', (event: any) => {
+      if (!(event.target as Element).closest('.filter-group')) {
+        this.closeAllFilters();
+      }
+    });
+
+    // Suscribirse a eventos de navegación
     this.router.events.pipe(
       filter(event => event instanceof NavigationEnd)
-    ).subscribe((event) => {
+    ).subscribe(() => {
       this.loadIndicators();
     });
   }
 
-  ngOnInit(): void {
-    this.loadIndicators();
-    this.loadAreas();
+  // Métodos para filtros elegantes
+  toggleAreaFilter(): void {
+    this.showAreaFilter = !this.showAreaFilter;
+    this.showTypeFilter = false;
+    this.showStatusFilter = false;
+  }
+
+  toggleTypeFilter(): void {
+    this.showTypeFilter = !this.showTypeFilter;
+    this.showAreaFilter = false;
+    this.showStatusFilter = false;
+  }
+
+  toggleStatusFilter(): void {
+    this.showStatusFilter = !this.showStatusFilter;
+    this.showAreaFilter = false;
+    this.showTypeFilter = false;
+  }
+
+  closeAllFilters(): void {
+    this.showAreaFilter = false;
+    this.showTypeFilter = false;
+    this.showStatusFilter = false;
+  }
+
+  selectArea(areaId: string): void {
+    this.selectedAreaLabel = areaId ? this.areas.find(a => a.id.toString() === areaId)?.name || '' : '';
+    this.closeAllFilters();
+    this.onFilterChange();
+  }
+
+  selectType(type: string): void {
+    this.selectedTypeLabel = type ? this.indicatorTypes.find(t => t.value === type)?.label || '' : '';
+    this.closeAllFilters();
+    this.onFilterChange();
+  }
+
+  selectStatus(status: string): void {
+    this.selectedStatusLabel = status === 'true' ? 'Activo' : status === 'false' ? 'Inactivo' : '';
+    this.closeAllFilters();
+    this.onFilterChange();
   }
 
   loadAreas(): void {
     this.areaService.getAllAreas().subscribe({
       next: (response: any) => {
-        const areas = response.data || response.Data || [];
-        
-        this.filterConfig.areas = areas.map((area: any) => ({
-          value: area.id,
-          label: area.name
-        }));
-        
+        const areasData = response.data || response.Data || [];
+        this.areas = areasData;
       },
       error: (error: any) => {
         console.error('Error al cargar áreas:', error);
@@ -146,16 +273,13 @@ export class IndicatorListComponent implements OnInit {
   }
 
   loadIndicators(): void {
-    this.loadingService.show('Cargando indicadores...');
-
-    this.indicatorService.getPagedIndicators(this.currentPage, this.pageSize).subscribe({
+    this.loadingService.show();
+    this.indicatorService.getAllIndicators().subscribe({
       next: (response: any) => {
-        // Filtrar indicadores por áreas autorizadas
-        const rawIndicators = response.Items || response.items || [];
-        this.indicators = this.authorizationService.filterIndicatorsByUserAreas(rawIndicators);
-        this.filteredIndicators = [...this.indicators];
-        this.totalCount = response.TotalCount || response.totalCount || this.indicators.length;
-        this.updateDisplayedIndicators();
+        this.indicators = response.data || [];
+        this.totalCount = this.indicators.length;
+        this.resetPagination(); // Resetear paginación al cargar datos
+        this.applyUnifiedFilters();
         this.loadingService.hide();
       },
       error: (error: any) => {
@@ -167,26 +291,73 @@ export class IndicatorListComponent implements OnInit {
   }
 
   updateDisplayedIndicators(): void {
-    const hasFilters = this.currentFilters.searchTerm ||
-                      this.currentFilters.areaId ||
-                      this.currentFilters.type !== undefined ||
-                      this.currentFilters.status !== undefined;
-
-    if (hasFilters) {
-      // Paginación local para filtros
-      const startIndex = (this.currentPage - 1) * this.pageSize;
-      const endIndex = startIndex + this.pageSize;
-      this.displayedIndicators = this.filteredIndicators.slice(startIndex, endIndex);
-    } else {
-      // Usar los indicadores filtrados del servidor
-      this.displayedIndicators = this.filteredIndicators;
-    }
+    const startIndex = (this.currentPage - 1) * this.pageSize;
+    const endIndex = startIndex + this.pageSize;
+    this.displayedIndicators = this.filteredIndicators.slice(startIndex, endIndex);
   }
 
-  onFilterChange(filters: FilterCriteria): void {
-    this.currentFilters = filters;
+  onSearchChange(): void {
     this.currentPage = 1;
-    this.applyFilters(filters);
+    this.applyUnifiedFilters();
+  }
+
+  onFilterChange(): void {
+    this.currentPage = 1;
+    this.applyUnifiedFilters();
+  }
+
+  applyUnifiedFilters(): void {
+    console.log('applyUnifiedFilters called with pageSize:', this.pageSize, 'currentPage:', this.currentPage);
+    
+    // Aplicar filtros
+    this.filteredIndicators = this.indicators.filter(indicator => {
+      const matchesSearch = !this.searchTerm ||
+        indicator.name.toLowerCase().includes(this.searchTerm.toLowerCase()) ||
+        (indicator.description && indicator.description.toLowerCase().includes(this.searchTerm.toLowerCase()));
+
+      const matchesArea = !this.selectedArea ||
+        indicator.area?.id.toString() === this.selectedArea;
+
+      const matchesType = !this.selectedType ||
+        indicator.type === this.selectedType;
+
+      const matchesStatus = !this.selectedStatus ||
+        indicator.isActive.toString() === this.selectedStatus;
+
+      return matchesSearch && matchesArea && matchesType && matchesStatus;
+    });
+
+    // Actualizar total y configuración de paginación
+    this.totalCount = this.filteredIndicators.length;
+    
+    // Asegurar que la página actual no exceda el total de páginas
+    const maxPage = Math.ceil(this.totalCount / this.pageSize);
+    if (this.currentPage > maxPage && maxPage > 0) {
+      this.currentPage = maxPage;
+    }
+    
+    this.updatePaginationConfig();
+
+    // Calcular índices de paginación
+    const startIndex = (this.currentPage - 1) * this.pageSize;
+    const endIndex = startIndex + this.pageSize;
+
+    // Obtener elementos para la página actual
+    this.displayedIndicators = this.filteredIndicators.slice(startIndex, endIndex);
+
+    console.log('Filtros aplicados:', {
+      searchTerm: this.searchTerm,
+      selectedArea: this.selectedArea,
+      selectedType: this.selectedType,
+      selectedStatus: this.selectedStatus,
+      totalFiltered: this.filteredIndicators.length,
+      displayed: this.displayedIndicators.length,
+      currentPage: this.currentPage,
+      pageSize: this.pageSize,
+      maxPage: maxPage,
+      startIndex: startIndex,
+      endIndex: endIndex
+    });
   }
 
   onClearFilters(): void {
@@ -205,11 +376,11 @@ export class IndicatorListComponent implements OnInit {
       // Filtro de búsqueda
       if (filters.searchTerm) {
         const searchTerm = filters.searchTerm.toLowerCase();
-        const matchesSearch = 
+        const matchesSearch =
           indicator.name?.toLowerCase().includes(searchTerm) ||
           indicator.description?.toLowerCase().includes(searchTerm) ||
           indicator.area?.name?.toLowerCase().includes(searchTerm);
-        
+
         if (!matchesSearch) return false;
       }
 
@@ -299,23 +470,11 @@ export class IndicatorListComponent implements OnInit {
     });
   }
 
-  onPageChange(page: number): void {
-    this.currentPage = page;
-    const hasFilters = this.currentFilters.searchTerm ||
-                      this.currentFilters.areaId ||
-                      this.currentFilters.type !== undefined ||
-                      this.currentFilters.status !== undefined;
-
-    if (hasFilters) {
-      // Si hay filtros aplicados, actualizar la paginación local
-      this.updateDisplayedIndicators();
-    } else {
-      this.loadIndicators();
-    }
-  }
-
   changePage(page: number): void {
-    this.onPageChange(page);
+    if (page >= 1 && page <= this.totalPages()) {
+      this.currentPage = page;
+      this.applyUnifiedFilters();
+    }
   }
 
   totalPages(): number {
