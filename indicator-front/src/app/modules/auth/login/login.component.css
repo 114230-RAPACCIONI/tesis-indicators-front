@@ -442,23 +442,23 @@ body, html {
     flex-direction: column;
     min-height: 100vh;
   }
-  
+
   .login-split-left, .login-split-right {
     min-width: 0;
     width: 100vw;
     padding: 2rem 0;
   }
-  
+
   .login-simple-form-wrapper {
     max-width: 95vw;
     padding: 2rem 1.5rem;
     margin: 1rem;
   }
-  
+
   .login-split-title {
     font-size: 2rem;
   }
-  
+
   .login-simple-title {
     font-size: 1.8rem;
   }
@@ -468,24 +468,24 @@ body, html {
   .login-simple-title {
     font-size: 1.5rem;
   }
-  
+
   .login-simple-form-wrapper {
     padding: 1.5rem 1rem;
     margin: 0.5rem;
   }
-  
+
   .login-split-title {
     font-size: 1.8rem;
   }
-  
+
   .login-split-desc {
     font-size: 1rem;
   }
-  
+
   .login-decoration-icons {
     gap: 0.5rem;
   }
-  
+
   .decoration-icon svg {
     width: 18px;
     height: 18px;

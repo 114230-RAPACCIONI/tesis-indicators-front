@@ -1,97 +1,202 @@
 <!-- Header -->
 <div class="profile-header bg-white border-0 shadow-sm p-4 rounded-3 mb-4 d-flex align-items-center">
-  <button class="btn btn-light rounded-circle me-3" (click)="goBackOrDefault()" title="Volver a la lista de usuarios">
-    <i class="bi bi-arrow-left text-primary"></i>
-  </button>
   <h4 class="mb-0 fw-semibold flex-grow-1">Listado de Usuarios</h4>
 </div>
 
-<!-- Tabla estandarizada -->
-<div class="table-container">
-  <div class="table-header">
-    <div class="table-actions w-100 d-flex flex-wrap gap-2 align-items-center justify-content-between">
-      <app-table-filter 
-        [config]="filterConfig"
-        (filterChange)="onFilterChange($event)"
-        (filterButtonClick)="onFilterButtonClick()">
-      </app-table-filter>
-      
-      <div class="d-flex gap-2">
-        <button type="button" class="btn btn-sm btn-primary"
-                [routerLink]="['/usuarios', 'nuevo']"
-                *appHasPermission="'createUsers'">
-          <i class="bi bi-plus-lg"></i>
-          <span class="d-none d-md-inline ms-2">Nuevo</span>
-        </button>
-        <button class="btn btn-action btn-sm btn-outline-danger"
-                (click)="downloadPDF()" title="Exportar a PDF"
+<!-- Sección unificada de controles -->
+<div class="unified-controls">
+  <div class="controls-row">
+    <!-- Buscador -->
+    <div class="search-section">
+      <div class="search-container">
+        <i class="bi bi-search search-icon"></i>
+        <input
+          type="text"
+          class="form-control search-input"
+          placeholder="Buscar usuario..."
+          [(ngModel)]="searchTerm"
+          (input)="onSearchChange()">
+      </div>
+    </div>
+
+    <!-- Botones de acción -->
+    <div class="action-buttons">
+      <button type="button" class="btn btn-primary"
+              [routerLink]="['/usuarios', 'nuevo']"
+              *appHasPermission="'createUsers'">
+        <i class="bi bi-plus-lg me-2"></i>
+        Nuevo
+      </button>
+
+      <div class="export-buttons">
+        <button class="btn btn-outline-danger"
+                (click)="downloadPDF()"
+                title="Exportar a PDF"
                 *appHasPermission="'exportData'">
           <i class="bi bi-file-earmark-pdf"></i>
         </button>
-        <button class="btn btn-action btn-sm btn-outline-success"
-                (click)="downloadExcel()" title="Exportar a Excel"
+        <button class="btn btn-outline-success"
+                (click)="downloadExcel()"
+                title="Exportar a Excel"
                 *appHasPermission="'exportData'">
           <i class="bi bi-file-earmark-excel"></i>
         </button>
       </div>
     </div>
-  </div>
 
+    <!-- Filtros elegantes -->
+    <div class="filters-section">
+      <!-- Filtro de Rol -->
+      <div class="filter-group">
+        <div class="filter-dropdown"
+             [class.active]="showRoleFilter || selectedRole"
+             (click)="toggleRoleFilter()">
+          <span class="filter-label">
+            <i class="bi bi-person-badge me-1"></i>
+            {{ selectedRoleLabel || 'Todos los roles' }}
+          </span>
+          <i class="bi bi-chevron-down filter-arrow" [class.rotated]="showRoleFilter"></i>
+        </div>
+        <div class="filter-options" [class.show]="showRoleFilter">
+          <div class="filter-option" (click)="selectRole('')">
+            <span>Todos los roles</span>
+            @if (!selectedRole) {
+              <i class="bi bi-check"></i>
+            }
+          </div>
+          @for (role of roles; track role.id) {
+            <div class="filter-option" (click)="selectRole(role.id?.toString() || '')">
+              <span>{{ role.name }}</span>
+              @if (selectedRole === (role.id?.toString() || '')) {
+                <i class="bi bi-check"></i>
+              }
+            </div>
+          }
+        </div>
+      </div>
+
+      <!-- Filtro de Estado -->
+      <div class="filter-group">
+        <div class="filter-dropdown"
+             [class.active]="showStatusFilter || selectedStatus"
+             (click)="toggleStatusFilter()">
+          <span class="filter-label">
+            <i class="bi bi-toggle-on me-1"></i>
+            {{ selectedStatusLabel || 'Todos los estados' }}
+          </span>
+          <i class="bi bi-chevron-down filter-arrow" [class.rotated]="showStatusFilter"></i>
+        </div>
+        <div class="filter-options" [class.show]="showStatusFilter">
+          <div class="filter-option" (click)="selectStatus('')">
+            <span>Todos los estados</span>
+            @if (!selectedStatus) {
+              <i class="bi bi-check"></i>
+            }
+          </div>
+          <div class="filter-option" (click)="selectStatus('true')">
+            <span>Activo</span>
+            @if (selectedStatus === 'true') {
+              <i class="bi bi-check"></i>
+            }
+          </div>
+          <div class="filter-option" (click)="selectStatus('false')">
+            <span>Inactivo</span>
+            @if (selectedStatus === 'false') {
+              <i class="bi bi-check"></i>
+            }
+          </div>
+        </div>
+      </div>
+
+      <!-- Botón Limpiar Filtros -->
+      @if (hasActiveFilters()) {
+        <button class="btn btn-outline-secondary btn-sm clear-filters-btn"
+                (click)="clearAllFilters()"
+                title="Limpiar todos los filtros">
+          <i class="bi bi-x-circle me-1"></i>
+          Limpiar
+        </button>
+      }
+    </div>
+
+</div>
+
+<!-- Tabla estandarizada -->
+<div class="table-container">
   <div class="table-responsive">
-    <table class="table">
-      <thead>
+    <table class="table table-hover">
+      <thead class="table-light">
         <tr>
-          <th>#</th>
-          <th>Nombre Completo</th>
-          <th>Email</th>
-          <th>Rol</th>
-          <th>Áreas</th>
-          <th>Estado</th>
-          <th>Acciones</th>
+          <th style="width: 5%">#</th>
+          <th style="width: 20%">Nombre Completo</th>
+          <th style="width: 20%">Email</th>
+          <th style="width: 15%">Rol</th>
+          <th style="width: 20%">Áreas</th>
+          <th style="width: 10%">Estado</th>
+          <th style="width: 10%">Acciones</th>
         </tr>
       </thead>
       <tbody>
-        @for (user of filteredUsers; track $index) {
+        @for (user of displayedUsers; track $index) {
           <tr>
-            <td>{{ $index + 1 }}</td>
-            <td class="fw-medium">{{ user.name }} {{ user.lastName }}</td>
-            <td>{{ user.email }}</td>
+            <td class="text-center">{{ $index + 1 }}</td>
             <td>
-              <app-badge type="secondary" size="small">
-                {{ user.role.name }}
-              </app-badge>
-            </td>
-            <td>
-              <div class="d-flex flex-wrap gap-1">
-                @for (userArea of user.userAreas; track userArea.id) {
-                  <app-badge type="warning" size="small">
-                    {{ userArea.area.name }}
-                  </app-badge>
+              <div class="d-flex flex-column">
+                <span class="fw-medium text-primary">{{ user.name }} {{ user.lastName }}</span>
+                @if (user.email) {
+                  <small class="text-muted">{{ user.email }}</small>
                 }
               </div>
             </td>
             <td>
-              <app-badge
-                [type]="user.isActive ? 'success' : 'error'"
-                size="small"
-                [animated]="true">
-                {{ user.isActive ? 'Activo' : 'Inactivo' }}
-              </app-badge>
+              <span class="text-secondary">{{ user.email }}</span>
             </td>
-            <td class="table-actions-cell">
-              <div class="d-flex">
-                <button class="btn btn-action btn-outline-primary"
-                        [routerLink]="['/usuarios','ver', user.id]" title="Ver detalles"
+            <td>
+              @if (user.role?.name) {
+                <span class="badge bg-primary-subtle text-primary border border-primary-subtle">{{ user.role.name }}</span>
+              } @else {
+                <span class="text-muted">-</span>
+              }
+            </td>
+            <td>
+              <div class="d-flex flex-wrap gap-1">
+                @if (user.userAreas && user.userAreas.length > 0) {
+                  @if (user.userAreas[0].area && user.userAreas[0].area.name) {
+                    <span class="badge bg-warning-subtle text-warning border border-warning-subtle">{{ user.userAreas[0].area.name }}</span>
+                  }
+                  @if (user.userAreas.length > 1) {
+                    <span class="badge bg-info-subtle text-info border border-info-subtle areas-tooltip" 
+                          [title]="getAllAreasText(user.userAreas)">+{{ user.userAreas.length - 1 }} más</span>
+                  }
+                } @else {
+                  <span class="text-muted fst-italic">Sin áreas asignadas</span>
+                }
+              </div>
+            </td>
+            <td>
+              @if (user.isActive) {
+                <span class="badge bg-success-subtle text-success border border-success-subtle">Activo</span>
+              } @else {
+                <span class="badge bg-danger-subtle text-danger border border-danger-subtle">Inactivo</span>
+              }
+            </td>
+            <td>
+              <div class="d-flex align-items-center justify-content-center gap-1">
+                <button class="btn btn-sm btn-outline-primary rounded-circle action-btn"
+                        [routerLink]="['/usuarios','ver', user.id]"
+                        title="Ver detalles"
                         *appHasPermission="'viewUsers'">
                   <i class="bi bi-eye"></i>
                 </button>
-                <button class="btn btn-action btn-outline-warning"
-                        [routerLink]="['/usuarios', 'editar', user.id]" title="Editar"
+                <button class="btn btn-sm btn-outline-warning rounded-circle action-btn"
+                        [routerLink]="['/usuarios', 'editar', user.id]"
+                        title="Editar"
                         *appHasPermission="'editUsers'">
                   <i class="bi bi-pencil"></i>
                 </button>
-                <button class="btn btn-action btn-outline-danger"
-                        (click)="openDeleteModal(user.id!)" title="Eliminar"
+                <button class="btn btn-sm btn-outline-danger rounded-circle action-btn"
+                        (click)="openDeleteModal(user.id!)"
+                        title="Eliminar"
                         *appHasPermission="'deleteUsers'">
                   <i class="bi bi-trash3"></i>
                 </button>
@@ -99,12 +204,12 @@
             </td>
           </tr>
         }
-        @if (filteredUsers.length === 0) {
+        @if (displayedUsers.length === 0) {
           <tr>
             <td colspan="7">
-              <div class="empty-state">
-                <i class="bi bi-search"></i>
-                <p>No se encontraron usuarios</p>
+              <div class="empty-state text-center py-4">
+                <i class="bi bi-search text-muted" style="font-size: 2rem;"></i>
+                <p class="text-muted mt-2">No se encontraron usuarios</p>
               </div>
             </td>
           </tr>
@@ -113,32 +218,17 @@
     </table>
   </div>
 
-  <!-- Paginación -->
-  <div class="d-flex justify-content-center align-items-center p-3 border-top">
-    <div class="btn-group">
-      <button
-        class="btn btn-light"
-        (click)="changePage(currentPage - 1)"
-        [disabled]="currentPage === 1">
-        <i class="bi bi-chevron-left"></i>
-      </button>
-      <button class="btn btn-light disabled">
-        <span class="text-muted">
-          Página <strong>{{ currentPage }}</strong> de <strong>{{ totalPages() }}</strong>
-        </span>
-      </button>
-      <button
-        class="btn btn-light"
-        (click)="changePage(currentPage + 1)"
-        [disabled]="currentPage >= totalPages()">
-        <i class="bi bi-chevron-right"></i>
-      </button>
-    </div>
-  </div>
+  <!-- Paginación mejorada -->
+  <app-pagination
+    [config]="paginationConfig"
+    (pageChange)="onPageChange($event)"
+    (pageSizeChange)="onPageSizeChange($event)">
+  </app-pagination>
+</div>
 </div>
 
 <!-- Modal de confirmación reutilizable -->
-<app-confirm-modal 
+<app-confirm-modal
   [config]="modalConfig"
   (confirmed)="onConfirmDelete()">
 </app-confirm-modal>

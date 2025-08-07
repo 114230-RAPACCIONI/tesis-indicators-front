@@ -1,190 +1,262 @@
-import { Component, inject, OnInit } from '@angular/core';
-import { FormControl, ReactiveFormsModule } from "@angular/forms";
-import { RouterLink } from '@angular/router';
-import { AreaService } from '../../../core/services/area.service';
-import { AreaDto } from '../../../core/models/area.model';
-import jsPDF from 'jspdf';
-import autoTable from 'jspdf-autotable';
-import * as XLSX from 'xlsx';
-import { saveAs } from 'file-saver';
-import { Location } from '@angular/common';
-import { Router, NavigationEnd } from '@angular/router';
+import { Component, OnInit, ChangeDetectorRef, inject } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { Router, RouterLink, NavigationEnd } from '@angular/router';
+import { FormsModule } from '@angular/forms';
 import { filter } from 'rxjs/operators';
+import { AreaService } from '../../../core/services/area.service';
 import { ToastService } from '../../../core/services/toast.service';
-import { AuthorizationService } from '../../../core/services/authorization.service';
-import { HasPermissionDirective } from '../../../core/directives/permission.directive';
 import { LoadingService } from '../../../core/services/loading.service';
-declare var bootstrap: any;
+import { AuthorizationService } from '../../../core/services/authorization.service';
+import { AreaDto } from '../../../core/models/area.model';
+import { ConfirmModalComponent } from '../../../shared/components/confirm-modal/confirm-modal.component';
+import { ConfirmModalConfig } from '../../../shared/components/confirm-modal/confirm-modal.component';
+import * as XLSX from 'xlsx';
+import { PaginationComponent, PaginationConfig } from '../../../shared/components/pagination/pagination.component';
+import {HasPermissionDirective} from '../../../core/directives/permission.directive';
 
+declare var bootstrap: any;
 
 @Component({
   selector: 'app-area-list',
+  standalone: true,
   imports: [
-    ReactiveFormsModule,
+    CommonModule,
+    FormsModule,
     RouterLink,
-    HasPermissionDirective
+    ConfirmModalComponent,
+    PaginationComponent,
+    HasPermissionDirective,
   ],
   templateUrl: './area-list.component.html',
-  styleUrl: './area-list.component.css'
+  styleUrls: ['./area-list.component.css']
 })
 export class AreaListComponent implements OnInit {
-
   private readonly areaService = inject(AreaService);
-  private readonly location = inject(Location);
   private readonly toastService = inject(ToastService);
-  private readonly authorizationService = inject(AuthorizationService);
+  private readonly router = inject(Router);
   private readonly loadingService = inject(LoadingService);
+  private readonly authorizationService = inject(AuthorizationService);
+  private readonly cdr = inject(ChangeDetectorRef);
 
   areas: AreaDto[] = [];
-  message: string = '';
-  areaIdToDelete?: number;
-  confirmModal: any;
   filteredAreas: AreaDto[] = [];
-  searchTerm = new FormControl('');
-  currentPage = 1;
-  pageSize = 10;
-  totalCount = 0;
+  displayedAreas: AreaDto[] = [];
+  currentPage: number = 1;
+  pageSize: number = 5;
+  totalCount: number = 0;
+  areaIdToDelete?: number;
 
-  constructor(private router: Router) {
+  // Propiedades para filtros elegantes
+  showStatusFilter: boolean = false;
+  selectedStatusLabel: string = '';
+
+  // Propiedades para filtros unificados
+  searchTerm: string = '';
+  selectedStatus: string = '';
+
+  // Configuración de paginación
+  paginationConfig: PaginationConfig = {
+    currentPage: 1,
+    pageSize: 5,
+    totalCount: 0,
+    pageSizeOptions: [5, 10, 25, 50]
+  };
+
+  // Configuración del modal de confirmación
+  modalConfig: ConfirmModalConfig = {
+    title: '¿Eliminar área?',
+    message: 'Esta acción no se puede deshacer. El área y todos sus indicadores asociados serán eliminados permanentemente.',
+    confirmText: 'Eliminar',
+    cancelText: 'Cancelar',
+    confirmIcon: 'bi-trash3',
+    cancelIcon: 'bi-x-circle',
+    type: 'danger'
+  };
+
+  ngOnInit(): void {
+    this.loadAreas();
+
+    // Cerrar filtros al hacer clic fuera
+    document.addEventListener('click', (event: any) => {
+      if (!(event.target as Element).closest('.filter-group')) {
+        this.closeAllFilters();
+      }
+    });
+
+    // Suscribirse a eventos de navegación
     this.router.events.pipe(
       filter(event => event instanceof NavigationEnd)
-    ).subscribe((event) => {
+    ).subscribe(() => {
       this.loadAreas();
     });
   }
 
-  goBackOrDefault(defaultRoute: string = '/areas') {
-    if (window.history.length > 1) {
-      this.location.back();
-    } else {
-      this.router.navigate([defaultRoute]);
-    }
+  // Métodos de paginación
+  onPageChange(page: number): void {
+    this.currentPage = page;
+    this.paginationConfig.currentPage = page;
+    this.applyUnifiedFilters();
   }
 
-  ngOnInit(): void {
-    this.loadAreas();
-    this.searchTerm.valueChanges.subscribe(term => {
-      this.filteredAreas = this.filterAreas(term || '');
-    })
+  onPageSizeChange(newPageSize: number): void {
+    const pageSize = parseInt(newPageSize.toString());
+    this.pageSize = pageSize;
+    this.currentPage = 1;
+    this.paginationConfig.pageSize = pageSize;
+    this.paginationConfig.currentPage = 1;
+    this.applyUnifiedFilters();
+  }
+
+  updatePaginationConfig(): void {
+    this.paginationConfig = {
+      currentPage: this.currentPage,
+      pageSize: this.pageSize,
+      totalCount: this.totalCount,
+      pageSizeOptions: [5, 10, 25, 50]
+    };
+    this.cdr.detectChanges();
+  }
+
+  // Métodos para filtros elegantes
+  toggleStatusFilter(): void {
+    this.showStatusFilter = !this.showStatusFilter;
+  }
+
+  closeAllFilters(): void {
+    this.showStatusFilter = false;
+  }
+
+  selectStatus(status: string): void {
+    this.selectedStatus = status;
+    this.selectedStatusLabel = status === 'true' ? 'Activo' : status === 'false' ? 'Inactivo' : '';
+    this.closeAllFilters();
+    this.onFilterChange();
+  }
+
+  goBackOrDefault(): void {
+    this.router.navigate(['/areas']);
   }
 
   loadAreas(): void {
-    this.loadingService.show('Cargando áreas...');
+    this.loadingService.show();
     this.areaService.getVisibleAreas().subscribe({
       next: (response: any) => {
-        this.areas = response.data;
-        this.filteredAreas = [...this.areas];
+        this.areas = response.data || [];
+        this.totalCount = this.areas.length;
+        this.currentPage = 1;
+        this.pageSize = 5;
+        this.applyUnifiedFilters();
         this.loadingService.hide();
       },
       error: (error: any) => {
+        console.error('Error al cargar áreas:', error);
         this.toastService.error('Error al cargar las áreas');
         this.loadingService.hide();
       }
     });
   }
 
-  changePage(page: number) {
-    if (page < 1 || page > this.totalPages()) return;
-    this.currentPage = page;
-    this.loadAreas();
+  updateDisplayedAreas(): void {
+    const startIndex = (this.currentPage - 1) * this.pageSize;
+    const endIndex = startIndex + this.pageSize;
+    this.displayedAreas = this.filteredAreas.slice(startIndex, endIndex);
   }
 
-  totalPages(): number {
-    return Math.ceil(this.totalCount / this.pageSize);
+  onSearchChange(): void {
+    this.currentPage = 1;
+    this.applyUnifiedFilters();
   }
 
-  filterAreas(searchTerm: string): AreaDto[] {
-    if (!searchTerm.trim()) {
-      return this.areas;
-    }
-
-    searchTerm = searchTerm.toLowerCase().trim();
-    return this.areas.filter(area =>
-      area.name.toLowerCase().includes(searchTerm) ||
-      area.description?.toLowerCase().includes(searchTerm)
-    );
+  onFilterChange(): void {
+    this.currentPage = 1;
+    this.applyUnifiedFilters();
   }
 
-  // Filtrar áreas basadas en los permisos del usuario
-  private filterAreasByUserPermissions(areas: AreaDto[]): AreaDto[] {
-    if (this.authorizationService.isAdmin()) {
-      return areas; // Admin ve todas las áreas
-    }
-    
-    // Para otros roles, solo mostrar las áreas a las que tienen acceso
-    const userAreaIds = this.authorizationService.getUserAreaIds();
-    return areas.filter(area => userAreaIds.includes(area.id));
-  }
+  applyUnifiedFilters(): void {
+    // Aplicar filtros
+    this.filteredAreas = this.areas.filter(area => {
+      const matchesSearch = !this.searchTerm ||
+        area.name.toLowerCase().includes(this.searchTerm.toLowerCase()) ||
+        (area.description && area.description.toLowerCase().includes(this.searchTerm.toLowerCase()));
 
-  openDeleteModal(areaId: number) {
-    this.areaIdToDelete = areaId;
+      // Por ahora no aplicamos filtro de estado ya que no existe isActive en áreas
+      // const matchesStatus = !this.selectedStatus ||
+      //   area.isActive.toString() === this.selectedStatus;
 
-    const modalElement = document.getElementById('confirmDeleteModal');
-    if (modalElement) {
-      this.confirmModal = new bootstrap.Modal(modalElement);
-      this.confirmModal.show();
-    }
-
-  }
-
-  confirmDelete() {
-    if (!this.areaIdToDelete) return;
-
-    this.areaService.deleteArea(this.areaIdToDelete).subscribe({
-      next: () => {
-        this.loadAreas();
-        this.toastService.success('El área se eliminó correctamente.');
-        this.confirmModal.hide();
-      },
-      error: () => {
-        this.toastService.error('Error al eliminar el área');
-        this.confirmModal.hide();
-      }
+      return matchesSearch;
     });
-  }
 
+    // Actualizar total y configuración de paginación
+    this.totalCount = this.filteredAreas.length;
+
+    // Asegurar que la página actual no exceda el total de páginas
+    const maxPage = Math.ceil(this.totalCount / this.pageSize);
+    if (this.currentPage > maxPage && maxPage > 0) {
+      this.currentPage = maxPage;
+    }
+
+    this.updatePaginationConfig();
+
+    // Calcular índices de paginación
+    const startIndex = (this.currentPage - 1) * this.pageSize;
+    const endIndex = startIndex + this.pageSize;
+
+    // Obtener elementos para la página actual
+    this.displayedAreas = this.filteredAreas.slice(startIndex, endIndex);
+  }
 
   downloadPDF(): void {
     this.toastService.info('Descargando PDF...');
-    
+
     this.areaService.getVisibleAreas().subscribe({
       next: (response: any) => {
         this.toastService.clear();
         const allAreas = response.data;
-        // Filtrar áreas para el PDF también
         const filteredAreas = this.filterAreasByUserPermissions(allAreas);
-        const doc = new jsPDF();
-        
-        // Título del documento
-        doc.setFontSize(18);
-        doc.text('Listado de Áreas', 14, 22);
-        doc.setFontSize(10);
-        doc.text(`Generado el: ${new Date().toLocaleDateString('es-ES')}`, 14, 30);
-        
-        autoTable(doc, {
-          head: [['#', 'Nombre', 'Descripción']],
-          body: filteredAreas.map((area, index) => [
-            index + 1,
-            area.name,
-            area.description || 'Sin descripción'
-          ]),
-          startY: 35,
-          styles: {
-            fontSize: 9,
-            cellPadding: 3
-          },
-          headStyles: {
-            fillColor: [66, 139, 202],
-            textColor: 255,
-            fontStyle: 'bold'
-          },
-          alternateRowStyles: {
-            fillColor: [245, 245, 245]
-          }
+
+        // Crear PDF usando jsPDF con import dinámico
+        import('jspdf').then(({ jsPDF }) => {
+          import('jspdf-autotable').then((autoTable) => {
+            const doc = new jsPDF();
+
+            // Título del documento
+            doc.setFontSize(18);
+            doc.text('Listado de Áreas', 14, 22);
+            doc.setFontSize(10);
+            doc.text(`Generado el: ${new Date().toLocaleDateString('es-ES')}`, 14, 30);
+
+            autoTable.default(doc, {
+              head: [['#', 'Nombre', 'Descripción']],
+              body: filteredAreas.map((area, index) => [
+                index + 1,
+                area.name,
+                area.description || 'Sin descripción'
+              ]),
+              startY: 35,
+              styles: {
+                fontSize: 9,
+                cellPadding: 3
+              },
+              headStyles: {
+                fillColor: [66, 139, 202],
+                textColor: 255,
+                fontStyle: 'bold'
+              },
+              alternateRowStyles: {
+                fillColor: [245, 245, 245]
+              }
+            });
+
+            doc.save('areas.pdf');
+            this.toastService.success('PDF descargado correctamente');
+          }).catch(error => {
+            console.error('Error al cargar jspdf-autotable:', error);
+            this.toastService.error('Error al generar el PDF');
+          });
+        }).catch(error => {
+          console.error('Error al cargar jsPDF:', error);
+          this.toastService.error('Error al generar el PDF');
         });
-        
-        doc.save('areas.pdf');
-        this.toastService.success('PDF descargado correctamente');
       },
       error: (error: any) => {
         this.toastService.clear();
@@ -195,27 +267,27 @@ export class AreaListComponent implements OnInit {
   }
 
   downloadExcel(): void {
-    this.toastService.info('Descargando Excel...');
-    
+    this.exportToExcel();
+  }
+
+  exportToExcel(): void {
+    this.loadingService.show('Exportando áreas...');
     this.areaService.getVisibleAreas().subscribe({
       next: (response: any) => {
-        this.toastService.clear();
         const allAreas = response.data;
-        // Filtrar áreas para el Excel también
         const filteredAreas = this.filterAreasByUserPermissions(allAreas);
-        
-        // Preparar datos para Excel
-        const excelData = filteredAreas.map((area, index) => ({
-          '#': index + 1,
-          'Nombre': area.name,
-          'Descripción': area.description || 'Sin descripción'
-        }));
-        
+
+        const excelData = filteredAreas.map((area, index) => [
+          index + 1,
+          area.name || '',
+          area.description || 'Sin descripción'
+        ]);
+
         // Crear workbook y worksheet
-        const ws: XLSX.WorkSheet = XLSX.utils.json_to_sheet(excelData);
+        const ws: XLSX.WorkSheet = XLSX.utils.aoa_to_sheet(excelData);
         const wb: XLSX.WorkBook = XLSX.utils.book_new();
         XLSX.utils.book_append_sheet(wb, ws, 'Áreas');
-        
+
         // Ajustar ancho de columnas
         const colWidths = [
           { wch: 5 },   // #
@@ -223,50 +295,86 @@ export class AreaListComponent implements OnInit {
           { wch: 50 }   // Descripción
         ];
         ws['!cols'] = colWidths;
-        
+
         // Guardar archivo
         XLSX.writeFile(wb, 'areas.xlsx');
         this.toastService.success('Excel descargado correctamente');
+        this.loadingService.hide();
       },
       error: (error: any) => {
-        this.toastService.clear();
-        console.error('Error al descargar Excel:', error);
-        this.toastService.error('Error al generar el Excel');
+        this.toastService.error('Error al exportar áreas');
+        this.loadingService.hide();
       }
     });
   }
 
+  openDeleteModal(id: number): void {
+    this.areaIdToDelete = id;
+  }
 
-  onSearch(): void {
-    if (!this.searchTerm.value?.trim()) {
-      this.filteredAreas = [...this.areas];
-      return;
+  onConfirmDelete(): void {
+    if (!this.areaIdToDelete) return;
+
+    this.loadingService.show('Eliminando área...');
+    this.areaService.deleteArea(this.areaIdToDelete).subscribe({
+      next: (response: any) => {
+        this.loadingService.hide();
+        this.toastService.success('Área eliminada correctamente');
+
+        // Remover el área de la lista local
+        this.areas = this.areas.filter(area => area.id !== this.areaIdToDelete);
+        this.filteredAreas = this.filteredAreas.filter(area => area.id !== this.areaIdToDelete);
+
+        // Actualizar las áreas mostradas
+        this.updateDisplayedAreas();
+
+        // Si la página actual está vacía y no es la primera, ir a la página anterior
+        if (this.displayedAreas.length === 0 && this.currentPage > 1) {
+          this.currentPage--;
+          this.updateDisplayedAreas();
+        }
+
+        // Actualizar el contador total
+        this.totalCount = Math.max(0, this.totalCount - 1);
+      },
+      error: (error: any) => {
+        console.error('Error al eliminar área:', error);
+        this.loadingService.hide();
+
+        let errorMessage = 'Error al eliminar área';
+        if (error.status === 403) {
+          errorMessage = 'No tienes permisos para eliminar áreas';
+        } else if (error.status === 404) {
+          errorMessage = 'Área no encontrada';
+        } else if (error.error?.message) {
+          errorMessage = error.error.message;
+        }
+
+        this.toastService.error(errorMessage);
+      }
+    });
+  }
+
+  // Métodos para filtros activos y chips
+  hasActiveFilters(): boolean {
+    return !!(this.selectedStatus);
+  }
+
+  clearAllFilters(): void {
+    this.selectedStatus = '';
+    this.selectedStatusLabel = '';
+    this.closeAllFilters();
+    this.applyUnifiedFilters();
+  }
+
+  // Filtrar áreas basadas en los permisos del usuario
+  private filterAreasByUserPermissions(areas: AreaDto[]): AreaDto[] {
+    if (this.authorizationService.isAdmin()) {
+      return areas; // Admin ve todas las áreas
     }
 
-    this.areaService.getVisibleAreas().subscribe({
-      next: (response: any) => {
-        this.areas = response.data;
-        this.filteredAreas = this.areas.filter(area =>
-          area.name.toLowerCase().includes(this.searchTerm.value?.toLowerCase() || '') ||
-          area.description?.toLowerCase().includes(this.searchTerm.value?.toLowerCase() || '')
-        );
-      },
-      error: (error: any) => {
-        this.toastService.error('Error al buscar áreas');
-      }
-    });
-  }
-
-  onRefresh(): void {
-    this.areaService.getVisibleAreas().subscribe({
-      next: (response: any) => {
-        this.areas = response.data;
-        this.filteredAreas = [...this.areas];
-        this.toastService.success('Lista actualizada');
-      },
-      error: (err: any) => {
-        this.toastService.error('Error al actualizar la lista');
-      }
-    });
+    // Para otros roles, solo mostrar las áreas a las que tienen acceso
+    const userAreaIds = this.authorizationService.getUserAreaIds();
+    return areas.filter(area => userAreaIds.includes(area.id));
   }
 }

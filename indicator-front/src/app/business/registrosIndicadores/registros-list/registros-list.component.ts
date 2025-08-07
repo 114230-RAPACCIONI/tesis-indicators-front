@@ -331,13 +331,13 @@ export class RegistrosListComponent implements OnInit {
 
     // Actualizar total y configuración de paginación
     this.totalCount = this.filteredRecords.length;
-    
+
     // Asegurar que la página actual no exceda el total de páginas
     const maxPage = Math.ceil(this.totalCount / this.pageSize);
     if (this.currentPage > maxPage && maxPage > 0) {
       this.currentPage = maxPage;
     }
-    
+
     this.updatePaginationConfig();
 
     // Calcular índices de paginación
@@ -350,10 +350,10 @@ export class RegistrosListComponent implements OnInit {
 
   matchesDateFilter(recordDate: string, filterDate: string): boolean {
     if (!recordDate || !filterDate) return true;
-    
+
     const date = new Date(recordDate);
     const today = new Date();
-    
+
     switch (filterDate) {
       case 'Today':
         return date.toDateString() === today.toDateString();
@@ -371,24 +371,100 @@ export class RegistrosListComponent implements OnInit {
 
   matchesDateRangeFilter(recordDate: string, dateRange: string): boolean {
     if (!recordDate || !dateRange) return true;
-    
+
     const [startDateStr, endDateStr] = dateRange.split('_');
     if (!startDateStr || !endDateStr) return true;
-    
+
     const recordDateObj = new Date(recordDate);
     const startDate = new Date(startDateStr);
     const endDate = new Date(endDateStr);
-    
+
     // Ajustar endDate para incluir todo el día
     endDate.setHours(23, 59, 59, 999);
-    
+
     return recordDateObj >= startDate && recordDateObj <= endDate;
   }
 
   downloadPDF(): void {
     this.toastService.info('Descargando PDF...');
-    // Implementar descarga de PDF
-    this.toastService.success('PDF descargado correctamente');
+
+    this.indicatorRecordsService.getAllIndicatorRecords().subscribe({
+      next: (response: any) => {
+        this.toastService.clear();
+        const allRecords = response.data;
+        const filteredRecords = allRecords.filter((record: any) => {
+          // Aplicar los mismos filtros que en la tabla
+          const matchesSearch = !this.searchTerm ||
+            record.userFullName?.toLowerCase().includes(this.searchTerm.toLowerCase()) ||
+            record.indicatorName?.toLowerCase().includes(this.searchTerm.toLowerCase()) ||
+            record.total?.toString().includes(this.searchTerm);
+
+          const matchesUser = !this.selectedUser ||
+            record.userId?.toString() === this.selectedUser;
+
+          const matchesIndicator = !this.selectedIndicator ||
+            record.indicatorId?.toString() === this.selectedIndicator;
+
+          const matchesDate = !this.selectedDate ||
+            this.matchesDateFilter(record.recordDate, this.selectedDate);
+
+          const matchesDateRange = !this.selectedDateRange ||
+            this.matchesDateRangeFilter(record.recordDate, this.selectedDateRange);
+
+          return matchesSearch && matchesUser && matchesIndicator && matchesDate && matchesDateRange;
+        });
+
+        // Crear PDF usando jsPDF con import dinámico
+        import('jspdf').then(({ jsPDF }) => {
+          import('jspdf-autotable').then((autoTable) => {
+            const doc = new jsPDF();
+
+            // Título del documento
+            doc.setFontSize(18);
+            doc.text('Listado de Registros de Indicadores', 14, 22);
+            doc.setFontSize(10);
+            doc.text(`Generado el: ${new Date().toLocaleDateString('es-ES')}`, 14, 30);
+
+            autoTable.default(doc, {
+              head: [['#', 'Usuario', 'Indicador', 'Fecha', 'Valor']],
+              body: filteredRecords.map((record: any, index: number) => [
+                index + 1,
+                record.userFullName || '',
+                record.indicatorName || '',
+                record.recordDate || '',
+                record.total || 0
+              ]),
+              startY: 35,
+              styles: {
+                fontSize: 8,
+                cellPadding: 2
+              },
+              headStyles: {
+                fillColor: [66, 139, 202],
+                textColor: 255,
+                fontStyle: 'bold'
+              },
+              alternateRowStyles: {
+                fillColor: [245, 245, 245]
+              }
+            });
+
+            doc.save('registros-indicadores.pdf');
+          }).catch(error => {
+            console.error('Error al cargar jspdf-autotable:', error);
+            this.toastService.error('Error al generar el PDF');
+          });
+        }).catch(error => {
+          console.error('Error al cargar jsPDF:', error);
+          this.toastService.error('Error al generar el PDF');
+        });
+      },
+      error: (error: any) => {
+        this.toastService.clear();
+        console.error('Error al descargar PDF:', error);
+        this.toastService.error('Error al generar el PDF');
+      }
+    });
   }
 
   downloadExcel(): void {

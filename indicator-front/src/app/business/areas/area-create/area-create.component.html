@@ -8,15 +8,12 @@
 
 <!-- Formulario estandarizado -->
 <div class="form-container">
-  <div class="form-header">
-    <!-- Título eliminado para evitar duplicidad -->
-  </div>
-  
+
   <div class="form-body">
     <form [formGroup]="form" (ngSubmit)="onSubmit()">
       <div class="form-section">
         <h3 class="form-section-title">Información del área</h3>
-        
+
         <div class="form-row">
           <!-- Nombre -->
           <div class="form-group">
@@ -25,10 +22,10 @@
               <span class="input-group-text">
                 <i class="bi bi-tag"></i>
               </span>
-              <input 
-                type="text" 
-                formControlName="name" 
-                class="form-control" 
+              <input
+                type="text"
+                formControlName="name"
+                class="form-control"
                 placeholder="Ingrese un nombre de área"
                 [ngClass]="{
                   'is-invalid': form.get('name')?.invalid &&

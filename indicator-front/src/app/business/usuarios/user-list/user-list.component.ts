@@ -1,110 +1,179 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ReactiveFormsModule, FormControl } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
-import { Location } from '@angular/common';
+import { Router, RouterLink, NavigationEnd } from '@angular/router';
+import { FormsModule } from '@angular/forms';
+import { filter } from 'rxjs/operators';
 import { UserService } from '../../../core/services/user.service';
-import { UserDto } from '../../../core/models/user.model';
-import { BadgeComponent } from '../../../shared/components/badges/badges.component';
-import { HasPermissionDirective } from '../../../core/directives/permission.directive';
-import { LoadingService } from '../../../core/services/loading.service';
+import { RoleService } from '../../../core/services/role.service';
 import { ToastService } from '../../../core/services/toast.service';
-import { ConfirmModalComponent, ConfirmModalConfig } from '../../../shared/components/confirm-modal/confirm-modal.component';
-import { TableFilterComponent, FilterConfig } from '../../../shared/components/table-filter/table-filter.component';
+import { LoadingService } from '../../../core/services/loading.service';
+import { AuthorizationService } from '../../../core/services/authorization.service';
+import { UserDto } from '../../../core/models/user.model';
+import { RoleDto } from '../../../core/models/role.model';
+import { ConfirmModalComponent } from '../../../shared/components/confirm-modal/confirm-modal.component';
+import { ConfirmModalConfig } from '../../../shared/components/confirm-modal/confirm-modal.component';
 import * as XLSX from 'xlsx';
-import { debounceTime } from 'rxjs/operators';
+import { HasPermissionDirective } from '../../../core/directives/permission.directive';
+import { PaginationComponent, PaginationConfig } from '../../../shared/components/pagination/pagination.component';
 
 declare var bootstrap: any;
-declare var jsPDF: any;
-declare var autoTable: any;
 
 @Component({
   selector: 'app-user-list',
+  standalone: true,
   imports: [
     CommonModule,
-    ReactiveFormsModule,
+    FormsModule,
     RouterLink,
-    BadgeComponent,
-    HasPermissionDirective,
     ConfirmModalComponent,
-    TableFilterComponent
+    PaginationComponent,
+    HasPermissionDirective,
   ],
   templateUrl: './user-list.component.html',
   styleUrls: ['./user-list.component.css']
 })
 export class UserListComponent implements OnInit {
   private readonly userService = inject(UserService);
-  private readonly location = inject(Location);
-  private readonly router = inject(Router);
+  private readonly roleService = inject(RoleService);
   private readonly toastService = inject(ToastService);
+  private readonly router = inject(Router);
   private readonly loadingService = inject(LoadingService);
+  private readonly authorizationService = inject(AuthorizationService);
+  private readonly cdr = inject(ChangeDetectorRef);
 
   users: UserDto[] = [];
-  userIdToDelete?: number;
-  confirmModal: any;
   filteredUsers: UserDto[] = [];
-  searchTerm = new FormControl('');
-  currentPage = 1;
-  pageSize = 10;
-  totalCount = 0;
-  allUsers: any[] = [];
-  totalItems = 0;
+  displayedUsers: UserDto[] = [];
+  currentPage: number = 1;
+  pageSize: number = 5;
+  totalCount: number = 0;
+  userIdToDelete?: number;
+
+  // Propiedades para filtros elegantes
+  showRoleFilter: boolean = false;
+  showStatusFilter: boolean = false;
+  selectedRoleLabel: string = '';
+  selectedStatusLabel: string = '';
+
+  // Propiedades para filtros unificados
+  searchTerm: string = '';
+  selectedRole: string = '';
+  selectedStatus: string = '';
+  roles: RoleDto[] = [];
+
+  // Configuración de paginación
+  paginationConfig: PaginationConfig = {
+    currentPage: 1,
+    pageSize: 5,
+    totalCount: 0,
+    pageSizeOptions: [5, 10, 25, 50]
+  };
 
   // Configuración del modal de confirmación
   modalConfig: ConfirmModalConfig = {
-    title: '¿Desactivar usuario?',
-    message: 'El usuario será desactivado y no podrá acceder al sistema. Esta acción se puede revertir desde el panel de administración.',
-    confirmText: 'Desactivar',
+    title: '¿Eliminar usuario?',
+    message: 'Esta acción no se puede deshacer. El usuario será eliminado permanentemente del sistema.',
+    confirmText: 'Eliminar',
     cancelText: 'Cancelar',
-    confirmIcon: 'bi-person-x',
+    confirmIcon: 'bi-trash3',
     cancelIcon: 'bi-x-circle',
     type: 'danger'
   };
 
-  // Configuración del filtro
-  filterConfig: FilterConfig = {
-    placeholder: 'Buscar usuario...',
-    fields: ['name', 'lastName', 'email', 'username'],
-    debounceTime: 300,
-    showFilterButton: true
-  };
-
   ngOnInit(): void {
     this.loadUsers();
-    this.loadAllUsers();
+    this.loadRoles();
 
-    // Suscribirse a cambios en el término de búsqueda
-    this.searchTerm.valueChanges.pipe(
-      debounceTime(300)
-    ).subscribe(searchValue => {
-      if (searchValue && searchValue.trim()) {
-        this.filterUsers(searchValue);
-      } else {
-        this.loadUsers();
+    // Cerrar filtros al hacer clic fuera
+    document.addEventListener('click', (event: any) => {
+      if (!(event.target as Element).closest('.filter-group')) {
+        this.closeAllFilters();
       }
+    });
+
+    // Suscribirse a eventos de navegación
+    this.router.events.pipe(
+      filter(event => event instanceof NavigationEnd)
+    ).subscribe(() => {
+      this.loadUsers();
     });
   }
 
-  goBackOrDefault(defaultRoute: string = '/usuarios') {
-    this.location.back();
-  }
-
-  changePage(page: number) {
+  // Métodos de paginación
+  onPageChange(page: number): void {
     this.currentPage = page;
-    this.loadUsers();
+    this.paginationConfig.currentPage = page;
+    this.applyUnifiedFilters();
   }
 
-  totalPages(): number {
-    return Math.ceil(this.totalCount / this.pageSize);
+  onPageSizeChange(newPageSize: number): void {
+    const pageSize = parseInt(newPageSize.toString());
+    this.pageSize = pageSize;
+    this.currentPage = 1;
+    this.paginationConfig.pageSize = pageSize;
+    this.paginationConfig.currentPage = 1;
+    this.applyUnifiedFilters();
+  }
+
+  updatePaginationConfig(): void {
+    this.paginationConfig = {
+      currentPage: this.currentPage,
+      pageSize: this.pageSize,
+      totalCount: this.totalCount,
+      pageSizeOptions: [5, 10, 25, 50]
+    };
+    this.cdr.detectChanges();
+  }
+
+  // Métodos para filtros elegantes
+  toggleRoleFilter(): void {
+    this.showRoleFilter = !this.showRoleFilter;
+    this.showStatusFilter = false;
+  }
+
+  toggleStatusFilter(): void {
+    this.showStatusFilter = !this.showStatusFilter;
+    this.showRoleFilter = false;
+  }
+
+  closeAllFilters(): void {
+    this.showRoleFilter = false;
+    this.showStatusFilter = false;
+  }
+
+  selectRole(roleId: string): void {
+    this.selectedRole = roleId;
+    this.selectedRoleLabel = roleId ? this.roles.find(r => r.id?.toString() === roleId)?.name || '' : '';
+    this.closeAllFilters();
+    this.onFilterChange();
+  }
+
+  selectStatus(status: string): void {
+    this.selectedStatus = status;
+    this.selectedStatusLabel = status === 'true' ? 'Activo' : status === 'false' ? 'Inactivo' : '';
+    this.closeAllFilters();
+    this.onFilterChange();
+  }
+
+  goBackOrDefault(): void {
+    this.router.navigate(['/usuarios']);
   }
 
   loadUsers(): void {
-    this.loadingService.show('Cargando usuarios...');
-    this.userService.getPagedUsers(this.currentPage, this.pageSize).subscribe({
+    this.loadingService.show();
+    this.userService.getAllUsers().subscribe({
       next: (response: any) => {
-        this.users = response.items || response.Items || [];
-        this.filteredUsers = [...this.users];
-        this.totalCount = response.totalCount || response.TotalCount || this.users.length;
+        this.users = response.data || [];
+        console.log('Respuesta completa del backend:', response);
+        console.log('Usuarios cargados:', this.users);
+        if (this.users.length > 0) {
+          console.log('Primer usuario:', this.users[0]);
+          console.log('userAreas del primer usuario:', this.users[0].userAreas);
+        }
+        this.totalCount = this.users.length;
+        this.currentPage = 1;
+        this.pageSize = 5;
+        this.applyUnifiedFilters();
         this.loadingService.hide();
       },
       error: (error: any) => {
@@ -115,136 +184,139 @@ export class UserListComponent implements OnInit {
     });
   }
 
-  loadAllUsers(): void {
-    this.userService.getAllUsers().subscribe({
+  loadRoles(): void {
+    this.roleService.getAllRoles().subscribe({
       next: (response: any) => {
-        this.allUsers = response.data || response.Data || [];
-        this.totalItems = this.allUsers.length;
+        this.roles = response.data || [];
       },
       error: (error: any) => {
-        console.error('Error al cargar todos los usuarios:', error);
+        console.error('Error al cargar roles:', error);
       }
     });
   }
 
-  filterUsers(searchTerm: string): void {
-    this.loadingService.show('Buscando usuarios...');
-    this.userService.getAllUsers().subscribe({
-      next: (response: any) => {
-        this.users = response.data || response.Data || [];
-        this.filteredUsers = this.users.filter(user =>
-          user.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-          user.lastName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-          user.email.toLowerCase().includes(searchTerm.toLowerCase()) ||
-          user.username.toLowerCase().includes(searchTerm.toLowerCase())
-        );
-        this.totalCount = this.filteredUsers.length;
-        this.loadingService.hide();
-      },
-      error: (error: any) => {
-        console.error('Error al buscar usuarios:', error);
-        this.toastService.error('Error al buscar usuarios');
-        this.loadingService.hide();
-      }
-    });
+  updateDisplayedUsers(): void {
+    const startIndex = (this.currentPage - 1) * this.pageSize;
+    const endIndex = startIndex + this.pageSize;
+    this.displayedUsers = this.filteredUsers.slice(startIndex, endIndex);
   }
 
-  onFilterChange(searchValue: string): void {
-    if (searchValue && searchValue.trim()) {
-      this.filterUsers(searchValue);
-    } else {
-      this.loadUsers();
+  onSearchChange(): void {
+    this.currentPage = 1;
+    this.applyUnifiedFilters();
+  }
+
+  onFilterChange(): void {
+    this.currentPage = 1;
+    this.applyUnifiedFilters();
+  }
+
+  applyUnifiedFilters(): void {
+    // Aplicar filtros
+    this.filteredUsers = this.users.filter(user => {
+      const matchesSearch = !this.searchTerm ||
+        user.name?.toLowerCase().includes(this.searchTerm.toLowerCase()) ||
+        user.lastName?.toLowerCase().includes(this.searchTerm.toLowerCase()) ||
+        user.email?.toLowerCase().includes(this.searchTerm.toLowerCase()) ||
+        user.username?.toLowerCase().includes(this.searchTerm.toLowerCase());
+
+      const matchesRole = !this.selectedRole ||
+        user.role?.id?.toString() === this.selectedRole;
+
+      const matchesStatus = !this.selectedStatus ||
+        user.isActive.toString() === this.selectedStatus;
+
+      return matchesSearch && matchesRole && matchesStatus;
+    });
+
+    // Actualizar total y configuración de paginación
+    this.totalCount = this.filteredUsers.length;
+
+    // Asegurar que la página actual no exceda el total de páginas
+    const maxPage = Math.ceil(this.totalCount / this.pageSize);
+    if (this.currentPage > maxPage && maxPage > 0) {
+      this.currentPage = maxPage;
     }
-  }
 
-  onFilterButtonClick(): void {
-    // El filtro ya se aplica automáticamente con debounce
-    // Este método se puede usar para acciones adicionales si es necesario
-    console.log('Botón de filtrar clickeado');
-  }
+    this.updatePaginationConfig();
 
-  openDeleteModal(userId: number) {
-    this.userIdToDelete = userId;
+    // Calcular índices de paginación
+    const startIndex = (this.currentPage - 1) * this.pageSize;
+    const endIndex = startIndex + this.pageSize;
 
-    const modalElement = document.getElementById('confirmDeleteModal');
-    if (modalElement) {
-      this.confirmModal = new bootstrap.Modal(modalElement);
-      this.confirmModal.show();
-    }
-  }
-
-  onConfirmDelete() {
-    if (!this.userIdToDelete) return;
-
-    this.userService.updateUserStatus(this.userIdToDelete, false).subscribe({
-      next: () => {
-        this.loadUsers();
-        this.toastService.success('El usuario fue desactivado correctamente');
-        this.confirmModal.hide();
-      },
-      error: () => {
-        this.toastService.error('Error al desactivar el usuario');
-        this.confirmModal.hide();
-      }
-    });
-  }
-
-  confirmDelete() {
-    this.onConfirmDelete();
+    // Obtener elementos para la página actual
+    this.displayedUsers = this.filteredUsers.slice(startIndex, endIndex);
   }
 
   downloadPDF(): void {
     this.toastService.info('Descargando PDF...');
-
+    
     this.userService.getAllUsers().subscribe({
-      next: (response) => {
+      next: (response: any) => {
         this.toastService.clear();
         const allUsers = response.data;
         const filteredUsers = allUsers.filter((user: any) => {
-          const searchTerm = this.searchTerm.value?.toLowerCase() || '';
-          return user.name.toLowerCase().includes(searchTerm) ||
-                 user.lastName.toLowerCase().includes(searchTerm) ||
-                 user.email.toLowerCase().includes(searchTerm) ||
-                 user.username.toLowerCase().includes(searchTerm);
+          // Aplicar los mismos filtros que en la tabla
+          const matchesSearch = !this.searchTerm ||
+            user.name?.toLowerCase().includes(this.searchTerm.toLowerCase()) ||
+            user.lastName?.toLowerCase().includes(this.searchTerm.toLowerCase()) ||
+            user.email?.toLowerCase().includes(this.searchTerm.toLowerCase()) ||
+            user.username?.toLowerCase().includes(this.searchTerm.toLowerCase());
+
+          const matchesRole = !this.selectedRole ||
+            user.role?.id?.toString() === this.selectedRole;
+
+          const matchesStatus = !this.selectedStatus ||
+            user.isActive.toString() === this.selectedStatus;
+
+          return matchesSearch && matchesRole && matchesStatus;
         });
-
-        const doc = new jsPDF();
-
-        // Título del documento
-        doc.setFontSize(18);
-        doc.text('Listado de Usuarios', 14, 22);
-        doc.setFontSize(10);
-        doc.text(`Generado el: ${new Date().toLocaleDateString('es-ES')}`, 14, 30);
-
-        autoTable(doc, {
-          head: [['#', 'Nombre', 'Apellido', 'Email', 'Usuario', 'Rol', 'Áreas', 'Estado']],
-          body: allUsers.map((user: any, index: any) => [
-            index + 1,
-            user.name,
-            user.lastName,
-            user.email,
-            user.username,
-            user.role?.name || 'Sin rol',
-            user.userAreas?.map((ua: any) => ua.area.name).join(', ') || 'Sin áreas',
-            user.isActive ? 'Activo' : 'Inactivo'
-          ]),
-          startY: 35,
-          styles: {
-            fontSize: 8,
-            cellPadding: 2
-          },
-          headStyles: {
-            fillColor: [66, 139, 202],
-            textColor: 255,
-            fontStyle: 'bold'
-          },
-          alternateRowStyles: {
-            fillColor: [245, 245, 245]
-          }
+        
+        // Crear PDF usando jsPDF con import dinámico
+        import('jspdf').then(({ jsPDF }) => {
+          import('jspdf-autotable').then((autoTable) => {
+            const doc = new jsPDF();
+            
+            // Título del documento
+            doc.setFontSize(18);
+            doc.text('Listado de Usuarios', 14, 22);
+            doc.setFontSize(10);
+            doc.text(`Generado el: ${new Date().toLocaleDateString('es-ES')}`, 14, 30);
+            
+            autoTable.default(doc, {
+              head: [['#', 'Nombre Completo', 'Email', 'Rol', 'Estado']],
+              body: filteredUsers.map((user: any, index: number) => [
+                index + 1,
+                `${user.name || ''} ${user.lastName || ''}`,
+                user.email || '',
+                user.role?.name || 'Sin rol',
+                user.isActive ? 'Activo' : 'Inactivo'
+              ]),
+              startY: 35,
+              styles: {
+                fontSize: 8,
+                cellPadding: 2
+              },
+              headStyles: {
+                fillColor: [66, 139, 202],
+                textColor: 255,
+                fontStyle: 'bold'
+              },
+              alternateRowStyles: {
+                fillColor: [245, 245, 245]
+              }
+            });
+            
+            doc.save('usuarios.pdf');
+            this.toastService.success('PDF descargado correctamente');
+          }).catch(error => {
+            console.error('Error al cargar jspdf-autotable:', error);
+            this.toastService.error('Error al generar el PDF');
+          });
+        }).catch(error => {
+          console.error('Error al cargar jsPDF:', error);
+          this.toastService.error('Error al generar el PDF');
         });
-
-        doc.save('usuarios.pdf');
-        this.toastService.success('PDF descargado correctamente');
       },
       error: (error: any) => {
         this.toastService.clear();
@@ -259,18 +331,17 @@ export class UserListComponent implements OnInit {
   }
 
   exportToExcel(): void {
-    this.loadingService.show('Exportando a Excel...');
+    this.loadingService.show('Exportando usuarios...');
     this.userService.getAllUsers().subscribe({
       next: (response: any) => {
         const allUsers = response.data;
         const excelData = allUsers.map((user: any, index: number) => [
           index + 1,
-          user.name || '',
-          user.lastName || '',
+          `${user.name || ''} ${user.lastName || ''}`,
           user.email || '',
+          user.username || '',
           user.role?.name || 'Sin rol',
-          user.isActive ? 'Activo' : 'Inactivo',
-          user.userAreas?.map((ua: any) => ua.area?.name).join(', ') || 'Sin áreas'
+          user.isActive ? 'Activo' : 'Inactivo'
         ]);
 
         // Crear workbook y worksheet
@@ -281,10 +352,10 @@ export class UserListComponent implements OnInit {
         // Ajustar ancho de columnas
         const colWidths = [
           { wch: 5 },   // #
-          { wch: 30 },  // Nombre Completo
-          { wch: 25 },  // Email
+          { wch: 25 },  // Nombre Completo
+          { wch: 30 },  // Email
+          { wch: 20 },  // Username
           { wch: 15 },  // Rol
-          { wch: 40 },  // Áreas
           { wch: 10 }   // Estado
         ];
         ws['!cols'] = colWidths;
@@ -301,46 +372,77 @@ export class UserListComponent implements OnInit {
     });
   }
 
-  exportToCSV(): void {
-    this.loadingService.show('Exportando a CSV...');
-    this.userService.getAllUsers().subscribe({
+  openDeleteModal(id: number): void {
+    this.userIdToDelete = id;
+  }
+
+  onConfirmDelete(): void {
+    if (!this.userIdToDelete) return;
+
+    this.loadingService.show('Eliminando usuario...');
+    this.userService.deleteUser(this.userIdToDelete).subscribe({
       next: (response: any) => {
-        const allUsers = response.data;
-        const excelData = allUsers.map((user: any, index: number) => ({
-          'N°': index + 1,
-          'Nombre': user.name || '',
-          'Apellido': user.lastName || '',
-          'Email': user.email || '',
-          'Rol': user.role?.name || 'Sin rol',
-          'Estado': user.isActive ? 'Activo' : 'Inactivo',
-          'Áreas': user.userAreas?.map((ua: any) => ua.area?.name).join(', ') || 'Sin áreas'
-        }));
-
-        // Crear workbook y worksheet
-        const ws: XLSX.WorkSheet = XLSX.utils.json_to_sheet(excelData);
-        const wb: XLSX.WorkBook = XLSX.utils.book_new();
-        XLSX.utils.book_append_sheet(wb, ws, 'Usuarios');
-
-        // Ajustar ancho de columnas
-        const colWidths = [
-          { wch: 5 },   // #
-          { wch: 30 },  // Nombre Completo
-          { wch: 25 },  // Email
-          { wch: 15 },  // Rol
-          { wch: 40 },  // Áreas
-          { wch: 10 }   // Estado
-        ];
-        ws['!cols'] = colWidths;
-
-        // Guardar archivo
-        XLSX.writeFile(wb, 'usuarios.csv');
-        this.toastService.success('CSV descargado correctamente');
         this.loadingService.hide();
+        this.toastService.success('Usuario eliminado correctamente');
+
+        // Remover el usuario de la lista local
+        this.users = this.users.filter(user => user.id !== this.userIdToDelete);
+        this.filteredUsers = this.filteredUsers.filter(user => user.id !== this.userIdToDelete);
+
+        // Actualizar los usuarios mostrados
+        this.updateDisplayedUsers();
+
+        // Si la página actual está vacía y no es la primera, ir a la página anterior
+        if (this.displayedUsers.length === 0 && this.currentPage > 1) {
+          this.currentPage--;
+          this.updateDisplayedUsers();
+        }
+
+        // Actualizar el contador total
+        this.totalCount = Math.max(0, this.totalCount - 1);
       },
       error: (error: any) => {
-        this.toastService.error('Error al exportar usuarios');
+        console.error('Error al eliminar usuario:', error);
         this.loadingService.hide();
+
+        let errorMessage = 'Error al eliminar usuario';
+        if (error.status === 403) {
+          errorMessage = 'No tienes permisos para eliminar usuarios';
+        } else if (error.status === 404) {
+          errorMessage = 'Usuario no encontrado';
+        } else if (error.error?.message) {
+          errorMessage = error.error.message;
+        }
+
+        this.toastService.error(errorMessage);
       }
     });
+  }
+
+  // Métodos para filtros activos y chips
+  hasActiveFilters(): boolean {
+    return !!(this.selectedRole || this.selectedStatus);
+  }
+
+  clearAllFilters(): void {
+    this.selectedRole = '';
+    this.selectedStatus = '';
+    this.selectedRoleLabel = '';
+    this.selectedStatusLabel = '';
+    this.closeAllFilters();
+    this.applyUnifiedFilters();
+  }
+
+  getAllAreasText(userAreas: any[]): string {
+    if (!userAreas || userAreas.length === 0) {
+      return 'Sin áreas asignadas';
+    }
+    
+    const areaNames = userAreas
+      .map(ua => ua.area?.name)
+      .filter(name => name)
+      .join(', ');
+    
+    return areaNames || 'Áreas sin nombre';
   }
 }

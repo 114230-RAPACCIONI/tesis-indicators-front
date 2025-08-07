@@ -11,7 +11,6 @@ import { AuthorizationService } from '../../../core/services/authorization.servi
 import { IndicatorDto } from '../../../core/models/indicator.model';
 import { ConfirmModalComponent } from '../../../shared/components/confirm-modal/confirm-modal.component';
 import { ConfirmModalConfig } from '../../../shared/components/confirm-modal/confirm-modal.component';
-import { AlertColor } from '../../../core/models/enum.model';
 import * as XLSX from 'xlsx';
 import { HasPermissionDirective } from '../../../core/directives/permission.directive';
 import { PaginationComponent, PaginationConfig } from '../../../shared/components/pagination/pagination.component';
@@ -296,8 +295,81 @@ export class IndicatorListComponent implements OnInit {
 
   downloadPDF(): void {
     this.toastService.info('Descargando PDF...');
-    // Implementar descarga de PDF
-    this.toastService.success('PDF descargado correctamente');
+
+    this.indicatorService.getAllIndicators().subscribe({
+      next: (response: any) => {
+        this.toastService.clear();
+        const allIndicators = response.data;
+        const filteredIndicators = allIndicators.filter((indicator: any) => {
+          // Aplicar los mismos filtros que en la tabla
+          const matchesSearch = !this.searchTerm ||
+            indicator.name.toLowerCase().includes(this.searchTerm.toLowerCase()) ||
+            (indicator.description && indicator.description.toLowerCase().includes(this.searchTerm.toLowerCase()));
+
+          const matchesArea = !this.selectedArea ||
+            indicator.area?.id.toString() === this.selectedArea;
+
+          const matchesType = !this.selectedType ||
+            indicator.type === this.selectedType;
+
+          const matchesStatus = !this.selectedStatus ||
+            indicator.isActive.toString() === this.selectedStatus;
+
+          return matchesSearch && matchesArea && matchesType && matchesStatus;
+        });
+
+        // Crear PDF usando jsPDF con import dinámico
+        import('jspdf').then(({ jsPDF }) => {
+          import('jspdf-autotable').then((autoTable) => {
+            const doc = new jsPDF();
+
+            // Título del documento
+            doc.setFontSize(18);
+            doc.text('Listado de Indicadores', 14, 22);
+            doc.setFontSize(10);
+            doc.text(`Generado el: ${new Date().toLocaleDateString('es-ES')}`, 14, 30);
+
+            autoTable.default(doc, {
+              head: [['#', 'Nombre', 'Descripción', 'Área', 'Tipo', 'Frecuencia', 'Objetivo', 'Estado']],
+              body: filteredIndicators.map((indicator: any, index: number) => [
+                index + 1,
+                indicator.name || '',
+                indicator.description || '',
+                indicator.area?.name || 'Sin área',
+                this.indicatorTypeLabels[indicator.type] || indicator.type || '',
+                this.measurementFrequencyLabels[indicator.frequency] || indicator.frequency || '',
+                indicator.target || 0,
+                indicator.isActive ? 'Activo' : 'Inactivo'
+              ]),
+              startY: 35,
+              styles: {
+                fontSize: 8,
+                cellPadding: 2
+              },
+              headStyles: {
+                fillColor: [66, 139, 202],
+                textColor: 255,
+                fontStyle: 'bold'
+              },
+              alternateRowStyles: {
+                fillColor: [245, 245, 245]
+              }
+            });
+
+            doc.save('indicadores.pdf');
+          }).catch(error => {
+            this.toastService.error('Error al generar el PDF');
+          });
+        }).catch(error => {
+          this.toastService.error('Error al generar el PDF');
+        });
+      },
+      error: (error: any) => {
+        this.toastService.clear();
+        console.error('Error al descargar PDF:', error);
+        this.toastService.error('Error al generar el PDF');
+      }
+    });
   }
 
   downloadExcel(): void {
