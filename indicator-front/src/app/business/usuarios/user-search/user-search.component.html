@@ -55,92 +55,49 @@
   </div>
 </div>
 
-<!-- Usuario encontrado -->
-@if (user) {
-  <div class="form-container mt-4">
-    <div class="form-header">
-      <h3 class="form-section-title">
-        <i class="bi bi-check-circle-fill text-success me-2"></i>
-        Usuario Encontrado
-      </h3>
+<!-- Skeleton de carga -->
+@if (isLoading) {
+  <div class="user-result skeleton">
+    <div class="avatar skeleton-circle"></div>
+    <div class="content">
+      <div class="line line-lg"></div>
+      <div class="line line-sm"></div>
     </div>
+  </div>
+}
 
-    <div class="form-body">
-      <div class="user-card">
-        <div class="user-card-header">
-          <div class="user-avatar">
-            @if (user.profilePicturePath) {
-              <img [src]="user.profilePicturePath" alt="Foto de perfil" class="avatar-image">
-            } @else {
-              <div class="avatar-placeholder">
-                {{ (user.name.charAt(0) || '') + (user.lastName.charAt(0) || '') }}
-              </div>
-            }
-          </div>
-
-          <div class="user-status">
-            <div class="status-badge" [class.active]="user.isActive" [class.inactive]="!user.isActive">
-              <i class="bi" [ngClass]="user.isActive ? 'bi-check-circle-fill' : 'bi-x-circle-fill'"></i>
-              {{ user.isActive ? 'Activo' : 'Inactivo' }}
-            </div>
-          </div>
-        </div>
-
-        <div class="user-info">
-          <h4 class="user-name">{{ user.name }} {{ user.lastName }}</h4>
-          <div class="user-email">
-            <i class="bi bi-envelope"></i>
-            {{ user.email }}
-          </div>
-
-          <div class="user-details">
-            <div class="detail-item">
-              <i class="bi bi-person-badge"></i>
-              <span class="detail-label">Rol:</span>
-              <span class="detail-value">{{ user.role.name || 'Sin rol asignado' }}</span>
-            </div>
-
-            @if (user.userAreas.length) {
-              <div class="detail-item">
-                <i class="bi bi-diagram-3"></i>
-                <span class="detail-label">Áreas:</span>
-                <div class="areas-container">
-                  @for (ua of user.userAreas; track ua.id) {
-                    <span class="area-badge">
-                      {{ ua.area.name || '-' }}
-                    </span>
-                  }
-                </div>
-              </div>
-            }
-
-            @if (user.hireDate) {
-              <div class="detail-item">
-                <i class="bi bi-calendar-check"></i>
-                <span class="detail-label">Fecha de contratación:</span>
-                <span class="detail-value">{{ user.hireDate | date:'dd/MM/yyyy' }}</span>
-              </div>
-            }
-
-            @if (user.terminationDate) {
-              <div class="detail-item">
-                <i class="bi bi-calendar-x"></i>
-                <span class="detail-label">Fecha de terminación:</span>
-                <span class="detail-value">{{ user.terminationDate | date:'dd/MM/yyyy' }}</span>
-              </div>
-            }
-          </div>
-        </div>
-
-        <div class="user-actions">
-          <button class="btn btn-primary" routerLink="/usuarios/ver/{{ user.id }}">
-            <i class="bi bi-eye me-2"></i> Ver Detalles
-          </button>
-          <button class="btn btn-warning" routerLink="/usuarios/editar/{{ user.id }}">
-            <i class="bi bi-pencil me-2"></i> Editar
-          </button>
-        </div>
+<!-- Usuario encontrado -->
+@if (user && !isLoading) {
+  <div class="user-result">
+    <div class="avatar">
+      @if (user.profilePicturePath) {
+        <img [src]="user.profilePicturePath" alt="Foto de perfil">
+      } @else {
+        <div class="placeholder">{{ (user.name.charAt(0) || '') + (user.lastName.charAt(0) || '') }}</div>
+      }
+    </div>
+    <div class="content">
+      <div class="row-1">
+        <span class="name">{{ user.name }} {{ user.lastName }}</span>
+        <span class="status" [class.active]="user.isActive" [class.inactive]="!user.isActive">
+          <span class="dot"></span>{{ user.isActive ? 'Activo' : 'Inactivo' }}
+        </span>
       </div>
+      <div class="email"><i class="bi bi-envelope me-1"></i>{{ user.email }}</div>
+      <div class="chips">
+        <app-badge type="info" size="small">{{ user.role.name || 'Sin rol' }}</app-badge>
+        @for (ua of user.userAreas; track ua.id) {
+          <app-badge type="warning" size="small">{{ ua.area.name }}</app-badge>
+        }
+      </div>
+    </div>
+    <div class="actions">
+      <button class="btn btn-outline-primary btn-sm" [routerLink]="['/usuarios/ver', user.id]">
+        Ver detalles
+      </button>
+      <button class="btn btn-primary btn-sm" [routerLink]="['/usuarios/editar', user.id]">
+        Editar
+      </button>
     </div>
   </div>
 }

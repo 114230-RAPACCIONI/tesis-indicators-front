@@ -5,11 +5,13 @@ import { FormsModule } from '@angular/forms';
 import { filter } from 'rxjs/operators';
 import { UserService } from '../../../core/services/user.service';
 import { RoleService } from '../../../core/services/role.service';
+import { AreaService } from '../../../core/services/area.service';
 import { ToastService } from '../../../core/services/toast.service';
 import { LoadingService } from '../../../core/services/loading.service';
 import { AuthorizationService } from '../../../core/services/authorization.service';
 import { UserDto } from '../../../core/models/user.model';
 import { RoleDto } from '../../../core/models/role.model';
+import { AreaDto } from '../../../core/models/area.model';
 import { ConfirmModalComponent } from '../../../shared/components/confirm-modal/confirm-modal.component';
 import { ConfirmModalConfig } from '../../../shared/components/confirm-modal/confirm-modal.component';
 import * as XLSX from 'xlsx';
@@ -35,6 +37,7 @@ declare var bootstrap: any;
 export class UserListComponent implements OnInit {
   private readonly userService = inject(UserService);
   private readonly roleService = inject(RoleService);
+  private readonly areaService = inject(AreaService);
   private readonly toastService = inject(ToastService);
   private readonly router = inject(Router);
   private readonly loadingService = inject(LoadingService);
@@ -52,14 +55,18 @@ export class UserListComponent implements OnInit {
   // Propiedades para filtros elegantes
   showRoleFilter: boolean = false;
   showStatusFilter: boolean = false;
+  showAreaFilter: boolean = false;
   selectedRoleLabel: string = '';
   selectedStatusLabel: string = '';
+  selectedAreaLabel: string = '';
 
   // Propiedades para filtros unificados
   searchTerm: string = '';
   selectedRole: string = '';
   selectedStatus: string = '';
+  selectedArea: string = '';
   roles: RoleDto[] = [];
+  areas: AreaDto[] = [];
 
   // Configuración de paginación
   paginationConfig: PaginationConfig = {
@@ -83,6 +90,7 @@ export class UserListComponent implements OnInit {
   ngOnInit(): void {
     this.loadUsers();
     this.loadRoles();
+    this.loadAreas();
 
     // Cerrar filtros al hacer clic fuera
     document.addEventListener('click', (event: any) => {
@@ -129,16 +137,25 @@ export class UserListComponent implements OnInit {
   toggleRoleFilter(): void {
     this.showRoleFilter = !this.showRoleFilter;
     this.showStatusFilter = false;
+    this.showAreaFilter = false;
   }
 
   toggleStatusFilter(): void {
     this.showStatusFilter = !this.showStatusFilter;
     this.showRoleFilter = false;
+    this.showAreaFilter = false;
+  }
+
+  toggleAreaFilter(): void {
+    this.showAreaFilter = !this.showAreaFilter;
+    this.showRoleFilter = false;
+    this.showStatusFilter = false;
   }
 
   closeAllFilters(): void {
     this.showRoleFilter = false;
     this.showStatusFilter = false;
+    this.showAreaFilter = false;
   }
 
   selectRole(roleId: string): void {
@@ -151,6 +168,13 @@ export class UserListComponent implements OnInit {
   selectStatus(status: string): void {
     this.selectedStatus = status;
     this.selectedStatusLabel = status === 'true' ? 'Activo' : status === 'false' ? 'Inactivo' : '';
+    this.closeAllFilters();
+    this.onFilterChange();
+  }
+
+  selectArea(areaId: string): void {
+    this.selectedArea = areaId;
+    this.selectedAreaLabel = areaId ? this.areas.find(a => a.id?.toString() === areaId)?.name || '' : '';
     this.closeAllFilters();
     this.onFilterChange();
   }
@@ -195,6 +219,17 @@ export class UserListComponent implements OnInit {
     });
   }
 
+  loadAreas(): void {
+    this.areaService.getVisibleAreas().subscribe({
+      next: (response: any) => {
+        this.areas = response.data || [];
+      },
+      error: (error: any) => {
+        console.error('Error al cargar áreas:', error);
+      }
+    });
+  }
+
   updateDisplayedUsers(): void {
     const startIndex = (this.currentPage - 1) * this.pageSize;
     const endIndex = startIndex + this.pageSize;
@@ -226,7 +261,10 @@ export class UserListComponent implements OnInit {
       const matchesStatus = !this.selectedStatus ||
         user.isActive.toString() === this.selectedStatus;
 
-      return matchesSearch && matchesRole && matchesStatus;
+      const matchesArea = !this.selectedArea ||
+        user.userAreas?.some(ua => ua.area?.id?.toString() === this.selectedArea);
+
+      return matchesSearch && matchesRole && matchesStatus && matchesArea;
     });
 
     // Actualizar total y configuración de paginación
@@ -250,7 +288,7 @@ export class UserListComponent implements OnInit {
 
   downloadPDF(): void {
     this.toastService.info('Descargando PDF...');
-    
+
     this.userService.getAllUsers().subscribe({
       next: (response: any) => {
         this.toastService.clear();
@@ -269,46 +307,49 @@ export class UserListComponent implements OnInit {
           const matchesStatus = !this.selectedStatus ||
             user.isActive.toString() === this.selectedStatus;
 
-          return matchesSearch && matchesRole && matchesStatus;
+          const matchesArea = !this.selectedArea ||
+            user.userAreas?.some((ua: any) => ua.area?.id?.toString() === this.selectedArea);
+
+          return matchesSearch && matchesRole && matchesStatus && matchesArea;
         });
         
         // Crear PDF usando jsPDF con import dinámico
         import('jspdf').then(({ jsPDF }) => {
           import('jspdf-autotable').then((autoTable) => {
-            const doc = new jsPDF();
-            
-            // Título del documento
-            doc.setFontSize(18);
-            doc.text('Listado de Usuarios', 14, 22);
-            doc.setFontSize(10);
-            doc.text(`Generado el: ${new Date().toLocaleDateString('es-ES')}`, 14, 30);
-            
+        const doc = new jsPDF();
+
+        // Título del documento
+        doc.setFontSize(18);
+        doc.text('Listado de Usuarios', 14, 22);
+        doc.setFontSize(10);
+        doc.text(`Generado el: ${new Date().toLocaleDateString('es-ES')}`, 14, 30);
+
             autoTable.default(doc, {
               head: [['#', 'Nombre Completo', 'Email', 'Rol', 'Estado']],
               body: filteredUsers.map((user: any, index: number) => [
-                index + 1,
+            index + 1,
                 `${user.name || ''} ${user.lastName || ''}`,
                 user.email || '',
-                user.role?.name || 'Sin rol',
-                user.isActive ? 'Activo' : 'Inactivo'
-              ]),
-              startY: 35,
-              styles: {
-                fontSize: 8,
-                cellPadding: 2
-              },
-              headStyles: {
-                fillColor: [66, 139, 202],
-                textColor: 255,
-                fontStyle: 'bold'
-              },
-              alternateRowStyles: {
-                fillColor: [245, 245, 245]
-              }
-            });
-            
-            doc.save('usuarios.pdf');
-            this.toastService.success('PDF descargado correctamente');
+            user.role?.name || 'Sin rol',
+            user.isActive ? 'Activo' : 'Inactivo'
+          ]),
+          startY: 35,
+          styles: {
+            fontSize: 8,
+            cellPadding: 2
+          },
+          headStyles: {
+            fillColor: [66, 139, 202],
+            textColor: 255,
+            fontStyle: 'bold'
+          },
+          alternateRowStyles: {
+            fillColor: [245, 245, 245]
+          }
+        });
+
+        doc.save('usuarios.pdf');
+        this.toastService.success('PDF descargado correctamente');
           }).catch(error => {
             console.error('Error al cargar jspdf-autotable:', error);
             this.toastService.error('Error al generar el PDF');
@@ -421,14 +462,16 @@ export class UserListComponent implements OnInit {
 
   // Métodos para filtros activos y chips
   hasActiveFilters(): boolean {
-    return !!(this.selectedRole || this.selectedStatus);
+    return !!(this.selectedRole || this.selectedStatus || this.selectedArea);
   }
 
   clearAllFilters(): void {
     this.selectedRole = '';
     this.selectedStatus = '';
+    this.selectedArea = '';
     this.selectedRoleLabel = '';
     this.selectedStatusLabel = '';
+    this.selectedAreaLabel = '';
     this.closeAllFilters();
     this.applyUnifiedFilters();
   }

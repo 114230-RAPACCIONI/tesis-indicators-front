@@ -10,7 +10,7 @@ import { LoadingService } from '../../../core/services/loading.service';
 
 @Component({
   selector: 'app-user-search',
-  imports: [CommonModule, ReactiveFormsModule, RouterLink],
+  imports: [CommonModule, ReactiveFormsModule, RouterLink, BadgeComponent],
   templateUrl: './user-search.component.html',
   styleUrl: './user-search.component.css'
 })

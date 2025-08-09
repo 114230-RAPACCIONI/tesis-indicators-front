@@ -1,11 +1,34 @@
-/* Estilos específicos del componente user-update */
+/* Estilos específicos para el componente user-update */
 .user-update-wrapper {
-  padding: var(--spacing-md);
+  max-width: 800px;
+  margin: 0 auto;
+  padding: var(--espaciado-lg) var(--espaciado-md);
 }
 
-/* Responsive */
+/* Header personalizado */
+.profile-header {
+  background: var(--color-fondo);
+  border-radius: var(--radio-xl);
+  box-shadow: var(--sombra-media);
+  margin-bottom: var(--espaciado-lg);
+}
+
+/* Estilos para títulos de sección */
+.form-section-title {
+  color: #0d6efd;
+  font-weight: 600;
+  border-bottom: 2px solid #0d6efd;
+  padding-bottom: 0.5rem;
+  margin-bottom: 1.5rem;
+}
+
+/* Responsive específico para este componente */
 @media (max-width: 900px) {
   .user-update-wrapper {
-    padding: var(--spacing-sm);
+    padding: var(--espaciado-md) var(--espaciado-sm);
+  }
+
+  .form-row {
+    grid-template-columns: 1fr;
   }
 }

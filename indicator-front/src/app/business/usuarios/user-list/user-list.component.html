@@ -22,7 +22,7 @@
     <!-- Botones de acción -->
     <div class="action-buttons">
       <button type="button" class="btn btn-primary"
-              [routerLink]="['/usuarios', 'nuevo']"
+              [routerLink]="['/registros', 'nuevo']"
               *appHasPermission="'createUsers'">
         <i class="bi bi-plus-lg me-2"></i>
         Nuevo
@@ -108,6 +108,35 @@
         </div>
       </div>
 
+      <!-- Filtro de Área -->
+      <div class="filter-group">
+        <div class="filter-dropdown"
+             [class.active]="showAreaFilter || selectedArea"
+             (click)="toggleAreaFilter()">
+          <span class="filter-label">
+            <i class="bi bi-building me-1"></i>
+            {{ selectedAreaLabel || 'Todas las áreas' }}
+          </span>
+          <i class="bi bi-chevron-down filter-arrow" [class.rotated]="showAreaFilter"></i>
+        </div>
+        <div class="filter-options" [class.show]="showAreaFilter">
+          <div class="filter-option" (click)="selectArea('')">
+            <span>Todas las áreas</span>
+            @if (!selectedArea) {
+              <i class="bi bi-check"></i>
+            }
+          </div>
+          @for (area of areas; track area.id) {
+            <div class="filter-option" (click)="selectArea(area.id?.toString() || '')">
+              <span>{{ area.name }}</span>
+              @if (selectedArea === (area.id?.toString() || '')) {
+                <i class="bi bi-check"></i>
+              }
+            </div>
+          }
+        </div>
+      </div>
+
       <!-- Botón Limpiar Filtros -->
       @if (hasActiveFilters()) {
         <button class="btn btn-outline-secondary btn-sm clear-filters-btn"
@@ -165,7 +194,7 @@
                     <span class="badge bg-warning-subtle text-warning border border-warning-subtle">{{ user.userAreas[0].area.name }}</span>
                   }
                   @if (user.userAreas.length > 1) {
-                    <span class="badge bg-info-subtle text-info border border-info-subtle areas-tooltip" 
+                    <span class="badge bg-info-subtle text-info border border-info-subtle areas-tooltip"
                           [title]="getAllAreasText(user.userAreas)">+{{ user.userAreas.length - 1 }} más</span>
                   }
                 } @else {

@@ -756,6 +756,11 @@ main {
   color: var(--color-advertencia-hover);
 }
 
+/* Asegura legibilidad de texto de áreas sobre fondos claros */
+.badge {
+  color: #222;
+}
+
 .badge--error {
   background: var(--color-peligro-light);
   color: var(--color-peligro-hover);

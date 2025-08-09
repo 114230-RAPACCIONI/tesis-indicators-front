@@ -20,6 +20,7 @@ import { finalize } from 'rxjs/operators';
   imports: [
     ReactiveFormsModule,
     RouterLink,
+    BadgeComponent,
   ],
   templateUrl: './user-detail.component.html',
   styleUrl: './user-detail.component.css'
@@ -122,24 +123,24 @@ export class UserDetailComponent  implements OnInit {
 
   getGenderOptions() {
     return [
-      { value: 0, label: 'Masculino' },
-      { value: 1, label: 'Femenino' },
-      { value: 2, label: 'Otro' }
+      { value: 'Male', label: 'Masculino' },
+      { value: 'Female', label: 'Femenino' },
+      { value: 'Other', label: 'Otro' }
     ];
   }
   getDocumentTypeOptions() {
     return [
-      { value: 0, label: 'DNI' },
-      { value: 1, label: 'Pasaporte' },
-      { value: 2, label: 'Otro' }
+      { value: 'Dni', label: 'DNI' },
+      { value: 'Passport', label: 'Pasaporte' },
+      { value: 'Other', label: 'Otro' }
     ];
   }
   getShiftsOptions() {
     return [
-      { value: 0, label: 'Mañana' },
-      { value: 1, label: 'Tarde' },
-      { value: 2, label: 'Noche' },
-      { value: 3, label: 'Rotativo' }
+      { value: 'Morning', label: 'Mañana' },
+      { value: 'Afternoon', label: 'Tarde' },
+      { value: 'Night', label: 'Noche' },
+      { value: 'Rotating', label: 'Rotativo' }
     ];
   }
 

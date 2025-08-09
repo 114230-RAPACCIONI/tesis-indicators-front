@@ -11,11 +11,13 @@ import {DocumentsType, Gender, Shift} from '../../../core/models/enum.model';
 import {UserDtoHelper} from '../../../core/models/user.model';
 import {ToastService} from '../../../core/services/toast.service';
 import { LoadingService } from '../../../core/services/loading.service';
+import { BadgeComponent } from '../../../shared/components/badges/badges.component';
 
 @Component({
   selector: 'app-user-update',
   imports: [
     ReactiveFormsModule,
+    BadgeComponent,
   ],
   templateUrl: './user-update.component.html',
   styleUrl: './user-update.component.css'
@@ -36,6 +38,7 @@ export class UserUpdateComponent implements OnInit {
   areas: AreaDto[] = [];
   availableAreas: AreaDto[] = [];
   selectedAreas: number[] = [];
+  areaIdToName: Record<number, string> = {};
   isLoading = false;
   isSubmitting = false;
   userId: number = 0;
@@ -84,6 +87,17 @@ export class UserUpdateComponent implements OnInit {
         const hireDateFormatted = user.hireDate ? new Date(user.hireDate).toISOString().split('T')[0] : '';
         const terminationDateFormatted = user.terminationDate ? new Date(user.terminationDate).toISOString().split('T')[0] : '';
         const userAreaIds = user.userAreas ? user.userAreas.map((ua: any) => ua.area.id) : [];
+        // Construir mapa id->nombre a partir de las áreas del usuario
+        this.areaIdToName = {};
+        if (user.userAreas && Array.isArray(user.userAreas)) {
+          user.userAreas.forEach((ua: any) => {
+            const id = ua?.area?.id;
+            const name = ua?.area?.name;
+            if (id != null && typeof name === 'string') {
+              this.areaIdToName[Number(id)] = name;
+            }
+          });
+        }
 
         const formData = {
           username: user.username,
@@ -126,6 +140,15 @@ export class UserUpdateComponent implements OnInit {
     this.areaService.getVisibleAreas().subscribe({
       next: (response: any) => {
         this.areas = response.data;
+        this.availableAreas = response.data;
+        // Completar el mapa con las áreas disponibles
+        if (this.availableAreas && Array.isArray(this.availableAreas)) {
+          this.availableAreas.forEach(a => {
+            if (a && a.id != null && typeof a.name === 'string') {
+              this.areaIdToName[Number(a.id)] = a.name;
+            }
+          });
+        }
       },
       error: (error: any) => {
         this.toastService.error('Error al cargar las áreas');
@@ -216,7 +239,13 @@ export class UserUpdateComponent implements OnInit {
   }
 
   getAreaName(areaId: number): string {
-    const area = this.availableAreas.find(a => a.id === areaId);
+    const idToFind = typeof areaId === 'string' ? parseInt(areaId, 10) : areaId;
+    const mappedName = this.areaIdToName[Number(idToFind)];
+    if (mappedName) {
+      return mappedName;
+    }
+    const source = this.availableAreas && this.availableAreas.length > 0 ? this.availableAreas : this.areas;
+    const area = source.find(a => Number(a.id) === Number(idToFind));
     return area ? area.name : 'Área desconocida';
   }
 
@@ -262,7 +291,7 @@ export class UserUpdateComponent implements OnInit {
       this.loadingService.show('Actualizando usuario...');
       const updateData = {
         username: this.form.value.username,
-        name: this.form.value.name, 
+        name: this.form.value.name,
         lastName: this.form.value.lastName,
         email: this.form.value.email,
         phoneNumber: this.form.value.phoneNumber || null,
@@ -289,6 +318,9 @@ export class UserUpdateComponent implements OnInit {
           this.loadingService.hide();
           this.toastService.success('Usuario actualizado exitosamente');
           this.form.markAsPristine();
+          setTimeout(() => {
+            this.router.navigate(['/usuarios']);
+          }, 2000);
         },
         error: (error: any) => {
           this.loadingService.hide();
@@ -341,24 +373,24 @@ export class UserUpdateComponent implements OnInit {
 
   getGenderOptions() {
     return [
-      { value: Gender.Male, label: 'Masculino' },
-      { value: Gender.Female, label: 'Femenino' },
-      { value: Gender.Other, label: 'Otro' }
+      { value: 'Male', label: 'Masculino' },
+      { value: 'Female', label: 'Femenino' },
+      { value: 'Other', label: 'Otro' }
     ];
   }
   getDocumentTypeOptions() {
     return [
-      { value: DocumentsType.Dni, label: 'Dni' },
-      { value: DocumentsType.Passport, label: 'Pasaporte' },
-      { value: DocumentsType.Other, label: 'Otro' }
+      { value: 'Dni', label: 'DNI' },
+      { value: 'Passport', label: 'Pasaporte' },
+      { value: 'Other', label: 'Otro' }
     ];
   }
   getShiftsOptions() {
     return [
-      { value: Shift.Morning, label: 'Mañana' },
-      { value: Shift.Afternoon, label: 'Tarde' },
-      { value: Shift.Night, label: 'Noche' },
-      { value: Shift.Rotating, label: 'Rotativo' }
+      { value: 'Morning', label: 'Mañana' },
+      { value: 'Afternoon', label: 'Tarde' },
+      { value: 'Night', label: 'Noche' },
+      { value: 'Rotating', label: 'Rotativo' }
     ];
   }
 
