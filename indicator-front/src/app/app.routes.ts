@@ -123,6 +123,12 @@ export const routes: Routes = [
         canActivate: [requireAdmin],
         data: { requiredPermission: 'editUsers' }
       },
+      {
+        path: 'usuarios/asignar-areas/:id', loadComponent: () =>
+          import('./business/usuarios/user-assign-areas/user-assign-areas.component').then(m => m.UserAssignAreasComponent),
+        canActivate: [requireAdmin],
+        data: { requiredPermission: 'editUsers' }
+      },
 
       // Áreas - Solo Admin y Gestor
       {

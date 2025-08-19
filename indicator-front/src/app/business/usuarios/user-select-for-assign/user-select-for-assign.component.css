@@ -3,6 +3,12 @@
   padding: var(--spacing-md);
 }
 
+.table thead th { color: var(--color-texto-lighter); font-weight: 600; }
+.table tbody td { vertical-align: middle; }
+.col-email { width: 26%; }
+.col-actions { width: 140px; }
+.table tr:hover { background: #fafafa; }
+
 /* Responsive */
 @media (max-width: 900px) {
   .user-select-for-assign-wrapper {

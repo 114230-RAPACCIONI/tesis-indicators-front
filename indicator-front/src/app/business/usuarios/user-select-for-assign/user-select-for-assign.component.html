@@ -27,43 +27,46 @@
     <table class="table">
       <thead>
         <tr>
-          <th>#</th>
-          <th>Nombre</th>
-          <th>Email</th>
-          <th>Rol</th>
-          <th>Área</th>
-          <th>Acciones</th>
+          <th class="col-index">#</th>
+          <th class="col-name">Nombre</th>
+          <th class="col-email">Email</th>
+          <th class="col-role">Rol</th>
+          <th class="col-areas">Áreas</th>
+          <th class="col-actions text-end">Acciones</th>
         </tr>
       </thead>
       <tbody>
+        @if (loading) {
+          <tr>
+            <td colspan="6">
+              <div class="empty-state"><i class="bi bi-arrow-repeat"></i> Cargando...</div>
+            </td>
+          </tr>
+        }
         @for (user of filteredUsers; track $index) {
           <tr>
             <td>{{ $index + 1 }}</td>
             <td class="fw-medium">{{ user.name }} {{ user.lastName }}</td>
             <td class="fw-medium">{{ user.email }}</td>
             <td>
-              <app-badge type="info" size="small" [animated]="true">
-                {{ user.role.name }}
-              </app-badge>
+              <app-badge type="info" size="small">{{ user.role.name }}</app-badge>
             </td>
             <td>
               <div class="d-flex flex-wrap gap-1">
                 @for (userArea of user.userAreas; track userArea.id) {
-                  <app-badge type="warning" size="small">
-                    {{ userArea.area.name }}
-                  </app-badge>
+                  <app-badge type="warning" size="small">{{ userArea.area.name }}</app-badge>
                 }
               </div>
             </td>
-            <td class="table-actions-cell">
-              <button class="btn btn-action btn-sm btn-primary"
-                      [routerLink]="['/usuarios/asignar-areas', user.id]" title="Asignar áreas">
-                <i class="bi bi-diagram-3"></i>
+            <td class="text-end">
+              <button class="btn btn-outline-primary btn-sm"
+                      [routerLink]="['/usuarios/asignar-areas', user.id]">
+                Asignar áreas
               </button>
             </td>
           </tr>
         }
-        @if (filteredUsers.length === 0) {
+        @if (!loading && filteredUsers.length === 0) {
           <tr>
             <td colspan="6">
               <div class="empty-state">

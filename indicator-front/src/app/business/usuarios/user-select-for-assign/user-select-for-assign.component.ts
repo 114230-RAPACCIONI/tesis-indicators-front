@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, AfterViewInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import {Router, RouterLink} from '@angular/router';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
@@ -18,7 +18,7 @@ import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
     RouterLink
   ]
 })
-export class UserSelectForAssignComponent implements OnInit {
+export class UserSelectForAssignComponent implements OnInit, AfterViewInit {
   users: UserDto[] = [];
   filteredUsers: UserDto[] = [];
   searchTerm = new FormControl('');
@@ -26,6 +26,7 @@ export class UserSelectForAssignComponent implements OnInit {
   pageSize = 10;
   totalCount = 0;
   loading = false;
+  hasLoadedOnce = false;
 
   constructor(
     private userService: UserService,
@@ -37,6 +38,15 @@ export class UserSelectForAssignComponent implements OnInit {
     this.setupSearch();
   }
 
+  ngAfterViewInit(): void {
+    // Respaldo por si algo impide la primera pintura
+    queueMicrotask(() => {
+      if (!this.hasLoadedOnce) {
+        this.loadUsers();
+      }
+    });
+  }
+
   private loadUsers(): void {
     this.loading = true;
     const searchTerm = this.searchTerm.value || undefined;
@@ -46,6 +56,7 @@ export class UserSelectForAssignComponent implements OnInit {
         this.totalCount = response.totalCount;
         this.filteredUsers = this.users;
         this.loading = false;
+        this.hasLoadedOnce = true;
       },
       error: (error) => {
         console.error('Error loading users:', error);
