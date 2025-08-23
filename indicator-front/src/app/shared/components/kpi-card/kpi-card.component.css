@@ -1,43 +1,168 @@
 .kpi-card {
-  background: #fff;
-  border-radius: 1.25rem;
-  min-height: 180px;
-  box-shadow: 0 4px 24px rgba(25, 118, 210, 0.08), 0 1.5px 4px rgba(0,0,0,0.04);
-  transition: box-shadow 0.2s, transform 0.2s;
-  border: none;
-  padding: 0;
+  background: white;
+  border-radius: 16px;
+  padding: 1.5rem;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+  border: 1px solid #E9ECEF;
+  transition: all 0.3s ease;
+  position: relative;
+  overflow: hidden;
 }
-.kpi-card:focus, .kpi-card:hover {
-  box-shadow: 0 8px 32px rgba(25, 118, 210, 0.16), 0 2px 8px rgba(0,0,0,0.08);
-  transform: translateY(-4px) scale(1.025);
+
+.kpi-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.1);
 }
-.kpi-title {
-  font-size: 1.15rem;
-  font-weight: 600;
-  color: #1976d2;
-  letter-spacing: 0.01em;
+
+.kpi-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, #E8F4FD 0%, #D1ECF1 100%);
 }
-.kpi-value {
-  font-size: 2.5rem;
-  font-weight: bold;
-  color: #43a047;
-  margin-top: 0.5rem;
-  margin-bottom: 0.5rem;
-  text-shadow: 0 1px 0 #f5f5f5;
+
+.kpi-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 1rem;
 }
+
 .kpi-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.5rem;
+  color: white;
+  background: linear-gradient(135deg, #E8F4FD 0%, #D1ECF1 100%);
+}
+
+.kpi-trend {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: 0.75rem;
+  font-weight: 500;
+  padding: 0.25rem 0.5rem;
+  border-radius: 8px;
+}
+
+.kpi-trend.trend-positive {
+  background: #E8F5E8;
+  color: #5CB85C;
+}
+
+.kpi-trend.trend-negative {
+  background: #FFE4E6;
+  color: #E91E63;
+}
+
+.kpi-trend.trend-neutral {
+  background: #FFF9E6;
+  color: #F39C12;
+}
+
+.kpi-value {
   font-size: 2rem;
-  color: #8e24aa;
-  margin-right: 0.5rem;
+  font-weight: 700;
+  color: #495057;
+  margin-bottom: 0.5rem;
+  line-height: 1;
 }
-.card-body {
-  padding: 2rem 1.5rem 1.5rem 1.5rem !important;
+
+.kpi-label {
+  font-size: 0.875rem;
+  color: #6C757D;
+  font-weight: 500;
+  margin-bottom: 0.5rem;
 }
-.btn-link {
-  color: #1976d2;
-  font-size: 1.1rem;
+
+.kpi-target {
+  font-size: 0.75rem;
+  color: #ADB5BD;
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
 }
-.mt-auto.pt-2 small {
-  color: #888 !important;
-  font-size: 0.95rem;
+
+.kpi-target i {
+  font-size: 0.625rem;
+}
+
+/* Colores pasteles verdaderamente suaves */
+.kpi-card.pastel-blue {
+  background: linear-gradient(135deg, #F0F8FF 0%, #E6F3FF 100%);
+}
+
+.kpi-card.pastel-blue .kpi-icon {
+  background: linear-gradient(135deg, #E6F3FF 0%, #CCE7FF 100%);
+  color: #4A90E2;
+}
+
+.kpi-card.pastel-green {
+  background: linear-gradient(135deg, #F0FFF4 0%, #E8F5E8 100%);
+}
+
+.kpi-card.pastel-green .kpi-icon {
+  background: linear-gradient(135deg, #E8F5E8 0%, #D4EDDA 100%);
+  color: #5CB85C;
+}
+
+.kpi-card.pastel-pink {
+  background: linear-gradient(135deg, #FFF0F5 0%, #FFE4E6 100%);
+}
+
+.kpi-card.pastel-pink .kpi-icon {
+  background: linear-gradient(135deg, #FFE4E6 0%, #FFD6DA 100%);
+  color: #E91E63;
+}
+
+.kpi-card.pastel-yellow {
+  background: linear-gradient(135deg, #FFFEF0 0%, #FFF9E6 100%);
+}
+
+.kpi-card.pastel-yellow .kpi-icon {
+  background: linear-gradient(135deg, #FFF9E6 0%, #FFF2CC 100%);
+  color: #F39C12;
+}
+
+.kpi-card.pastel-purple {
+  background: linear-gradient(135deg, #F8F4FF 0%, #F0E6FF 100%);
+}
+
+.kpi-card.pastel-purple .kpi-icon {
+  background: linear-gradient(135deg, #F0E6FF 0%, #E6D9FF 100%);
+  color: #9B59B6;
+}
+
+.kpi-card.pastel-coral {
+  background: linear-gradient(135deg, #FFF8F5 0%, #FFE8E0 100%);
+}
+
+.kpi-card.pastel-coral .kpi-icon {
+  background: linear-gradient(135deg, #FFE8E0 0%, #FFD6CC 100%);
+  color: #FF7F50;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .kpi-card {
+    padding: 1rem;
+  }
+  
+  .kpi-value {
+    font-size: 1.5rem;
+  }
+  
+  .kpi-icon {
+    width: 40px;
+    height: 40px;
+    font-size: 1.25rem;
+  }
 } 

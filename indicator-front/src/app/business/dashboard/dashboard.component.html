@@ -1,206 +1,175 @@
 <!-- dashboard.component.html -->
 <div class="dashboard-wrapper">
-  <!-- Resumen Ejecutivo -->
-  <div class="row g-4 mb-4">
+  <!-- Filtros superiores -->
+  <div class="row mb-4">
     <div class="col-12">
-      <h3 class="fw-bold mb-3" style="font-family: 'Inter', 'Nunito', 'Roboto', sans-serif; color: #1976d2;">Resumen Ejecutivo</h3>
-      @if (executiveLoading) {
-        <div class="text-center py-4">
-          <div class="spinner-border text-primary" role="status"><span class="visually-hidden">Cargando...</span></div>
-        </div>
-      }
-      @if (!executiveLoading && executiveSummary) {
-        <div class="row g-3">
-          <div class="col-md-3 col-6">
-            <div class="kpi-card card text-center" style="background: #A8DAEE; color: #2c3e50;">
-              <div class="card-body">
-                <div class="kpi-title">Indicadores Totales</div>
-                <div class="kpi-value" style="font-size:2.2rem;">{{ executiveSummary.totalIndicators }}</div>
-              </div>
+      <div class="card border-0 shadow-sm">
+        <div class="card-body">
+          <div class="row align-items-center">
+            <div class="col-md-4">
+              <label for="areaSelect" class="form-label fw-semibold">
+                <i class="bi bi-building me-2"></i>Área
+              </label>
+              <select
+                id="areaSelect"
+                class="form-select"
+                [(ngModel)]="selectedArea"
+                (change)="onAreaChange()">
+                <option value="0">Todas las áreas</option>
+                @for (area of areas; track area.id) {
+                  <option [value]="area.id">{{ area.name }}</option>
+                }
+              </select>
             </div>
-          </div>
-          <div class="col-md-3 col-6">
-            <div class="kpi-card card text-center" style="background: #FFD970; color: #2c3e50;">
-              <div class="card-body">
-                <div class="kpi-title">Críticos</div>
-                <div class="kpi-value" style="font-size:2.2rem;">{{ executiveSummary.criticalIndicators }}</div>
-              </div>
+            <div class="col-md-4">
+              <label for="periodSelect" class="form-label fw-semibold">
+                <i class="bi bi-calendar me-2"></i>Período
+              </label>
+              <select
+                id="periodSelect"
+                class="form-select"
+                [(ngModel)]="selectedPeriodo"
+                (change)="onPeriodoChange()">
+                @for (periodo of periodos; track periodo.id) {
+                  <option [value]="periodo.id">{{ periodo.label }}</option>
+                }
+              </select>
             </div>
-          </div>
-          <div class="col-md-3 col-6">
-            <div class="kpi-card card text-center" style="background: #B6E0FE; color: #2c3e50;">
-              <div class="card-body">
-                <div class="kpi-title">Rendimiento Global</div>
-                <div class="kpi-value" style="font-size:2.2rem;">{{ executiveSummary.overallPerformance }}%</div>
-              </div>
-            </div>
-          </div>
-          <div class="col-md-3 col-6">
-            <div class="kpi-card card text-center" style="background: #FFD6E0; color: #2c3e50;">
-              <div class="card-body">
-                <div class="kpi-title">Mejores Áreas</div>
-                <div class="kpi-value" style="font-size:1.1rem;">
-                  @if (executiveSummary.topPerformers?.length) {
-                    @for (area of executiveSummary.topPerformers; track $index) {
-                      @if (!$last) {
-                        <span>{{ area }}<span>, </span></span>
-                      }
-                    }
-                  } @else {
-                    <span>-</span>
-                  }
-                </div>
-              </div>
-            </div>
-          </div>
-          <div class="col-md-6 col-12">
-            <div class="kpi-card card text-center" style="background: #F3E8FF; color: #2c3e50;">
-              <div class="card-body">
-                <div class="kpi-title">Áreas con Problemas</div>
-                <div class="kpi-value" style="font-size:1.1rem;">
-                  @if (executiveSummary.areasOfConcern?.length) {
-                    @for (area of executiveSummary.areasOfConcern; track $index) {
-                      @if (!$last) {
-                        <span>{{ area }}<span>, </span></span>
-                      }
-                    }
-                  } @else {
-                    <span>-</span>
-                  }
-                </div>
-              </div>
+            <div class="col-md-4 d-flex align-items-end">
+              <button class="btn btn-outline-primary w-100" (click)="loadDashboardData()">
+                <i class="bi bi-arrow-clockwise me-2"></i>
+                Actualizar Dashboard
+              </button>
             </div>
           </div>
         </div>
-      }
+      </div>
+    </div>
+  </div>
+
+  <!-- Resumen Ejecutivo -->
+  <div class="row mb-4">
+    <div class="col-12">
+      <h3 class="dashboard-section-title">
+        <i class="bi bi-graph-up me-2"></i>
+        Resumen Ejecutivo
+      </h3>
+      <app-executive-summary
+        [data]="executiveSummary"
+        [loading]="executiveLoading">
+      </app-executive-summary>
     </div>
   </div>
 
   <!-- KPIs principales -->
-  <div class="row g-4 mb-4 dashboard-kpi-row">
+  <div class="row mb-4">
     <div class="col-12">
-      <h4 class="fw-bold mb-3" style="font-family: 'Inter', 'Nunito', 'Roboto', sans-serif; color: #1976d2;">Indicadores Clave</h4>
-    </div>
-    @if (isLoading) {
-      <div class="col-12 text-center">
-        <div class="spinner-border text-primary" role="status"><span class="visually-hidden">Cargando...</span></div>
+      <!-- Indicadores Clave -->
+      <div class="dashboard-section-title">
+        <i class="bi bi-graph-up"></i>
+        <span>Indicadores Clave</span>
       </div>
-    }
-    @if (!isLoading && kpis.length > 0) {
-      @for (kpi of kpis; track kpi.name) {
-        <div class="col-xl-3 col-lg-4 col-md-6 col-sm-12">
-          <app-kpi-card [kpi]="kpi" (kpiHover)="onKpiHover($event)" (kpiLeave)="onKpiLeave($event)"></app-kpi-card>
+
+      @if (isLoading) {
+        <div class="text-center py-4">
+          <div class="spinner-border text-primary" role="status">
+            <span class="visually-hidden">Cargando indicadores...</span>
+          </div>
         </div>
-      }
-    } @else if (!isLoading) {
-      <div class="col-12">
-        <div class="alert alert-info text-center" role="alert">
+      } @else if (kpis.length === 0) {
+        <div class="alert alert-info">
           <i class="bi bi-info-circle me-2"></i>
           No hay KPIs disponibles para el área seleccionada.
         </div>
-      </div>
-    }
-  </div>
-
-  <!-- Alertas críticas/altas -->
-  <div class="row g-4 mb-4">
-    <div class="col-12">
-      <h4 class="fw-bold mb-3" style="font-family: 'Inter', 'Nunito', 'Roboto', sans-serif; color: #e53935;">Alertas Críticas y Altas</h4>
-      @if (alertsLoading) {
-        <div class="text-center py-3">
-          <div class="spinner-border text-danger" role="status"><span class="visually-hidden">Cargando...</span></div>
-        </div>
-      }
-      @if (!alertsLoading && alerts.length > 0) {
-        <ul class="list-group">
-          @for (alert of alerts; track alert.id) {
-            <li class="list-group-item d-flex align-items-center">
-              <i class="bi bi-exclamation-triangle-fill me-2" [ngStyle]="{color: alert.severity === 'Critical' ? '#e53935' : '#fbc02d'}"></i>
-              <span class="fw-bold">{{ alert.indicatorName }}</span>
-              <span class="ms-2">{{ alert.message }}</span>
-              <span class="badge ms-auto" [ngClass]="{'bg-danger': alert.severity === 'Critical', 'bg-warning text-dark': alert.severity === 'High'}">{{ alert.severity }}</span>
-            </li>
+      } @else {
+        <!-- Cards de KPIs -->
+        <div class="row g-3 mb-4">
+          @for (kpi of kpis; track kpi.id) {
+            <div class="col-md-6 col-lg-4">
+              <app-kpi-card
+                [kpi]="kpi"
+                (kpiHover)="onKpiHover($event)"
+                (kpiLeave)="onKpiLeave($event)">
+              </app-kpi-card>
+            </div>
           }
-        </ul>
-      } @else if (!alertsLoading) {
-        <div class="alert alert-success text-center" role="alert">
-          <i class="bi bi-check-circle me-2"></i>
-          No hay alertas críticas ni altas activas.
         </div>
-      }
-    </div>
-  </div>
 
-  <!-- Registros recientes -->
-  <div class="row g-4 mb-4">
-    <div class="col-12">
-      <h4 class="fw-bold mb-3" style="font-family: 'Inter', 'Nunito', 'Roboto', sans-serif; color: #43a047;">Registros Recientes</h4>
-      @if (recordsLoading) {
-        <div class="text-center py-3">
-          <div class="spinner-border text-success" role="status"><span class="visually-hidden">Cargando...</span></div>
-        </div>
-      }
-      @if (!recordsLoading && recentRecords.length > 0) {
-        <div class="table-responsive">
-          <table class="table table-sm table-hover align-middle">
-            <thead>
-              <tr>
-                <th>Indicador</th>
-                <th>Área</th>
-                <th>Valor</th>
-                <th>Unidad</th>
-                <th>Fecha</th>
-              </tr>
-            </thead>
-            <tbody>
-              @for (record of recentRecords; track record.id) {
-                <tr>
-                  <td>{{ record.indicator?.name || '-' }}</td>
-                  <td>{{ record.indicator?.area?.name || '-' }}</td>
-                  <td>{{ record.total }}</td>
-                  <td>{{ record.indicator?.unit || '-' }}</td>
-                  <td>{{ record.recordDate | date:'dd/MM/yyyy HH:mm' }}</td>
-                </tr>
-              }
-            </tbody>
-          </table>
-        </div>
-      } @else if (!recordsLoading) {
-        <div class="alert alert-info text-center" role="alert">
-          <i class="bi bi-info-circle me-2"></i>
-          No hay registros recientes disponibles.
-        </div>
-      }
-    </div>
-  </div>
+        <!-- Gráficos de Indicadores -->
+        <div class="row g-4">
+          <!-- Gráfico de Barras - Tendencias -->
+          <div class="col-lg-8">
+            <div class="card">
+              <div class="card-header">
+                <i class="bi bi-bar-chart me-2"></i>
+                <span>Tendencias de Indicadores</span>
+              </div>
+              <div class="card-body">
+                @if (barChartData) {
+                  <app-bar-chart
+                    [chartData]="barChartData"
+                    [chartOptions]="barChartOptions">
+                  </app-bar-chart>
+                } @else {
+                  <div class="text-center py-4 text-muted">
+                    <i class="bi bi-graph-up" style="font-size: 3rem;"></i>
+                    <p class="mt-2">No hay datos de tendencias disponibles</p>
+                  </div>
+                }
+              </div>
+            </div>
+          </div>
 
-  <!-- Gráficos relevantes -->
-  <div class="row g-4 dashboard-charts-row">
-    <div class="col-lg-8">
-      <div class="card border-0 shadow-sm h-100">
-        <div class="card-body">
-          <div class="d-flex justify-content-between align-items-center mb-4">
-            <h5 class="card-title fw-normal">Evolución de Indicadores</h5>
-          </div>
-          <div style="height: 300px;">
-            <app-bar-chart [chartData]="barChartData" [chartOptions]="barChartOptions"></app-bar-chart>
-          </div>
-        </div>
-      </div>
-    </div>
-    <div class="col-lg-4">
-      <div class="card border-0 shadow-sm h-100">
-        <div class="card-body d-flex flex-column">
-          <div class="d-flex justify-content-between align-items-center mb-3">
-            <h5 class="card-title fw-normal">Distribución por Área</h5>
-          </div>
-          <div class="flex-grow-1 d-flex align-items-center justify-content-center">
-            <div style="height: 240px; width: 240px;">
-              <app-pie-chart [chartData]="pieChartData" [chartOptions]="pieChartOptions"></app-pie-chart>
+          <!-- Gráfico de Dona - Distribución -->
+          <div class="col-lg-4">
+            <div class="card">
+              <div class="card-header">
+                <i class="bi bi-pie-chart me-2"></i>
+                <span>Distribución por Áreas</span>
+              </div>
+              <div class="card-body">
+                @if (pieChartData) {
+                  <app-pie-chart
+                    [chartData]="pieChartData"
+                    [chartOptions]="pieChartOptions">
+                  </app-pie-chart>
+                } @else {
+                  <div class="text-center py-4 text-muted">
+                    <i class="bi bi-pie-chart" style="font-size: 3rem;"></i>
+                    <p class="mt-2">No hay datos de distribución disponibles</p>
+                  </div>
+                }
+              </div>
             </div>
           </div>
         </div>
-      </div>
+      }
+    </div>
+  </div>
+
+  <!-- Alertas e Indicadores Críticos -->
+  <div class="row mb-4">
+    <div class="col-lg-6">
+      <app-alerts-panel
+        [alerts]="alerts"
+        [loading]="alertsLoading">
+      </app-alerts-panel>
+    </div>
+    <div class="col-lg-6">
+      <app-critical-indicators
+        [indicators]="criticalIndicators"
+        [loading]="criticalLoading">
+      </app-critical-indicators>
+    </div>
+  </div>
+
+  <!-- Actividad Reciente -->
+  <div class="row">
+    <div class="col-12">
+      <app-recent-activity
+        [activities]="recentActivities"
+        [loading]="activitiesLoading">
+      </app-recent-activity>
     </div>
   </div>
 </div>

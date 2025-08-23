@@ -1,0 +1,105 @@
+<div class="executive-summary">
+  @if (loading) {
+    <div class="text-center py-4">
+      <div class="spinner-border text-primary" role="status">
+        <span class="visually-hidden">Cargando resumen ejecutivo...</span>
+      </div>
+    </div>
+  } @else if (data) {
+    <div class="row g-3">
+      <!-- Total Indicadores -->
+      <div class="col-md-3 col-6">
+        <div class="summary-card card border-0 shadow-sm h-100" style="background: linear-gradient(135deg, #A8DAEE 0%, #B6E0FE 100%);">
+          <div class="card-body text-center p-3">
+            <div class="summary-icon mb-2">
+              <i class="bi bi-clipboard-data-fill text-primary" style="font-size: 2rem;"></i>
+            </div>
+            <div class="summary-title">Indicadores Totales</div>
+            <div class="summary-value">{{ data.totalIndicators }}</div>
+            <div class="summary-subtitle">Activos en el sistema</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Indicadores Críticos -->
+      <div class="col-md-3 col-6">
+        <div class="summary-card card border-0 shadow-sm h-100" style="background: linear-gradient(135deg, #FFD970 0%, #FFE5B4 100%);">
+          <div class="card-body text-center p-3">
+            <div class="summary-icon mb-2">
+              <i class="bi bi-exclamation-triangle-fill text-warning" style="font-size: 2rem;"></i>
+            </div>
+            <div class="summary-title">Críticos</div>
+            <div class="summary-value">{{ data.criticalIndicators }}</div>
+            <div class="summary-subtitle">Requieren atención</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Rendimiento Global -->
+      <div class="col-md-3 col-6">
+        <div class="summary-card card border-0 shadow-sm h-100" style="background: linear-gradient(135deg, #B6E0FE 0%, #C8F2E0 100%);">
+          <div class="card-body text-center p-3">
+            <div class="summary-icon mb-2">
+              <i class="bi" [ngClass]="performanceIcon" [style.color]="performanceColor" style="font-size: 2rem;"></i>
+            </div>
+            <div class="summary-title">Rendimiento Global</div>
+            <div class="summary-value" [style.color]="performanceColor">{{ data.overallPerformance }}%</div>
+            <div class="summary-subtitle">Promedio general</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mejores Áreas -->
+      <div class="col-md-3 col-6">
+        <div class="summary-card card border-0 shadow-sm h-100" style="background: linear-gradient(135deg, #FFD6E0 0%, #F3E8FF 100%);">
+          <div class="card-body text-center p-3">
+            <div class="summary-icon mb-2">
+              <i class="bi bi-trophy-fill text-success" style="font-size: 2rem;"></i>
+            </div>
+            <div class="summary-title">Mejores Áreas</div>
+            <div class="summary-value-small">
+              @if (data.topPerformers && data.topPerformers.length) {
+                @for (area of data.topPerformers; track $index) {
+                  @if ($index < 2) {
+                    <div class="area-item">{{ area }}</div>
+                  }
+                }
+                @if (data.topPerformers.length > 2) {
+                  <div class="area-item">+{{ data.topPerformers.length - 2 }} más</div>
+                }
+              } @else {
+                <div class="area-item">-</div>
+              }
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Áreas con Problemas -->
+      <div class="col-md-6 col-12">
+        <div class="summary-card card border-0 shadow-sm h-100" style="background: linear-gradient(135deg, #F3E8FF 0%, #E3D6FF 100%);">
+          <div class="card-body p-3">
+            <div class="d-flex align-items-center mb-2">
+              <i class="bi bi-exclamation-circle-fill text-warning me-2" style="font-size: 1.5rem;"></i>
+              <div class="summary-title">Áreas con Problemas</div>
+            </div>
+            <div class="areas-concern">
+              @if (data.areasOfConcern && data.areasOfConcern.length) {
+                @for (area of data.areasOfConcern; track $index) {
+                  <span class="badge bg-warning text-dark me-1 mb-1">{{ area }}</span>
+                }
+              } @else {
+                <span class="text-muted">No hay áreas con problemas críticos</span>
+              }
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  } @else {
+    <div class="alert alert-info text-center" role="alert">
+      <i class="bi bi-info-circle me-2"></i>
+      No hay datos de resumen ejecutivo disponibles.
+    </div>
+  }
+</div>

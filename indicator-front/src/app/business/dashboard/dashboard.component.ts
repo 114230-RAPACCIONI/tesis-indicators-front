@@ -12,15 +12,30 @@ import { forkJoin } from 'rxjs';
 import { KpiCardComponent } from '../../shared/components/kpi-card/kpi-card.component';
 import { BarChartComponent } from '../../shared/components/bar-chart/bar-chart.component';
 import { PieChartComponent } from '../../shared/components/pie-chart/pie-chart.component';
+import { ExecutiveSummaryComponent, ExecutiveSummaryData } from '../../shared/components/executive-summary/executive-summary.component';
+import { AlertsPanelComponent, AlertData } from '../../shared/components/alerts-panel/alerts-panel.component';
+import { CriticalIndicatorsComponent, CriticalIndicatorData } from '../../shared/components/critical-indicators/critical-indicators.component';
+import { RecentActivityComponent, RecentActivityData } from '../../shared/components/recent-activity/recent-activity.component';
 import { AreaService } from '../../core/services/area.service';
 import { IndicatorRecordsService } from '../../core/services/indicator-records.service';
-import {DatePipe, NgClass, NgStyle} from '@angular/common';
+import { UserDtoHelper } from '../../core/models/user.model';
+
 Chart.register(...registerables);
 
 @Component({
   selector: 'app-dashboard',
   templateUrl: './dashboard.component.html',
-  imports: [TooltipModule, FormsModule, KpiCardComponent, BarChartComponent, PieChartComponent, NgStyle, NgClass, DatePipe],
+  imports: [
+    TooltipModule, 
+    FormsModule, 
+    KpiCardComponent, 
+    BarChartComponent, 
+    PieChartComponent, 
+    ExecutiveSummaryComponent,
+    AlertsPanelComponent,
+    CriticalIndicatorsComponent,
+    RecentActivityComponent
+  ],
   styleUrls: ['./dashboard.component.css']
 })
 export class DashboardComponent implements OnInit {
@@ -30,9 +45,22 @@ export class DashboardComponent implements OnInit {
   private readonly areaService = inject(AreaService);
   private readonly indicatorRecordsService = inject(IndicatorRecordsService);
 
+  // Datos principales
   areas: AreaDto[] = [];
   kpis: KpiDashboardDto[] = [];
+  executiveSummary: ExecutiveSummaryData | null = null;
+  alerts: AlertData[] = [];
+  criticalIndicators: CriticalIndicatorData[] = [];
+  recentActivities: RecentActivityData[] = [];
+
+  // Estados de carga
   isLoading = true;
+  executiveLoading = true;
+  alertsLoading = true;
+  criticalLoading = true;
+  activitiesLoading = true;
+
+  // Configuración del usuario
   userAreaIds: number[] = [];
   isAdmin: boolean = false;
   isGestor: boolean = false;
@@ -45,6 +73,7 @@ export class DashboardComponent implements OnInit {
     { id: 'custom', label: 'Personalizado' }
   ];
 
+  // Configuración de ayuda
   showHelp = false;
   helpContent = {
     title: 'Dashboard de KPIs',
@@ -53,71 +82,59 @@ export class DashboardComponent implements OnInit {
     html: `<p>Visualiza los principales indicadores de tu área. Selecciona el área y periodo para ver los KPIs correspondientes. Haz clic en el icono de ayuda de cada KPI para más información.</p>`
   };
 
+  // Datos de gráficos
   barChartData: any = null;
   barChartOptions: any = null;
   pieChartData: any = null;
   pieChartOptions: any = null;
-  registrosEsteMes: number | null = null;
-  executiveSummary: any = null;
-  alerts: any[] = [];
-  criticalIndicators: any[] = [];
-  recentRecords: any[] = [];
-  executiveLoading = true;
-  alertsLoading = true;
-  recordsLoading = true;
 
   constructor() {
     this.router.events.pipe(
       filter(event => event instanceof NavigationEnd)
-    ).subscribe((event) => {
-      this.loadExecutiveSummary();
-      this.loadAreas();
-      this.loadKpis();
-      this.loadAlerts();
-      this.loadCriticalIndicators();
-      this.loadRecentRecords();
-      this.loadCharts();
+    ).subscribe(() => {
+      this.loadDashboardData();
     });
   }
 
   ngOnInit(): void {
-    console.log('Dashboard: Iniciando ngOnInit');
-    console.log('Dashboard: Usuario autenticado:', this.authorizationService.isAuthenticated());
-    console.log('Dashboard: Usuario actual:', this.authorizationService.getCurrentUser());
-    console.log('Dashboard: Token en localStorage:', localStorage.getItem('token'));
-    
-    this.isAdmin = this.authorizationService.isAdmin();
-    this.isGestor = this.authorizationService.isGestor();
-    this.userAreaIds = this.authorizationService.getUserAreaIds();
-    
-    console.log('Dashboard: Es admin:', this.isAdmin);
-    console.log('Dashboard: Es gestor:', this.isGestor);
-    console.log('Dashboard: IDs de áreas del usuario:', this.userAreaIds);
-    
-    if (!this.isAdmin && this.userAreaIds.length > 0) {
-      this.selectedArea = this.userAreaIds[0];
-    }
-    
-    console.log('Dashboard: Área seleccionada inicial:', this.selectedArea);
-    
-    this.loadExecutiveSummary();
+    this.loadUserData();
     this.loadAreas();
-    this.loadKpis();
-    this.loadAlerts();
-    this.loadCriticalIndicators();
-    this.loadRecentRecords();
-    this.loadCharts();
+    this.loadDashboardData();
+  }
+
+  loadUserData(): void {
+    const user = this.authorizationService.getCurrentUser();
+    if (user) {
+      // Obtener IDs de áreas del usuario
+      this.userAreaIds = user.userAreas?.map(ua => ua.areaId) || [];
+      
+      // Verificar roles
+      const roleName = user.role?.name || '';
+      this.isAdmin = roleName === 'Administrador';
+      this.isGestor = roleName === 'Gestor';
+    }
   }
 
   loadAreas(): void {
-    this.areaService.getVisibleAreas().subscribe({
-      next: (response: any) => {
-        this.areas = [{ id: 0, name: 'Todas las áreas', description: 'Ver todos los indicadores', createdDate: new Date().toISOString() }, ...response.data];
+    this.areaService.getAllAreas().subscribe({
+      next: (response) => {
+        if (response.success && response.data) {
+          this.areas = response.data;
+        }
       },
       error: () => {
         this.areas = [];
       }
     });
+  }
+
+  loadDashboardData(): void {
+    this.loadKpis();
+    this.loadExecutiveSummary();
+    this.loadAlerts();
+    this.loadCriticalIndicators();
+    this.loadRecentActivities();
+    this.loadCharts();
   }
 
   loadKpis(): void {
@@ -141,14 +158,98 @@ export class DashboardComponent implements OnInit {
     });
   }
 
-  loadRegistrosEsteMes(): void {
-    const now = new Date();
-    const from = new Date(now.getFullYear(), now.getMonth(), 1);
-    const to = new Date(now.getFullYear(), now.getMonth() + 1, 0, 23, 59, 59, 999);
-    const areaId = this.selectedArea || 0;
-    this.dashboardService.getRecordsCountByAreaAndDate(areaId, from, to).subscribe({
-      next: count => this.registrosEsteMes = count,
-      error: () => this.registrosEsteMes = null
+  loadExecutiveSummary(): void {
+    this.executiveLoading = true;
+    const fromDate = new Date();
+    fromDate.setDate(fromDate.getDate() - 30);
+    const toDate = new Date();
+
+    this.dashboardService.getExecutiveSummary(fromDate, toDate).subscribe({
+      next: (response) => {
+        if (response.success && response.data) {
+          this.executiveSummary = response.data;
+        }
+        this.executiveLoading = false;
+      },
+      error: (error) => {
+        console.error('Error al cargar resumen ejecutivo:', error);
+        this.executiveLoading = false;
+      }
+    });
+  }
+
+  loadAlerts(): void {
+    this.alertsLoading = true;
+    this.dashboardService.getActiveAlerts().subscribe({
+      next: (response) => {
+        if (response.success && response.data) {
+          // Convertir los datos al formato esperado por AlertData
+          this.alerts = response.data.map((alert: any) => ({
+            id: alert.id,
+            indicatorName: alert.indicatorName,
+            message: alert.message,
+            severity: alert.severity as 'Critical' | 'High' | 'Medium' | 'Low',
+            date: alert.date,
+            areaName: alert.areaName
+          }));
+        }
+        this.alertsLoading = false;
+      },
+      error: (error) => {
+        console.error('Error al cargar alertas:', error);
+        this.alertsLoading = false;
+      }
+    });
+  }
+
+  loadCriticalIndicators(): void {
+    this.criticalLoading = true;
+    this.dashboardService.getCriticalIndicators().subscribe({
+      next: (response) => {
+        if (response.success && response.data) {
+          // Convertir los datos al formato esperado por CriticalIndicatorData
+          this.criticalIndicators = response.data.map((indicator: any) => ({
+            id: indicator.id,
+            name: indicator.name,
+            value: indicator.value,
+            target: indicator.target,
+            status: indicator.status as 'Critical' | 'Warning' | 'Good',
+            priority: indicator.priority as 'High' | 'Medium' | 'Low',
+            areaName: indicator.areaName,
+            unit: indicator.unit
+          }));
+        }
+        this.criticalLoading = false;
+      },
+      error: (error) => {
+        console.error('Error al cargar indicadores críticos:', error);
+        this.criticalLoading = false;
+      }
+    });
+  }
+
+  loadRecentActivities(): void {
+    this.activitiesLoading = true;
+    // Usar el servicio de registros para obtener actividad reciente
+    this.indicatorRecordsService.getPagedIndicatorRecords(1, 10).subscribe({
+      next: (response) => {
+        if (response.items) {
+          this.recentActivities = response.items.map(record => ({
+            id: record.id || 0,
+            indicatorName: record.indicatorName || 'Indicador',
+            areaName: record.indicatorName || 'Área',
+            value: record.total,
+            unit: '%',
+            recordDate: record.recordDate,
+            userName: record.userFullName
+          }));
+        }
+        this.activitiesLoading = false;
+      },
+      error: (error) => {
+        console.error('Error al cargar actividad reciente:', error);
+        this.activitiesLoading = false;
+      }
     });
   }
 
@@ -212,145 +313,32 @@ export class DashboardComponent implements OnInit {
         this.pieChartOptions = {
           responsive: true,
           plugins: {
-            legend: { position: 'bottom', labels: { color: '#222', font: { size: 14, weight: 'bold' } } },
-            tooltip: { enabled: true },
-            title: { display: false }
+            legend: { position: 'bottom' },
+            tooltip: { enabled: true }
           }
         };
         this.isLoading = false;
       },
-      error: () => {
-        this.isLoading = false;
-        this.barChartData = null;
-        this.pieChartData = null;
-      }
-    });
-  }
-
-  loadExecutiveSummary(): void {
-    this.executiveLoading = true;
-    const now = new Date();
-    const from = new Date(now.getFullYear(), now.getMonth(), 1);
-    const to = new Date(now.getFullYear(), now.getMonth() + 1, 0, 23, 59, 59, 999);
-    console.log('Dashboard: Iniciando carga de resumen ejecutivo');
-    console.log('Dashboard: Fecha desde:', from);
-    console.log('Dashboard: Fecha hasta:', to);
-    
-    this.dashboardService.getExecutiveSummary(from, to).subscribe({
-      next: (res: any) => {
-        console.log('Dashboard: Resumen ejecutivo recibido:', res);
-        this.executiveSummary = res.data;
-        this.executiveLoading = false;
-        console.log('Dashboard: Resumen ejecutivo asignado:', this.executiveSummary);
-      },
       error: (error) => {
-        console.error('Dashboard: Error al cargar resumen ejecutivo:', error);
-        this.executiveSummary = null;
-        this.executiveLoading = false;
+        console.error('Error al cargar gráficos:', error);
+        this.isLoading = false;
       }
     });
   }
 
-  loadAlerts(): void {
-    this.alertsLoading = true;
-    this.dashboardService.getActiveAlerts().subscribe({
-      next: (res: any) => {
-        this.alerts = (res.data || []).filter((a: any) => a.severity === 'High' || a.severity === 'Critical');
-        this.alertsLoading = false;
-      },
-      error: () => {
-        this.alerts = [];
-        this.alertsLoading = false;
-      }
-    });
-  }
-
-  loadCriticalIndicators(): void {
-    this.dashboardService.getCriticalIndicators().subscribe({
-      next: (res: any) => {
-        this.criticalIndicators = res.data || [];
-      },
-      error: () => {
-        this.criticalIndicators = [];
-      }
-    });
-  }
-
-  loadRecentRecords(): void {
-    this.recordsLoading = true;
-    this.indicatorRecordsService.getAllIndicatorRecords().subscribe({
-      next: (res: any) => {
-        this.recentRecords = (res.data || []).sort((a: any, b: any) => new Date(b.recordDate).getTime() - new Date(a.recordDate).getTime()).slice(0, 5);
-        this.recordsLoading = false;
-      },
-      error: () => {
-        this.recentRecords = [];
-        this.recordsLoading = false;
-      }
-    });
-  }
-
-  onAreaChange(areaId: number) {
-    this.selectedArea = areaId;
+  onAreaChange(): void {
     this.loadKpis();
-    this.loadRegistrosEsteMes();
-    this.loadCharts();
   }
 
-  onPeriodoChange(periodoId: string) {
-    this.selectedPeriodo = periodoId;
+  onPeriodoChange(): void {
     this.loadKpis();
-    this.loadRegistrosEsteMes();
-    this.loadCharts();
   }
 
-  toggleHelp() {
-    this.showHelp = !this.showHelp;
+  onKpiHover(event: MouseEvent): void {
+    // Lógica para hover en KPIs
   }
 
-  // Métodos de autorización y helpers pueden quedarse igual
-  isUser(): boolean {
-    return this.authorizationService.isUser();
-  }
-
-  getCurrentUserRoleName(): string {
-    return this.authorizationService.getCurrentUserRoleName();
-  }
-
-  getCurrentUserAreaNames(): string[] {
-    return this.authorizationService.getCurrentUserAreaNames();
-  }
-
-  updateDashboardVisibility() {
-    if (this.isUser()) {
-      const userAreas = this.getCurrentUserAreaNames();
-    }
-  }
-
-  getPastelColor(index: number): string {
-    const palette = [
-      '#A8DAEE',
-      '#FFD970',
-      '#D8D8FF',
-      '#B6E0FE',
-      '#E6F9F2',
-      '#F3E8FF',
-      '#FFE5B4',
-      '#FFD6E0',
-    ];
-    return palette[index % palette.length];
-  }
-
-  // Métodos de hover y chart helpers pueden quedarse igual
-  onKpiHover(event: MouseEvent) {
-    const target = event.currentTarget as HTMLElement;
-    target.style.transform = 'translateY(-5px)';
-    target.style.boxShadow = '0 8px 25px rgba(0,0,0,0.15)';
-  }
-
-  onKpiLeave(event: MouseEvent) {
-    const target = event.currentTarget as HTMLElement;
-    target.style.transform = 'translateY(0)';
-    target.style.boxShadow = '';
+  onKpiLeave(event: MouseEvent): void {
+    // Lógica para salir del hover en KPIs
   }
 }
