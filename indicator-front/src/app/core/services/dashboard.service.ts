@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environmets/environment';
 import { map } from 'rxjs/operators';
@@ -109,13 +109,7 @@ export class DashboardService {
 
   constructor(private http: HttpClient) {}
 
-  private getHeaders(): HttpHeaders {
-    const token = localStorage.getItem('token');
-    return new HttpHeaders({
-      'Content-Type': 'application/json',
-      'Authorization': `Bearer ${token}`
-    });
-  }
+
 
   getKpis(areaId?: number, period?: string): Observable<KpiDashboardDto[]> {
     let url = `${this.baseUrl}/dashboard/kpis`;
@@ -123,84 +117,73 @@ export class DashboardService {
     if (areaId) params.append('areaId', areaId.toString());
     if (period) params.append('period', period);
     if (params.toString()) url += '?' + params.toString();
-    return this.http.get<KpiDashboardDto[]>(url, { headers: this.getHeaders() });
+    
+    console.log('DashboardService: URL de KPIs:', url);
+    console.log('DashboardService: Parámetros:', { areaId, period });
+    
+    // Usar HttpClient directamente para que pase por el interceptor
+    return this.http.get<KpiDashboardDto[]>(url);
   }
 
   getDashboardData(): Observable<ApiResponse<KpiDashboardDto>> {
-    return this.http.get<ApiResponse<KpiDashboardDto>>(`${this.baseUrl}/dashboard/data`, {
-      headers: this.getHeaders()
-    });
+    return this.http.get<ApiResponse<KpiDashboardDto>>(`${this.baseUrl}/dashboard/data`);
   }
 
   getKpisByArea(areaId: number, fromDate: Date, toDate: Date): Observable<ApiResponse<IndicatorSummaryDto[]>> {
     const fromStr = fromDate.toISOString();
     const toStr = toDate.toISOString();
-    return this.http.get<ApiResponse<IndicatorSummaryDto[]>>(`${this.baseUrl}/dashboard/area/${areaId}/kpis?fromDate=${fromStr}&toDate=${toStr}`, {
-      headers: this.getHeaders()
-    });
+    return this.http.get<ApiResponse<IndicatorSummaryDto[]>>(`${this.baseUrl}/dashboard/area/${areaId}/kpis?fromDate=${fromStr}&toDate=${toStr}`);
   }
 
   getIndicatorTrends(indicatorId: number, days: number = 30): Observable<ApiResponse<TrendDataDto[]>> {
-    return this.http.get<ApiResponse<TrendDataDto[]>>(`${this.baseUrl}/dashboard/indicator/${indicatorId}/trends?days=${days}`, {
-      headers: this.getHeaders()
-    });
+    return this.http.get<ApiResponse<TrendDataDto[]>>(`${this.baseUrl}/dashboard/indicator/${indicatorId}/trends?days=${days}`);
   }
 
   getActiveAlerts(): Observable<ApiResponse<AlertSummaryDto[]>> {
-    return this.http.get<ApiResponse<AlertSummaryDto[]>>(`${this.baseUrl}/dashboard/alerts`, {
-      headers: this.getHeaders()
-    });
+    return this.http.get<ApiResponse<AlertSummaryDto[]>>(`${this.baseUrl}/dashboard/alerts`);
   }
 
   compareAreas(areaIds: number[], fromDate: Date, toDate: Date): Observable<ApiResponse<ComparisonDataDto>> {
     const fromStr = fromDate.toISOString();
     const toStr = toDate.toISOString();
-    return this.http.post<ApiResponse<ComparisonDataDto>>(`${this.baseUrl}/dashboard/compare-areas?fromDate=${fromStr}&toDate=${toStr}`, areaIds, {
-      headers: this.getHeaders()
-    });
+    return this.http.post<ApiResponse<ComparisonDataDto>>(`${this.baseUrl}/dashboard/compare-areas?fromDate=${fromStr}&toDate=${toStr}`, areaIds);
   }
 
   getTargetVsActual(indicatorId: number, fromDate: Date, toDate: Date): Observable<ApiResponse<TargetVsActualDto>> {
     const fromStr = fromDate.toISOString();
     const toStr = toDate.toISOString();
-    return this.http.get<ApiResponse<TargetVsActualDto>>(`${this.baseUrl}/dashboard/indicator/${indicatorId}/target-vs-actual?fromDate=${fromStr}&toDate=${toStr}`, {
-      headers: this.getHeaders()
-    });
+    return this.http.get<ApiResponse<TargetVsActualDto>>(`${this.baseUrl}/dashboard/indicator/${indicatorId}/target-vs-actual?fromDate=${fromStr}&toDate=${toStr}`);
   }
 
   getEfficiencyByShift(areaId: number, date: Date): Observable<ApiResponse<ShiftEfficiencyDto[]>> {
     const dateStr = date.toISOString();
-    return this.http.get<ApiResponse<ShiftEfficiencyDto[]>>(`${this.baseUrl}/dashboard/area/${areaId}/efficiency-by-shift?date=${dateStr}`, {
-      headers: this.getHeaders()
-    });
+    return this.http.get<ApiResponse<ShiftEfficiencyDto[]>>(`${this.baseUrl}/dashboard/area/${areaId}/efficiency-by-shift?date=${dateStr}`);
   }
 
   getCriticalIndicators(): Observable<ApiResponse<CriticalIndicatorDto[]>> {
-    return this.http.get<ApiResponse<CriticalIndicatorDto[]>>(`${this.baseUrl}/dashboard/critical-indicators`, {
-      headers: this.getHeaders()
-    });
+    return this.http.get<ApiResponse<CriticalIndicatorDto[]>>(`${this.baseUrl}/dashboard/critical-indicators`);
   }
 
   getPredictions(indicatorId: number, daysAhead: number = 7): Observable<ApiResponse<PredictionDataDto>> {
-    return this.http.get<ApiResponse<PredictionDataDto>>(`${this.baseUrl}/dashboard/indicator/${indicatorId}/predictions?daysAhead=${daysAhead}`, {
-      headers: this.getHeaders()
-    });
+    return this.http.get<ApiResponse<PredictionDataDto>>(`${this.baseUrl}/dashboard/indicator/${indicatorId}/predictions?daysAhead=${daysAhead}`);
   }
 
   getExecutiveSummary(fromDate: Date, toDate: Date): Observable<ApiResponse<ExecutiveSummaryDto>> {
     const fromStr = fromDate.toISOString();
     const toStr = toDate.toISOString();
-    return this.http.get<ApiResponse<ExecutiveSummaryDto>>(`${this.baseUrl}/dashboard/executive-summary?fromDate=${fromStr}&toDate=${toStr}`, {
-      headers: this.getHeaders()
-    });
+    const url = `${this.baseUrl}/dashboard/executive-summary?fromDate=${fromStr}&toDate=${toStr}`;
+    
+    console.log('DashboardService: URL de resumen ejecutivo:', url);
+    console.log('DashboardService: Fechas:', { fromDate, toDate, fromStr, toStr });
+    
+    // Usar HttpClient directamente para que pase por el interceptor
+    return this.http.get<ApiResponse<ExecutiveSummaryDto>>(url);
   }
 
   getRecordsCountByAreaAndDate(areaId: number, from: Date, to: Date): Observable<number> {
     const fromStr = from.toISOString();
     const toStr = to.toISOString();
-    return this.http.get<ApiResponse<number>>(`${this.baseUrl}/indicatorrecord/area/${areaId}/count?from=${fromStr}&to=${toStr}`, {
-      headers: this.getHeaders()
-    }).pipe(
+    return this.http.get<ApiResponse<number>>(`${this.baseUrl}/indicatorrecord/area/${areaId}/count?from=${fromStr}&to=${toStr}`).pipe(
       map(res => res.data)
     );
   }

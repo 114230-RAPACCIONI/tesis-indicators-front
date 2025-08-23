@@ -81,12 +81,25 @@ export class DashboardComponent implements OnInit {
   }
 
   ngOnInit(): void {
+    console.log('Dashboard: Iniciando ngOnInit');
+    console.log('Dashboard: Usuario autenticado:', this.authorizationService.isAuthenticated());
+    console.log('Dashboard: Usuario actual:', this.authorizationService.getCurrentUser());
+    console.log('Dashboard: Token en localStorage:', localStorage.getItem('token'));
+    
     this.isAdmin = this.authorizationService.isAdmin();
     this.isGestor = this.authorizationService.isGestor();
     this.userAreaIds = this.authorizationService.getUserAreaIds();
+    
+    console.log('Dashboard: Es admin:', this.isAdmin);
+    console.log('Dashboard: Es gestor:', this.isGestor);
+    console.log('Dashboard: IDs de áreas del usuario:', this.userAreaIds);
+    
     if (!this.isAdmin && this.userAreaIds.length > 0) {
       this.selectedArea = this.userAreaIds[0];
     }
+    
+    console.log('Dashboard: Área seleccionada inicial:', this.selectedArea);
+    
     this.loadExecutiveSummary();
     this.loadAreas();
     this.loadKpis();
@@ -109,12 +122,19 @@ export class DashboardComponent implements OnInit {
 
   loadKpis(): void {
     this.isLoading = true;
+    console.log('Dashboard: Iniciando carga de KPIs');
+    console.log('Dashboard: Área seleccionada:', this.selectedArea);
+    console.log('Dashboard: Periodo seleccionado:', this.selectedPeriodo);
+    
     this.dashboardService.getKpis(this.selectedArea, this.selectedPeriodo).subscribe({
       next: (kpis) => {
+        console.log('Dashboard: KPIs recibidos del backend:', kpis);
         this.kpis = kpis || [];
         this.isLoading = false;
+        console.log('Dashboard: KPIs asignados al componente:', this.kpis);
       },
-      error: () => {
+      error: (error) => {
+        console.error('Dashboard: Error al cargar KPIs:', error);
         this.kpis = [];
         this.isLoading = false;
       }
@@ -212,12 +232,19 @@ export class DashboardComponent implements OnInit {
     const now = new Date();
     const from = new Date(now.getFullYear(), now.getMonth(), 1);
     const to = new Date(now.getFullYear(), now.getMonth() + 1, 0, 23, 59, 59, 999);
+    console.log('Dashboard: Iniciando carga de resumen ejecutivo');
+    console.log('Dashboard: Fecha desde:', from);
+    console.log('Dashboard: Fecha hasta:', to);
+    
     this.dashboardService.getExecutiveSummary(from, to).subscribe({
       next: (res: any) => {
+        console.log('Dashboard: Resumen ejecutivo recibido:', res);
         this.executiveSummary = res.data;
         this.executiveLoading = false;
+        console.log('Dashboard: Resumen ejecutivo asignado:', this.executiveSummary);
       },
-      error: () => {
+      error: (error) => {
+        console.error('Dashboard: Error al cargar resumen ejecutivo:', error);
         this.executiveSummary = null;
         this.executiveLoading = false;
       }

@@ -32,7 +32,7 @@ export class LoginComponent {
     password: new FormControl('', [Validators.required, Validators.minLength(6)])
   });
 
-  // Método para alternar la visibilidad de la contraseña
+  // Metodo para alternar la visibilidad de la contraseña
   togglePasswordVisibility(input: HTMLInputElement) {
     this.showPassword = !this.showPassword;
     this.passwordInput = input;
