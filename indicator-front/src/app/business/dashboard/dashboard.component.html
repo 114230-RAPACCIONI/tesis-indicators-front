@@ -36,10 +36,19 @@
               </select>
             </div>
             <div class="col-md-4 d-flex align-items-end">
-              <button class="btn btn-outline-primary w-100" (click)="loadDashboardData()">
-                <i class="bi bi-arrow-clockwise me-2"></i>
-                Actualizar Dashboard
-              </button>
+              <div class="d-flex gap-2 w-100">
+                <button 
+                  class="btn-toggle-maternal flex-fill"
+                  (click)="toggleMaternalKpis()"
+                  [class.active]="showMaternalKpis">
+                  <i class="bi bi-heart-pulse me-1"></i>
+                  {{ showMaternalKpis ? 'Ocultar' : 'KPIs' }} Maternidad
+                </button>
+                <button class="btn btn-outline-primary flex-fill" (click)="loadDashboardData()">
+                  <i class="bi bi-arrow-clockwise me-1"></i>
+                  Actualizar
+                </button>
+              </div>
             </div>
           </div>
         </div>
@@ -60,6 +69,15 @@
       </app-executive-summary>
     </div>
   </div>
+
+  <!-- KPIs de Maternidad -->
+  @if (showMaternalKpis) {
+    <div class="row mb-5">
+      <div class="col-12">
+        <app-maternal-kpis></app-maternal-kpis>
+      </div>
+    </div>
+  }
 
   <!-- KPIs principales -->
   <div class="row mb-4">

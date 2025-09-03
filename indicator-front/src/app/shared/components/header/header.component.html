@@ -1,18 +1,9 @@
 <header class="header-main d-flex justify-content-between align-items-center px-4 py-2 position-fixed top-0" role="banner" aria-label="Barra superior">
-  <!-- Izquierda: Logo y botón de sidebar -->
-  <div class="d-flex align-items-center gap-3">
-    <!-- Logo y nombre de la app -->
+  <!-- Izquierda: Logo y nombre de la app -->
+  <div class="d-flex align-items-center">
     <div class="header-logo d-flex align-items-center">
       <span class="fw-bold app-title">MATERNIDAD</span>
     </div>
-
-    <!-- Botón para colapsar sidebar con flecha -->
-    <button class="btn header-toggle-btn"
-            title="Alternar sidebar"
-            (click)="toggleSidebar()"
-            aria-label="Alternar sidebar">
-      <i class="bi toggle-icon" [ngClass]="isSidebarOpen ? 'bi-chevron-left' : 'bi-chevron-right'"></i>
-    </button>
   </div>
 
   <!-- Derecha: Iconos y usuario -->

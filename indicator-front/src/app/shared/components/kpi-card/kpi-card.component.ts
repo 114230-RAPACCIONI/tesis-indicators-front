@@ -8,9 +8,6 @@ import {BadgeComponent} from '../badges/badges.component';
   standalone: true,
   templateUrl: './kpi-card.component.html',
   imports: [
-    RouterLink,
-    TooltipDirective,
-    BadgeComponent
   ],
   styleUrls: ['./kpi-card.component.css']
 })
@@ -20,7 +17,7 @@ export class KpiCardComponent {
   @Output() kpiLeave = new EventEmitter<MouseEvent>();
 
   private pastelColors = [
-    'pastel-blue', 'pastel-green', 'pastel-pink', 
+    'pastel-blue', 'pastel-green', 'pastel-pink',
     'pastel-yellow', 'pastel-purple', 'pastel-coral'
   ];
 
@@ -34,7 +31,7 @@ export class KpiCardComponent {
 
   getKpiColorClass(kpi: any): string {
     if (!kpi) return 'pastel-blue';
-    
+
     // Usar el ID del KPI para asignar un color consistente
     const colorIndex = (kpi.id || 0) % this.pastelColors.length;
     return this.pastelColors[colorIndex];

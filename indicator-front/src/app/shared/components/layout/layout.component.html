@@ -7,7 +7,17 @@
 
   <!-- Sidebar -->
   <div class="sidebar-container" [class.collapsed]="sidebarCollapsed">
-    <app-sidebar></app-sidebar>
+    <app-sidebar (sidebarToggle)="toggleSidebar()"></app-sidebar>
+  </div>
+  
+  <!-- Botón toggle del sidebar - fuera del contenedor para evitar overflow -->
+  <div class="layout-toggle-container" [class.collapsed]="sidebarCollapsed">
+    <button class="btn layout-toggle-btn"
+            title="Alternar sidebar"
+            (click)="toggleSidebar()"
+            aria-label="Alternar sidebar">
+      <i class="bi toggle-icon" [ngClass]="sidebarCollapsed ? 'bi-chevron-right' : 'bi-chevron-left'"></i>
+    </button>
   </div>
 
   <!-- Contenido principal -->

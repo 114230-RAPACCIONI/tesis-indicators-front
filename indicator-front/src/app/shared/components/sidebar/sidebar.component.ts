@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import {Component, EventEmitter, OnInit, Output} from '@angular/core';
 import {Router, RouterLink, RouterLinkActive} from '@angular/router';
 import { AuthService } from '../../../core/services/auth.service';
 import { AreaService } from '../../../core/services/area.service';
@@ -40,6 +40,10 @@ export class SidebarComponent implements OnInit {
   menuItems: MenuItem[] = [];
   areas: AreaDto[] = [];
   selectedAreaId: number | null = null;
+  isSidebarOpen = true; // Estado del sidebar
+
+  // Evento para comunicar con el layout
+  @Output() sidebarToggle = new EventEmitter<void>();
 
   constructor(
     private router: Router,
@@ -124,7 +128,7 @@ export class SidebarComponent implements OnInit {
             label: 'Nuevo Indicador',
             route: '/indicadores/nuevo',
             icon: 'bi-plus-circle',
-            visible: isAdmin 
+            visible: isAdmin
           }
         ]
       },
@@ -319,10 +323,16 @@ export class SidebarComponent implements OnInit {
       this.logout();
       return;
     }
-    
+
     if (menuItem.hasSubmenu) {
       menuItem.expanded = !menuItem.expanded;
     }
+  }
+
+  // Método para alternar el sidebar
+  toggleSidebar(): void {
+    this.isSidebarOpen = !this.isSidebarOpen;
+    this.sidebarToggle.emit();
   }
 
   onAreaChange(areaId: number): void {

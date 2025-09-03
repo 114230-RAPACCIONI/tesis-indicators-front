@@ -9,6 +9,7 @@ import {UserDto, UserDtoHelper} from '../../core/models/user.model';
 import { ToastService } from '../../core/services/toast.service';
 import { LoadingService } from '../../core/services/loading.service';
 import { UserService } from '../../core/services/user.service';
+import { environment } from '../../../environmets/environment';
 
 @Component({
   selector: 'app-profile',
@@ -34,6 +35,11 @@ export class ProfileComponent  implements OnInit {
   areas: AreaDto[] = [];
 
   initialProfile: any = {};
+  
+  // Variables para manejo de foto de perfil
+  selectedFile?: File;
+  imagePreview?: string;
+  isUploadingPhoto = false;
 
   form: FormGroup = new FormGroup({
     id: new FormControl('', [Validators.required]),
@@ -150,4 +156,136 @@ export class ProfileComponent  implements OnInit {
     return role?.name || '';
   }
 
+  // =================== MÉTODOS PARA FOTOS DE PERFIL ===================
+
+  /**
+   * Maneja la selección de archivo de imagen
+   */
+  onFileSelected(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    if (input.files && input.files.length > 0) {
+      const file = input.files[0];
+      
+      // Validar tipo de archivo
+      if (!this.isValidImageFile(file)) {
+        this.toastService.error('Solo se permiten archivos de imagen (JPG, PNG, GIF)');
+        return;
+      }
+
+      // Validar tamaño (máximo 5MB)
+      if (file.size > 5 * 1024 * 1024) {
+        this.toastService.error('El archivo no debe superar los 5MB');
+        return;
+      }
+
+      this.selectedFile = file;
+      this.generateImagePreview(file);
+    }
+  }
+
+  /**
+   * Genera una vista previa de la imagen seleccionada
+   */
+  private generateImagePreview(file: File): void {
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      this.imagePreview = e.target?.result as string;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  /**
+   * Valida si el archivo es una imagen válida
+   */
+  private isValidImageFile(file: File): boolean {
+    const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif'];
+    return allowedTypes.includes(file.type);
+  }
+
+  /**
+   * Sube la foto de perfil seleccionada
+   */
+  uploadProfilePicture(): void {
+    if (!this.selectedFile || !this.userProfile) {
+      this.toastService.error('Selecciona una imagen primero');
+      return;
+    }
+
+    this.isUploadingPhoto = true;
+    this.loadingService.show('Subiendo foto de perfil...');
+
+    this.userService.uploadProfilePicture(this.userProfile.id, this.selectedFile).subscribe({
+      next: (response) => {
+        this.isUploadingPhoto = false;
+        this.loadingService.hide();
+        
+        // Actualizar la ruta de la foto en el formulario
+        this.form.patchValue({
+          profilePicturePath: response.path
+        });
+
+        // Actualizar el usuario en localStorage
+        if (this.userProfile) {
+          this.userProfile.profilePicturePath = response.path;
+          localStorage.setItem('user', JSON.stringify(this.userProfile));
+        }
+
+        this.toastService.success('Foto de perfil actualizada exitosamente');
+        this.clearFileSelection();
+      },
+      error: (error) => {
+        this.isUploadingPhoto = false;
+        this.loadingService.hide();
+        console.error('Error al subir foto:', error);
+        this.toastService.error('Error al subir la foto de perfil');
+      }
+    });
+  }
+
+  /**
+   * Cancela la selección de archivo
+   */
+  cancelFileSelection(): void {
+    this.clearFileSelection();
+  }
+
+  /**
+   * Limpia la selección de archivo y preview
+   */
+  private clearFileSelection(): void {
+    this.selectedFile = undefined;
+    this.imagePreview = undefined;
+    
+    // Limpiar el input de archivo
+    const fileInput = document.getElementById('profilePictureInput') as HTMLInputElement;
+    if (fileInput) {
+      fileInput.value = '';
+    }
+  }
+
+  /**
+   * Obtiene la URL completa de la imagen de perfil
+   */
+  getProfileImageUrl(imagePath?: string): string {
+    if (!imagePath) return '';
+    
+    // Si ya es una URL completa, devolverla tal como está
+    if (imagePath.startsWith('http')) {
+      return imagePath;
+    }
+    
+    // Si es una ruta relativa, construir la URL completa
+    // Ajustar según tu configuración de servidor
+    return `${environment.indicatorApiUrl}/uploads/${imagePath}`;
+  }
+
+  /**
+   * Trigger para abrir el selector de archivos
+   */
+  triggerFileInput(): void {
+    const fileInput = document.getElementById('profilePictureInput') as HTMLInputElement;
+    if (fileInput) {
+      fileInput.click();
+    }
+  }
 }

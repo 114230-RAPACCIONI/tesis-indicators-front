@@ -11,6 +11,12 @@
   object-fit: cover;
   border: 3px solid #fff;
   box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+  transition: all 0.3s ease;
+}
+
+.profile-avatar:hover {
+  transform: scale(1.05);
+  box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15);
 }
 
 .profile-avatar-placeholder {
@@ -19,6 +25,50 @@
   margin: 0 auto;
   border: 3px solid #fff;
   box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+  transition: all 0.3s ease;
+}
+
+.profile-avatar-placeholder:hover {
+  background-color: #f8f9fa !important;
+  border-color: #0d6efd !important;
+}
+
+/* Estilos para el contenedor de foto de perfil */
+.profile-picture-container {
+  display: inline-block;
+}
+
+.profile-picture-container .btn {
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  border: 2px solid #fff;
+  transition: all 0.2s ease;
+}
+
+.profile-picture-container .btn:hover {
+  transform: scale(1.1);
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+}
+
+/* Controles de foto */
+.photo-controls {
+  animation: fadeIn 0.3s ease-in;
+}
+
+.photo-controls .btn {
+  font-size: 0.8rem;
+  padding: 0.25rem 0.5rem;
+}
+
+/* Animación de aparición */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .card {

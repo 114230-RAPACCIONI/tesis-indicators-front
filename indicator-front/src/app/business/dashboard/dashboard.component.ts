@@ -16,6 +16,7 @@ import { ExecutiveSummaryComponent, ExecutiveSummaryData } from '../../shared/co
 import { AlertsPanelComponent, AlertData } from '../../shared/components/alerts-panel/alerts-panel.component';
 import { CriticalIndicatorsComponent, CriticalIndicatorData } from '../../shared/components/critical-indicators/critical-indicators.component';
 import { RecentActivityComponent, RecentActivityData } from '../../shared/components/recent-activity/recent-activity.component';
+import { MaternalKpisComponent } from '../../shared/components/maternal-kpis/maternal-kpis.component';
 import { AreaService } from '../../core/services/area.service';
 import { IndicatorRecordsService } from '../../core/services/indicator-records.service';
 import { UserDtoHelper } from '../../core/models/user.model';
@@ -26,15 +27,16 @@ Chart.register(...registerables);
   selector: 'app-dashboard',
   templateUrl: './dashboard.component.html',
   imports: [
-    TooltipModule, 
-    FormsModule, 
-    KpiCardComponent, 
-    BarChartComponent, 
-    PieChartComponent, 
+    TooltipModule,
+    FormsModule,
+    KpiCardComponent,
+    BarChartComponent,
+    PieChartComponent,
     ExecutiveSummaryComponent,
     AlertsPanelComponent,
     CriticalIndicatorsComponent,
-    RecentActivityComponent
+    RecentActivityComponent,
+    MaternalKpisComponent
   ],
   styleUrls: ['./dashboard.component.css']
 })
@@ -59,6 +61,9 @@ export class DashboardComponent implements OnInit {
   alertsLoading = true;
   criticalLoading = true;
   activitiesLoading = true;
+
+  // Control de vistas
+  showMaternalKpis = false;
 
   // Configuración del usuario
   userAreaIds: number[] = [];
@@ -107,7 +112,7 @@ export class DashboardComponent implements OnInit {
     if (user) {
       // Obtener IDs de áreas del usuario
       this.userAreaIds = user.userAreas?.map(ua => ua.areaId) || [];
-      
+
       // Verificar roles
       const roleName = user.role?.name || '';
       this.isAdmin = roleName === 'Administrador';
@@ -142,7 +147,7 @@ export class DashboardComponent implements OnInit {
     console.log('Dashboard: Iniciando carga de KPIs');
     console.log('Dashboard: Área seleccionada:', this.selectedArea);
     console.log('Dashboard: Periodo seleccionado:', this.selectedPeriodo);
-    
+
     this.dashboardService.getKpis(this.selectedArea, this.selectedPeriodo).subscribe({
       next: (kpis) => {
         console.log('Dashboard: KPIs recibidos del backend:', kpis);
@@ -340,5 +345,12 @@ export class DashboardComponent implements OnInit {
 
   onKpiLeave(event: MouseEvent): void {
     // Lógica para salir del hover en KPIs
+  }
+
+  /**
+   * Alterna la vista de KPIs de maternidad
+   */
+  toggleMaternalKpis(): void {
+    this.showMaternalKpis = !this.showMaternalKpis;
   }
 }

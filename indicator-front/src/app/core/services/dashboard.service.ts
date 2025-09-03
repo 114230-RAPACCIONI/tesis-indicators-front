@@ -95,6 +95,32 @@ export interface ExecutiveSummaryDto {
   recommendations: string[];
 }
 
+// =================== INTERFACES PARA KPIs DE MATERNIDAD ===================
+
+export interface MaternalKpisDto {
+  cesareanRate: number;
+  mortalityRatePer100k: number;
+  whoCompliant: boolean;
+  whoStatus: string;
+  riskLevel: string;
+  recommendations: string[];
+}
+
+export interface AdvancedStatsDto {
+  mean: number;
+  standardDeviation: number;
+  min: number;
+  max: number;
+  count: number;
+  movingAverage: number[];
+  variabilityLevel: string;
+}
+
+export interface AdvancedStatsRequest {
+  values: number[];
+  windowSize: number;
+}
+
 interface ApiResponse<T> {
   data: T;
   message: string;
@@ -186,5 +212,28 @@ export class DashboardService {
     return this.http.get<ApiResponse<number>>(`${this.baseUrl}/indicatorrecord/area/${areaId}/count?from=${fromStr}&to=${toStr}`).pipe(
       map(res => res.data)
     );
+  }
+
+  // =================== MÉTODOS PARA KPIs DE MATERNIDAD ===================
+
+  /**
+   * Obtiene KPIs específicos de maternidad
+   */
+  getMaternalKpis(cesareans: number, totalDeliveries: number, maternalDeaths: number, totalBirths: number): Observable<ApiResponse<MaternalKpisDto>> {
+    const params = new URLSearchParams();
+    params.append('cesareans', cesareans.toString());
+    params.append('totalDeliveries', totalDeliveries.toString());
+    params.append('maternalDeaths', maternalDeaths.toString());
+    params.append('totalBirths', totalBirths.toString());
+    
+    const url = `${this.baseUrl}/dashboard/maternal-kpis?${params.toString()}`;
+    return this.http.get<ApiResponse<MaternalKpisDto>>(url);
+  }
+
+  /**
+   * Calcula estadísticas avanzadas para un conjunto de valores
+   */
+  getAdvancedStats(request: AdvancedStatsRequest): Observable<ApiResponse<AdvancedStatsDto>> {
+    return this.http.post<ApiResponse<AdvancedStatsDto>>(`${this.baseUrl}/dashboard/advanced-stats`, request);
   }
 } 
