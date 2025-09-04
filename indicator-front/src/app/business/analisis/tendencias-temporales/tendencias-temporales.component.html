@@ -1,0 +1,251 @@
+<div class="tendencias-container">
+  <div class="tendencias-header">
+    <h1 class="tendencias-title">
+      <i class="bi bi-calendar-trend me-3"></i>
+      Tendencias Temporales
+    </h1>
+    <p class="tendencias-subtitle">
+      Análisis de tendencias y patrones a lo largo del tiempo con predicciones y estacionalidad
+    </p>
+  </div>
+
+  <div class="tendencias-content">
+    <!-- Configuración del Análisis -->
+    <div class="tendencias-section">
+      <h3 class="section-title">
+        <i class="bi bi-gear me-2"></i>
+        Configuración del Análisis
+      </h3>
+      
+      <form [formGroup]="configForm" (ngSubmit)="analizarTendencias()" class="config-form">
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="indicador">Indicador</label>
+            <select 
+              id="indicador"
+              formControlName="indicador"
+              class="form-control">
+              <option value="">Selecciona un indicador</option>
+              <option value="tasa-cesareas">Tasa de Cesáreas</option>
+              <option value="mortalidad-materna">Mortalidad Materna</option>
+              <option value="ocupacion-uci">Ocupación UCI Neonatal</option>
+              <option value="tasa-infeccion">Tasa de Infección</option>
+              <option value="tiempo-estancia">Tiempo de Estancia</option>
+            </select>
+          </div>
+          
+          <div class="form-group">
+            <label for="periodo">Período de Análisis</label>
+            <select 
+              id="periodo"
+              formControlName="periodo"
+              class="form-control">
+              <option value="3">Últimos 3 meses</option>
+              <option value="6">Últimos 6 meses</option>
+              <option value="12">Último año</option>
+              <option value="24">Últimos 2 años</option>
+            </select>
+          </div>
+          
+          <div class="form-group">
+            <label for="area">Área (Opcional)</label>
+            <select 
+              id="area"
+              formControlName="area"
+              class="form-control">
+              <option value="">Todas las áreas</option>
+              <option value="maternidad">Maternidad</option>
+              <option value="neonatologia">Neonatología</option>
+              <option value="uci">UCI Neonatal</option>
+              <option value="quirurgico">Quirúrgico</option>
+            </select>
+          </div>
+          
+          <div class="form-group">
+            <label for="tipoTendencia">Tipo de Análisis</label>
+            <select 
+              id="tipoTendencia"
+              formControlName="tipoTendencia"
+              class="form-control">
+              <option value="lineal">Tendencia Lineal</option>
+              <option value="estacional">Análisis Estacional</option>
+              <option value="prediccion">Predicción</option>
+              <option value="completo">Análisis Completo</option>
+            </select>
+          </div>
+        </div>
+        
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary" [disabled]="configForm.invalid">
+            <i class="bi bi-graph-up me-2"></i>
+            Analizar Tendencias
+          </button>
+          <button type="button" class="btn btn-secondary" (click)="limpiarConfiguracion()">
+            <i class="bi bi-arrow-clockwise me-2"></i>
+            Limpiar
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Resultados del Análisis -->
+    @if (resultados) {
+      <div class="tendencias-section">
+        <h3 class="section-title">
+          <i class="bi bi-bar-chart me-2"></i>
+          Resultados del Análisis
+        </h3>
+        
+        <!-- Resumen de Tendencias -->
+        <div class="resumen-tendencias">
+          <div class="resumen-card">
+            <div class="resumen-icon" [class]="resultados.tendenciaGeneral">
+              <i [class]="resultados.tendenciaGeneral === 'ascendente' ? 'bi-arrow-up' : resultados.tendenciaGeneral === 'descendente' ? 'bi-arrow-down' : 'bi-arrow-right'"></i>
+            </div>
+            <div class="resumen-content">
+              <h4>Tendencia General</h4>
+              <p class="resumen-value">{{ resultados.tendenciaGeneral | titlecase }}</p>
+              <p class="resumen-description">{{ resultados.descripcionTendencia }}</p>
+            </div>
+          </div>
+          
+          <div class="resumen-card">
+            <div class="resumen-icon">
+              <i class="bi bi-speedometer2"></i>
+            </div>
+            <div class="resumen-content">
+              <h4>Velocidad de Cambio</h4>
+              <p class="resumen-value">{{ resultados.velocidadCambio | number:'1.2-2' }}%</p>
+              <p class="resumen-description">por período</p>
+            </div>
+          </div>
+          
+          <div class="resumen-card">
+            <div class="resumen-icon">
+              <i class="bi bi-graph-up-arrow"></i>
+            </div>
+            <div class="resumen-content">
+              <h4>Confianza</h4>
+              <p class="resumen-value">{{ resultados.confianza | number:'1.0-0' }}%</p>
+              <p class="resumen-description">del análisis</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Gráfico Principal -->
+        @if (chartData) {
+          <div class="chart-section">
+            <h4 class="chart-title">
+              <i class="bi bi-graph-up me-2"></i>
+              Evolución Temporal
+            </h4>
+            <div class="chart-container">
+              <app-bar-chart 
+                [chartData]="chartData"
+                [chartOptions]="chartOptions">
+              </app-bar-chart>
+            </div>
+          </div>
+        }
+
+        <!-- Análisis Detallado -->
+        <div class="analisis-detallado">
+          <h4 class="analisis-title">
+            <i class="bi bi-list-check me-2"></i>
+            Análisis Detallado
+          </h4>
+          
+          <div class="analisis-grid">
+            <div class="analisis-card">
+              <h5>Puntos de Inflexión</h5>
+              <ul class="puntos-lista">
+                @for (punto of resultados.puntosInflexion; track $index) {
+                  <li>
+                    <span class="punto-fecha">{{ punto.fecha }}</span>
+                    <span class="punto-valor">{{ punto.valor | number:'1.2-2' }}</span>
+                    <span class="punto-descripcion">{{ punto.descripcion }}</span>
+                  </li>
+                }
+              </ul>
+            </div>
+            
+            <div class="analisis-card">
+              <h5>Estacionalidad</h5>
+              @if (resultados.estacionalidad) {
+                <div class="estacionalidad-info">
+                  <p><strong>Patrón:</strong> {{ resultados.estacionalidad.patron }}</p>
+                  <p><strong>Fuerza:</strong> {{ resultados.estacionalidad.fuerza }}</p>
+                  <p><strong>Período:</strong> {{ resultados.estacionalidad.periodo }}</p>
+                </div>
+              } @else {
+                <p>No se detectó estacionalidad significativa</p>
+              }
+            </div>
+            
+            <div class="analisis-card">
+              <h5>Predicción</h5>
+              @if (resultados.prediccion) {
+                <div class="prediccion-info">
+                  <p><strong>Próximo valor:</strong> {{ resultados.prediccion.proximoValor | number:'1.2-2' }}</p>
+                  <p><strong>Intervalo de confianza:</strong> {{ resultados.prediccion.intervaloConfianza }}</p>
+                  <p><strong>Fecha estimada:</strong> {{ resultados.prediccion.fechaEstimada }}</p>
+                </div>
+              } @else {
+                <p>Predicción no disponible</p>
+              }
+            </div>
+          </div>
+        </div>
+
+        <!-- Recomendaciones -->
+        @if (resultados.recomendaciones.length > 0) {
+          <div class="recomendaciones-section">
+            <h4 class="recomendaciones-title">
+              <i class="bi bi-lightbulb me-2"></i>
+              Recomendaciones
+            </h4>
+            
+            <div class="recomendaciones-grid">
+              @for (recomendacion of resultados.recomendaciones; track $index) {
+                <div class="recomendacion-card" [class]="recomendacion.prioridad">
+                  <div class="recomendacion-icon">
+                    <i [class]="recomendacion.prioridad === 'alta' ? 'bi-exclamation-triangle' : recomendacion.prioridad === 'media' ? 'bi-info-circle' : 'bi-check-circle'"></i>
+                  </div>
+                  <div class="recomendacion-content">
+                    <h5>{{ recomendacion.titulo }}</h5>
+                    <p>{{ recomendacion.descripcion }}</p>
+                  </div>
+                </div>
+              }
+            </div>
+          </div>
+        }
+      </div>
+    }
+
+    <!-- Información Adicional -->
+    <div class="tendencias-section">
+      <h3 class="section-title">
+        <i class="bi bi-info-circle me-2"></i>
+        Información del Análisis
+      </h3>
+      
+      <div class="info-grid">
+        <div class="info-card">
+          <h4>¿Qué es el Análisis de Tendencias?</h4>
+          <p>Permite identificar patrones y direcciones en los datos a lo largo del tiempo, ayudando a prever comportamientos futuros y tomar decisiones informadas.</p>
+        </div>
+        
+        <div class="info-card">
+          <h4>¿Qué es la Estacionalidad?</h4>
+          <p>Son patrones que se repiten en intervalos regulares (diarios, semanales, mensuales, anuales). Su identificación ayuda a separar la tendencia real de las variaciones cíclicas.</p>
+        </div>
+        
+        <div class="info-card">
+          <h4>¿Qué son los Puntos de Inflexión?</h4>
+          <p>Son momentos donde la tendencia cambia significativamente. Su identificación es crucial para entender qué eventos o decisiones causaron cambios importantes en los indicadores.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,622 @@
+<div class="configuracion-general-container">
+  <div class="configuracion-general-header">
+    <h1 class="configuracion-general-title">
+      <i class="bi bi-sliders me-3"></i>
+      Configuración General
+    </h1>
+    <p class="configuracion-general-subtitle">
+      Configura los parámetros básicos del sistema y las preferencias globales
+    </p>
+  </div>
+
+  <div class="configuracion-general-content">
+    <!-- Configuración de la Aplicación -->
+    <div class="configuracion-section">
+      <h3 class="section-title">
+        <i class="bi bi-gear me-2"></i>
+        Configuración de la Aplicación
+      </h3>
+
+      <form [formGroup]="appConfigForm" (ngSubmit)="guardarConfiguracionApp()" class="config-form">
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="nombreHospital">Nombre del Hospital</label>
+            <input
+              type="text"
+              id="nombreHospital"
+              formControlName="nombreHospital"
+              class="form-control"
+              placeholder="Ingrese el nombre del hospital">
+            @if (appConfigForm.get('nombreHospital')?.invalid && appConfigForm.get('nombreHospital')?.touched) {
+              <div class="form-error">
+                El nombre del hospital es requerido
+              </div>
+            }
+          </div>
+
+          <div class="form-group">
+            <label for="codigoHospital">Código del Hospital</label>
+            <input
+              type="text"
+              id="codigoHospital"
+              formControlName="codigoHospital"
+              class="form-control"
+              placeholder="Ej: HOSP001">
+            @if (appConfigForm.get('codigoHospital')?.invalid && appConfigForm.get('codigoHospital')?.touched) {
+              <div class="form-error">
+                El código del hospital es requerido
+              </div>
+            }
+          </div>
+
+          <div class="form-group">
+            <label for="zonaHoraria">Zona Horaria</label>
+            <select id="zonaHoraria" formControlName="zonaHoraria" class="form-control">
+              <option value="">Seleccione zona horaria</option>
+              <option value="America/Argentina/Buenos_Aires">Argentina (GMT-3)</option>
+              <option value="America/Mexico_City">México (GMT-6)</option>
+              <option value="America/New_York">Estados Unidos Este (GMT-5)</option>
+              <option value="America/Los_Angeles">Estados Unidos Oeste (GMT-8)</option>
+              <option value="Europe/Madrid">España (GMT+1)</option>
+              <option value="UTC">UTC</option>
+            </select>
+            @if (appConfigForm.get('zonaHoraria')?.invalid && appConfigForm.get('zonaHoraria')?.touched) {
+              <div class="form-error">
+                La zona horaria es requerida
+              </div>
+            }
+
+          </div>
+
+          <div class="form-group">
+            <label for="idioma">Idioma del Sistema</label>
+            <select id="idioma" formControlName="idioma" class="form-control">
+              <option value="">Seleccione idioma</option>
+              <option value="es">Español</option>
+              <option value="en">English</option>
+              <option value="pt">Português</option>
+            </select>
+            @if (appConfigForm.get('idioma')?.invalid && appConfigForm.get('idioma')?.touched) {
+              <div class="form-error">
+                El idioma es requerido
+              </div>
+            }
+          </div>
+
+          <div class="form-group">
+            <label for="moneda">Moneda</label>
+            <select id="moneda" formControlName="moneda" class="form-control">
+              <option value="">Seleccione moneda</option>
+              <option value="ARS">Peso Argentino (ARS)</option>
+              <option value="MXN">Peso Mexicano (MXN)</option>
+              <option value="USD">Dólar Estadounidense (USD)</option>
+              <option value="EUR">Euro (EUR)</option>
+            </select>
+            @if (appConfigForm.get('moneda')?.invalid && appConfigForm.get('moneda')?.touched) {
+              <div class="form-error">
+                La moneda es requerida
+              </div>
+            }
+          </div>
+
+          <div class="form-group">
+            <label for="formatoFecha">Formato de Fecha</label>
+            <select id="formatoFecha" formControlName="formatoFecha" class="form-control">
+              <option value="">Seleccione formato</option>
+              <option value="dd/MM/yyyy">DD/MM/YYYY</option>
+              <option value="MM/dd/yyyy">MM/DD/YYYY</option>
+              <option value="yyyy-MM-dd">YYYY-MM-DD</option>
+              <option value="dd-MM-yyyy">DD-MM-YYYY</option>
+            </select>
+            @if (appConfigForm.get('formatoFecha')?.invalid && appConfigForm.get('formatoFecha')?.touched) {
+              <div class="form-error">
+                El formato de fecha es requerido
+              </div>
+            }
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary" [disabled]="appConfigForm.invalid || guardandoApp">
+            <i class="bi bi-check-circle me-2"></i>
+            {{ guardandoApp ? 'Guardando...' : 'Guardar Configuración' }}
+          </button>
+          <button type="button" class="btn btn-secondary" (click)="restaurarConfiguracionApp()">
+            <i class="bi bi-arrow-clockwise me-2"></i>
+            Restaurar Valores
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Configuración de Notificaciones -->
+    <div class="configuracion-section">
+      <h3 class="section-title">
+        <i class="bi bi-bell me-2"></i>
+        Configuración de Notificaciones
+      </h3>
+
+      <form [formGroup]="notificacionesForm" (ngSubmit)="guardarConfiguracionNotificaciones()" class="config-form">
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="emailNotificaciones">Email para Notificaciones</label>
+            <input
+              type="email"
+              id="emailNotificaciones"
+              formControlName="emailNotificaciones"
+              class="form-control"
+              placeholder="admin@hospital.com">
+            @if (notificacionesForm.get('emailNotificaciones')?.invalid && notificacionesForm.get('emailNotificaciones')?.touched) {
+              <div class="form-error">
+                Ingrese un email válido
+              </div>
+            }
+          </div>
+
+          <div class="form-group">
+            <label for="telefonoNotificaciones">Teléfono para Notificaciones</label>
+            <input
+              type="tel"
+              id="telefonoNotificaciones"
+              formControlName="telefonoNotificaciones"
+              class="form-control"
+              placeholder="+54 11 1234-5678">
+          </div>
+
+          <div class="form-group">
+            <label for="frecuenciaReportes">Frecuencia de Reportes</label>
+            <select id="frecuenciaReportes" formControlName="frecuenciaReportes" class="form-control">
+              <option value="">Seleccione frecuencia</option>
+              <option value="diario">Diario</option>
+              <option value="semanal">Semanal</option>
+              <option value="mensual">Mensual</option>
+              <option value="trimestral">Trimestral</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="horaReportes">Hora de Envío de Reportes</label>
+            <input
+              type="time"
+              id="horaReportes"
+              formControlName="horaReportes"
+              class="form-control">
+          </div>
+        </div>
+
+        <div class="toggle-group">
+          <div class="toggle-item">
+            <div class="toggle-content">
+              <h4>Notificaciones por Email</h4>
+              <p>Recibir alertas y reportes por correo electrónico</p>
+            </div>
+            <div class="toggle-switch">
+              <input
+                type="checkbox"
+                id="emailHabilitado"
+                formControlName="emailHabilitado"
+                class="toggle-input">
+              <label for="emailHabilitado" class="toggle-label"></label>
+            </div>
+          </div>
+
+          <div class="toggle-item">
+            <div class="toggle-content">
+              <h4>Notificaciones por SMS</h4>
+              <p>Recibir alertas críticas por mensaje de texto</p>
+            </div>
+            <div class="toggle-switch">
+              <input
+                type="checkbox"
+                id="smsHabilitado"
+                formControlName="smsHabilitado"
+                class="toggle-input">
+              <label for="smsHabilitado" class="toggle-label"></label>
+            </div>
+          </div>
+
+          <div class="toggle-item">
+            <div class="toggle-content">
+              <h4>Notificaciones Push</h4>
+              <p>Mostrar notificaciones en tiempo real en el navegador</p>
+            </div>
+            <div class="toggle-switch">
+              <input
+                type="checkbox"
+                id="pushHabilitado"
+                formControlName="pushHabilitado"
+                class="toggle-input">
+              <label for="pushHabilitado" class="toggle-label"></label>
+            </div>
+          </div>
+
+          <div class="toggle-item">
+            <div class="toggle-content">
+              <h4>Reportes Automáticos</h4>
+              <p>Generar y enviar reportes automáticamente</p>
+            </div>
+            <div class="toggle-switch">
+              <input
+                type="checkbox"
+                id="reportesAutomaticos"
+                formControlName="reportesAutomaticos"
+                class="toggle-input">
+              <label for="reportesAutomaticos" class="toggle-label"></label>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary" [disabled]="notificacionesForm.invalid || guardandoNotificaciones">
+            <i class="bi bi-check-circle me-2"></i>
+            {{ guardandoNotificaciones ? 'Guardando...' : 'Guardar Notificaciones' }}
+          </button>
+          <button type="button" class="btn btn-secondary" (click)="restaurarConfiguracionNotificaciones()">
+            <i class="bi bi-arrow-clockwise me-2"></i>
+            Restaurar Valores
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Configuración de Seguridad -->
+    <div class="configuracion-section">
+      <h3 class="section-title">
+        <i class="bi bi-shield-lock me-2"></i>
+        Configuración de Seguridad
+      </h3>
+
+      <form [formGroup]="seguridadForm" (ngSubmit)="guardarConfiguracionSeguridad()" class="config-form">
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="tiempoSesion">Tiempo de Sesión (minutos)</label>
+            <input
+              type="number"
+              id="tiempoSesion"
+              formControlName="tiempoSesion"
+              class="form-control"
+              min="15"
+              max="480"
+              placeholder="30">
+            @if (seguridadForm.get('tiempoSesion')?.invalid && seguridadForm.get('tiempoSesion')?.touched) {
+              <div class="form-error">
+                El tiempo debe estar entre 15 y 480 minutos
+              </div>
+            }
+          </div>
+
+          <div class="form-group">
+            <label for="intentosMaximos">Intentos Máximos de Login</label>
+            <input
+              type="number"
+              id="intentosMaximos"
+              formControlName="intentosMaximos"
+              class="form-control"
+              min="3"
+              max="10"
+              placeholder="5">
+            @if (seguridadForm.get('intentosMaximos')?.invalid && seguridadForm.get('intentosMaximos')?.touched) {
+              <div class="form-error">
+                Los intentos deben estar entre 3 y 10
+              </div>
+            }
+          </div>
+
+          <div class="form-group">
+            <label for="longitudMinima">Longitud Mínima de Contraseña</label>
+            <input
+              type="number"
+              id="longitudMinima"
+              formControlName="longitudMinima"
+              class="form-control"
+              min="6"
+              max="20"
+              placeholder="8">
+            @if (seguridadForm.get('longitudMinima')?.invalid && seguridadForm.get('longitudMinima')?.touched) {
+              <div class="form-error">
+                La longitud debe estar entre 6 y 20 caracteres
+              </div>
+            }
+          </div>
+
+          <div class="form-group">
+            <label for="diasExpiracion">Días para Expiración de Contraseña</label>
+            <input
+              type="number"
+              id="diasExpiracion"
+              formControlName="diasExpiracion"
+              class="form-control"
+              min="30"
+              max="365"
+              placeholder="90">
+            @if (seguridadForm.get('diasExpiracion')?.invalid && seguridadForm.get('diasExpiracion')?.touched) {
+              <div class="form-error">
+                Los días deben estar entre 30 y 365
+              </div>
+            }
+          </div>
+        </div>
+
+        <div class="toggle-group">
+          <div class="toggle-item">
+            <div class="toggle-content">
+              <h4>Autenticación de Dos Factores</h4>
+              <p>Requerir verificación adicional para el acceso</p>
+            </div>
+            <div class="toggle-switch">
+              <input
+                type="checkbox"
+                id="autenticacionDosFactores"
+                formControlName="autenticacionDosFactores"
+                class="toggle-input">
+              <label for="autenticacionDosFactores" class="toggle-label"></label>
+            </div>
+          </div>
+
+          <div class="toggle-item">
+            <div class="toggle-content">
+              <h4>Registro de Actividad</h4>
+              <p>Registrar todas las acciones de los usuarios</p>
+            </div>
+            <div class="toggle-switch">
+              <input
+                type="checkbox"
+                id="registroActividad"
+                formControlName="registroActividad"
+                class="toggle-input">
+              <label for="registroActividad" class="toggle-label"></label>
+            </div>
+          </div>
+
+          <div class="toggle-item">
+            <div class="toggle-content">
+              <h4>Bloqueo por IP</h4>
+              <p>Bloquear accesos desde IPs no autorizadas</p>
+            </div>
+            <div class="toggle-switch">
+              <input
+                type="checkbox"
+                id="bloqueoIP"
+                formControlName="bloqueoIP"
+                class="toggle-input">
+              <label for="bloqueoIP" class="toggle-label"></label>
+            </div>
+          </div>
+
+          <div class="toggle-item">
+            <div class="toggle-content">
+              <h4>Cifrado de Datos</h4>
+              <p>Cifrar datos sensibles en la base de datos</p>
+            </div>
+            <div class="toggle-switch">
+              <input
+                type="checkbox"
+                id="cifradoDatos"
+                formControlName="cifradoDatos"
+                class="toggle-input">
+              <label for="cifradoDatos" class="toggle-label"></label>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary" [disabled]="seguridadForm.invalid || guardandoSeguridad">
+            <i class="bi bi-check-circle me-2"></i>
+            {{ guardandoSeguridad ? 'Guardando...' : 'Guardar Seguridad' }}
+          </button>
+          <button type="button" class="btn btn-secondary" (click)="restaurarConfiguracionSeguridad()">
+            <i class="bi bi-arrow-clockwise me-2"></i>
+            Restaurar Valores
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Configuración de Rendimiento -->
+    <div class="configuracion-section">
+      <h3 class="section-title">
+        <i class="bi bi-speedometer2 me-2"></i>
+        Configuración de Rendimiento
+      </h3>
+
+      <form [formGroup]="rendimientoForm" (ngSubmit)="guardarConfiguracionRendimiento()" class="config-form">
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="tiempoCache">Tiempo de Cache (minutos)</label>
+            <input
+              type="number"
+              id="tiempoCache"
+              formControlName="tiempoCache"
+              class="form-control"
+              min="5"
+              max="1440"
+              placeholder="30">
+            @if (rendimientoForm.get('tiempoCache')?.invalid && rendimientoForm.get('tiempoCache')?.touched) {
+              <div class="form-error">
+                El tiempo debe estar entre 5 y 1440 minutos
+              </div>
+            }
+          </div>
+
+          <div class="form-group">
+            <label for="maximoRegistros">Máximo de Registros por Página</label>
+            <input
+              type="number"
+              id="maximoRegistros"
+              formControlName="maximoRegistros"
+              class="form-control"
+              min="10"
+              max="1000"
+              placeholder="50">
+            @if (rendimientoForm.get('maximoRegistros')?.invalid && rendimientoForm.get('maximoRegistros')?.touched) {
+              <div class="form-error">
+                El máximo debe estar entre 10 y 1000
+              </div>
+            }
+          </div>
+
+          <div class="form-group">
+            <label for="tiempoBackup">Frecuencia de Backup (horas)</label>
+            <input
+              type="number"
+              id="tiempoBackup"
+              formControlName="tiempoBackup"
+              class="form-control"
+              min="1"
+              max="168"
+              placeholder="24">
+            @if (rendimientoForm.get('tiempoBackup')?.invalid && rendimientoForm.get('tiempoBackup')?.touched) {
+              <div class="form-error">
+                La frecuencia debe estar entre 1 y 168 horas
+              </div>
+            }
+          </div>
+
+          <div class="form-group">
+            <label for="retencionLogs">Retención de Logs (días)</label>
+            <input
+              type="number"
+              id="retencionLogs"
+              formControlName="retencionLogs"
+              class="form-control"
+              min="7"
+              max="365"
+              placeholder="30">
+            @if (rendimientoForm.get('retencionLogs')?.invalid && rendimientoForm.get('retencionLogs')?.touched) {
+              <div class="form-error">
+                La retención debe estar entre 7 y 365 días
+              </div>
+            }
+          </div>
+        </div>
+
+        <div class="toggle-group">
+          <div class="toggle-item">
+            <div class="toggle-content">
+              <h4>Compresión de Datos</h4>
+              <p>Comprimir datos para optimizar el almacenamiento</p>
+            </div>
+            <div class="toggle-switch">
+              <input
+                type="checkbox"
+                id="compresionDatos"
+                formControlName="compresionDatos"
+                class="toggle-input">
+              <label for="compresionDatos" class="toggle-label"></label>
+            </div>
+          </div>
+
+          <div class="toggle-item">
+            <div class="toggle-content">
+              <h4>Optimización Automática</h4>
+              <p>Optimizar automáticamente la base de datos</p>
+            </div>
+            <div class="toggle-switch">
+              <input
+                type="checkbox"
+                id="optimizacionAutomatica"
+                formControlName="optimizacionAutomatica"
+                class="toggle-input">
+              <label for="optimizacionAutomatica" class="toggle-label"></label>
+            </div>
+          </div>
+
+          <div class="toggle-item">
+            <div class="toggle-content">
+              <h4>Limpieza Automática</h4>
+              <p>Limpiar automáticamente datos obsoletos</p>
+            </div>
+            <div class="toggle-switch">
+              <input
+                type="checkbox"
+                id="limpiezaAutomatica"
+                formControlName="limpiezaAutomatica"
+                class="toggle-input">
+              <label for="limpiezaAutomatica" class="toggle-label"></label>
+            </div>
+          </div>
+
+          <div class="toggle-item">
+            <div class="toggle-content">
+              <h4>Monitoreo de Rendimiento</h4>
+              <p>Monitorear el rendimiento del sistema</p>
+            </div>
+            <div class="toggle-switch">
+              <input
+                type="checkbox"
+                id="monitoreoRendimiento"
+                formControlName="monitoreoRendimiento"
+                class="toggle-input">
+              <label for="monitoreoRendimiento" class="toggle-label"></label>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary" [disabled]="rendimientoForm.invalid || guardandoRendimiento">
+            <i class="bi bi-check-circle me-2"></i>
+            {{ guardandoRendimiento ? 'Guardando...' : 'Guardar Rendimiento' }}
+          </button>
+          <button type="button" class="btn btn-secondary" (click)="restaurarConfiguracionRendimiento()">
+            <i class="bi bi-arrow-clockwise me-2"></i>
+            Restaurar Valores
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Acciones Globales -->
+    <div class="configuracion-section">
+      <h3 class="section-title">
+        <i class="bi bi-tools me-2"></i>
+        Acciones Globales
+      </h3>
+
+      <div class="acciones-globales">
+        <div class="accion-global">
+          <div class="accion-content">
+            <h4>Reiniciar Sistema</h4>
+            <p>Reiniciar todos los servicios del sistema</p>
+          </div>
+          <button class="btn btn-warning" (click)="reiniciarSistema()">
+            <i class="bi bi-arrow-clockwise me-2"></i>
+            Reiniciar
+          </button>
+        </div>
+
+        <div class="accion-global">
+          <div class="accion-content">
+            <h4>Limpiar Cache</h4>
+            <p>Limpiar toda la caché del sistema</p>
+          </div>
+          <button class="btn btn-info" (click)="limpiarCache()">
+            <i class="bi bi-trash me-2"></i>
+            Limpiar
+          </button>
+        </div>
+
+        <div class="accion-global">
+          <div class="accion-content">
+            <h4>Exportar Configuración</h4>
+            <p>Exportar toda la configuración actual</p>
+          </div>
+          <button class="btn btn-success" (click)="exportarConfiguracion()">
+            <i class="bi bi-download me-2"></i>
+            Exportar
+          </button>
+        </div>
+
+        <div class="accion-global">
+          <div class="accion-content">
+            <h4>Restaurar Valores por Defecto</h4>
+            <p>Restaurar todos los valores a su configuración inicial</p>
+          </div>
+          <button class="btn btn-danger" (click)="restaurarValoresDefecto()">
+            <i class="bi bi-arrow-counterclockwise me-2"></i>
+            Restaurar
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

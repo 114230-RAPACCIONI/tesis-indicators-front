@@ -1,0 +1,365 @@
+<div class="configuracion-container">
+  <div class="configuracion-header">
+    <h1 class="configuracion-title">
+      <i class="bi bi-gear-fill me-3"></i>
+      Configuración del Sistema
+    </h1>
+    <p class="configuracion-subtitle">
+      Administra y configura todos los aspectos del sistema de indicadores hospitalarios
+    </p>
+  </div>
+
+  <div class="configuracion-content">
+    <!-- Panel de Estado del Sistema -->
+    <div class="configuracion-section">
+      <h3 class="section-title">
+        <i class="bi bi-activity me-2"></i>
+        Estado del Sistema
+      </h3>
+      
+      <div class="estado-grid">
+        <div class="estado-card">
+          <div class="estado-icon online">
+            <i class="bi bi-check-circle-fill"></i>
+          </div>
+          <div class="estado-content">
+            <h4>Sistema Operativo</h4>
+            <p class="estado-value">Online</p>
+            <p class="estado-description">Todos los servicios funcionando correctamente</p>
+          </div>
+        </div>
+        
+        <div class="estado-card">
+          <div class="estado-icon">
+            <i class="bi bi-database"></i>
+          </div>
+          <div class="estado-content">
+            <h4>Base de Datos</h4>
+            <p class="estado-value">Conectada</p>
+            <p class="estado-description">Última verificación: hace 2 minutos</p>
+          </div>
+        </div>
+        
+        <div class="estado-card">
+          <div class="estado-icon">
+            <i class="bi bi-clock"></i>
+          </div>
+          <div class="estado-content">
+            <h4>Tiempo de Actividad</h4>
+            <p class="estado-value">15 días</p>
+            <p class="estado-description">Sin interrupciones desde el último reinicio</p>
+          </div>
+        </div>
+        
+        <div class="estado-card">
+          <div class="estado-icon">
+            <i class="bi bi-people"></i>
+          </div>
+          <div class="estado-content">
+            <h4>Usuarios Activos</h4>
+            <p class="estado-value">12</p>
+            <p class="estado-description">Usuarios conectados actualmente</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Módulos de Configuración -->
+    <div class="configuracion-section">
+      <h3 class="section-title">
+        <i class="bi bi-grid-3x3-gap me-2"></i>
+        Módulos de Configuración
+      </h3>
+      
+      <div class="modulos-grid">
+        <!-- Configuración General -->
+        <div class="modulo-card" routerLink="/configuracion/general">
+          <div class="modulo-icon">
+            <i class="bi bi-sliders"></i>
+          </div>
+          <div class="modulo-content">
+            <h4>Configuración General</h4>
+            <p>Parámetros básicos del sistema, configuración de la aplicación y preferencias globales</p>
+            <div class="modulo-features">
+              <span class="feature-tag">Parámetros</span>
+              <span class="feature-tag">Preferencias</span>
+              <span class="feature-tag">Global</span>
+            </div>
+          </div>
+          <div class="modulo-arrow">
+            <i class="bi bi-chevron-right"></i>
+          </div>
+        </div>
+
+        <!-- Backup y Restauración -->
+        <div class="modulo-card" routerLink="/configuracion/backup">
+          <div class="modulo-icon backup">
+            <i class="bi bi-cloud-arrow-up"></i>
+          </div>
+          <div class="modulo-content">
+            <h4>Backup y Restauración</h4>
+            <p>Gestiona copias de seguridad, restauración de datos y exportación de configuraciones</p>
+            <div class="modulo-features">
+              <span class="feature-tag">Backup</span>
+              <span class="feature-tag">Restauración</span>
+              <span class="feature-tag">Exportar</span>
+            </div>
+          </div>
+          <div class="modulo-arrow">
+            <i class="bi bi-chevron-right"></i>
+          </div>
+        </div>
+
+        <!-- Logs del Sistema -->
+        <div class="modulo-card" routerLink="/configuracion/logs">
+          <div class="modulo-icon logs">
+            <i class="bi bi-file-text"></i>
+          </div>
+          <div class="modulo-content">
+            <h4>Logs del Sistema</h4>
+            <p>Consulta registros de actividad, errores del sistema y auditoría de acciones</p>
+            <div class="modulo-features">
+              <span class="feature-tag">Registros</span>
+              <span class="feature-tag">Errores</span>
+              <span class="feature-tag">Auditoría</span>
+            </div>
+          </div>
+          <div class="modulo-arrow">
+            <i class="bi bi-chevron-right"></i>
+          </div>
+        </div>
+
+        <!-- Configuración de Alertas -->
+        <div class="modulo-card" routerLink="/alertas/configuracion">
+          <div class="modulo-icon alertas">
+            <i class="bi bi-bell"></i>
+          </div>
+          <div class="modulo-content">
+            <h4>Configuración de Alertas</h4>
+            <p>Configura umbrales, notificaciones y parámetros del sistema de alertas</p>
+            <div class="modulo-features">
+              <span class="feature-tag">Umbrales</span>
+              <span class="feature-tag">Notificaciones</span>
+              <span class="feature-tag">Plantillas</span>
+            </div>
+          </div>
+          <div class="modulo-arrow">
+            <i class="bi bi-chevron-right"></i>
+          </div>
+        </div>
+
+        <!-- Gestión de Usuarios -->
+        <div class="modulo-card" routerLink="/usuarios">
+          <div class="modulo-icon usuarios">
+            <i class="bi bi-people"></i>
+          </div>
+          <div class="modulo-content">
+            <h4>Gestión de Usuarios</h4>
+            <p>Administra usuarios, roles, permisos y configuraciones de acceso al sistema</p>
+            <div class="modulo-features">
+              <span class="feature-tag">Usuarios</span>
+              <span class="feature-tag">Roles</span>
+              <span class="feature-tag">Permisos</span>
+            </div>
+          </div>
+          <div class="modulo-arrow">
+            <i class="bi bi-chevron-right"></i>
+          </div>
+        </div>
+
+        <!-- Configuración de Áreas -->
+        <div class="modulo-card" routerLink="/areas">
+          <div class="modulo-icon areas">
+            <i class="bi bi-building"></i>
+          </div>
+          <div class="modulo-content">
+            <h4>Configuración de Áreas</h4>
+            <p>Gestiona áreas hospitalarias, departamentos y configuraciones organizacionales</p>
+            <div class="modulo-features">
+              <span class="feature-tag">Áreas</span>
+              <span class="feature-tag">Departamentos</span>
+              <span class="feature-tag">Organización</span>
+            </div>
+          </div>
+          <div class="modulo-arrow">
+            <i class="bi bi-chevron-right"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Acciones Rápidas -->
+    <div class="configuracion-section">
+      <h3 class="section-title">
+        <i class="bi bi-lightning me-2"></i>
+        Acciones Rápidas
+      </h3>
+      
+      <div class="acciones-grid">
+        <button class="accion-card" (click)="crearBackup()">
+          <div class="accion-icon">
+            <i class="bi bi-cloud-arrow-up"></i>
+          </div>
+          <div class="accion-content">
+            <h4>Crear Backup</h4>
+            <p>Generar copia de seguridad inmediata</p>
+          </div>
+        </button>
+
+        <button class="accion-card" (click)="verLogs()">
+          <div class="accion-icon">
+            <i class="bi bi-file-text"></i>
+          </div>
+          <div class="accion-content">
+            <h4>Ver Logs</h4>
+            <p>Consultar registros del sistema</p>
+          </div>
+        </button>
+
+        <button class="accion-card" (click)="reiniciarServicios()">
+          <div class="accion-icon">
+            <i class="bi bi-arrow-clockwise"></i>
+          </div>
+          <div class="accion-content">
+            <h4>Reiniciar Servicios</h4>
+            <p>Reiniciar servicios del sistema</p>
+          </div>
+        </button>
+
+        <button class="accion-card" (click)="limpiarCache()">
+          <div class="accion-icon">
+            <i class="bi bi-trash"></i>
+          </div>
+          <div class="accion-content">
+            <h4>Limpiar Cache</h4>
+            <p>Limpiar caché del sistema</p>
+          </div>
+        </button>
+
+        <button class="accion-card" (click)="exportarConfiguracion()">
+          <div class="accion-icon">
+            <i class="bi bi-download"></i>
+          </div>
+          <div class="accion-content">
+            <h4>Exportar Configuración</h4>
+            <p>Exportar configuración actual</p>
+          </div>
+        </button>
+
+        <button class="accion-card" (click)="importarConfiguracion()">
+          <div class="accion-icon">
+            <i class="bi bi-upload"></i>
+          </div>
+          <div class="accion-content">
+            <h4>Importar Configuración</h4>
+            <p>Importar configuración desde archivo</p>
+          </div>
+        </button>
+      </div>
+    </div>
+
+    <!-- Estadísticas del Sistema -->
+    <div class="configuracion-section">
+      <h3 class="section-title">
+        <i class="bi bi-graph-up me-2"></i>
+        Estadísticas del Sistema
+      </h3>
+      
+      <div class="estadisticas-grid">
+        <div class="estadistica-card">
+          <div class="estadistica-icon">
+            <i class="bi bi-database"></i>
+          </div>
+          <div class="estadistica-content">
+            <h4>Espacio en Disco</h4>
+            <p class="estadistica-value">75%</p>
+            <div class="progress-bar">
+              <div class="progress-fill" style="width: 75%"></div>
+            </div>
+            <p class="estadistica-description">750 GB de 1 TB utilizado</p>
+          </div>
+        </div>
+        
+        <div class="estadistica-card">
+          <div class="estadistica-icon">
+            <i class="bi bi-memory"></i>
+          </div>
+          <div class="estadistica-content">
+            <h4>Uso de Memoria</h4>
+            <p class="estadistica-value">45%</p>
+            <div class="progress-bar">
+              <div class="progress-fill" style="width: 45%"></div>
+            </div>
+            <p class="estadistica-description">4.5 GB de 10 GB utilizado</p>
+          </div>
+        </div>
+        
+        <div class="estadistica-card">
+          <div class="estadistica-icon">
+            <i class="bi bi-cpu"></i>
+          </div>
+          <div class="estadistica-content">
+            <h4>Uso de CPU</h4>
+            <p class="estadistica-value">32%</p>
+            <div class="progress-bar">
+              <div class="progress-fill" style="width: 32%"></div>
+            </div>
+            <p class="estadistica-description">Promedio de los últimos 5 minutos</p>
+          </div>
+        </div>
+        
+        <div class="estadistica-card">
+          <div class="estadistica-icon">
+            <i class="bi bi-speedometer2"></i>
+          </div>
+          <div class="estadistica-content">
+            <h4>Rendimiento</h4>
+            <p class="estadistica-value">Excelente</p>
+            <div class="performance-indicator">
+              <i class="bi bi-check-circle-fill"></i>
+            </div>
+            <p class="estadistica-description">Todos los servicios optimizados</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Información del Sistema -->
+    <div class="configuracion-section">
+      <h3 class="section-title">
+        <i class="bi bi-info-circle me-2"></i>
+        Información del Sistema
+      </h3>
+      
+      <div class="info-grid">
+        <div class="info-card">
+          <h4>Versión del Sistema</h4>
+          <p><strong>Versión:</strong> 2.1.0</p>
+          <p><strong>Build:</strong> 2024.01.15</p>
+          <p><strong>Última actualización:</strong> 15/01/2024</p>
+        </div>
+        
+        <div class="info-card">
+          <h4>Base de Datos</h4>
+          <p><strong>Tipo:</strong> SQL Server</p>
+          <p><strong>Versión:</strong> 2019</p>
+          <p><strong>Estado:</strong> Conectada</p>
+        </div>
+        
+        <div class="info-card">
+          <h4>Servidor Web</h4>
+          <p><strong>Tipo:</strong> IIS</p>
+          <p><strong>Versión:</strong> 10.0</p>
+          <p><strong>Puerto:</strong> 443 (HTTPS)</p>
+        </div>
+        
+        <div class="info-card">
+          <h4>Framework</h4>
+          <p><strong>Backend:</strong> .NET 8.0</p>
+          <p><strong>Frontend:</strong> Angular 17</p>
+          <p><strong>Base de datos:</strong> Entity Framework</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

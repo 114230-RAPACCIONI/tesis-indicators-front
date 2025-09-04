@@ -1,0 +1,295 @@
+<div class="comparativas-container">
+  <div class="comparativas-header">
+    <h1 class="comparativas-title">
+      <i class="bi bi-building me-3"></i>
+      Comparativas por Área
+    </h1>
+    <p class="comparativas-subtitle">
+      Comparación de indicadores entre diferentes áreas del hospital para identificar fortalezas y oportunidades de mejora
+    </p>
+  </div>
+
+  <div class="comparativas-content">
+    <!-- Configuración de Comparación -->
+    <div class="comparativas-section">
+      <h3 class="section-title">
+        <i class="bi bi-gear me-2"></i>
+        Configuración de Comparación
+      </h3>
+      
+      <form [formGroup]="configForm" (ngSubmit)="generarComparativa()" class="config-form">
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="indicador">Indicador a Comparar</label>
+            <select 
+              id="indicador"
+              formControlName="indicador"
+              class="form-control">
+              <option value="">Selecciona un indicador</option>
+              <option value="tasa-cesareas">Tasa de Cesáreas</option>
+              <option value="mortalidad-materna">Mortalidad Materna</option>
+              <option value="ocupacion-uci">Ocupación UCI Neonatal</option>
+              <option value="tasa-infeccion">Tasa de Infección</option>
+              <option value="tiempo-estancia">Tiempo de Estancia</option>
+              <option value="satisfaccion-paciente">Satisfacción del Paciente</option>
+            </select>
+          </div>
+          
+          <div class="form-group">
+            <label for="periodo">Período de Análisis</label>
+            <select 
+              id="periodo"
+              formControlName="periodo"
+              class="form-control">
+              <option value="1">Último mes</option>
+              <option value="3">Últimos 3 meses</option>
+              <option value="6">Últimos 6 meses</option>
+              <option value="12">Último año</option>
+            </select>
+          </div>
+          
+          <div class="form-group">
+            <label for="tipoComparacion">Tipo de Comparación</label>
+            <select 
+              id="tipoComparacion"
+              formControlName="tipoComparacion"
+              class="form-control">
+              <option value="ranking">Ranking de Áreas</option>
+              <option value="desviacion">Desviación vs Promedio</option>
+              <option value="tendencia">Tendencia por Área</option>
+              <option value="completa">Análisis Completo</option>
+            </select>
+          </div>
+          
+          <div class="form-group">
+            <label for="areas">Áreas a Comparar</label>
+            <div class="areas-checkboxes">
+              <div class="checkbox-item">
+                <input type="checkbox" id="maternidad" formControlName="maternidad">
+                <label for="maternidad">Maternidad</label>
+              </div>
+              <div class="checkbox-item">
+                <input type="checkbox" id="neonatologia" formControlName="neonatologia">
+                <label for="neonatologia">Neonatología</label>
+              </div>
+              <div class="checkbox-item">
+                <input type="checkbox" id="uci" formControlName="uci">
+                <label for="uci">UCI Neonatal</label>
+              </div>
+              <div class="checkbox-item">
+                <input type="checkbox" id="quirurgico" formControlName="quirurgico">
+                <label for="quirurgico">Quirúrgico</label>
+              </div>
+              <div class="checkbox-item">
+                <input type="checkbox" id="ambulatorio" formControlName="ambulatorio">
+                <label for="ambulatorio">Ambulatorio</label>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary" [disabled]="configForm.invalid">
+            <i class="bi bi-bar-chart me-2"></i>
+            Generar Comparativa
+          </button>
+          <button type="button" class="btn btn-secondary" (click)="limpiarConfiguracion()">
+            <i class="bi bi-arrow-clockwise me-2"></i>
+            Limpiar
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Resultados de la Comparación -->
+    @if (resultados) {
+      <div class="comparativas-section">
+        <h3 class="section-title">
+          <i class="bi bi-graph-up me-2"></i>
+          Resultados de la Comparación
+        </h3>
+        
+        <!-- Resumen Ejecutivo -->
+        <div class="resumen-ejecutivo">
+          <div class="resumen-card">
+            <div class="resumen-icon">
+              <i class="bi bi-trophy"></i>
+            </div>
+            <div class="resumen-content">
+              <h4>Mejor Área</h4>
+              <p class="resumen-value">{{ resultados.mejorArea.nombre }}</p>
+              <p class="resumen-description">{{ resultados.mejorArea.valor | number:'1.2-2' }} {{ resultados.unidad }}</p>
+            </div>
+          </div>
+          
+          <div class="resumen-card">
+            <div class="resumen-icon">
+              <i class="bi bi-exclamation-triangle"></i>
+            </div>
+            <div class="resumen-content">
+              <h4>Área con Mayor Oportunidad</h4>
+              <p class="resumen-value">{{ resultados.areaOportunidad.nombre }}</p>
+              <p class="resumen-description">{{ resultados.areaOportunidad.valor | number:'1.2-2' }} {{ resultados.unidad }}</p>
+            </div>
+          </div>
+          
+          <div class="resumen-card">
+            <div class="resumen-icon">
+              <i class="bi bi-graph-up"></i>
+            </div>
+            <div class="resumen-content">
+              <h4>Variabilidad</h4>
+              <p class="resumen-value">{{ resultados.variabilidad | number:'1.1-1' }}%</p>
+              <p class="resumen-description">{{ resultados.descripcionVariabilidad }}</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Gráfico de Comparación -->
+        @if (chartData) {
+          <div class="chart-section">
+            <h4 class="chart-title">
+              <i class="bi bi-bar-chart me-2"></i>
+              Comparación por Áreas
+            </h4>
+            <div class="chart-container">
+              <app-bar-chart 
+                [chartData]="chartData"
+                [chartOptions]="chartOptions">
+              </app-bar-chart>
+            </div>
+          </div>
+        }
+
+        <!-- Ranking Detallado -->
+        <div class="ranking-section">
+          <h4 class="ranking-title">
+            <i class="bi bi-list-ol me-2"></i>
+            Ranking Detallado
+          </h4>
+          
+          <div class="ranking-table">
+            <div class="ranking-header">
+              <div class="ranking-col">Posición</div>
+              <div class="ranking-col">Área</div>
+              <div class="ranking-col">Valor</div>
+              <div class="ranking-col">Desviación</div>
+              <div class="ranking-col">Estado</div>
+            </div>
+            
+            @for (area of resultados.ranking; track $index) {
+              <div class="ranking-row" [class]="area.estado">
+                <div class="ranking-col">
+                  <span class="ranking-position">{{ $index + 1 }}</span>
+                </div>
+                <div class="ranking-col">
+                  <span class="area-name">{{ area.nombre }}</span>
+                </div>
+                <div class="ranking-col">
+                  <span class="area-valor">{{ area.valor | number:'1.2-2' }} {{ resultados.unidad }}</span>
+                </div>
+                <div class="ranking-col">
+                  <span class="area-desviacion" [class]="area.desviacion > 0 ? 'positiva' : 'negativa'">
+                    {{ area.desviacion > 0 ? '+' : '' }}{{ area.desviacion | number:'1.2-2' }}%
+                  </span>
+                </div>
+                <div class="ranking-col">
+                  <span class="area-estado" [class]="area.estado">
+                    <i [class]="area.estado === 'excelente' ? 'bi-check-circle' : area.estado === 'bueno' ? 'bi-check' : area.estado === 'regular' ? 'bi-exclamation' : 'bi-x-circle'"></i>
+                    {{ area.estado | titlecase }}
+                  </span>
+                </div>
+              </div>
+            }
+          </div>
+        </div>
+
+        <!-- Análisis de Brechas -->
+        <div class="brechas-section">
+          <h4 class="brechas-title">
+            <i class="bi bi-arrow-left-right me-2"></i>
+            Análisis de Brechas
+          </h4>
+          
+          <div class="brechas-grid">
+            @for (brecha of resultados.brechas; track $index) {
+              <div class="brecha-card">
+                <div class="brecha-header">
+                  <h5>{{ brecha.titulo }}</h5>
+                  <span class="brecha-valor" [class]="brecha.tipo">
+                    {{ brecha.valor | number:'1.2-2' }}%
+                  </span>
+                </div>
+                <p class="brecha-descripcion">{{ brecha.descripcion }}</p>
+                <div class="brecha-areas">
+                  <span class="brecha-area">{{ brecha.area1 }}</span>
+                  <i class="bi bi-arrow-right"></i>
+                  <span class="brecha-area">{{ brecha.area2 }}</span>
+                </div>
+              </div>
+            }
+          </div>
+        </div>
+
+        <!-- Recomendaciones por Área -->
+        @if (resultados.recomendaciones.length > 0) {
+          <div class="recomendaciones-section">
+            <h4 class="recomendaciones-title">
+              <i class="bi bi-lightbulb me-2"></i>
+              Recomendaciones por Área
+            </h4>
+            
+            <div class="recomendaciones-grid">
+              @for (recomendacion of resultados.recomendaciones; track $index) {
+                <div class="recomendacion-card" [class]="recomendacion.prioridad">
+                  <div class="recomendacion-header">
+                    <div class="recomendacion-icon">
+                      <i [class]="recomendacion.prioridad === 'alta' ? 'bi-exclamation-triangle' : recomendacion.prioridad === 'media' ? 'bi-info-circle' : 'bi-check-circle'"></i>
+                    </div>
+                    <div class="recomendacion-info">
+                      <h5>{{ recomendacion.area }}</h5>
+                      <span class="recomendacion-prioridad">{{ recomendacion.prioridad | titlecase }}</span>
+                    </div>
+                  </div>
+                  <p class="recomendacion-descripcion">{{ recomendacion.descripcion }}</p>
+                  @if (recomendacion.acciones.length > 0) {
+                    <ul class="recomendacion-acciones">
+                      @for (accion of recomendacion.acciones; track $index) {
+                        <li>{{ accion }}</li>
+                      }
+                    </ul>
+                  }
+                </div>
+              }
+            </div>
+          </div>
+        }
+      </div>
+    }
+
+    <!-- Información Adicional -->
+    <div class="comparativas-section">
+      <h3 class="section-title">
+        <i class="bi bi-info-circle me-2"></i>
+        Información del Análisis
+      </h3>
+      
+      <div class="info-grid">
+        <div class="info-card">
+          <h4>¿Qué es el Análisis Comparativo?</h4>
+          <p>Permite identificar las mejores prácticas entre áreas, detectar oportunidades de mejora y establecer benchmarks internos para optimizar el rendimiento hospitalario.</p>
+        </div>
+        
+        <div class="info-card">
+          <h4>¿Cómo se Calcula la Desviación?</h4>
+          <p>La desviación se calcula como la diferencia porcentual respecto al promedio de todas las áreas analizadas. Valores positivos indican mejor rendimiento que el promedio.</p>
+        </div>
+        
+        <div class="info-card">
+          <h4>¿Qué Significa la Variabilidad?</h4>
+          <p>La variabilidad mide qué tan dispersos están los resultados entre áreas. Una baja variabilidad indica consistencia, mientras que una alta variabilidad sugiere oportunidades de estandarización.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

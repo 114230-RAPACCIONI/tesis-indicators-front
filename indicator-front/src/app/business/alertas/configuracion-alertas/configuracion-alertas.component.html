@@ -1,0 +1,445 @@
+<div class="configuracion-alertas-container">
+  <div class="configuracion-alertas-header">
+    <h1 class="configuracion-alertas-title">
+      <i class="bi bi-gear-fill me-3"></i>
+      Configuración de Alertas
+    </h1>
+    <p class="configuracion-alertas-subtitle">
+      Configura los umbrales, notificaciones y parámetros del sistema de alertas para optimizar la gestión de indicadores
+    </p>
+  </div>
+
+  <div class="configuracion-alertas-content">
+    <!-- Configuración General del Sistema -->
+    <div class="configuracion-section">
+      <h3 class="section-title">
+        <i class="bi bi-sliders me-2"></i>
+        Configuración General del Sistema
+      </h3>
+
+      <form [formGroup]="configuracionGeneralForm" (ngSubmit)="guardarConfiguracionGeneral()" class="configuracion-form">
+        <div class="configuracion-grid">
+          <div class="form-group">
+            <label for="activarAlertas">Activar Sistema de Alertas</label>
+            <div class="toggle-switch">
+              <input
+                type="checkbox"
+                id="activarAlertas"
+                formControlName="activarAlertas"
+                class="toggle-input">
+              <label for="activarAlertas" class="toggle-label"></label>
+            </div>
+            <small class="form-text">Habilita o deshabilita todo el sistema de alertas</small>
+          </div>
+
+          <div class="form-group">
+            <label for="frecuenciaVerificacion">Frecuencia de Verificación (minutos)</label>
+            <input
+              type="number"
+              id="frecuenciaVerificacion"
+              formControlName="frecuenciaVerificacion"
+              class="form-control"
+              min="1"
+              max="1440">
+            <small class="form-text">Intervalo en minutos para verificar indicadores</small>
+          </div>
+
+          <div class="form-group">
+            <label for="retencionAlertas">Retención de Alertas (días)</label>
+            <input
+              type="number"
+              id="retencionAlertas"
+              formControlName="retencionAlertas"
+              class="form-control"
+              min="1"
+              max="365">
+            <small class="form-text">Tiempo que se mantienen las alertas en el historial</small>
+          </div>
+
+          <div class="form-group">
+            <label for="autoEscalacion">Auto-escalación</label>
+            <div class="toggle-switch">
+              <input
+                type="checkbox"
+                id="autoEscalacion"
+                formControlName="autoEscalacion"
+                class="toggle-input">
+              <label for="autoEscalacion" class="toggle-label"></label>
+            </div>
+            <small class="form-text">Escala automáticamente alertas no resueltas</small>
+          </div>
+
+          <div class="form-group">
+            <label for="tiempoEscalacion">Tiempo para Escalación (horas)</label>
+            <input
+              type="number"
+              id="tiempoEscalacion"
+              formControlName="tiempoEscalacion"
+              class="form-control"
+              min="1"
+              max="168"
+              [disabled]="!configuracionGeneralForm.get('autoEscalacion')?.value">
+            <small class="form-text">Tiempo antes de escalar una alerta automáticamente</small>
+          </div>
+
+          <div class="form-group">
+            <label for="modoPrueba">Modo de Prueba</label>
+            <div class="toggle-switch">
+              <input
+                type="checkbox"
+                id="modoPrueba"
+                formControlName="modoPrueba"
+                class="toggle-input">
+              <label for="modoPrueba" class="toggle-label"></label>
+            </div>
+            <small class="form-text">Genera alertas de prueba sin afectar el sistema real</small>
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary" [disabled]="configuracionGeneralForm.invalid">
+            <i class="bi bi-save me-2"></i>
+            Guardar Configuración General
+          </button>
+          <button type="button" class="btn btn-secondary" (click)="restaurarConfiguracionGeneral()">
+            <i class="bi bi-arrow-clockwise me-2"></i>
+            Restaurar Valores
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Configuración de Umbrales por Indicador -->
+    <div class="configuracion-section">
+      <h3 class="section-title">
+        <i class="bi bi-graph-up me-2"></i>
+        Configuración de Umbrales por Indicador
+      </h3>
+
+      <div class="umbrales-controls">
+        <button class="btn btn-outline-primary" (click)="agregarUmbral()">
+          <i class="bi bi-plus-circle me-2"></i>
+          Agregar Umbral
+        </button>
+        <button class="btn btn-outline-success" (click)="importarUmbrales()">
+          <i class="bi bi-upload me-2"></i>
+          Importar Configuración
+        </button>
+        <button class="btn btn-outline-info" (click)="exportarUmbrales()">
+          <i class="bi bi-download me-2"></i>
+          Exportar Configuración
+        </button>
+      </div>
+
+      @if (umbrales.length > 0) {
+        <div class="umbrales-list">
+          @for (umbral of umbrales; track umbral.id) {
+            <div class="umbral-card">
+              <div class="umbral-header">
+                <div class="umbral-info">
+                  <h4>{{ umbral.indicador }}</h4>
+                  <span class="umbral-area">{{ umbral.area }}</span>
+                </div>
+                <div class="umbral-actions">
+                  <button class="btn btn-sm btn-outline-primary" (click)="editarUmbral(umbral)">
+                    <i class="bi bi-pencil me-1"></i>
+                    Editar
+                  </button>
+                  <button class="btn btn-sm btn-outline-danger" (click)="eliminarUmbral(umbral)">
+                    <i class="bi bi-trash me-1"></i>
+                    Eliminar
+                  </button>
+                </div>
+              </div>
+
+              <div class="umbral-body">
+                <div class="umbral-niveles">
+                  <div class="nivel-umbral critico">
+                    <span class="nivel-label">Crítico:</span>
+                    <span class="nivel-valor">{{ umbral.critico }}</span>
+                  </div>
+                  <div class="nivel-umbral alto">
+                    <span class="nivel-label">Alto:</span>
+                    <span class="nivel-valor">{{ umbral.alto }}</span>
+                  </div>
+                  <div class="nivel-umbral medio">
+                    <span class="nivel-label">Medio:</span>
+                    <span class="nivel-valor">{{ umbral.medio }}</span>
+                  </div>
+                  <div class="nivel-umbral bajo">
+                    <span class="nivel-label">Bajo:</span>
+                    <span class="nivel-valor">{{ umbral.bajo }}</span>
+                  </div>
+                </div>
+
+                <div class="umbral-configuracion">
+                  <div class="config-item">
+                    <span class="config-label">Notificaciones:</span>
+                    <span class="config-valor" [class]="umbral.notificaciones ? 'activo' : 'inactivo'">
+                      {{ umbral.notificaciones ? 'Activadas' : 'Desactivadas' }}
+                    </span>
+                  </div>
+                  <div class="config-item">
+                    <span class="config-label">Auto-escalación:</span>
+                    <span class="config-valor" [class]="umbral.autoEscalacion ? 'activo' : 'inactivo'">
+                      {{ umbral.autoEscalacion ? 'Activada' : 'Desactivada' }}
+                    </span>
+                  </div>
+                  <div class="config-item">
+                    <span class="config-label">Estado:</span>
+                    <span class="config-valor" [class]="umbral.activo ? 'activo' : 'inactivo'">
+                      {{ umbral.activo ? 'Activo' : 'Inactivo' }}
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          }
+        </div>
+      } @else {
+        <div class="no-umbrales">
+          <div class="no-umbrales-icon">
+            <i class="bi bi-graph-up"></i>
+          </div>
+          <h4>No hay umbrales configurados</h4>
+          <p>Agrega umbrales para comenzar a recibir alertas automáticas</p>
+          <button class="btn btn-primary" (click)="agregarUmbral()">
+            <i class="bi bi-plus-circle me-2"></i>
+            Agregar Primer Umbral
+          </button>
+        </div>
+      }
+    </div>
+
+    <!-- Configuración de Notificaciones -->
+    <div class="configuracion-section">
+      <h3 class="section-title">
+        <i class="bi bi-bell me-2"></i>
+        Configuración de Notificaciones
+      </h3>
+
+      <form [formGroup]="notificacionesForm" (ngSubmit)="guardarNotificaciones()" class="notificaciones-form">
+        <div class="notificaciones-grid">
+          <div class="form-group">
+            <label for="notificacionesEmail">Notificaciones por Email</label>
+            <div class="toggle-switch">
+              <input
+                type="checkbox"
+                id="notificacionesEmail"
+                formControlName="notificacionesEmail"
+                class="toggle-input">
+              <label for="notificacionesEmail" class="toggle-label"></label>
+            </div>
+            <small class="form-text">Recibe alertas por correo electrónico</small>
+          </div>
+
+          <div class="form-group">
+            <label for="notificacionesSMS">Notificaciones por SMS</label>
+            <div class="toggle-switch">
+              <input
+                type="checkbox"
+                id="notificacionesSMS"
+                formControlName="notificacionesSMS"
+                class="toggle-input">
+              <label for="notificacionesSMS" class="toggle-label"></label>
+            </div>
+            <small class="form-text">Recibe alertas por mensaje de texto</small>
+          </div>
+
+          <div class="form-group">
+            <label for="notificacionesPush">Notificaciones Push</label>
+            <div class="toggle-switch">
+              <input
+                type="checkbox"
+                id="notificacionesPush"
+                formControlName="notificacionesPush"
+                class="toggle-input">
+              <label for="notificacionesPush" class="toggle-label"></label>
+            </div>
+            <small class="form-text">Recibe notificaciones en tiempo real</small>
+          </div>
+
+          <div class="form-group">
+            <label for="notificacionesWebhook">Notificaciones Webhook</label>
+            <div class="toggle-switch">
+              <input
+                type="checkbox"
+                id="notificacionesWebhook"
+                formControlName="notificacionesWebhook"
+                class="toggle-input">
+              <label for="notificacionesWebhook" class="toggle-label"></label>
+            </div>
+            <small class="form-text">Envía alertas a sistemas externos</small>
+          </div>
+        </div>
+
+        <div class="notificaciones-avanzadas">
+          <h4>Configuración Avanzada</h4>
+
+          <div class="configuracion-avanzada-grid">
+            <div class="form-group">
+              <label for="emailDestinatarios">Destinatarios de Email</label>
+              <textarea
+                id="emailDestinatarios"
+                formControlName="emailDestinatarios"
+                class="form-control"
+                rows="3"
+                placeholder="admin@hospital.com, director@hospital.com"></textarea>
+              <small class="form-text">Separar múltiples emails con comas</small>
+            </div>
+
+            <div class="form-group">
+              <label for="telefonosSMS">Teléfonos para SMS</label>
+              <textarea
+                id="telefonosSMS"
+                formControlName="telefonosSMS"
+                class="form-control"
+                rows="3"
+                placeholder="+1234567890, +0987654321"></textarea>
+              <small class="form-text">Separar múltiples teléfonos con comas</small>
+            </div>
+
+            <div class="form-group">
+              <label for="urlWebhook">URL del Webhook</label>
+              <input
+                type="url"
+                id="urlWebhook"
+                formControlName="urlWebhook"
+                class="form-control"
+                placeholder="https://api.externa.com/webhook">
+              <small class="form-text">URL donde se enviarán las notificaciones</small>
+            </div>
+
+            <div class="form-group">
+              <label for="horarioNotificaciones">Horario de Notificaciones</label>
+              <select
+                id="horarioNotificaciones"
+                formControlName="horarioNotificaciones"
+                class="form-control">
+                <option value="24h">24 horas</option>
+                <option value="8h-18h">8:00 AM - 6:00 PM</option>
+                <option value="personalizado">Personalizado</option>
+              </select>
+              <small class="form-text">Define cuándo enviar notificaciones</small>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary" [disabled]="notificacionesForm.invalid">
+            <i class="bi bi-save me-2"></i>
+            Guardar Configuración de Notificaciones
+          </button>
+          <button type="button" class="btn btn-secondary" (click)="restaurarNotificaciones()">
+            <i class="bi bi-arrow-clockwise me-2"></i>
+            Restaurar Valores
+          </button>
+          <button type="button" class="btn btn-success" (click)="probarNotificaciones()">
+            <i class="bi bi-bell me-2"></i>
+            Probar Notificaciones
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Plantillas de Alertas -->
+    <div class="configuracion-section">
+      <h3 class="section-title">
+        <i class="bi bi-file-text me-2"></i>
+        Plantillas de Alertas
+      </h3>
+
+      <div class="plantillas-controls">
+        <button class="btn btn-outline-primary" (click)="agregarPlantilla()">
+          <i class="bi bi-plus-circle me-2"></i>
+          Nueva Plantilla
+        </button>
+        <button class="btn btn-outline-info" (click)="importarPlantillas()">
+          <i class="bi bi-upload me-2"></i>
+          Importar Plantillas
+        </button>
+      </div>
+
+      @if (plantillas.length > 0) {
+        <div class="plantillas-list">
+          @for (plantilla of plantillas; track plantilla.id) {
+            <div class="plantilla-card">
+              <div class="plantilla-header">
+                <div class="plantilla-info">
+                  <h4>{{ plantilla.nombre }}</h4>
+                  <span class="plantilla-tipo">{{ plantilla.tipo }}</span>
+                </div>
+                <div class="plantilla-actions">
+                  <button class="btn btn-sm btn-outline-primary" (click)="editarPlantilla(plantilla)">
+                    <i class="bi bi-pencil me-1"></i>
+                    Editar
+                  </button>
+                  <button class="btn btn-sm btn-outline-danger" (click)="eliminarPlantilla(plantilla)">
+                    <i class="bi bi-trash me-1"></i>
+                    Eliminar
+                  </button>
+                </div>
+              </div>
+
+              <div class="plantilla-body">
+                <div class="plantilla-preview">
+                  <h5>Vista Previa:</h5>
+                  <div class="preview-content">
+                    <strong>{{ plantilla.asunto }}</strong>
+                    <p>{{ plantilla.contenido }}</p>
+                  </div>
+                </div>
+
+                <div class="plantilla-variables">
+                  <h5>Variables Disponibles:</h5>
+                  <div class="variables-list">
+                    @for (variable of plantilla.variables; track variable) {
+                      <span class="variable-tag">{{ variable }}</span>
+                    }
+                  </div>
+                </div>
+              </div>
+            </div>
+          }
+        </div>
+      } @else {
+        <div class="no-plantillas">
+          <div class="no-plantillas-icon">
+            <i class="bi bi-file-text"></i>
+          </div>
+          <h4>No hay plantillas configuradas</h4>
+          <p>Crea plantillas personalizadas para las notificaciones de alertas</p>
+          <button class="btn btn-primary" (click)="agregarPlantilla()">
+            <i class="bi bi-plus-circle me-2"></i>
+            Crear Primera Plantilla
+          </button>
+        </div>
+      }
+    </div>
+
+    <!-- Información Adicional -->
+    <div class="configuracion-section">
+      <h3 class="section-title">
+        <i class="bi bi-info-circle me-2"></i>
+        Información de Configuración
+      </h3>
+
+      <div class="info-grid">
+        <div class="info-card">
+          <h4>¿Cómo Funcionan los Umbrales?</h4>
+          <p>Los umbrales definen los valores límite para cada indicador. Cuando un indicador supera estos valores, se genera automáticamente una alerta con la severidad correspondiente.</p>
+        </div>
+
+        <div class="info-card">
+          <h4>Tipos de Notificaciones</h4>
+          <p><strong>Email:</strong> Para alertas importantes. <strong>SMS:</strong> Para emergencias críticas. <strong>Push:</strong> Para notificaciones en tiempo real. <strong>Webhook:</strong> Para integración con sistemas externos.</p>
+        </div>
+
+        <div class="info-card">
+          <h4>Plantillas Personalizadas</h4>
+          <p>Crea plantillas personalizadas para las notificaciones usando variables como {{indicador}, {valor}, {umbral}, {area} y {fecha} para personalizar el contenido.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

@@ -79,9 +79,10 @@ export class SidebarComponent implements OnInit {
     console.log('Rol del usuario:', user?.role?.name);
 
     this.menuItems = [
+      // SECCIÓN PRINCIPAL
       {
         id: 'dashboard',
-        label: 'Dashboard',
+        label: 'Panel Principal',
         route: '/dashboard',
         icon: 'bi-house-door-fill',
         visible: true,
@@ -90,13 +91,15 @@ export class SidebarComponent implements OnInit {
       },
       {
         id: 'asistente',
-        label: 'Asistente',
+        label: 'Asistente IA',
         route: '/asistente',
         icon: 'bi-robot',
         visible: true,
         hasSubmenu: false,
         expanded: false
       },
+      
+      // SECCIÓN INDICADORES
       {
         id: 'section-indicadores',
         label: 'INDICADORES',
@@ -109,7 +112,7 @@ export class SidebarComponent implements OnInit {
       },
       {
         id: 'indicadores',
-        label: 'Indicadores',
+        label: 'Gestión de Indicadores',
         route: '/indicadores',
         icon: 'bi-graph-up-arrow',
         visible: true,
@@ -118,14 +121,14 @@ export class SidebarComponent implements OnInit {
         submenu: [
           {
             id: 'indicadores-list',
-            label: 'Listar Indicadores',
+            label: 'Ver Todos los Indicadores',
             route: '/indicadores',
             icon: 'bi-list-ul',
             visible: true
           },
           {
             id: 'indicadores-nuevo',
-            label: 'Nuevo Indicador',
+            label: 'Crear Indicador',
             route: '/indicadores/nuevo',
             icon: 'bi-plus-circle',
             visible: isAdmin
@@ -134,7 +137,7 @@ export class SidebarComponent implements OnInit {
       },
       {
         id: 'registro-indicador',
-        label: 'Registros de Indicadores',
+        label: 'Registro de Datos',
         route: '/registro-indicador',
         icon: 'bi-journal-text',
         visible: true,
@@ -143,20 +146,117 @@ export class SidebarComponent implements OnInit {
         submenu: [
           {
             id: 'registro-indicador-list',
-            label: 'Listar Registros',
+            label: 'Historial de Registros',
             route: '/registro-indicador',
             icon: 'bi-list-ul',
             visible: true
           },
           {
             id: 'registro-indicador-nuevo',
-            label: 'Nuevo Registro',
+            label: 'Ingresar Datos',
             route: '/registro-indicador/nuevo',
             icon: 'bi-plus-circle',
             visible: true
           }
         ]
       },
+      
+      // SECCIÓN ANÁLISIS
+      {
+        id: 'section-analisis',
+        label: 'ANÁLISIS Y REPORTES',
+        route: '',
+        icon: '',
+        visible: true,
+        hasSubmenu: false,
+        expanded: false,
+        isSectionTitle: true
+      },
+      {
+        id: 'analisis',
+        label: 'Análisis Avanzado',
+        route: '/analisis',
+        icon: 'bi-bar-chart-fill',
+        visible: true,
+        hasSubmenu: true,
+        expanded: false,
+        submenu: [
+          {
+            id: 'kpis-maternidad',
+            label: 'KPIs de Maternidad',
+            route: '/analisis/kpis-maternidad',
+            icon: 'bi-heart-pulse',
+            visible: true
+          },
+          {
+            id: 'estadisticas-avanzadas',
+            label: 'Estadísticas Avanzadas',
+            route: '/analisis/estadisticas',
+            icon: 'bi-graph-up',
+            visible: true
+          },
+          {
+            id: 'tendencias-temporales',
+            label: 'Tendencias Temporales',
+            route: '/analisis/tendencias',
+            icon: 'bi-calendar-trend',
+            visible: true
+          },
+          {
+            id: 'comparativas-area',
+            label: 'Comparativas por Área',
+            route: '/analisis/comparativas',
+            icon: 'bi-building',
+            visible: true
+          }
+        ]
+      },
+      
+      // SECCIÓN ALERTAS
+      {
+        id: 'section-alertas',
+        label: 'SISTEMA DE ALERTAS',
+        route: '',
+        icon: '',
+        visible: true,
+        hasSubmenu: false,
+        expanded: false,
+        isSectionTitle: true
+      },
+      {
+        id: 'alertas',
+        label: 'Gestión de Alertas',
+        route: '/alertas',
+        icon: 'bi-exclamation-triangle-fill',
+        visible: true,
+        hasSubmenu: true,
+        expanded: false,
+        submenu: [
+          {
+            id: 'alertas-activas',
+            label: 'Alertas Activas',
+            route: '/alertas/activas',
+            icon: 'bi-bell-fill',
+            visible: true
+          },
+          {
+            id: 'historial-alertas',
+            label: 'Historial de Alertas',
+            route: '/alertas/historial',
+            icon: 'bi-clock-history',
+            visible: true
+          },
+          {
+            id: 'configuracion-alertas',
+            label: 'Configuración de Alertas',
+            route: '/alertas/configuracion',
+            icon: 'bi-gear-fill',
+            visible: isAdmin
+          }
+        ]
+      },
+      
+      // SECCIÓN ADMINISTRACIÓN
       {
         id: 'section-administracion',
         label: 'ADMINISTRACIÓN',
@@ -169,7 +269,7 @@ export class SidebarComponent implements OnInit {
       },
       {
         id: 'areas',
-        label: 'Áreas',
+        label: 'Gestión de Áreas',
         route: '/areas',
         icon: 'bi-building',
         visible: isAdmin,
@@ -178,14 +278,14 @@ export class SidebarComponent implements OnInit {
         submenu: [
           {
             id: 'areas-list',
-            label: 'Listar Áreas',
+            label: 'Ver Todas las Áreas',
             route: '/areas',
             icon: 'bi-list-ul',
             visible: isAdmin
           },
           {
             id: 'areas-nuevo',
-            label: 'Nueva Área',
+            label: 'Crear Área',
             route: '/areas/nuevo',
             icon: 'bi-plus-circle',
             visible: isAdmin
@@ -194,7 +294,7 @@ export class SidebarComponent implements OnInit {
       },
       {
         id: 'usuarios',
-        label: 'Usuarios',
+        label: 'Gestión de Usuarios',
         route: '/usuarios',
         icon: 'bi-people-fill',
         visible: isAdmin,
@@ -203,35 +303,35 @@ export class SidebarComponent implements OnInit {
         submenu: [
           {
             id: 'usuarios-lista',
-            label: 'Lista de usuarios',
+            label: 'Ver Todos los Usuarios',
             route: '/usuarios',
             icon: 'bi-list-ul',
             visible: isAdmin
           },
           {
             id: 'usuarios-buscar',
-            label: 'Buscar usuario',
+            label: 'Buscar Usuario',
             route: '/usuarios/buscar',
             icon: 'bi-search',
             visible: isAdmin
           },
           {
             id: 'usuarios-crear',
-            label: 'Crear usuario',
+            label: 'Registrar Nuevo Usuario',
             route: '/registros/nuevo',
             icon: 'bi-person-plus-fill',
             visible: isAdmin
           },
           {
             id: 'usuarios-asignar-areas',
-            label: 'Asignar áreas',
+            label: 'Gestionar Asignaciones',
             route: '/usuarios/seleccionar-para-asignar',
             icon: 'bi-diagram-3-fill',
             visible: isAdmin
           },
           {
             id: 'usuarios-activaciones',
-            label: 'Activaciones de Usuarios',
+            label: 'Solicitudes de Activación',
             route: '/registros',
             icon: 'bi-person-check-fill',
             visible: isAdmin
@@ -240,7 +340,7 @@ export class SidebarComponent implements OnInit {
       },
       {
         id: 'roles',
-        label: 'Roles',
+        label: 'Gestión de Roles',
         route: '/roles',
         icon: 'bi-shield-check',
         visible: isAdmin,
@@ -249,14 +349,14 @@ export class SidebarComponent implements OnInit {
         submenu: [
           {
             id: 'roles-list',
-            label: 'Listar Roles',
+            label: 'Ver Todos los Roles',
             route: '/roles',
             icon: 'bi-list-ul',
             visible: isAdmin
           },
           {
             id: 'roles-nuevo',
-            label: 'Nuevo Rol',
+            label: 'Crear Rol',
             route: '/roles/nuevo',
             icon: 'bi-plus-circle',
             visible: isAdmin
@@ -265,16 +365,62 @@ export class SidebarComponent implements OnInit {
       },
       {
         id: 'reportes',
-        label: 'Reportes',
+        label: 'Reportes del Sistema',
         route: '/reportes',
         icon: 'bi-file-earmark-text',
         visible: isAdmin,
         hasSubmenu: false,
         expanded: false
       },
+      
+      // SECCIÓN CONFIGURACIÓN
       {
-        id: 'section-herramientas',
-        label: 'HERRAMIENTAS',
+        id: 'section-configuracion',
+        label: 'CONFIGURACIÓN',
+        route: '',
+        icon: '',
+        visible: isAdmin,
+        hasSubmenu: false,
+        expanded: false,
+        isSectionTitle: true
+      },
+      {
+        id: 'configuracion',
+        label: 'Configuración del Sistema',
+        route: '/configuracion',
+        icon: 'bi-gear-fill',
+        visible: isAdmin,
+        hasSubmenu: true,
+        expanded: false,
+        submenu: [
+          {
+            id: 'configuracion-general',
+            label: 'Configuración General',
+            route: '/configuracion/general',
+            icon: 'bi-sliders',
+            visible: isAdmin
+          },
+          {
+            id: 'backup-restauracion',
+            label: 'Backup y Restauración',
+            route: '/configuracion/backup',
+            icon: 'bi-cloud-arrow-up-fill',
+            visible: isAdmin
+          },
+          {
+            id: 'logs-sistema',
+            label: 'Logs del Sistema',
+            route: '/configuracion/logs',
+            icon: 'bi-journal-text',
+            visible: isAdmin
+          }
+        ]
+      },
+      
+      // SECCIÓN CUENTA
+      {
+        id: 'section-cuenta',
+        label: 'MI CUENTA',
         route: '',
         icon: '',
         visible: true,
@@ -283,23 +429,31 @@ export class SidebarComponent implements OnInit {
         isSectionTitle: true
       },
       {
-        id: 'notification-test',
-        label: 'Prueba Notificaciones',
-        route: '/notification-test',
-        icon: 'bi-bell-fill',
+        id: 'perfil',
+        label: 'Perfil de Usuario',
+        route: '/profile',
+        icon: 'bi-person-circle',
         visible: true,
         hasSubmenu: false,
         expanded: false
       },
       {
-        id: 'section-cuenta',
-        label: 'CUENTA',
-        route: '',
-        icon: '',
+        id: 'cambiar-password',
+        label: 'Cambiar Contraseña',
+        route: '/cambiar-password',
+        icon: 'bi-key-fill',
         visible: true,
         hasSubmenu: false,
-        expanded: false,
-        isSectionTitle: true
+        expanded: false
+      },
+      {
+        id: 'preferencias',
+        label: 'Preferencias',
+        route: '/preferencias',
+        icon: 'bi-sliders',
+        visible: true,
+        hasSubmenu: false,
+        expanded: false
       },
       {
         id: 'logout',

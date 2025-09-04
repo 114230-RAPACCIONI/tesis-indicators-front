@@ -1,0 +1,228 @@
+<div class="estadisticas-container">
+  <div class="estadisticas-header">
+    <h1 class="estadisticas-title">
+      <i class="bi bi-graph-up me-3"></i>
+      Estadísticas Avanzadas
+    </h1>
+    <p class="estadisticas-subtitle">
+      Análisis estadístico detallado con desviación estándar, promedios móviles y análisis de tendencias
+    </p>
+  </div>
+
+  <div class="estadisticas-content">
+    <!-- Formulario de Datos -->
+    <div class="estadisticas-section">
+      <h3 class="section-title">
+        <i class="bi bi-input-cursor me-2"></i>
+        Ingreso de Datos
+      </h3>
+      
+      <form [formGroup]="datosForm" (ngSubmit)="calcularEstadisticas()" class="datos-form">
+        <div class="form-row">
+          <div class="form-group">
+            <label for="datos">Datos Históricos</label>
+            <textarea 
+              id="datos"
+              formControlName="datos"
+              class="form-control"
+              rows="4"
+              placeholder="Ingresa valores numéricos separados por comas (ej: 15.2, 14.8, 16.1, 15.9, 14.5, 16.3, 15.7, 14.9, 16.0, 15.4)"></textarea>
+            <small class="form-text">Ingresa al menos 5 valores numéricos para un análisis significativo</small>
+          </div>
+        </div>
+        
+        <div class="form-row">
+          <div class="form-group">
+            <label for="ventana">Tamaño de Ventana (Promedio Móvil)</label>
+            <input 
+              type="number" 
+              id="ventana"
+              formControlName="ventana"
+              class="form-control"
+              placeholder="Ej: 3"
+              min="2"
+              max="10">
+            <small class="form-text">Número de períodos para calcular el promedio móvil</small>
+          </div>
+          
+          <div class="form-group">
+            <label for="tipoAnalisis">Tipo de Análisis</label>
+            <select 
+              id="tipoAnalisis"
+              formControlName="tipoAnalisis"
+              class="form-control">
+              <option value="completo">Análisis Completo</option>
+              <option value="tendencia">Análisis de Tendencia</option>
+              <option value="variabilidad">Análisis de Variabilidad</option>
+            </select>
+          </div>
+        </div>
+        
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary" [disabled]="datosForm.invalid">
+            <i class="bi bi-calculator me-2"></i>
+            Calcular Estadísticas
+          </button>
+          <button type="button" class="btn btn-secondary" (click)="limpiarFormulario()">
+            <i class="bi bi-arrow-clockwise me-2"></i>
+            Limpiar
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Resultados Estadísticos -->
+    @if (resultados) {
+      <div class="estadisticas-section">
+        <h3 class="section-title">
+          <i class="bi bi-bar-chart me-2"></i>
+          Resultados del Análisis
+        </h3>
+        
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-icon">
+              <i class="bi bi-calculator"></i>
+            </div>
+            <div class="stat-content">
+              <h4>Media</h4>
+              <p class="stat-value">{{ resultados.media | number:'1.2-2' }}</p>
+              <p class="stat-description">Promedio de todos los valores</p>
+            </div>
+          </div>
+          
+          <div class="stat-card">
+            <div class="stat-icon">
+              <i class="bi bi-graph-up"></i>
+            </div>
+            <div class="stat-content">
+              <h4>Desviación Estándar</h4>
+              <p class="stat-value">{{ resultados.desviacionEstandar | number:'1.2-2' }}</p>
+              <p class="stat-description">Medida de variabilidad</p>
+            </div>
+          </div>
+          
+          <div class="stat-card">
+            <div class="stat-icon">
+              <i class="bi bi-arrow-up"></i>
+            </div>
+            <div class="stat-content">
+              <h4>Valor Máximo</h4>
+              <p class="stat-value">{{ resultados.maximo | number:'1.2-2' }}</p>
+              <p class="stat-description">Valor más alto registrado</p>
+            </div>
+          </div>
+          
+          <div class="stat-card">
+            <div class="stat-icon">
+              <i class="bi bi-arrow-down"></i>
+            </div>
+            <div class="stat-content">
+              <h4>Valor Mínimo</h4>
+              <p class="stat-value">{{ resultados.minimo | number:'1.2-2' }}</p>
+              <p class="stat-description">Valor más bajo registrado</p>
+            </div>
+          </div>
+          
+          <div class="stat-card">
+            <div class="stat-icon">
+              <i class="bi bi-calendar-trend"></i>
+            </div>
+            <div class="stat-content">
+              <h4>Promedio Móvil</h4>
+              <p class="stat-value">{{ resultados.promedioMovil.length }} valores</p>
+              <p class="stat-description">Tendencia suavizada</p>
+            </div>
+          </div>
+          
+          <div class="stat-card">
+            <div class="stat-icon">
+              <i class="bi bi-speedometer2"></i>
+            </div>
+            <div class="stat-content">
+              <h4>Coeficiente de Variación</h4>
+              <p class="stat-value">{{ resultados.coeficienteVariacion | number:'1.2-2' }}%</p>
+              <p class="stat-description">Variabilidad relativa</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Gráficos -->
+        @if (resultados.promedioMovil.length > 0) {
+          <div class="charts-section">
+            <h4 class="charts-title">
+              <i class="bi bi-graph-up me-2"></i>
+              Visualización de Datos
+            </h4>
+            
+            <div class="charts-grid">
+              <div class="chart-container">
+                <h5>Datos Originales vs Promedio Móvil</h5>
+                <app-bar-chart 
+                  [chartData]="chartDataOriginal"
+                  [chartOptions]="chartOptions">
+                </app-bar-chart>
+              </div>
+              
+              <div class="chart-container">
+                <h5>Promedio Móvil</h5>
+                <app-bar-chart 
+                  [chartData]="chartDataMovil"
+                  [chartOptions]="chartOptions">
+                </app-bar-chart>
+              </div>
+            </div>
+          </div>
+        }
+
+        <!-- Análisis de Tendencia -->
+        @if (resultados.tendencia) {
+          <div class="tendencia-section">
+            <h4 class="tendencia-title">
+              <i class="bi bi-arrow-trend-up me-2"></i>
+              Análisis de Tendencia
+            </h4>
+            
+            <div class="tendencia-info">
+              <div class="tendencia-card">
+                <div class="tendencia-icon" [class]="resultados.tendencia.direccion">
+                  <i [class]="resultados.tendencia.direccion === 'ascendente' ? 'bi-arrow-up' : resultados.tendencia.direccion === 'descendente' ? 'bi-arrow-down' : 'bi-arrow-right'"></i>
+                </div>
+                <div class="tendencia-content">
+                  <h5>Tendencia: {{ resultados.tendencia.direccion | titlecase }}</h5>
+                  <p>Pendiente: {{ resultados.tendencia.pendiente | number:'1.4-4' }}</p>
+                  <p>Fuerza: {{ resultados.tendencia.fuerza }}</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        }
+      </div>
+    }
+
+    <!-- Información Adicional -->
+    <div class="estadisticas-section">
+      <h3 class="section-title">
+        <i class="bi bi-info-circle me-2"></i>
+        Información del Análisis
+      </h3>
+      
+      <div class="info-grid">
+        <div class="info-card">
+          <h4>¿Qué es la Desviación Estándar?</h4>
+          <p>Mide qué tan dispersos están los valores respecto a la media. Un valor bajo indica que los datos están agrupados cerca de la media, mientras que un valor alto indica mayor dispersión.</p>
+        </div>
+        
+        <div class="info-card">
+          <h4>¿Qué es el Promedio Móvil?</h4>
+          <p>Es una técnica de suavizado que calcula el promedio de un número específico de períodos consecutivos. Ayuda a identificar tendencias eliminando las fluctuaciones aleatorias.</p>
+        </div>
+        
+        <div class="info-card">
+          <h4>¿Qué es el Coeficiente de Variación?</h4>
+          <p>Es la desviación estándar dividida por la media, expresada como porcentaje. Permite comparar la variabilidad entre diferentes conjuntos de datos.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

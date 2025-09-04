@@ -1,0 +1,124 @@
+<div class="alertas-container">
+  <div class="alertas-header">
+    <h1 class="alertas-title">
+      <i class="bi bi-exclamation-triangle-fill me-3"></i>
+      Sistema de Alertas
+    </h1>
+    <p class="alertas-subtitle">
+      Gestión y monitoreo de alertas automáticas del sistema de indicadores
+    </p>
+  </div>
+
+  <div class="alertas-grid">
+    <!-- Alertas Activas -->
+    <div class="alerta-card" routerLink="/alertas/activas">
+      <div class="card-icon active">
+        <i class="bi bi-bell-fill"></i>
+      </div>
+      <div class="card-content">
+        <h3>Alertas Activas</h3>
+        <p>Visualiza y gestiona las alertas actualmente activas en el sistema</p>
+        <div class="card-features">
+          <span class="feature-tag">Alertas en Tiempo Real</span>
+          <span class="feature-tag">Gestión de Prioridades</span>
+          <span class="feature-tag">Resolución de Alertas</span>
+        </div>
+      </div>
+      <div class="card-arrow">
+        <i class="bi bi-arrow-right"></i>
+      </div>
+    </div>
+
+    <!-- Historial de Alertas -->
+    <div class="alerta-card" routerLink="/alertas/historial">
+      <div class="card-icon history">
+        <i class="bi bi-clock-history"></i>
+      </div>
+      <div class="card-content">
+        <h3>Historial de Alertas</h3>
+        <p>Consulta el historial completo de alertas generadas por el sistema</p>
+        <div class="card-features">
+          <span class="feature-tag">Historial Completo</span>
+          <span class="feature-tag">Filtros Avanzados</span>
+          <span class="feature-tag">Análisis Temporal</span>
+        </div>
+      </div>
+      <div class="card-arrow">
+        <i class="bi bi-arrow-right"></i>
+      </div>
+    </div>
+
+    <!-- Configuración de Alertas -->
+    <div class="alerta-card" routerLink="/alertas/configuracion">
+      <div class="card-icon config">
+        <i class="bi bi-gear-fill"></i>
+      </div>
+      <div class="card-content">
+        <h3>Configuración de Alertas</h3>
+        <p>Configura los umbrales y parámetros para la generación automática de alertas</p>
+        <div class="card-features">
+          <span class="feature-tag">Umbrales Personalizados</span>
+          <span class="feature-tag">Notificaciones</span>
+          <span class="feature-tag">Escalación</span>
+        </div>
+      </div>
+      <div class="card-arrow">
+        <i class="bi bi-arrow-right"></i>
+      </div>
+    </div>
+  </div>
+
+  <!-- Panel de Resumen -->
+  <div class="resumen-section">
+    <h3 class="section-title">
+      <i class="bi bi-dashboard me-2"></i>
+      Resumen del Sistema de Alertas
+    </h3>
+
+    <div class="resumen-grid">
+      <div class="resumen-card">
+        <div class="resumen-icon critical">
+          <i class="bi bi-exclamation-triangle-fill"></i>
+        </div>
+        <div class="resumen-content">
+          <h4>Alertas Críticas</h4>
+          <p class="resumen-value">3</p>
+          <p class="resumen-description">Requieren atención inmediata</p>
+        </div>
+      </div>
+
+      <div class="resumen-card">
+        <div class="resumen-icon warning">
+          <i class="bi bi-exclamation-circle"></i>
+        </div>
+        <div class="resumen-content">
+          <h4>Alertas de Advertencia</h4>
+          <p class="resumen-value">7</p>
+          <p class="resumen-description">Monitoreo recomendado</p>
+        </div>
+      </div>
+
+      <div class="resumen-card">
+        <div class="resumen-icon info">
+          <i class="bi bi-info-circle"></i>
+        </div>
+        <div class="resumen-content">
+          <h4>Alertas Informativas</h4>
+          <p class="resumen-value">12</p>
+          <p class="resumen-description">Para conocimiento general</p>
+        </div>
+      </div>
+
+      <div class="resumen-card">
+        <div class="resumen-icon resolved">
+          <i class="bi bi-check-circle"></i>
+        </div>
+        <div class="resumen-content">
+          <h4>Alertas Resueltas</h4>
+          <p class="resumen-value">45</p>
+          <p class="resumen-description">En los últimos 30 días</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

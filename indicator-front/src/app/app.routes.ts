@@ -230,7 +230,90 @@ export const routes: Routes = [
         data: { requiredPermission: 'createUsers' }
       },
 
-      // Profile - Todos los usuarios autenticados
+      // Análisis Avanzado - Todos los usuarios autenticados
+      {
+        path: 'analisis', loadComponent: () =>
+          import('./business/analisis/analisis.component').then(m => m.AnalisisComponent),
+        data: { requiredPermission: 'viewAnalytics' }
+      },
+      {
+        path: 'analisis/kpis-maternidad', loadComponent: () =>
+          import('./business/analisis/kpis-maternidad/kpis-maternidad.component').then(m => m.KpisMaternidadComponent),
+        data: { requiredPermission: 'viewAnalytics' }
+      },
+      {
+        path: 'analisis/estadisticas', loadComponent: () =>
+          import('./business/analisis/estadisticas-avanzadas/estadisticas-avanzadas.component').then(m => m.EstadisticasAvanzadasComponent),
+        data: { requiredPermission: 'viewAnalytics' }
+      },
+      {
+        path: 'analisis/tendencias', loadComponent: () =>
+          import('./business/analisis/tendencias-temporales/tendencias-temporales.component').then(m => m.TendenciasTemporalesComponent),
+        data: { requiredPermission: 'viewAnalytics' }
+      },
+      {
+        path: 'analisis/comparativas', loadComponent: () =>
+          import('./business/analisis/comparativas-area/comparativas-area.component').then(m => m.ComparativasAreaComponent),
+        data: { requiredPermission: 'viewAnalytics' }
+      },
+
+      // Sistema de Alertas - Todos los usuarios autenticados
+      {
+        path: 'alertas', loadComponent: () =>
+          import('./business/alertas/alertas.component').then(m => m.AlertasComponent),
+        data: { requiredPermission: 'viewAlerts' }
+      },
+      {
+        path: 'alertas/activas', loadComponent: () =>
+          import('./business/alertas/alertas-activas/alertas-activas.component').then(m => m.AlertasActivasComponent),
+        data: { requiredPermission: 'viewAlerts' }
+      },
+      {
+        path: 'alertas/historial', loadComponent: () =>
+          import('./business/alertas/historial-alertas/historial-alertas.component').then(m => m.HistorialAlertasComponent),
+        data: { requiredPermission: 'viewAlerts' }
+      },
+      {
+        path: 'alertas/configuracion', loadComponent: () =>
+          import('./business/alertas/configuracion-alertas/configuracion-alertas.component').then(m => m.ConfiguracionAlertasComponent),
+        canActivate: [requireAdmin],
+        data: { requiredPermission: 'manageAlerts' }
+      },
+
+      // Configuración del Sistema - Solo Admin
+      {
+        path: 'configuracion', loadComponent: () =>
+          import('./business/configuracion/configuracion.component').then(m => m.ConfiguracionComponent),
+        canActivate: [requireAdmin],
+        data: { requiredPermission: 'manageSystem' }
+      },
+      {
+        path: 'configuracion/general', loadComponent: () =>
+          import('./business/configuracion/configuracion-general/configuracion-general.component').then(m => m.ConfiguracionGeneralComponent),
+        canActivate: [requireAdmin],
+        data: { requiredPermission: 'manageSystem' }
+      },
+      {
+        path: 'configuracion/backup', loadComponent: () =>
+          import('./business/configuracion/backup-restauracion/backup-restauracion.component').then(m => m.BackupRestauracionComponent),
+        canActivate: [requireAdmin],
+        data: { requiredPermission: 'manageSystem' }
+      },
+      {
+        path: 'configuracion/logs', loadComponent: () =>
+          import('./business/configuracion/logs-sistema/logs-sistema.component').then(m => m.LogsSistemaComponent),
+        canActivate: [requireAdmin],
+        data: { requiredPermission: 'manageSystem' }
+      },
+
+      // Mi Cuenta - Todos los usuarios autenticados
+      {
+        path: 'preferencias', loadComponent: () =>
+          import('./business/preferencias/preferencias.component').then(m => m.PreferenciasComponent),
+        data: { requiredPermission: 'viewProfile' }
+      },
+
+      // Profile - Todos los usuarios autenticados (mantener compatibilidad)
       {
         path: 'profile', loadComponent: () =>
           import('./business/profile/profile.component').then(m => m.ProfileComponent)

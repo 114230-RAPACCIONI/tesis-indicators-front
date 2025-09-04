@@ -1,0 +1,540 @@
+<div class="backup-restauracion-container">
+  <div class="backup-restauracion-header">
+    <h1 class="backup-restauracion-title">
+      <i class="bi bi-cloud-arrow-up me-3"></i>
+      Backup y Restauración
+    </h1>
+    <p class="backup-restauracion-subtitle">
+      Gestiona copias de seguridad, restauración de datos y exportación de configuraciones
+    </p>
+  </div>
+
+  <div class="backup-restauracion-content">
+    <!-- Estado del Sistema de Backup -->
+    <div class="backup-section">
+      <h3 class="section-title">
+        <i class="bi bi-activity me-2"></i>
+        Estado del Sistema de Backup
+      </h3>
+
+      <div class="estado-backup-grid">
+        <div class="estado-backup-card">
+          <div class="estado-backup-icon online">
+            <i class="bi bi-check-circle-fill"></i>
+          </div>
+          <div class="estado-backup-content">
+            <h4>Sistema de Backup</h4>
+            <p class="estado-backup-value">Activo</p>
+            <p class="estado-backup-description">Funcionando correctamente</p>
+          </div>
+        </div>
+
+        <div class="estado-backup-card">
+          <div class="estado-backup-icon">
+            <i class="bi bi-calendar-check"></i>
+          </div>
+          <div class="estado-backup-content">
+            <h4>Último Backup</h4>
+            <p class="estado-backup-value">Hace 2 horas</p>
+            <p class="estado-backup-description">15/01/2024 08:00</p>
+          </div>
+        </div>
+
+        <div class="estado-backup-card">
+          <div class="estado-backup-icon">
+            <i class="bi bi-clock"></i>
+          </div>
+          <div class="estado-backup-content">
+            <h4>Próximo Backup</h4>
+            <p class="estado-backup-value">En 22 horas</p>
+            <p class="estado-backup-description">16/01/2024 08:00</p>
+          </div>
+        </div>
+
+        <div class="estado-backup-card">
+          <div class="estado-backup-icon">
+            <i class="bi bi-hdd-rack"></i>
+          </div>
+          <div class="estado-backup-content">
+            <h4>Espacio Utilizado</h4>
+            <p class="estado-backup-value">45%</p>
+            <div class="progress-bar">
+              <div class="progress-fill" style="width: 45%"></div>
+            </div>
+            <p class="estado-backup-description">450 GB de 1 TB</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Crear Backup Manual -->
+    <div class="backup-section">
+      <h3 class="section-title">
+        <i class="bi bi-plus-circle me-2"></i>
+        Crear Backup Manual
+      </h3>
+
+      <form [formGroup]="backupForm" (ngSubmit)="crearBackup()" class="backup-form">
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="nombreBackup">Nombre del Backup</label>
+            <input
+              type="text"
+              id="nombreBackup"
+              formControlName="nombreBackup"
+              class="form-control"
+              placeholder="Ej: Backup_Manual_15_01_2024">
+            <div class="form-error" *ngIf="backupForm.get('nombreBackup')?.invalid && backupForm.get('nombreBackup')?.touched">
+              El nombre del backup es requerido
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="descripcionBackup">Descripción</label>
+            <textarea
+              id="descripcionBackup"
+              formControlName="descripcionBackup"
+              class="form-control"
+              rows="3"
+              placeholder="Descripción opcional del backup"></textarea>
+          </div>
+
+          <div class="form-group">
+            <label for="tipoBackup">Tipo de Backup</label>
+            <select id="tipoBackup" formControlName="tipoBackup" class="form-control">
+              <option value="">Seleccione tipo</option>
+              <option value="completo">Backup Completo</option>
+              <option value="incremental">Backup Incremental</option>
+              <option value="diferencial">Backup Diferencial</option>
+              <option value="configuracion">Solo Configuración</option>
+            </select>
+            <div class="form-error" *ngIf="backupForm.get('tipoBackup')?.invalid && backupForm.get('tipoBackup')?.touched">
+              El tipo de backup es requerido
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="compresionBackup">Compresión</label>
+            <select id="compresionBackup" formControlName="compresionBackup" class="form-control">
+              <option value="alta">Alta (más lento, menos espacio)</option>
+              <option value="media">Media (equilibrado)</option>
+              <option value="baja">Baja (más rápido, más espacio)</option>
+              <option value="sin">Sin compresión</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="toggle-group">
+          <div class="toggle-item">
+            <div class="toggle-content">
+              <h4>Incluir Logs del Sistema</h4>
+              <p>Incluir archivos de logs en el backup</p>
+            </div>
+            <div class="toggle-switch">
+              <input
+                type="checkbox"
+                id="incluirLogs"
+                formControlName="incluirLogs"
+                class="toggle-input">
+              <label for="incluirLogs" class="toggle-label"></label>
+            </div>
+          </div>
+
+          <div class="toggle-item">
+            <div class="toggle-content">
+              <h4>Verificar Integridad</h4>
+              <p>Verificar la integridad del backup después de crearlo</p>
+            </div>
+            <div class="toggle-switch">
+              <input
+                type="checkbox"
+                id="verificarIntegridad"
+                formControlName="verificarIntegridad"
+                class="toggle-input">
+              <label for="verificarIntegridad" class="toggle-label"></label>
+            </div>
+          </div>
+
+          <div class="toggle-item">
+            <div class="toggle-content">
+              <h4>Notificar por Email</h4>
+              <p>Enviar notificación por email cuando termine</p>
+            </div>
+            <div class="toggle-switch">
+              <input
+                type="checkbox"
+                id="notificarEmail"
+                formControlName="notificarEmail"
+                class="toggle-input">
+              <label for="notificarEmail" class="toggle-label"></label>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary" [disabled]="backupForm.invalid || creandoBackup">
+            <i class="bi bi-cloud-arrow-up me-2"></i>
+            {{ creandoBackup ? 'Creando Backup...' : 'Crear Backup' }}
+          </button>
+          <button type="button" class="btn btn-secondary" (click)="limpiarFormulario()">
+            <i class="bi bi-arrow-clockwise me-2"></i>
+            Limpiar Formulario
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Historial de Backups -->
+    <div class="backup-section">
+      <h3 class="section-title">
+        <i class="bi bi-clock-history me-2"></i>
+        Historial de Backups
+      </h3>
+
+      <div class="filtros-backup">
+        <div class="filtro-grupo">
+          <label for="filtroTipo">Filtrar por Tipo:</label>
+          <select id="filtroTipo" [(ngModel)]="filtroTipo" class="form-control" (change)="aplicarFiltros()">
+            <option value="">Todos los tipos</option>
+            <option value="completo">Completo</option>
+            <option value="incremental">Incremental</option>
+            <option value="diferencial">Diferencial</option>
+            <option value="configuracion">Configuración</option>
+            <option value="manual">Manual</option>
+            <option value="automatico">Automático</option>
+          </select>
+        </div>
+
+        <div class="filtro-grupo">
+          <label for="filtroEstado">Filtrar por Estado:</label>
+          <select id="filtroEstado" [(ngModel)]="filtroEstado" class="form-control" (change)="aplicarFiltros()">
+            <option value="">Todos los estados</option>
+            <option value="completado">Completado</option>
+            <option value="en_proceso">En Proceso</option>
+            <option value="fallido">Fallido</option>
+            <option value="verificado">Verificado</option>
+          </select>
+        </div>
+
+        <div class="filtro-grupo">
+          <label for="filtroFecha">Filtrar por Fecha:</label>
+          <input
+            type="date"
+            id="filtroFecha"
+            [(ngModel)]="filtroFecha"
+            class="form-control"
+            (change)="aplicarFiltros()">
+        </div>
+      </div>
+
+      <div class="backups-table-container">
+        <table class="backups-table">
+          <thead>
+            <tr>
+              <th>Nombre</th>
+              <th>Tipo</th>
+              <th>Fecha</th>
+              <th>Tamaño</th>
+              <th>Estado</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let backup of backupsFiltrados">
+              <td>
+                <div class="backup-nombre">
+                  <strong>{{ backup.nombre }}</strong>
+                  <small *ngIf="backup.descripcion">{{ backup.descripcion }}</small>
+                </div>
+              </td>
+              <td>
+                <span class="badge" [ngClass]="getBadgeClass(backup.tipo)">
+                  {{ backup.tipo }}
+                </span>
+              </td>
+              <td>
+                <div class="backup-fecha">
+                  <div>{{ backup.fecha | date:'dd/MM/yyyy' }}</div>
+                  <small>{{ backup.fecha | date:'HH:mm' }}</small>
+                </div>
+              </td>
+              <td>{{ backup.tamanio }}</td>
+              <td>
+                <span class="estado-badge" [ngClass]="getEstadoClass(backup.estado)">
+                  <i class="bi" [ngClass]="getEstadoIcon(backup.estado)"></i>
+                  {{ backup.estado }}
+                </span>
+              </td>
+              <td>
+                <div class="acciones-backup">
+                  <button
+                    class="btn-accion"
+                    title="Descargar"
+                    (click)="descargarBackup(backup)"
+                    [disabled]="backup.estado !== 'completado'">
+                    <i class="bi bi-download"></i>
+                  </button>
+                  <button
+                    class="btn-accion"
+                    title="Restaurar"
+                    (click)="restaurarBackup(backup)"
+                    [disabled]="backup.estado !== 'completado'">
+                    <i class="bi bi-arrow-clockwise"></i>
+                  </button>
+                  <button
+                    class="btn-accion"
+                    title="Verificar"
+                    (click)="verificarBackup(backup)"
+                    [disabled]="backup.estado !== 'completado'">
+                    <i class="bi bi-check-circle"></i>
+                  </button>
+                  <button
+                    class="btn-accion btn-danger"
+                    title="Eliminar"
+                    (click)="eliminarBackup(backup)">
+                    <i class="bi bi-trash"></i>
+                  </button>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="paginacion">
+        <button class="btn btn-secondary" [disabled]="paginaActual === 1" (click)="cambiarPagina(paginaActual - 1)">
+          <i class="bi bi-chevron-left"></i>
+          Anterior
+        </button>
+        <span class="pagina-info">Página {{ paginaActual }} de {{ totalPaginas }}</span>
+        <button class="btn btn-secondary" [disabled]="paginaActual === totalPaginas" (click)="cambiarPagina(paginaActual + 1)">
+          Siguiente
+          <i class="bi bi-chevron-right"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Restauración de Sistema -->
+    <div class="backup-section">
+      <h3 class="section-title">
+        <i class="bi bi-arrow-clockwise me-2"></i>
+        Restauración de Sistema
+      </h3>
+
+      <div class="restauracion-content">
+        <div class="restauracion-info">
+          <div class="info-card">
+            <div class="info-icon">
+              <i class="bi bi-exclamation-triangle"></i>
+            </div>
+            <div class="info-content">
+              <h4>Advertencia Importante</h4>
+              <p>La restauración de un backup reemplazará completamente los datos actuales del sistema. Esta acción no se puede deshacer.</p>
+            </div>
+          </div>
+        </div>
+
+        <form [formGroup]="restauracionForm" (ngSubmit)="iniciarRestauracion()" class="restauracion-form">
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="backupSeleccionado">Seleccionar Backup</label>
+              <select id="backupSeleccionado" formControlName="backupSeleccionado" class="form-control">
+                <option value="">Seleccione un backup para restaurar</option>
+                <option *ngFor="let backup of backupsDisponibles" [value]="backup.id">
+                  {{ backup.nombre }} - {{ backup.fecha | date:'dd/MM/yyyy HH:mm' }}
+                </option>
+              </select>
+              <div class="form-error" *ngIf="restauracionForm.get('backupSeleccionado')?.invalid && restauracionForm.get('backupSeleccionado')?.touched">
+                Debe seleccionar un backup
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="tipoRestauracion">Tipo de Restauración</label>
+              <select id="tipoRestauracion" formControlName="tipoRestauracion" class="form-control">
+                <option value="">Seleccione tipo</option>
+                <option value="completa">Restauración Completa</option>
+                <option value="parcial">Restauración Parcial</option>
+                <option value="configuracion">Solo Configuración</option>
+              </select>
+              <div class="form-error" *ngIf="restauracionForm.get('tipoRestauracion')?.invalid && restauracionForm.get('tipoRestauracion')?.touched">
+                El tipo de restauración es requerido
+              </div>
+            </div>
+          </div>
+
+          <div class="toggle-group">
+            <div class="toggle-item">
+              <div class="toggle-content">
+                <h4>Crear Backup Antes de Restaurar</h4>
+                <p>Crear un backup del estado actual antes de restaurar</p>
+              </div>
+              <div class="toggle-switch">
+                <input
+                  type="checkbox"
+                  id="crearBackupAntes"
+                  formControlName="crearBackupAntes"
+                  class="toggle-input">
+                <label for="crearBackupAntes" class="toggle-label"></label>
+              </div>
+            </div>
+
+            <div class="toggle-item">
+              <div class="toggle-content">
+                <h4>Verificar Después de Restaurar</h4>
+                <p>Verificar la integridad de los datos restaurados</p>
+              </div>
+              <div class="toggle-switch">
+                <input
+                  type="checkbox"
+                  id="verificarDespues"
+                  formControlName="verificarDespues"
+                  class="toggle-input">
+                <label for="verificarDespues" class="toggle-label"></label>
+              </div>
+            </div>
+
+            <div class="toggle-item">
+              <div class="toggle-content">
+                <h4>Notificar por Email</h4>
+                <p>Enviar notificación cuando termine la restauración</p>
+              </div>
+              <div class="toggle-switch">
+                <input
+                  type="checkbox"
+                  id="notificarRestauracion"
+                  formControlName="notificarRestauracion"
+                  class="toggle-input">
+                <label for="notificarRestauracion" class="toggle-label"></label>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" class="btn btn-warning" [disabled]="restauracionForm.invalid || restaurando">
+              <i class="bi bi-arrow-clockwise me-2"></i>
+              {{ restaurando ? 'Restaurando...' : 'Iniciar Restauración' }}
+            </button>
+            <button type="button" class="btn btn-secondary" (click)="limpiarRestauracion()">
+              <i class="bi bi-arrow-clockwise me-2"></i>
+              Limpiar Formulario
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Configuración de Backup Automático -->
+    <div class="backup-section">
+      <h3 class="section-title">
+        <i class="bi bi-gear me-2"></i>
+        Configuración de Backup Automático
+      </h3>
+
+      <form [formGroup]="configuracionForm" (ngSubmit)="guardarConfiguracion()" class="config-form">
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="frecuenciaBackup">Frecuencia de Backup</label>
+            <select id="frecuenciaBackup" formControlName="frecuenciaBackup" class="form-control">
+              <option value="">Seleccione frecuencia</option>
+              <option value="diario">Diario</option>
+              <option value="semanal">Semanal</option>
+              <option value="mensual">Mensual</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="horaBackup">Hora de Backup</label>
+            <input
+              type="time"
+              id="horaBackup"
+              formControlName="horaBackup"
+              class="form-control">
+          </div>
+
+          <div class="form-group">
+            <label for="retenerBackups">Retener Backups (días)</label>
+            <input
+              type="number"
+              id="retenerBackups"
+              formControlName="retenerBackups"
+              class="form-control"
+              min="1"
+              max="365"
+              placeholder="30">
+          </div>
+
+          <div class="form-group">
+            <label for="tamañoMaximo">Tamaño Máximo (GB)</label>
+            <input
+              type="number"
+              id="tamañoMaximo"
+              formControlName="tamañoMaximo"
+              class="form-control"
+              min="1"
+              max="1000"
+              placeholder="100">
+          </div>
+        </div>
+
+        <div class="toggle-group">
+          <div class="toggle-item">
+            <div class="toggle-content">
+              <h4>Backup Automático Habilitado</h4>
+              <p>Ejecutar backups automáticamente según la configuración</p>
+            </div>
+            <div class="toggle-switch">
+              <input
+                type="checkbox"
+                id="backupAutomaticoHabilitado"
+                formControlName="backupAutomaticoHabilitado"
+                class="toggle-input">
+              <label for="backupAutomaticoHabilitado" class="toggle-label"></label>
+            </div>
+          </div>
+
+          <div class="toggle-item">
+            <div class="toggle-content">
+              <h4>Limpieza Automática</h4>
+              <p>Eliminar backups antiguos automáticamente</p>
+            </div>
+            <div class="toggle-switch">
+              <input
+                type="checkbox"
+                id="limpiezaAutomatica"
+                formControlName="limpiezaAutomatica"
+                class="toggle-input">
+              <label for="limpiezaAutomatica" class="toggle-label"></label>
+            </div>
+          </div>
+
+          <div class="toggle-item">
+            <div class="toggle-content">
+              <h4>Notificaciones de Error</h4>
+              <p>Enviar notificaciones cuando falle un backup</p>
+            </div>
+            <div class="toggle-switch">
+              <input
+                type="checkbox"
+                id="notificacionesError"
+                formControlName="notificacionesError"
+                class="toggle-input">
+              <label for="notificacionesError" class="toggle-label"></label>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary" [disabled]="configuracionForm.invalid || guardandoConfig">
+            <i class="bi bi-check-circle me-2"></i>
+            {{ guardandoConfig ? 'Guardando...' : 'Guardar Configuración' }}
+          </button>
+          <button type="button" class="btn btn-secondary" (click)="restaurarConfiguracion()">
+            <i class="bi bi-arrow-clockwise me-2"></i>
+            Restaurar Valores
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
