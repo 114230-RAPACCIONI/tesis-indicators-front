@@ -1,21 +1,406 @@
-<div class="logs-container">
-  <div class="logs-header">
-    <h1 class="logs-title">
-      <i class="bi bi-journal-text me-3"></i>
+<div class="logs-sistema-container">
+  <div class="logs-sistema-header">
+    <h1 class="logs-sistema-title">
+      <i class="bi bi-file-text me-3"></i>
       Logs del Sistema
     </h1>
-    <p class="logs-subtitle">
-      Consulta los registros de actividad del sistema
+    <p class="logs-sistema-subtitle">
+      Consulta registros de actividad, errores del sistema y auditoría de acciones
     </p>
   </div>
 
-  <div class="logs-content">
+  <div class="logs-sistema-content">
+    <!-- Estadísticas de Logs -->
     <div class="logs-section">
       <h3 class="section-title">
-        <i class="bi bi-info-circle me-2"></i>
-        Funcionalidad en Desarrollo
+        <i class="bi bi-graph-up me-2"></i>
+        Estadísticas de Logs
       </h3>
-      <p>Esta funcionalidad está siendo desarrollada. Pronto estará disponible para consulta de logs del sistema.</p>
+      
+      <div class="estadisticas-logs-grid">
+        <div class="estadistica-logs-card">
+          <div class="estadistica-logs-icon info">
+            <i class="bi bi-info-circle"></i>
+          </div>
+          <div class="estadistica-logs-content">
+            <h4>Logs Informativos</h4>
+            <p class="estadistica-logs-value">1,247</p>
+            <p class="estadistica-logs-description">Últimas 24 horas</p>
+          </div>
+        </div>
+        
+        <div class="estadistica-logs-card">
+          <div class="estadistica-logs-icon warning">
+            <i class="bi bi-exclamation-triangle"></i>
+          </div>
+          <div class="estadistica-logs-content">
+            <h4>Logs de Advertencia</h4>
+            <p class="estadistica-logs-value">23</p>
+            <p class="estadistica-logs-description">Últimas 24 horas</p>
+          </div>
+        </div>
+        
+        <div class="estadistica-logs-card">
+          <div class="estadistica-logs-icon error">
+            <i class="bi bi-x-circle"></i>
+          </div>
+          <div class="estadistica-logs-content">
+            <h4>Logs de Error</h4>
+            <p class="estadistica-logs-value">5</p>
+            <p class="estadistica-logs-description">Últimas 24 horas</p>
+          </div>
+        </div>
+        
+        <div class="estadistica-logs-card">
+          <div class="estadistica-logs-icon critical">
+            <i class="bi bi-shield-exclamation"></i>
+          </div>
+          <div class="estadistica-logs-content">
+            <h4>Logs Críticos</h4>
+            <p class="estadistica-logs-value">1</p>
+            <p class="estadistica-logs-description">Últimas 24 horas</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Filtros Avanzados -->
+    <div class="logs-section">
+      <h3 class="section-title">
+        <i class="bi bi-funnel me-2"></i>
+        Filtros de Búsqueda
+      </h3>
+      
+      <form [formGroup]="filtrosForm" (ngSubmit)="aplicarFiltros()" class="filtros-form">
+        <div class="filtros-grid">
+          <div class="form-group">
+            <label for="nivelLog">Nivel de Log</label>
+            <select id="nivelLog" formControlName="nivelLog" class="form-control">
+              <option value="">Todos los niveles</option>
+              <option value="info">Información</option>
+              <option value="warning">Advertencia</option>
+              <option value="error">Error</option>
+              <option value="critical">Crítico</option>
+              <option value="debug">Debug</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="moduloLog">Módulo</label>
+            <select id="moduloLog" formControlName="moduloLog" class="form-control">
+              <option value="">Todos los módulos</option>
+              <option value="auth">Autenticación</option>
+              <option value="indicadores">Indicadores</option>
+              <option value="usuarios">Usuarios</option>
+              <option value="alertas">Alertas</option>
+              <option value="backup">Backup</option>
+              <option value="sistema">Sistema</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="usuarioLog">Usuario</label>
+            <input 
+              type="text" 
+              id="usuarioLog"
+              formControlName="usuarioLog"
+              class="form-control"
+              placeholder="Filtrar por usuario">
+          </div>
+
+          <div class="form-group">
+            <label for="ipLog">Dirección IP</label>
+            <input 
+              type="text" 
+              id="ipLog"
+              formControlName="ipLog"
+              class="form-control"
+              placeholder="Filtrar por IP">
+          </div>
+
+          <div class="form-group">
+            <label for="fechaInicio">Fecha de Inicio</label>
+            <input 
+              type="datetime-local" 
+              id="fechaInicio"
+              formControlName="fechaInicio"
+              class="form-control">
+          </div>
+
+          <div class="form-group">
+            <label for="fechaFin">Fecha de Fin</label>
+            <input 
+              type="datetime-local" 
+              id="fechaFin"
+              formControlName="fechaFin"
+              class="form-control">
+          </div>
+
+          <div class="form-group">
+            <label for="mensajeLog">Mensaje</label>
+            <input 
+              type="text" 
+              id="mensajeLog"
+              formControlName="mensajeLog"
+              class="form-control"
+              placeholder="Buscar en mensajes">
+          </div>
+
+          <div class="form-group">
+            <label for="accionLog">Acción</label>
+            <select id="accionLog" formControlName="accionLog" class="form-control">
+              <option value="">Todas las acciones</option>
+              <option value="login">Login</option>
+              <option value="logout">Logout</option>
+              <option value="create">Crear</option>
+              <option value="update">Actualizar</option>
+              <option value="delete">Eliminar</option>
+              <option value="export">Exportar</option>
+              <option value="import">Importar</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="filtros-actions">
+          <button type="submit" class="btn btn-primary" [disabled]="aplicandoFiltros">
+            <i class="bi bi-search me-2"></i>
+            {{ aplicandoFiltros ? 'Aplicando...' : 'Aplicar Filtros' }}
+          </button>
+          <button type="button" class="btn btn-secondary" (click)="limpiarFiltros()">
+            <i class="bi bi-arrow-clockwise me-2"></i>
+            Limpiar Filtros
+          </button>
+          <button type="button" class="btn btn-success" (click)="exportarLogs()">
+            <i class="bi bi-download me-2"></i>
+            Exportar Logs
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Visualización de Logs -->
+    <div class="logs-section">
+      <h3 class="section-title">
+        <i class="bi bi-list-ul me-2"></i>
+        Registros de Logs
+      </h3>
+      
+      <div class="logs-controls">
+        <div class="logs-info">
+          <span class="logs-count">Mostrando {{ logsFiltrados.length }} de {{ totalLogs }} registros</span>
+          <div class="logs-refresh">
+            <button class="btn btn-sm btn-outline" (click)="refrescarLogs()" [disabled]="refrescando">
+              <i class="bi bi-arrow-clockwise me-1"></i>
+              {{ refrescando ? 'Actualizando...' : 'Actualizar' }}
+            </button>
+          </div>
+        </div>
+        
+        <div class="logs-view-controls">
+          <label class="view-option">
+            <input type="radio" name="vista" value="tabla" [(ngModel)]="vistaActual" (change)="cambiarVista()">
+            <span class="view-label">
+              <i class="bi bi-table"></i>
+              Tabla
+            </span>
+          </label>
+          <label class="view-option">
+            <input type="radio" name="vista" value="timeline" [(ngModel)]="vistaActual" (change)="cambiarVista()">
+            <span class="view-label">
+              <i class="bi bi-clock-history"></i>
+              Timeline
+            </span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Vista de Tabla -->
+      <div class="logs-table-container" *ngIf="vistaActual === 'tabla'">
+        <table class="logs-table">
+          <thead>
+            <tr>
+              <th>Timestamp</th>
+              <th>Nivel</th>
+              <th>Módulo</th>
+              <th>Usuario</th>
+              <th>IP</th>
+              <th>Acción</th>
+              <th>Mensaje</th>
+              <th>Detalles</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let log of logsFiltrados" [ngClass]="getLogRowClass(log.nivel)">
+              <td>
+                <div class="log-timestamp">
+                  <div>{{ log.timestamp | date:'dd/MM/yyyy' }}</div>
+                  <small>{{ log.timestamp | date:'HH:mm:ss' }}</small>
+                </div>
+              </td>
+              <td>
+                <span class="log-level" [ngClass]="getLogLevelClass(log.nivel)">
+                  <i class="bi" [ngClass]="getLogLevelIcon(log.nivel)"></i>
+                  {{ log.nivel }}
+                </span>
+              </td>
+              <td>
+                <span class="log-module">{{ log.modulo }}</span>
+              </td>
+              <td>
+                <span class="log-user">{{ log.usuario || 'Sistema' }}</span>
+              </td>
+              <td>
+                <span class="log-ip">{{ log.ip || 'N/A' }}</span>
+              </td>
+              <td>
+                <span class="log-action">{{ log.accion || 'N/A' }}</span>
+              </td>
+              <td>
+                <div class="log-message">
+                  <span class="message-text">{{ log.mensaje }}</span>
+                  <button 
+                    class="btn-expand" 
+                    *ngIf="log.detalles"
+                    (click)="toggleDetalles(log)">
+                    <i class="bi" [ngClass]="log.mostrarDetalles ? 'bi-chevron-up' : 'bi-chevron-down'"></i>
+                  </button>
+                </div>
+                <div class="log-detalles" *ngIf="log.mostrarDetalles && log.detalles">
+                  <pre>{{ log.detalles }}</pre>
+                </div>
+              </td>
+              <td>
+                <div class="log-actions">
+                  <button 
+                    class="btn-accion" 
+                    title="Ver detalles completos"
+                    (click)="verDetallesCompletos(log)">
+                    <i class="bi bi-eye"></i>
+                  </button>
+                  <button 
+                    class="btn-accion" 
+                    title="Copiar al portapapeles"
+                    (click)="copiarLog(log)">
+                    <i class="bi bi-clipboard"></i>
+                  </button>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Vista de Timeline -->
+      <div class="logs-timeline-container" *ngIf="vistaActual === 'timeline'">
+        <div class="timeline">
+          <div class="timeline-item" *ngFor="let log of logsFiltrados" [ngClass]="getLogRowClass(log.nivel)">
+            <div class="timeline-marker" [ngClass]="getLogLevelClass(log.nivel)">
+              <i class="bi" [ngClass]="getLogLevelIcon(log.nivel)"></i>
+            </div>
+            <div class="timeline-content">
+              <div class="timeline-header">
+                <div class="timeline-info">
+                  <span class="timeline-time">{{ log.timestamp | date:'HH:mm:ss' }}</span>
+                  <span class="timeline-module">{{ log.modulo }}</span>
+                  <span class="timeline-user">{{ log.usuario || 'Sistema' }}</span>
+                </div>
+                <div class="timeline-actions">
+                  <button 
+                    class="btn-accion" 
+                    title="Ver detalles"
+                    (click)="verDetallesCompletos(log)">
+                    <i class="bi bi-eye"></i>
+                  </button>
+                </div>
+              </div>
+              <div class="timeline-message">
+                <strong>{{ log.accion || 'Evento' }}:</strong> {{ log.mensaje }}
+              </div>
+              <div class="timeline-details" *ngIf="log.detalles">
+                <button 
+                  class="btn-expand-timeline" 
+                  (click)="toggleDetalles(log)">
+                  {{ log.mostrarDetalles ? 'Ocultar' : 'Mostrar' }} detalles
+                  <i class="bi" [ngClass]="log.mostrarDetalles ? 'bi-chevron-up' : 'bi-chevron-down'"></i>
+                </button>
+                <div class="timeline-detalles-content" *ngIf="log.mostrarDetalles">
+                  <pre>{{ log.detalles }}</pre>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Paginación -->
+      <div class="logs-paginacion">
+        <button class="btn btn-secondary" [disabled]="paginaActual === 1" (click)="cambiarPagina(paginaActual - 1)">
+          <i class="bi bi-chevron-left"></i>
+          Anterior
+        </button>
+        <span class="pagina-info">Página {{ paginaActual }} de {{ totalPaginas }}</span>
+        <button class="btn btn-secondary" [disabled]="paginaActual === totalPaginas" (click)="cambiarPagina(paginaActual + 1)">
+          Siguiente
+          <i class="bi bi-chevron-right"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Análisis de Logs -->
+    <div class="logs-section">
+      <h3 class="section-title">
+        <i class="bi bi-graph-up me-2"></i>
+        Análisis de Logs
+      </h3>
+      
+      <div class="analisis-grid">
+        <div class="analisis-card">
+          <h4>Errores por Módulo</h4>
+          <div class="chart-container">
+            <canvas #erroresChart></canvas>
+          </div>
+        </div>
+        
+        <div class="analisis-card">
+          <h4>Actividad por Hora</h4>
+          <div class="chart-container">
+            <canvas #actividadChart></canvas>
+          </div>
+        </div>
+        
+        <div class="analisis-card">
+          <h4>Usuarios Más Activos</h4>
+          <div class="usuarios-activos">
+            <div class="usuario-item" *ngFor="let usuario of usuariosActivos">
+              <div class="usuario-info">
+                <span class="usuario-nombre">{{ usuario.nombre }}</span>
+                <span class="usuario-acciones">{{ usuario.acciones }} acciones</span>
+              </div>
+              <div class="usuario-progress">
+                <div class="progress-bar">
+                  <div class="progress-fill" [style.width.%]="usuario.porcentaje"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <div class="analisis-card">
+          <h4>Alertas de Seguridad</h4>
+          <div class="alertas-seguridad">
+            <div class="alerta-item" *ngFor="let alerta of alertasSeguridad" [ngClass]="alerta.tipo">
+              <div class="alerta-icon">
+                <i class="bi" [ngClass]="getAlertaIcon(alerta.tipo)"></i>
+              </div>
+              <div class="alerta-content">
+                <div class="alerta-titulo">{{ alerta.titulo }}</div>
+                <div class="alerta-descripcion">{{ alerta.descripcion }}</div>
+                <div class="alerta-tiempo">{{ alerta.tiempo }}</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 </div>

@@ -1,21 +1,528 @@
 <div class="preferencias-container">
   <div class="preferencias-header">
     <h1 class="preferencias-title">
-      <i class="bi bi-sliders me-3"></i>
-      Preferencias
+      <i class="bi bi-person-gear me-3"></i>
+      Mis Preferencias
     </h1>
     <p class="preferencias-subtitle">
-      Configura tus preferencias de usuario
+      Personaliza tu experiencia en el sistema de indicadores hospitalarios
     </p>
   </div>
 
   <div class="preferencias-content">
+    <!-- Información del Usuario -->
     <div class="preferencias-section">
       <h3 class="section-title">
-        <i class="bi bi-info-circle me-2"></i>
-        Funcionalidad en Desarrollo
+        <i class="bi bi-person-circle me-2"></i>
+        Información Personal
       </h3>
-      <p>Esta funcionalidad está siendo desarrollada. Pronto estará disponible para configuración de preferencias.</p>
+      
+      <div class="perfil-info">
+        <div class="perfil-avatar">
+          <div class="avatar-container">
+            <img src="assets/images/default-avatar.png" alt="Avatar" class="avatar-image" *ngIf="!perfilForm.get('avatar')?.value">
+            <img [src]="perfilForm.get('avatar')?.value" alt="Avatar" class="avatar-image" *ngIf="perfilForm.get('avatar')?.value">
+            <div class="avatar-overlay">
+              <button class="btn-avatar-upload" (click)="seleccionarAvatar()">
+                <i class="bi bi-camera"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+        
+        <form [formGroup]="perfilForm" (ngSubmit)="guardarPerfil()" class="perfil-form">
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="nombre">Nombre Completo</label>
+              <input 
+                type="text" 
+                id="nombre"
+                formControlName="nombre"
+                class="form-control"
+                placeholder="Ingrese su nombre completo">
+              <div class="form-error" *ngIf="perfilForm.get('nombre')?.invalid && perfilForm.get('nombre')?.touched">
+                El nombre es requerido
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="email">Correo Electrónico</label>
+              <input 
+                type="email" 
+                id="email"
+                formControlName="email"
+                class="form-control"
+                placeholder="usuario@hospital.com">
+              <div class="form-error" *ngIf="perfilForm.get('email')?.invalid && perfilForm.get('email')?.touched">
+                Ingrese un email válido
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="telefono">Teléfono</label>
+              <input 
+                type="tel" 
+                id="telefono"
+                formControlName="telefono"
+                class="form-control"
+                placeholder="+54 11 1234-5678">
+            </div>
+
+            <div class="form-group">
+              <label for="cargo">Cargo</label>
+              <input 
+                type="text" 
+                id="cargo"
+                formControlName="cargo"
+                class="form-control"
+                placeholder="Ej: Médico, Enfermero, Administrador">
+            </div>
+
+            <div class="form-group">
+              <label for="departamento">Departamento</label>
+              <select id="departamento" formControlName="departamento" class="form-control">
+                <option value="">Seleccione departamento</option>
+                <option value="medicina">Medicina</option>
+                <option value="cirugia">Cirugía</option>
+                <option value="pediatria">Pediatría</option>
+                <option value="emergencias">Emergencias</option>
+                <option value="administracion">Administración</option>
+                <option value="sistemas">Sistemas</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="horario">Horario de Trabajo</label>
+              <select id="horario" formControlName="horario" class="form-control">
+                <option value="">Seleccione horario</option>
+                <option value="mañana">Mañana (6:00 - 14:00)</option>
+                <option value="tarde">Tarde (14:00 - 22:00)</option>
+                <option value="noche">Noche (22:00 - 6:00)</option>
+                <option value="administrativo">Administrativo (8:00 - 17:00)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary" [disabled]="perfilForm.invalid || guardandoPerfil">
+              <i class="bi bi-check-circle me-2"></i>
+              {{ guardandoPerfil ? 'Guardando...' : 'Guardar Perfil' }}
+            </button>
+            <button type="button" class="btn btn-secondary" (click)="restaurarPerfil()">
+              <i class="bi bi-arrow-clockwise me-2"></i>
+              Restaurar Valores
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Preferencias de Interfaz -->
+    <div class="preferencias-section">
+      <h3 class="section-title">
+        <i class="bi bi-palette me-2"></i>
+        Preferencias de Interfaz
+      </h3>
+      
+      <form [formGroup]="interfazForm" (ngSubmit)="guardarInterfaz()" class="interfaz-form">
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="tema">Tema de Color</label>
+            <select id="tema" formControlName="tema" class="form-control">
+              <option value="claro">Tema Claro</option>
+              <option value="oscuro">Tema Oscuro</option>
+              <option value="auto">Automático (Sistema)</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="densidad">Densidad de Interfaz</label>
+            <select id="densidad" formControlName="densidad" class="form-control">
+              <option value="compacta">Compacta</option>
+              <option value="normal">Normal</option>
+              <option value="espaciosa">Espaciosa</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="tamañoFuente">Tamaño de Fuente</label>
+            <select id="tamañoFuente" formControlName="tamañoFuente" class="form-control">
+              <option value="pequeña">Pequeña</option>
+              <option value="normal">Normal</option>
+              <option value="grande">Grande</option>
+              <option value="extra-grande">Extra Grande</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="animaciones">Animaciones</label>
+            <select id="animaciones" formControlName="animaciones" class="form-control">
+              <option value="todas">Todas las animaciones</option>
+              <option value="reducidas">Animaciones reducidas</option>
+              <option value="ninguna">Sin animaciones</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="toggle-group">
+          <div class="toggle-item">
+            <div class="toggle-content">
+              <h4>Mostrar Notificaciones</h4>
+              <p>Recibir notificaciones en tiempo real</p>
+            </div>
+            <div class="toggle-switch">
+              <input 
+                type="checkbox" 
+                id="mostrarNotificaciones"
+                formControlName="mostrarNotificaciones"
+                class="toggle-input">
+              <label for="mostrarNotificaciones" class="toggle-label"></label>
+            </div>
+          </div>
+
+          <div class="toggle-item">
+            <div class="toggle-content">
+              <h4>Sonidos de Notificación</h4>
+              <p>Reproducir sonidos para notificaciones</p>
+            </div>
+            <div class="toggle-switch">
+              <input 
+                type="checkbox" 
+                id="sonidosNotificacion"
+                formControlName="sonidosNotificacion"
+                class="toggle-input">
+              <label for="sonidosNotificacion" class="toggle-label"></label>
+            </div>
+          </div>
+
+          <div class="toggle-item">
+            <div class="toggle-content">
+              <h4>Auto-guardado</h4>
+              <p>Guardar automáticamente los cambios</p>
+            </div>
+            <div class="toggle-switch">
+              <input 
+                type="checkbox" 
+                id="autoGuardado"
+                formControlName="autoGuardado"
+                class="toggle-input">
+              <label for="autoGuardado" class="toggle-label"></label>
+            </div>
+          </div>
+
+          <div class="toggle-item">
+            <div class="toggle-content">
+              <h4>Confirmaciones</h4>
+              <p>Mostrar confirmaciones antes de acciones importantes</p>
+            </div>
+            <div class="toggle-switch">
+              <input 
+                type="checkbox" 
+                id="confirmaciones"
+                formControlName="confirmaciones"
+                class="toggle-input">
+              <label for="confirmaciones" class="toggle-label"></label>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary" [disabled]="guardandoInterfaz">
+            <i class="bi bi-check-circle me-2"></i>
+            {{ guardandoInterfaz ? 'Guardando...' : 'Guardar Interfaz' }}
+          </button>
+          <button type="button" class="btn btn-secondary" (click)="restaurarInterfaz()">
+            <i class="bi bi-arrow-clockwise me-2"></i>
+            Restaurar Valores
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Preferencias de Notificaciones -->
+    <div class="preferencias-section">
+      <h3 class="section-title">
+        <i class="bi bi-bell me-2"></i>
+        Preferencias de Notificaciones
+      </h3>
+      
+      <form [formGroup]="notificacionesForm" (ngSubmit)="guardarNotificaciones()" class="notificaciones-form">
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="frecuenciaNotificaciones">Frecuencia de Notificaciones</label>
+            <select id="frecuenciaNotificaciones" formControlName="frecuenciaNotificaciones" class="form-control">
+              <option value="inmediata">Inmediata</option>
+              <option value="cada_5_min">Cada 5 minutos</option>
+              <option value="cada_15_min">Cada 15 minutos</option>
+              <option value="cada_hora">Cada hora</option>
+              <option value="diaria">Resumen diario</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="horaInicio">Hora de Inicio</label>
+            <input 
+              type="time" 
+              id="horaInicio"
+              formControlName="horaInicio"
+              class="form-control">
+          </div>
+
+          <div class="form-group">
+            <label for="horaFin">Hora de Fin</label>
+            <input 
+              type="time" 
+              id="horaFin"
+              formControlName="horaFin"
+              class="form-control">
+          </div>
+
+          <div class="form-group">
+            <label for="diasLaborales">Días Laborales</label>
+            <div class="dias-selector">
+              <label class="dia-checkbox">
+                <input type="checkbox" formControlName="lunes">
+                <span>Lun</span>
+              </label>
+              <label class="dia-checkbox">
+                <input type="checkbox" formControlName="martes">
+                <span>Mar</span>
+              </label>
+              <label class="dia-checkbox">
+                <input type="checkbox" formControlName="miercoles">
+                <span>Mié</span>
+              </label>
+              <label class="dia-checkbox">
+                <input type="checkbox" formControlName="jueves">
+                <span>Jue</span>
+              </label>
+              <label class="dia-checkbox">
+                <input type="checkbox" formControlName="viernes">
+                <span>Vie</span>
+              </label>
+              <label class="dia-checkbox">
+                <input type="checkbox" formControlName="sabado">
+                <span>Sáb</span>
+              </label>
+              <label class="dia-checkbox">
+                <input type="checkbox" formControlName="domingo">
+                <span>Dom</span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <div class="toggle-group">
+          <div class="toggle-item">
+            <div class="toggle-content">
+              <h4>Notificaciones por Email</h4>
+              <p>Recibir notificaciones por correo electrónico</p>
+            </div>
+            <div class="toggle-switch">
+              <input 
+                type="checkbox" 
+                id="emailNotificaciones"
+                formControlName="emailNotificaciones"
+                class="toggle-input">
+              <label for="emailNotificaciones" class="toggle-label"></label>
+            </div>
+          </div>
+
+          <div class="toggle-item">
+            <div class="toggle-content">
+              <h4>Notificaciones Push</h4>
+              <p>Recibir notificaciones en el navegador</p>
+            </div>
+            <div class="toggle-switch">
+              <input 
+                type="checkbox" 
+                id="pushNotificaciones"
+                formControlName="pushNotificaciones"
+                class="toggle-input">
+              <label for="pushNotificaciones" class="toggle-label"></label>
+            </div>
+          </div>
+
+          <div class="toggle-item">
+            <div class="toggle-content">
+              <h4>Alertas Críticas</h4>
+              <p>Recibir alertas críticas fuera del horario laboral</p>
+            </div>
+            <div class="toggle-switch">
+              <input 
+                type="checkbox" 
+                id="alertasCriticas"
+                formControlName="alertasCriticas"
+                class="toggle-input">
+              <label for="alertasCriticas" class="toggle-label"></label>
+            </div>
+          </div>
+
+          <div class="toggle-item">
+            <div class="toggle-content">
+              <h4>Resúmenes Semanales</h4>
+              <p>Recibir resúmenes semanales de actividad</p>
+            </div>
+            <div class="toggle-switch">
+              <input 
+                type="checkbox" 
+                id="resumenesSemanales"
+                formControlName="resumenesSemanales"
+                class="toggle-input">
+              <label for="resumenesSemanales" class="toggle-label"></label>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary" [disabled]="guardandoNotificaciones">
+            <i class="bi bi-check-circle me-2"></i>
+            {{ guardandoNotificaciones ? 'Guardando...' : 'Guardar Notificaciones' }}
+          </button>
+          <button type="button" class="btn btn-secondary" (click)="restaurarNotificaciones()">
+            <i class="bi bi-arrow-clockwise me-2"></i>
+            Restaurar Valores
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Preferencias de Seguridad -->
+    <div class="preferencias-section">
+      <h3 class="section-title">
+        <i class="bi bi-shield-lock me-2"></i>
+        Preferencias de Seguridad
+      </h3>
+      
+      <form [formGroup]="seguridadForm" (ngSubmit)="guardarSeguridad()" class="seguridad-form">
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="tiempoSesion">Tiempo de Sesión (minutos)</label>
+            <input 
+              type="number" 
+              id="tiempoSesion"
+              formControlName="tiempoSesion"
+              class="form-control"
+              min="15"
+              max="480"
+              placeholder="30">
+            <div class="form-error" *ngIf="seguridadForm.get('tiempoSesion')?.invalid && seguridadForm.get('tiempoSesion')?.touched">
+              El tiempo debe estar entre 15 y 480 minutos
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="recordarSesion">Recordar Sesión (días)</label>
+            <select id="recordarSesion" formControlName="recordarSesion" class="form-control">
+              <option value="0">No recordar</option>
+              <option value="1">1 día</option>
+              <option value="7">7 días</option>
+              <option value="30">30 días</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="toggle-group">
+          <div class="toggle-item">
+            <div class="toggle-content">
+              <h4>Autenticación de Dos Factores</h4>
+              <p>Requerir verificación adicional para el acceso</p>
+            </div>
+            <div class="toggle-switch">
+              <input 
+                type="checkbox" 
+                id="autenticacionDosFactores"
+                formControlName="autenticacionDosFactores"
+                class="toggle-input">
+              <label for="autenticacionDosFactores" class="toggle-label"></label>
+            </div>
+          </div>
+
+          <div class="toggle-item">
+            <div class="toggle-content">
+              <h4>Notificaciones de Acceso</h4>
+              <p>Recibir notificaciones cuando se acceda a la cuenta</p>
+            </div>
+            <div class="toggle-switch">
+              <input 
+                type="checkbox" 
+                id="notificacionesAcceso"
+                formControlName="notificacionesAcceso"
+                class="toggle-input">
+              <label for="notificacionesAcceso" class="toggle-label"></label>
+            </div>
+          </div>
+
+          <div class="toggle-item">
+            <div class="toggle-content">
+              <h4>Bloqueo por Inactividad</h4>
+              <p>Bloquear la sesión después de un período de inactividad</p>
+            </div>
+            <div class="toggle-switch">
+              <input 
+                type="checkbox" 
+                id="bloqueoInactividad"
+                formControlName="bloqueoInactividad"
+                class="toggle-input">
+              <label for="bloqueoInactividad" class="toggle-label"></label>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary" [disabled]="seguridadForm.invalid || guardandoSeguridad">
+            <i class="bi bi-check-circle me-2"></i>
+            {{ guardandoSeguridad ? 'Guardando...' : 'Guardar Seguridad' }}
+          </button>
+          <button type="button" class="btn btn-secondary" (click)="restaurarSeguridad()">
+            <i class="bi bi-arrow-clockwise me-2"></i>
+            Restaurar Valores
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Acciones de Cuenta -->
+    <div class="preferencias-section">
+      <h3 class="section-title">
+        <i class="bi bi-gear me-2"></i>
+        Acciones de Cuenta
+      </h3>
+      
+      <div class="acciones-cuenta">
+        <div class="accion-cuenta">
+          <div class="accion-content">
+            <h4>Cambiar Contraseña</h4>
+            <p>Actualizar tu contraseña de acceso al sistema</p>
+          </div>
+          <button class="btn btn-warning" (click)="cambiarPassword()">
+            <i class="bi bi-key me-2"></i>
+            Cambiar
+          </button>
+        </div>
+
+        <div class="accion-cuenta">
+          <div class="accion-content">
+            <h4>Exportar Datos</h4>
+            <p>Descargar todos tus datos personales</p>
+          </div>
+          <button class="btn btn-info" (click)="exportarDatos()">
+            <i class="bi bi-download me-2"></i>
+            Exportar
+          </button>
+        </div>
+
+        <div class="accion-cuenta">
+          <div class="accion-content">
+            <h4>Eliminar Cuenta</h4>
+            <p>Eliminar permanentemente tu cuenta del sistema</p>
+          </div>
+          <button class="btn btn-danger" (click)="eliminarCuenta()">
+            <i class="bi bi-trash me-2"></i>
+            Eliminar
+          </button>
+        </div>
+      </div>
     </div>
   </div>
 </div>
