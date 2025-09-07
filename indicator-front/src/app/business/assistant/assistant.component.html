@@ -1,205 +1,206 @@
 
 
-<!-- Card principal -->
-<div class="card border-0 shadow-sm rounded-3">
-  <!-- Header del asistente -->
-  <div class="assistant-header bg-primary text-white p-4 rounded-top">
-    <div class="d-flex align-items-center justify-content-between">
-      <div class="d-flex align-items-center">
-        <div class="assistant-avatar me-3">
-          <i class="bi bi-robot-fill fs-2"></i>
+<!-- Asistente Virtual - Layout Mejorado -->
+<div class="assistant-main-container">
+  
+  <!-- Header Mejorado -->
+  <div class="assistant-header-new">
+    <div class="header-content">
+      <div class="assistant-info">
+        <div class="assistant-avatar-large">
+          <img src="images/ai-assistant-avatar.svg" alt="Asistente IA" class="avatar-image-large" 
+               onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+          <i class="bi bi-robot-fill fs-1 fallback-icon"></i>
         </div>
-        <div>
-          <h5 class="mb-1 fw-bold">Asistente Virtual</h5>
-          <p class="mb-0 opacity-75">Pregunta cualquier cosa sobre el sistema de indicadores hospitalarios</p>
+        <div class="assistant-details">
+          <h2 class="assistant-title">Asistente Virtual Inteligente</h2>
+          <p class="assistant-description">Tu compañero especializado en indicadores hospitalarios</p>
+          <div class="assistant-status-new">
+            <span class="status-indicator"></span>
+            <span class="status-text">Disponible 24/7</span>
+          </div>
         </div>
       </div>
-      <div class="assistant-status">
-        <span class="badge bg-success">
-          <i class="bi bi-circle-fill me-1"></i>En línea
-        </span>
+      <div class="header-actions">
+        <button class="btn btn-outline-light btn-sm" (click)="toggleHistory()">
+          <i class="bi bi-clock-history"></i>
+          {{ showHistory ? 'Ocultar' : 'Mostrar' }} Chat
+        </button>
+        <button class="btn btn-outline-danger btn-sm" (click)="clearChatHistory()" [disabled]="chatHistory.length === 0">
+          <i class="bi bi-trash3"></i>
+          Limpiar
+        </button>
       </div>
     </div>
   </div>
 
-  <div class="row g-0 h-70">
-    <!-- Panel de Chat -->
-    <div class="col-lg-8 d-flex flex-column">
-      <div class="chat-container p-4 flex-grow-1 d-flex flex-column">
-        <!-- Controles del chat -->
-        <div class="chat-controls mb-3">
-          <div class="d-flex gap-2">
-            <button 
-              type="button" 
-              class="btn btn-light d-flex align-items-center"
-              (click)="toggleHistory()">
-              <i class="bi bi-clock-history me-2"></i>
-              {{ showHistory ? 'Ocultar' : 'Mostrar' }} Historial
-            </button>
-            <button 
-              type="button" 
-              class="btn btn-outline-danger d-flex align-items-center"
-              (click)="clearChatHistory()"
-              [disabled]="chatHistory.length === 0">
-              <i class="bi bi-trash3 me-2"></i>
-              Limpiar Historial
-            </button>
-          </div>
-        </div>
-
-        <!-- Área de Chat -->
-        <div class="chat-area flex-grow-1" #chatArea>
+  <!-- Contenido Principal - Layout de 3 Columnas -->
+  <div class="assistant-content-grid">
+    
+    <!-- Columna 1: Chat Principal -->
+    <div class="chat-main-section">
+      <div class="chat-container-new">
+        
+        <!-- Área de Chat Mejorada -->
+        <div class="chat-messages-area" #chatArea>
           @if (currentResponse) {
-            <div class="chat-message assistant-message">
-              <div class="message-avatar">
-                <i class="bi bi-robot-fill text-primary"></i>
+            <div class="message-bubble assistant-bubble">
+              <div class="message-header-new">
+                <div class="message-avatar-small">
+                  <img src="images/ai-assistant-avatar.svg" alt="Asistente" class="avatar-small"
+                       onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                  <i class="bi bi-robot-fill fallback-icon"></i>
+                </div>
+                <div class="message-info">
+                  <span class="message-author-new">Asistente IA</span>
+                  <span class="message-time">{{ currentResponse.createdAt | date:'HH:mm' }}</span>
+                </div>
+                <div class="message-confidence" [ngClass]="getConfidenceColor(currentResponse.confidence)">
+                  <i class="bi bi-shield-check"></i>
+                  {{ getConfidenceText(currentResponse.confidence) }}
+                </div>
               </div>
-              <div class="message-content">
-                <div class="message-header">
-                  <span class="message-author">Asistente</span>
-                  <span class="confidence-badge" [ngClass]="getConfidenceColor(currentResponse.confidence)">
-                    <i class="bi bi-shield-check me-1"></i>
-                    {{ getConfidenceText(currentResponse.confidence) }}
-                  </span>
-                </div>
-                <div class="message-text">
-                  <p>{{ currentResponse.answer }}</p>
-                  @if (currentResponse.sources && currentResponse.sources.length > 0) {
-                    <div class="sources-section">
-                      <div class="sources-header">
-                        <i class="bi bi-link-45deg me-2"></i>
-                        <small class="fw-semibold">Fuentes consultadas:</small>
-                      </div>
-                      <div class="sources-list">
-                        @for (source of currentResponse.sources; track source) {
-                          <div class="source-item">
-                            <i class="bi bi-file-text me-2"></i>
-                            <span>{{ source }}</span>
-                          </div>
-                        }
-                      </div>
+              <div class="message-content-new">
+                <p>{{ currentResponse.answer }}</p>
+                @if (currentResponse.sources && currentResponse.sources.length > 0) {
+                  <div class="sources-section-new">
+                    <div class="sources-header-new">
+                      <i class="bi bi-link-45deg"></i>
+                      <span>Fuentes consultadas</span>
                     </div>
-                  }
-                </div>
-                <div class="message-footer">
-                  <small class="text-muted">
-                    <i class="bi bi-clock me-1"></i>
-                    {{ currentResponse.createdAt | date:'dd/MM/yyyy HH:mm' }}
-                  </small>
-                  <div class="rating-buttons">
-                    <button 
-                      type="button" 
-                      class="btn btn-sm btn-outline-success"
-                      (click)="rateResponse(currentResponse.id, 5)"
-                      title="Excelente respuesta">
-                      <i class="bi bi-star-fill"></i>
-                    </button>
-                    <button 
-                      type="button" 
-                      class="btn btn-sm btn-outline-warning"
-                      (click)="rateResponse(currentResponse.id, 3)"
-                      title="Respuesta regular">
-                      <i class="bi bi-star"></i>
-                    </button>
-                    <button 
-                      type="button" 
-                      class="btn btn-sm btn-outline-danger"
-                      (click)="rateResponse(currentResponse.id, 1)"
-                      title="Respuesta insatisfactoria">
-                      <i class="bi bi-star-half"></i>
-                    </button>
+                    <div class="sources-grid">
+                      @for (source of currentResponse.sources; track source) {
+                        <div class="source-chip">
+                          <i class="bi bi-file-text"></i>
+                          {{ source }}
+                        </div>
+                      }
+                    </div>
                   </div>
+                }
+              </div>
+              <div class="message-actions">
+                <div class="rating-buttons-new">
+                  <button class="rating-btn positive" (click)="rateResponse(currentResponse.id, 5)" title="Excelente">
+                    <i class="bi bi-star-fill"></i>
+                  </button>
+                  <button class="rating-btn neutral" (click)="rateResponse(currentResponse.id, 3)" title="Regular">
+                    <i class="bi bi-star"></i>
+                  </button>
+                  <button class="rating-btn negative" (click)="rateResponse(currentResponse.id, 1)" title="Malo">
+                    <i class="bi bi-star-half"></i>
+                  </button>
                 </div>
               </div>
             </div>
           }
 
-          <!-- Historial de Chat -->
+          <!-- Historial Mejorado -->
           @if (showHistory) {
-            <div class="chat-history">
+            <div class="chat-history-new">
               @for (chat of chatHistory; track chat.id) {
-                <div class="chat-message user-message">
-                  <div class="message-content">
-                    <div class="message-header">
-                      <span class="message-author">Tú</span>
+                <div class="message-bubble user-bubble">
+                  <div class="message-header-new">
+                    <div class="message-info">
+                      <span class="message-author-new">Tú</span>
+                      <span class="message-time">{{ chat.timestamp | date:'HH:mm' }}</span>
                     </div>
-                    <div class="message-text">
-                      <p>{{ chat.question }}</p>
-                    </div>
-                    <div class="message-footer">
-                      <small class="text-muted">
-                        <i class="bi bi-clock me-1"></i>
-                        {{ chat.timestamp | date:'dd/MM/yyyy HH:mm' }}
-                      </small>
+                    <div class="message-avatar-small user-avatar">
+                      <i class="bi bi-person-fill"></i>
                     </div>
                   </div>
-                  <div class="message-avatar">
-                    <i class="bi bi-person-fill text-secondary"></i>
+                  <div class="message-content-new">
+                    <p>{{ chat.question }}</p>
                   </div>
                 </div>
-                <div class="chat-message assistant-message">
-                  <div class="message-avatar">
-                    <i class="bi bi-robot-fill text-primary"></i>
+                
+                <div class="message-bubble assistant-bubble">
+                  <div class="message-header-new">
+                    <div class="message-avatar-small">
+                      <img src="images/ai-assistant-avatar.svg" alt="Asistente" class="avatar-small"
+                           onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                      <i class="bi bi-robot-fill fallback-icon"></i>
+                    </div>
+                    <div class="message-info">
+                      <span class="message-author-new">Asistente IA</span>
+                      <span class="message-time">{{ chat.timestamp | date:'HH:mm' }}</span>
+                    </div>
                   </div>
-                  <div class="message-content">
-                    <div class="message-header">
-                      <span class="message-author">Asistente</span>
-                    </div>
-                    <div class="message-text">
-                      <p>{{ chat.answer }}</p>
-                    </div>
-                    <div class="message-footer">
-                      <small class="text-muted">
-                        <i class="bi bi-clock me-1"></i>
-                        {{ chat.timestamp | date:'dd/MM/yyyy HH:mm' }}
-                      </small>
-                    </div>
+                  <div class="message-content-new">
+                    <p>{{ chat.answer }}</p>
                   </div>
                 </div>
               }
             </div>
           }
 
-          <!-- Estado de carga -->
+          <!-- Estado de Carga Mejorado -->
           @if (loading) {
-            <div class="chat-message assistant-message">
-              <div class="message-avatar">
-                <i class="bi bi-robot-fill text-primary"></i>
-              </div>
-              <div class="message-content">
-                <div class="message-header">
-                  <span class="message-author">Asistente</span>
+            <div class="message-bubble assistant-bubble">
+              <div class="message-header-new">
+                <div class="message-avatar-small">
+                  <img src="images/ai-assistant-avatar.svg" alt="Asistente" class="avatar-small"
+                       onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                  <i class="bi bi-robot-fill fallback-icon"></i>
                 </div>
-                <div class="message-text">
-                  <div class="typing-indicator">
+                <div class="message-info">
+                  <span class="message-author-new">Asistente IA</span>
+                  <span class="message-time">Ahora</span>
+                </div>
+              </div>
+              <div class="message-content-new">
+                <div class="typing-animation">
+                  <div class="typing-dots">
                     <span></span>
                     <span></span>
                     <span></span>
                   </div>
-                  <p class="text-muted">Procesando tu pregunta...</p>
+                  <p class="typing-text">Procesando tu consulta...</p>
                 </div>
               </div>
             </div>
           }
 
-          <!-- Mensaje de bienvenida cuando no hay historial -->
+          <!-- Mensaje de Bienvenida Mejorado -->
           @if (!showHistory && chatHistory.length === 0 && !currentResponse && !loading) {
-            <div class="welcome-message">
-              <div class="text-center py-5">
-                <div class="welcome-icon mb-3">
-                  <i class="bi bi-robot-fill text-primary fs-1"></i>
+            <div class="welcome-section-new">
+              <div class="welcome-content">
+                <div class="welcome-avatar-large">
+                  <img src="images/ai-assistant-avatar.svg" alt="Asistente IA" class="welcome-avatar-img"
+                       onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                  <i class="bi bi-robot-fill fs-1 fallback-icon"></i>
                 </div>
-                <h5 class="text-muted mb-3">¡Hola! Soy tu asistente virtual</h5>
-                <p class="text-muted mb-4">
-                  Puedes preguntarme cualquier cosa sobre el sistema de indicadores hospitalarios. 
-                  Estoy aquí para ayudarte a entender mejor los indicadores, reportes y funcionalidades del sistema.
+                <h3 class="welcome-title">¡Hola! Soy tu asistente virtual</h3>
+                <p class="welcome-description">
+                  Estoy aquí para ayudarte con todo lo relacionado a indicadores hospitalarios. 
+                  Puedes preguntarme sobre cálculos, interpretaciones, reportes y mucho más.
                 </p>
-                <div class="welcome-suggestions">
-                  <p class="text-muted small mb-2">Prueba preguntando:</p>
-                  <div class="d-flex flex-wrap gap-2 justify-content-center">
-                    <span class="badge bg-light text-dark border">¿Cómo calcular indicadores?</span>
-                    <span class="badge bg-light text-dark border">¿Qué son los reportes?</span>
-                    <span class="badge bg-light text-dark border">¿Cómo usar el sistema?</span>
+                <div class="welcome-features">
+                  <div class="feature-item">
+                    <i class="bi bi-calculator"></i>
+                    <span>Cálculos automáticos</span>
+                  </div>
+                  <div class="feature-item">
+                    <i class="bi bi-graph-up"></i>
+                    <span>Análisis de tendencias</span>
+                  </div>
+                  <div class="feature-item">
+                    <i class="bi bi-file-earmark-text"></i>
+                    <span>Generación de reportes</span>
+                  </div>
+                </div>
+                <div class="quick-start-suggestions">
+                  <p class="suggestions-title">Prueba preguntando:</p>
+                  <div class="suggestion-chips">
+                    <button class="suggestion-chip" (click)="question = '¿Cómo calcular la tasa de ocupación?'">
+                      ¿Cómo calcular la tasa de ocupación?
+                    </button>
+                    <button class="suggestion-chip" (click)="question = '¿Qué son los indicadores de calidad?'">
+                      ¿Qué son los indicadores de calidad?
+                    </button>
+                    <button class="suggestion-chip" (click)="question = '¿Cómo interpretar los KPIs?'">
+                      ¿Cómo interpretar los KPIs?
+                    </button>
                   </div>
                 </div>
               </div>
@@ -207,102 +208,92 @@
           }
         </div>
 
-        <!-- Formulario de Pregunta -->
-        <div class="question-form">
-          <div class="input-group">
-            <input 
-              type="text" 
-              class="form-control border-0 shadow-sm"
-              placeholder="Escribe tu pregunta aquí..."
-              [(ngModel)]="question"
-              (keyup.enter)="askQuestion()"
-              [disabled]="loading"
-              style="border-radius: 25px 0 0 25px; padding: 15px 20px;">
-            <button 
-              type="button" 
-              class="btn btn-primary border-0 shadow-sm"
-              (click)="askQuestion()"
-              [disabled]="loading || !question.trim()"
-              style="border-radius: 0 25px 25px 0; padding: 15px 25px;">
-              <i class="bi" [ngClass]="loading ? 'bi-hourglass-split' : 'bi-send'"></i>
-              {{ loading ? 'Procesando...' : 'Enviar' }}
-            </button>
+        <!-- Input Mejorado -->
+        <div class="input-section-new">
+          <div class="input-container">
+            <div class="input-wrapper">
+              <input 
+                type="text" 
+                class="chat-input-new"
+                placeholder="Escribe tu pregunta aquí..."
+                [(ngModel)]="question"
+                (keyup.enter)="askQuestion()"
+                [disabled]="loading">
+              <button 
+                class="send-button-new"
+                (click)="askQuestion()"
+                [disabled]="loading || !question.trim()">
+                <i class="bi" [ngClass]="loading ? 'bi-hourglass-split' : 'bi-send'"></i>
+              </button>
+            </div>
+            <div class="input-hint">
+              <i class="bi bi-lightbulb"></i>
+              <span>Presiona Enter para enviar o haz clic en el botón</span>
+            </div>
           </div>
         </div>
       </div>
     </div>
 
-    <!-- Panel Lateral -->
-    <div class="col-lg-4 d-flex flex-column">
-      <div class="sidebar-container p-4 flex-grow-1 d-flex flex-column">
-        <!-- Sugerencias -->
-        <div class="suggestions-section mb-4">
-          <div class="card border-0 shadow-sm rounded-3">
-            <div class="card-header bg-light border-0 pt-4 pb-3">
-              <h6 class="fw-semibold mb-0 d-flex align-items-center justify-content-between">
-                <span>
-                  <i class="bi bi-lightbulb-fill text-warning me-2"></i>
-                  Sugerencias
+    <!-- Columna 2: Sugerencias Mejoradas -->
+    <div class="suggestions-section-new">
+      <div class="suggestions-header">
+        <h4 class="suggestions-title">
+          <i class="bi bi-lightbulb-fill"></i>
+          Sugerencias Inteligentes
+        </h4>
+        <button class="toggle-btn" (click)="toggleSuggestions()">
+          <i class="bi" [ngClass]="showSuggestions ? 'bi-chevron-up' : 'bi-chevron-down'"></i>
+        </button>
+      </div>
+      
+      @if (showSuggestions) {
+        <div class="suggestions-content">
+          @for (suggestion of suggestions; track suggestion.id) {
+            <div class="suggestion-card" (click)="useSuggestion(suggestion)">
+              <div class="suggestion-header-card">
+                <h5 class="suggestion-title-card">{{ suggestion.title }}</h5>
+                <span class="suggestion-badge" [ngClass]="suggestion.category === 'Indicadores' ? 'badge-indicators' : 
+                                                           suggestion.category === 'Reportes' ? 'badge-reports' : 'badge-general'">
+                  {{ suggestion.category }}
                 </span>
-                <button 
-                  type="button" 
-                  class="btn btn-sm btn-light"
-                  (click)="toggleSuggestions()">
-                  <i class="bi" [ngClass]="showSuggestions ? 'bi-chevron-up' : 'bi-chevron-down'"></i>
-                </button>
-              </h6>
-            </div>
-            @if (showSuggestions) {
-              <div class="card-body">
-                @for (suggestion of suggestions; track suggestion.id) {
-                  <div class="suggestion-item" (click)="useSuggestion(suggestion)">
-                    <div class="suggestion-header">
-                      <h6 class="suggestion-title">{{ suggestion.title }}</h6>
-                      <span class="badge" [ngClass]="suggestion.category === 'Indicadores' ? 'bg-primary' : 
-                                                     suggestion.category === 'Reportes' ? 'bg-success' : 'bg-info'">
-                        {{ suggestion.category }}
-                      </span>
-                    </div>
-                    <p class="suggestion-description">{{ suggestion.description }}</p>
-                    <div class="suggestion-meta">
-                      <small class="text-muted">
-                        <i class="bi bi-graph-up me-1"></i>
-                        Relevancia: {{ suggestion.relevance }}%
-                      </small>
-                    </div>
-                  </div>
-                }
               </div>
-            }
-          </div>
-        </div>
-
-        <!-- Preguntas Populares -->
-        <div class="popular-questions-section">
-          <div class="card border-0 shadow-sm rounded-3">
-            <div class="card-header bg-light border-0 pt-4 pb-3">
-              <h6 class="fw-semibold mb-0">
-                <i class="bi bi-fire-fill text-danger me-2"></i>
-                Preguntas Populares
-              </h6>
-            </div>
-            <div class="card-body">
-              @for (question of popularQuestions; track question) {
-                <div class="popular-question-item" (click)="usePopularQuestion(question)">
-                  <div class="question-icon">
-                    <i class="bi bi-question-circle-fill text-primary"></i>
-                  </div>
-                  <div class="question-content">
-                    <span class="question-text">{{ question }}</span>
-                  </div>
-                  <div class="question-arrow">
-                    <i class="bi bi-arrow-right text-muted"></i>
-                  </div>
+              <p class="suggestion-description-card">{{ suggestion.description }}</p>
+              <div class="suggestion-meta-card">
+                <div class="relevance-meter">
+                  <div class="relevance-bar" [style.width.%]="suggestion.relevance"></div>
                 </div>
-              }
+                <span class="relevance-text">{{ suggestion.relevance }}% relevante</span>
+              </div>
+            </div>
+          }
+        </div>
+      }
+    </div>
+
+    <!-- Columna 3: Preguntas Populares Mejoradas -->
+    <div class="popular-questions-section-new">
+      <div class="popular-header">
+        <h4 class="popular-title">
+          <i class="bi bi-fire-fill"></i>
+          Preguntas Frecuentes
+        </h4>
+      </div>
+      
+      <div class="popular-content">
+        @for (question of popularQuestions; track question) {
+          <div class="popular-question-card" (click)="usePopularQuestion(question)">
+            <div class="question-icon">
+              <i class="bi bi-question-circle-fill"></i>
+            </div>
+            <div class="question-content">
+              <span class="question-text">{{ question }}</span>
+            </div>
+            <div class="question-arrow">
+              <i class="bi bi-arrow-right"></i>
             </div>
           </div>
-        </div>
+        }
       </div>
     </div>
   </div>

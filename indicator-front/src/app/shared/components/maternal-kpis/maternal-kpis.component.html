@@ -1,261 +1,380 @@
-<!-- maternal-kpis.component.html -->
-<div class="maternal-kpis-container">
-  
-  <!-- Título principal -->
-  <div class="maternal-kpis-title">
-    <i class="bi bi-heart-pulse-fill"></i>
-    <span>KPIs de Maternidad</span>
-  </div>
-  <p class="maternal-kpis-subtitle">Métricas especializadas para hospital de maternidad</p>
+<!-- KPIs de Maternidad - Layout Completamente Renovado -->
+<div class="maternal-kpis-container-new">
 
-  <!-- ===================== SECCIÓN 1: KPIs DE MATERNIDAD ===================== -->
-  <div class="row mb-5">
-    <div class="col-12">
-      <div class="card border-0 shadow-sm">
-        <div class="card-header bg-danger bg-opacity-10 border-danger border-opacity-25">
-          <h4 class="mb-0 text-danger">
-            <i class="bi bi-hospital me-2"></i>
-            Indicadores Maternos
-          </h4>
+  <!-- Header Principal Mejorado -->
+  <div class="maternal-header-new">
+    <div class="header-content-new">
+      <div class="title-section-new">
+        <div class="title-icon-new">
+          <i class="bi bi-heart-pulse-fill"></i>
         </div>
-        <div class="card-body">
-          
-          <!-- Formulario de entrada -->
-          <form [formGroup]="maternalForm" (ngSubmit)="calculateMaternalKpis()">
-            <div class="maternal-input-group">
-              <div>
-                <label for="cesareans" class="form-label fw-semibold">
-                  <i class="bi bi-scissors me-1"></i>Cesáreas
-                </label>
-                <input
-                  id="cesareans"
-                  type="number"
-                  class="maternal-input"
-                  formControlName="cesareans"
-                  placeholder="Ej: 100"
-                  min="0">
-                @if (maternalForm.get('cesareans')?.invalid && maternalForm.get('cesareans')?.touched) {
-                  <small class="text-danger">Campo requerido (mínimo 0)</small>
-                }
-              </div>
-              
-              <div>
-                <label for="totalDeliveries" class="form-label fw-semibold">
-                  <i class="bi bi-person-plus me-1"></i>Total Partos
-                </label>
-                <input
-                  id="totalDeliveries"
-                  type="number"
-                  class="maternal-input"
-                  formControlName="totalDeliveries"
-                  placeholder="Ej: 500"
-                  min="1">
-                @if (maternalForm.get('totalDeliveries')?.invalid && maternalForm.get('totalDeliveries')?.touched) {
-                  <small class="text-danger">Campo requerido (mínimo 1)</small>
-                }
-              </div>
-              
-              <div>
-                <label for="maternalDeaths" class="form-label fw-semibold">
-                  <i class="bi bi-heart-break me-1"></i>Muertes Maternas
-                </label>
-                <input
-                  id="maternalDeaths"
-                  type="number"
-                  class="maternal-input"
-                  formControlName="maternalDeaths"
-                  placeholder="Ej: 2"
-                  min="0">
-                @if (maternalForm.get('maternalDeaths')?.invalid && maternalForm.get('maternalDeaths')?.touched) {
-                  <small class="text-danger">Campo requerido (mínimo 0)</small>
-                }
-              </div>
-              
-              <div>
-                <label for="totalBirths" class="form-label fw-semibold">
-                  <i class="bi bi-people me-1"></i>Total Nacimientos
-                </label>
-                <input
-                  id="totalBirths"
-                  type="number"
-                  class="maternal-input"
-                  formControlName="totalBirths"
-                  placeholder="Ej: 10000"
-                  min="1">
-                @if (maternalForm.get('totalBirths')?.invalid && maternalForm.get('totalBirths')?.touched) {
-                  <small class="text-danger">Campo requerido (mínimo 1)</small>
-                }
-              </div>
-            </div>
-            
-            <!-- Botones de acción -->
-            <div class="d-flex gap-2 mb-4">
-              <button
-                type="submit"
-                class="btn-maternal"
-                [disabled]="maternalForm.invalid">
-                <i class="bi bi-calculator me-2"></i>
-                Calcular KPIs Maternos
-              </button>
-              <button
-                type="button"
-                class="btn btn-outline-secondary"
-                (click)="resetMaternalForm()">
-                <i class="bi bi-arrow-clockwise me-2"></i>
-                Resetear
-              </button>
-            </div>
-          </form>
-
-          <!-- Resultados: KPI Cards -->
-          @if (maternalKpiCards.length > 0) {
-            <div class="row mb-4">
-              <div class="col-12">
-                <h5 class="mb-3 fw-semibold">
-                  <i class="bi bi-graph-up me-2"></i>Resultados
-                </h5>
-              </div>
-              @for (kpi of maternalKpiCards; track kpi.id) {
-                <div class="col-lg-4 col-md-6 mb-3">
-                  <app-kpi-card [kpi]="kpi"></app-kpi-card>
-                </div>
-              }
-            </div>
-          }
-
-          <!-- Recomendaciones -->
-          @if (maternalKpis && maternalKpis.recommendations && maternalKpis.recommendations.length > 0) {
-            <div class="row">
-              <div class="col-12">
-                <div class="alert alert-info border-0">
-                  <h6 class="alert-heading mb-3">
-                    <i class="bi bi-lightbulb me-2"></i>Recomendaciones
-                  </h6>
-                  <ul class="mb-0">
-                    @for (recommendation of maternalKpis.recommendations; track $index) {
-                      <li>{{ recommendation }}</li>
-                    }
-                  </ul>
-                </div>
-              </div>
-            </div>
-          }
-
+        <div class="title-text-new">
+          <h1 class="main-title-new">KPIs de Maternidad</h1>
+          <p class="subtitle-new">Métricas especializadas para hospital de maternidad según estándares OMS</p>
+        </div>
+      </div>
+      <div class="header-stats-new">
+        <div class="stat-item-new">
+          <div class="stat-icon-new">
+            <i class="bi bi-shield-check"></i>
+          </div>
+          <div class="stat-info-new">
+            <span class="stat-value-new">OMS</span>
+            <span class="stat-label-new">Estándares</span>
+          </div>
+        </div>
+        <div class="stat-item-new">
+          <div class="stat-icon-new">
+            <i class="bi bi-graph-up"></i>
+          </div>
+          <div class="stat-info-new">
+            <span class="stat-value-new">Real-time</span>
+            <span class="stat-label-new">Cálculos</span>
+          </div>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- ===================== SECCIÓN 2: ESTADÍSTICAS AVANZADAS ===================== -->
-  <div class="row">
-    <div class="col-12">
-      <div class="card border-0 shadow-sm">
-        <div class="card-header bg-primary bg-opacity-10 border-primary border-opacity-25">
-          <h4 class="mb-0 text-primary">
-            <i class="bi bi-bar-chart-line me-2"></i>
-            Estadísticas Avanzadas
-          </h4>
+  <!-- Layout de 2 Columnas Principales -->
+  <div class="maternal-content-grid-new">
+
+    <!-- Columna 1: Formulario de Indicadores -->
+    <div class="indicators-form-section-new">
+      <div class="form-card-new">
+        <div class="card-header-new">
+          <div class="header-left-new">
+            <h3 class="card-title-new">
+              <i class="bi bi-clipboard-data"></i>
+              Indicadores Maternos
+            </h3>
+            <p class="card-subtitle-new">Ingresa los datos para calcular los KPIs</p>
+          </div>
+          <div class="header-right-new">
+            <div class="status-indicator-new">
+              <span class="status-dot-new"></span>
+              <span class="status-text-new">Listo para calcular</span>
+            </div>
+          </div>
         </div>
-        <div class="card-body">
-          
-          <!-- Formulario de estadísticas -->
-          <form [formGroup]="statsForm" (ngSubmit)="calculateAdvancedStats()">
-            <div class="row mb-4">
-              <div class="col-md-8">
-                <label for="values" class="form-label fw-semibold">
-                  <i class="bi bi-list-ol me-1"></i>Valores (separados por coma)
-                </label>
-                <textarea
-                  id="values"
-                  class="form-control"
-                  formControlName="values"
-                  rows="3"
-                  placeholder="Ej: 85,92,78,95,89,91,87,93,90,88"></textarea>
-                @if (statsForm.get('values')?.invalid && statsForm.get('values')?.touched) {
-                  <small class="text-danger">Campo requerido</small>
-                }
-                <small class="text-muted">Ingresa los valores separados por comas para calcular estadísticas</small>
-              </div>
-              
-              <div class="col-md-4">
-                <label for="windowSize" class="form-label fw-semibold">
-                  <i class="bi bi-window me-1"></i>Ventana Media Móvil
-                </label>
-                <input
-                  id="windowSize"
-                  type="number"
-                  class="form-control"
-                  formControlName="windowSize"
-                  placeholder="3"
-                  min="2"
-                  max="10">
-                @if (statsForm.get('windowSize')?.invalid && statsForm.get('windowSize')?.touched) {
-                  <small class="text-danger">Entre 2 y 10</small>
-                }
-                <small class="text-muted">Tamaño de ventana para media móvil</small>
-              </div>
-            </div>
-            
-            <!-- Botones de acción -->
-            <div class="row mb-4">
-              <div class="col-12">
-                <div class="d-flex gap-2">
-                  <button
-                    type="submit"
-                    class="btn btn-primary"
-                    [disabled]="statsForm.invalid">
-                    <i class="bi bi-graph-up-arrow me-2"></i>
-                    Calcular Estadísticas
-                  </button>
-                  <button
-                    type="button"
-                    class="btn btn-outline-secondary"
-                    (click)="resetStatsForm()">
-                    <i class="bi bi-arrow-clockwise me-2"></i>
-                    Resetear
-                  </button>
-                </div>
-              </div>
-            </div>
-          </form>
 
-          <!-- Resultados: Stats Cards -->
-          @if (statsKpiCards.length > 0) {
-            <div class="row mb-4">
-              <div class="col-12">
-                <h5 class="mb-3 fw-semibold">
-                  <i class="bi bi-calculator me-2"></i>Estadísticas Calculadas
-                </h5>
-              </div>
-              @for (kpi of statsKpiCards; track kpi.id) {
-                <div class="col-lg-4 col-md-6 mb-3">
-                  <app-kpi-card [kpi]="kpi"></app-kpi-card>
-                </div>
-              }
-            </div>
-          }
+        <div class="card-body-new">
+          <form [formGroup]="maternalForm" (ngSubmit)="calculateMaternalKpis()" class="maternal-form-new">
 
-          <!-- Gráfico de Media Móvil -->
-          @if (advancedStats && advancedStats.movingAverage && advancedStats.movingAverage.length > 0) {
-            <div class="row">
-              <div class="col-12">
-                <div class="card bg-light border-0">
-                  <div class="card-body">
-                    <h6 class="card-title">
-                      <i class="bi bi-graph-up me-2"></i>Media Móvil
-                    </h6>
-                    <app-bar-chart 
-                      [chartData]="chartData">
-                    </app-bar-chart>
+            <!-- Grid de Inputs Mejorado -->
+            <div class="inputs-grid-new">
+
+              <!-- Cesáreas -->
+              <div class="input-group-new cesareans-group">
+                <div class="input-label-new">
+                  <i class="bi bi-scissors"></i>
+                  <span>Cesáreas Realizadas</span>
+                  <div class="input-hint-new">Número total de cesáreas</div>
+                </div>
+                <div class="input-wrapper-new">
+                  <input
+                    id="cesareans"
+                    type="number"
+                    class="form-input-new"
+                    formControlName="cesareans"
+                    placeholder="Ej: 150"
+                    min="0">
+                  <div class="input-icon-new">
+                    <i class="bi bi-hospital"></i>
                   </div>
                 </div>
+                @if (maternalForm.get('cesareans')?.invalid && maternalForm.get('cesareans')?.touched) {
+                  <div class="error-message-new">
+                    <i class="bi bi-exclamation-triangle"></i>
+                    <span>Campo requerido (mínimo 0)</span>
+                  </div>
+                }
+              </div>
+
+              <!-- Total de Partos -->
+              <div class="input-group-new deliveries-group">
+                <div class="input-label-new">
+                  <i class="bi bi-person-plus"></i>
+                  <span>Total de Partos</span>
+                  <div class="input-hint-new">Incluye cesáreas y vaginales</div>
+                </div>
+                <div class="input-wrapper-new">
+                  <input
+                    id="totalDeliveries"
+                    type="number"
+                    class="form-input-new"
+                    formControlName="totalDeliveries"
+                    placeholder="Ej: 500"
+                    min="1">
+                  <div class="input-icon-new">
+                    <i class="bi bi-people"></i>
+                  </div>
+                </div>
+                @if (maternalForm.get('totalDeliveries')?.invalid && maternalForm.get('totalDeliveries')?.touched) {
+                  <div class="error-message-new">
+                    <i class="bi bi-exclamation-triangle"></i>
+                    <span>Campo requerido (mínimo 1)</span>
+                  </div>
+                }
+              </div>
+
+              <!-- Muertes Maternas -->
+              <div class="input-group-new deaths-group">
+                <div class="input-label-new">
+                  <i class="bi bi-heart-break"></i>
+                  <span>Muertes Maternas</span>
+                  <div class="input-hint-new">Durante embarazo y 42 días post-parto</div>
+                </div>
+                <div class="input-wrapper-new">
+                  <input
+                    id="maternalDeaths"
+                    type="number"
+                    class="form-input-new"
+                    formControlName="maternalDeaths"
+                    placeholder="Ej: 2"
+                    min="0">
+                  <div class="input-icon-new">
+                    <i class="bi bi-heart"></i>
+                  </div>
+                </div>
+                @if (maternalForm.get('maternalDeaths')?.invalid && maternalForm.get('maternalDeaths')?.touched) {
+                  <div class="error-message-new">
+                    <i class="bi bi-exclamation-triangle"></i>
+                    <span>Campo requerido (mínimo 0)</span>
+                  </div>
+                }
+              </div>
+
+              <!-- Total de Nacimientos -->
+              <div class="input-group-new births-group">
+                <div class="input-label-new">
+                  <i class="bi bi-people"></i>
+                  <span>Total de Nacimientos</span>
+                  <div class="input-hint-new">Nacimientos vivos totales</div>
+                </div>
+                <div class="input-wrapper-new">
+                  <input
+                    id="totalBirths"
+                    type="number"
+                    class="form-input-new"
+                    formControlName="totalBirths"
+                    placeholder="Ej: 10000"
+                    min="1">
+                  <div class="input-icon-new">
+                    <i class="bi bi-baby"></i>
+                  </div>
+                </div>
+                @if (maternalForm.get('totalBirths')?.invalid && maternalForm.get('totalBirths')?.touched) {
+                  <div class="error-message-new">
+                    <i class="bi bi-exclamation-triangle"></i>
+                    <span>Campo requerido (mínimo 1)</span>
+                  </div>
+                }
               </div>
             </div>
-          }
 
+            <!-- Botones de Acción Mejorados -->
+            <div class="form-actions-new">
+              <div class="action-buttons-new">
+                <button
+                  type="submit"
+                  class="btn-calculate-new"
+                  [disabled]="maternalForm.invalid">
+                  <i class="bi bi-calculator"></i>
+                  <span>Calcular KPIs Maternos</span>
+                </button>
+                <button
+                  type="button"
+                  class="btn-reset-new"
+                  (click)="resetMaternalForm()">
+                  <i class="bi bi-arrow-clockwise"></i>
+                  <span>Limpiar Formulario</span>
+                </button>
+              </div>
+              <div class="form-status-new">
+                @if (maternalForm.valid) {
+                  <div class="status-valid-new">
+                    <i class="bi bi-check-circle"></i>
+                    <span>Formulario válido</span>
+                  </div>
+                } @else {
+                  <div class="status-invalid-new">
+                    <i class="bi bi-exclamation-circle"></i>
+                    <span>Completa todos los campos</span>
+                  </div>
+                }
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- Columna 2: Resultados y Estadísticas -->
+    <div class="results-section-new">
+
+      <!-- Tarjetas de KPIs -->
+      @if (maternalKpis) {
+        <div class="kpi-cards-section-new">
+          <div class="section-header-new">
+            <h3 class="section-title-new">
+              <i class="bi bi-graph-up-arrow"></i>
+              Resultados de KPIs
+            </h3>
+            <div class="section-badge-new">
+              <i class="bi bi-shield-check"></i>
+              <span>OMS Compliant</span>
+            </div>
+          </div>
+
+          <div class="kpi-cards-grid-new">
+            @for (card of maternalKpiCards; track card.title) {
+              <div class="kpi-card-new" [ngClass]="card.status">
+                <div class="card-header-new">
+                  <div class="card-icon-new">
+                    <i [class]="card.icon"></i>
+                  </div>
+                  <div class="card-title-new">
+                    <h4>{{ card.title }}</h4>
+                    <span class="card-subtitle-new">{{ card.subtitle }}</span>
+                  </div>
+                  <div class="card-status-new">
+                    <span class="status-badge-new" [ngClass]="card.status">
+                      {{ card.statusText }}
+                    </span>
+                  </div>
+                </div>
+                <div class="card-body-new">
+                  <div class="value-display-new">
+                    <span class="main-value-new">{{ card.value }}</span>
+                    <span class="unit-new">{{ card.unit }}</span>
+                  </div>
+                  <div class="target-info-new">
+                    <span class="target-label-new">Meta OMS:</span>
+                    <span class="target-value-new">{{ card.target }}</span>
+                  </div>
+                  @if (card.recommendation) {
+                    <div class="recommendation-new">
+                      <i class="bi bi-lightbulb"></i>
+                      <span>{{ card.recommendation }}</span>
+                    </div>
+                  }
+                </div>
+              </div>
+            }
+          </div>
+        </div>
+      }
+
+      <!-- Sección de Estadísticas Avanzadas -->
+      <div class="advanced-stats-section-new">
+        <div class="stats-card-new">
+          <div class="card-header-new">
+            <h3 class="card-title-new">
+              <i class="bi bi-bar-chart"></i>
+              Estadísticas Avanzadas
+            </h3>
+            <p class="card-subtitle-new">Análisis de tendencias y patrones</p>
+          </div>
+
+          <div class="card-body-new">
+            <form [formGroup]="statsForm" (ngSubmit)="calculateAdvancedStats()" class="stats-form-new">
+
+              <div class="input-group-new">
+                <div class="input-label-new">
+                  <i class="bi bi-list-ol"></i>
+                  <span>Valores para Análisis</span>
+                  <div class="input-hint-new">Ingresa valores separados por comas</div>
+                </div>
+                <div class="textarea-wrapper-new">
+                  <textarea
+                    class="form-textarea-new"
+                    formControlName="values"
+                    placeholder="Ej: 85,92,78,95,89,91,87,93,90,88"
+                    rows="4"></textarea>
+                  <div class="textarea-icon-new">
+                    <i class="bi bi-graph-up"></i>
+                  </div>
+                </div>
+                @if (statsForm.get('values')?.invalid && statsForm.get('values')?.touched) {
+                  <div class="error-message-new">
+                    <i class="bi bi-exclamation-triangle"></i>
+                    <span>Campo requerido</span>
+                  </div>
+                }
+              </div>
+
+              <div class="input-group-new">
+                <div class="input-label-new">
+                  <i class="bi bi-window"></i>
+                  <span>Tamaño de Ventana</span>
+                  <div class="input-hint-new">Para promedio móvil (2-10)</div>
+                </div>
+                <div class="input-wrapper-new">
+                  <input
+                    type="number"
+                    class="form-input-new"
+                    formControlName="windowSize"
+                    placeholder="3"
+                    min="2"
+                    max="10">
+                  <div class="input-icon-new">
+                    <i class="bi bi-sliders"></i>
+                  </div>
+                </div>
+                @if (statsForm.get('windowSize')?.invalid && statsForm.get('windowSize')?.touched) {
+                  <div class="error-message-new">
+                    <i class="bi bi-exclamation-triangle"></i>
+                    <span>Valor entre 2 y 10</span>
+                  </div>
+                }
+              </div>
+
+              <div class="form-actions-new">
+                <button
+                  type="submit"
+                  class="btn-calculate-new"
+                  [disabled]="statsForm.invalid">
+                  <i class="bi bi-bar-chart"></i>
+                  <span>Calcular Estadísticas</span>
+                </button>
+                <button
+                  type="button"
+                  class="btn-reset-new"
+                  (click)="resetStatsForm()">
+                  <i class="bi bi-arrow-clockwise"></i>
+                  <span>Limpiar</span>
+                </button>
+              </div>
+            </form>
+
+            <!-- Gráfico de Barras -->
+            @if (advancedStats) {
+              <div class="chart-section-new">
+                <div class="chart-header-new">
+                  <h4 class="chart-title-new">Análisis de Tendencia</h4>
+                  <div class="chart-legend-new">
+                    <span class="legend-item-new">
+                      <span class="legend-color-new original"></span>
+                      <span>Valores Originales</span>
+                    </span>
+                    <span class="legend-item-new">
+                      <span class="legend-color-new average"></span>
+                      <span>Promedio Móvil</span>
+                    </span>
+                  </div>
+                </div>
+                <div class="chart-container-new">
+                  <app-bar-chart
+                    data="chartData"
+                    options="chartOptions">
+                  </app-bar-chart>
+                </div>
+              </div>
+            }
+          </div>
         </div>
       </div>
     </div>
   </div>
-
 </div>

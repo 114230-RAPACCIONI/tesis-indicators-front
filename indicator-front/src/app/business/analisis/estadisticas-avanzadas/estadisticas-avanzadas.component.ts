@@ -59,9 +59,8 @@ export class EstadisticasAvanzadasComponent implements OnInit {
   };
 
   ngOnInit(): void {
-    // Inicializar con datos de ejemplo
+    // Inicializar formulario sin datos hardcodeados
     this.datosForm.patchValue({
-      datos: '15.2, 14.8, 16.1, 15.9, 14.5, 16.3, 15.7, 14.9, 16.0, 15.4, 15.8, 16.2',
       ventana: 3,
       tipoAnalisis: 'completo'
     });
@@ -144,18 +143,28 @@ export class EstadisticasAvanzadasComponent implements OnInit {
     
     const pendiente = (n * sumXY - sumX * sumY) / (n * sumX2 - sumX * sumX);
     
+    // Calcular umbrales dinámicos basados en la variabilidad de los datos
+    const media = valores.reduce((sum, val) => sum + val, 0) / valores.length;
+    const desviacionEstandar = Math.sqrt(
+      valores.reduce((sum, val) => sum + Math.pow(val - media, 2), 0) / valores.length
+    );
+    
+    // Umbrales relativos a la desviación estándar
+    const umbralEstable = desviacionEstandar * 0.1; // 10% de la desviación estándar
+    const umbralModerado = desviacionEstandar * 0.3; // 30% de la desviación estándar
+    
     let direccion: 'ascendente' | 'descendente' | 'estable';
     let fuerza: string;
     
-    if (Math.abs(pendiente) < 0.01) {
+    if (Math.abs(pendiente) < umbralEstable) {
       direccion = 'estable';
       fuerza = 'Estable';
     } else if (pendiente > 0) {
       direccion = 'ascendente';
-      fuerza = pendiente > 0.1 ? 'Fuerte' : pendiente > 0.05 ? 'Moderada' : 'Débil';
+      fuerza = pendiente > umbralModerado ? 'Fuerte' : 'Moderada';
     } else {
       direccion = 'descendente';
-      fuerza = pendiente < -0.1 ? 'Fuerte' : pendiente < -0.05 ? 'Moderada' : 'Débil';
+      fuerza = pendiente < -umbralModerado ? 'Fuerte' : 'Moderada';
     }
     
     return { direccion, pendiente, fuerza };
@@ -196,5 +205,86 @@ export class EstadisticasAvanzadasComponent implements OnInit {
         }
       ]
     };
+  }
+
+  // =================== MÉTODOS PARA EL NUEVO DISEÑO ===================
+
+  onDataInput(): void {
+    // Método para manejar cambios en tiempo real en el input de datos
+    const datos = this.datosForm.get('datos')?.value;
+    if (datos) {
+      // Aquí se pueden agregar validaciones en tiempo real
+    }
+  }
+
+  getDataCount(): number {
+    const datos = this.datosForm.get('datos')?.value;
+    if (!datos) return 0;
+    
+    const valores = datos.split(',').map(s => parseFloat(s.trim())).filter(n => !isNaN(n));
+    return valores.length;
+  }
+
+  getDataRange(): string {
+    const datos = this.datosForm.get('datos')?.value;
+    if (!datos) return '';
+    
+    const valores = datos.split(',').map(s => parseFloat(s.trim())).filter(n => !isNaN(n));
+    if (valores.length === 0) return '';
+    
+    const min = Math.min(...valores);
+    const max = Math.max(...valores);
+    return `${min.toFixed(2)} - ${max.toFixed(2)}`;
+  }
+
+  getVariabilityClass(desviacionEstandar: number): string {
+    // Clasificar la variabilidad basada en la desviación estándar relativa a la media
+    if (!this.resultados) return 'good';
+    
+    const cv = (desviacionEstandar / this.resultados.media) * 100;
+    if (cv < 10) return 'excellent';
+    if (cv < 25) return 'good';
+    return 'poor';
+  }
+
+  getVariabilityText(desviacionEstandar: number): string {
+    if (!this.resultados) return 'Moderada';
+    
+    const cv = (desviacionEstandar / this.resultados.media) * 100;
+    if (cv < 10) return 'Baja';
+    if (cv < 25) return 'Moderada';
+    return 'Alta';
+  }
+
+  getCVClass(coeficienteVariacion: number): string {
+    // Clasificar el coeficiente de variación
+    if (coeficienteVariacion < 10) return 'excellent';
+    if (coeficienteVariacion < 25) return 'good';
+    return 'poor';
+  }
+
+  getCVText(coeficienteVariacion: number): string {
+    if (coeficienteVariacion < 10) return 'Baja';
+    if (coeficienteVariacion < 25) return 'Moderada';
+    return 'Alta';
+  }
+
+  getTrendIcon(direccion: string): string {
+    switch (direccion) {
+      case 'ascendente': return 'bi bi-arrow-up';
+      case 'descendente': return 'bi bi-arrow-down';
+      default: return 'bi bi-arrow-right';
+    }
+  }
+
+  getTrendDescription(tendencia: any): string {
+    switch (tendencia.direccion) {
+      case 'ascendente':
+        return `Los datos muestran una tendencia ascendente con una pendiente de ${tendencia.pendiente.toFixed(4)}. La fuerza de la tendencia es ${tendencia.fuerza.toLowerCase()}.`;
+      case 'descendente':
+        return `Los datos muestran una tendencia descendente con una pendiente de ${tendencia.pendiente.toFixed(4)}. La fuerza de la tendencia es ${tendencia.fuerza.toLowerCase()}.`;
+      default:
+        return 'Los datos muestran una tendencia estable sin cambios significativos a lo largo del tiempo.';
+    }
   }
 }

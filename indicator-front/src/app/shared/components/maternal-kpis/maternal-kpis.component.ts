@@ -1,304 +1,337 @@
-import { Component, inject, OnInit } from '@angular/core';
-import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { Component, OnInit } from '@angular/core';
+import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
+import { CommonModule } from '@angular/common';
 import { DashboardService, MaternalKpisDto, AdvancedStatsDto, AdvancedStatsRequest } from '../../../core/services/dashboard.service';
-import { ToastService } from '../../../core/services/toast.service';
-import { LoadingService } from '../../../core/services/loading.service';
-import { KpiCardComponent } from '../kpi-card/kpi-card.component';
 import { BarChartComponent } from '../bar-chart/bar-chart.component';
+
+// Definir la interfaz KpiCard localmente
+interface KpiCard {
+  id: number;
+  title: string;
+  value: string;
+  unit: string;
+  status: string;
+  statusText: string;
+  icon: string;
+  subtitle: string;
+  target: string;
+  recommendation?: string;
+}
 
 @Component({
   selector: 'app-maternal-kpis',
-  standalone: true,
+  templateUrl: './maternal-kpis.component.html',
+  styleUrls: ['./maternal-kpis.component.css'],
   imports: [
+    CommonModule,
     ReactiveFormsModule,
-    KpiCardComponent,
     BarChartComponent
   ],
-  templateUrl: './maternal-kpis.component.html',
-  styleUrls: ['./maternal-kpis.component.css']
+  standalone: true
 })
 export class MaternalKpisComponent implements OnInit {
-  private readonly dashboardService = inject(DashboardService);
-  private readonly toastService = inject(ToastService);
-  private readonly loadingService = inject(LoadingService);
-  private readonly fb = inject(FormBuilder);
-
-  // Formularios
-  maternalForm: FormGroup;
-  statsForm: FormGroup;
-
-  // Datos de resultados
+  maternalForm!: FormGroup;
+  statsForm!: FormGroup;
   maternalKpis?: MaternalKpisDto;
   advancedStats?: AdvancedStatsDto;
+  maternalKpiCards: KpiCard[] = [];
+  statsKpiCards: KpiCard[] = [];
+  chartData: any[] = [];
+  chartOptions: any = {};
 
-  // KPIs para mostrar en cards
-  maternalKpiCards: any[] = [];
-  statsKpiCards: any[] = [];
-
-  // Datos para gráficos
-  chartData: any;
-
-  constructor() {
+  constructor(
+    private fb: FormBuilder,
+    private dashboardService: DashboardService
+  ) {
     this.maternalForm = this.fb.group({
-      cesareans: [100, [Validators.required, Validators.min(0)]],
-      totalDeliveries: [500, [Validators.required, Validators.min(1)]],
-      maternalDeaths: [2, [Validators.required, Validators.min(0)]],
-      totalBirths: [10000, [Validators.required, Validators.min(1)]]
+      cesareans: ['', [Validators.required, Validators.min(0)]],
+      totalDeliveries: ['', [Validators.required, Validators.min(1)]],
+      maternalDeaths: ['', [Validators.required, Validators.min(0)]],
+      totalBirths: ['', [Validators.required, Validators.min(1)]]
     });
-
     this.statsForm = this.fb.group({
-      values: ['85,92,78,95,89,91,87,93,90,88', [Validators.required]],
+      values: ['', [Validators.required]],
       windowSize: [3, [Validators.required, Validators.min(2), Validators.max(10)]]
     });
   }
 
   ngOnInit(): void {
-    // Cargar datos iniciales
-    this.calculateMaternalKpis();
-    this.calculateAdvancedStats();
+    // No cargar datos automáticamente, esperar a que el usuario ingrese datos
   }
 
-  /**
-   * Calcula KPIs de maternidad
-   */
   calculateMaternalKpis(): void {
-    if (this.maternalForm.invalid) {
-      this.toastService.error('Por favor, completa todos los campos correctamente');
-      return;
-    }
-
-    const formValue = this.maternalForm.value;
-    this.loadingService.show('Calculando KPIs de maternidad...');
-
-    this.dashboardService.getMaternalKpis(
-      formValue.cesareans,
-      formValue.totalDeliveries,
-      formValue.maternalDeaths,
-      formValue.totalBirths
-    ).subscribe({
-      next: (response) => {
-        this.loadingService.hide();
-        if (response.success) {
+    if (this.maternalForm.valid) {
+      const formValue = this.maternalForm.value;
+      this.dashboardService.getMaternalKpis(
+        formValue.cesareans,
+        formValue.totalDeliveries,
+        formValue.maternalDeaths,
+        formValue.totalBirths
+      ).subscribe({
+        next: (response) => {
           this.maternalKpis = response.data;
-          this.buildMaternalKpiCards();
-          this.buildMaternalChart();
-          this.toastService.success('KPIs de maternidad calculados exitosamente');
-        } else {
-          this.toastService.error(response.message || 'Error al calcular KPIs');
+          this.maternalKpiCards = this.createMaternalKpiCards(response.data);
+        },
+        error: (error) => {
+          console.error('Error calculating maternal KPIs:', error);
         }
-      },
-      error: (error) => {
-        this.loadingService.hide();
-        console.error('Error al calcular KPIs de maternidad:', error);
-        this.toastService.error('Error al calcular KPIs de maternidad');
-      }
-    });
+      });
+    }
   }
 
-  /**
-   * Calcula estadísticas avanzadas
-   */
   calculateAdvancedStats(): void {
-    if (this.statsForm.invalid) {
-      this.toastService.error('Por favor, completa todos los campos correctamente');
-      return;
-    }
+    if (this.statsForm.valid) {
+      const formValue = this.statsForm.value;
+      const values = formValue.values.split(',').map((v: string) => parseFloat(v.trim()));
+      
+      const request: AdvancedStatsRequest = {
+        values: values,
+        windowSize: formValue.windowSize
+      };
 
-    const formValue = this.statsForm.value;
-    
-    // Parsear valores
-    const values = formValue.values.split(',').map((v: string) => parseFloat(v.trim())).filter((v: number) => !isNaN(v));
-    
-    if (values.length < 2) {
-      this.toastService.error('Debe ingresar al menos 2 valores válidos');
-      return;
-    }
-
-    const request: AdvancedStatsRequest = {
-      values: values,
-      windowSize: formValue.windowSize
-    };
-
-    this.loadingService.show('Calculando estadísticas avanzadas...');
-
-    this.dashboardService.getAdvancedStats(request).subscribe({
-      next: (response) => {
-        this.loadingService.hide();
-        if (response.success) {
+      this.dashboardService.getAdvancedStats(request).subscribe({
+        next: (response) => {
           this.advancedStats = response.data;
-          this.buildStatsKpiCards();
-          this.buildStatsChart();
-          this.toastService.success('Estadísticas avanzadas calculadas exitosamente');
-        } else {
-          this.toastService.error(response.message || 'Error al calcular estadísticas');
+          this.statsKpiCards = this.createStatsKpiCards(response.data);
+          this.chartData = this.createChartData(response.data);
+          this.chartOptions = this.createChartOptions();
+        },
+        error: (error) => {
+          console.error('Error calculating advanced stats:', error);
         }
-      },
-      error: (error) => {
-        this.loadingService.hide();
-        console.error('Error al calcular estadísticas avanzadas:', error);
-        this.toastService.error('Error al calcular estadísticas avanzadas');
-      }
-    });
-  }
-
-  /**
-   * Construye las tarjetas KPI para maternidad
-   */
-  private buildMaternalKpiCards(): void {
-    if (!this.maternalKpis) return;
-
-    this.maternalKpiCards = [
-      {
-        id: 1,
-        name: 'Tasa de Cesáreas',
-        value: this.maternalKpis.cesareanRate,
-        unit: '%',
-        target: 12.5, // Promedio OMS (10-15%)
-        icon: 'bi-activity',
-        color: this.maternalKpis.whoCompliant ? 'success' : 'warning',
-        trend: this.maternalKpis.whoCompliant ? 'Dentro del estándar OMS' : 'Fuera del estándar OMS'
-      },
-      {
-        id: 2,
-        name: 'Mortalidad Materna',
-        value: this.maternalKpis.mortalityRatePer100k,
-        unit: 'por 100k',
-        target: 70, // Meta ODS
-        icon: 'bi-heart-pulse',
-        color: this.getRiskColor(this.maternalKpis.riskLevel),
-        trend: `Nivel: ${this.maternalKpis.riskLevel}`
-      },
-      {
-        id: 3,
-        name: 'Cumplimiento OMS',
-        value: this.maternalKpis.whoCompliant ? 100 : 0,
-        unit: '%',
-        target: 100,
-        icon: 'bi-check-circle',
-        color: this.maternalKpis.whoCompliant ? 'success' : 'danger',
-        trend: this.maternalKpis.whoStatus
-      }
-    ];
-  }
-
-  /**
-   * Construye las tarjetas KPI para estadísticas
-   */
-  private buildStatsKpiCards(): void {
-    if (!this.advancedStats) return;
-
-    this.statsKpiCards = [
-      {
-        id: 4,
-        name: 'Media',
-        value: this.advancedStats.mean,
-        unit: '',
-        target: this.advancedStats.mean,
-        icon: 'bi-graph-up',
-        color: 'primary',
-        trend: `${this.advancedStats.count} valores`
-      },
-      {
-        id: 5,
-        name: 'Desviación Estándar',
-        value: this.advancedStats.standardDeviation,
-        unit: '',
-        target: 0,
-        icon: 'bi-bar-chart',
-        color: 'info',
-        trend: `Variabilidad: ${this.advancedStats.variabilityLevel}`
-      },
-      {
-        id: 6,
-        name: 'Rango',
-        value: this.advancedStats.max - this.advancedStats.min,
-        unit: '',
-        target: this.advancedStats.max,
-        icon: 'bi-arrows-expand',
-        color: 'secondary',
-        trend: `Min: ${this.advancedStats.min} - Max: ${this.advancedStats.max}`
-      }
-    ];
-  }
-
-  /**
-   * Construye gráfico de KPIs de maternidad
-   */
-  private buildMaternalChart(): void {
-    if (!this.maternalKpis) return;
-
-    this.chartData = {
-      labels: ['Tasa de Cesáreas', 'Estándar OMS Min', 'Estándar OMS Max'],
-      datasets: [{
-        label: 'Porcentaje',
-        data: [this.maternalKpis.cesareanRate, 10, 15],
-        backgroundColor: [
-          this.maternalKpis.whoCompliant ? '#28a745' : '#ffc107',
-          '#17a2b8',
-          '#17a2b8'
-        ]
-      }]
-    };
-  }
-
-  /**
-   * Construye gráfico de estadísticas avanzadas
-   */
-  private buildStatsChart(): void {
-    if (!this.advancedStats) return;
-
-    const labels = this.advancedStats.movingAverage.map((_, index) => `Periodo ${index + 1}`);
-    
-    this.chartData = {
-      labels: labels,
-      datasets: [{
-        label: 'Media Móvil',
-        data: this.advancedStats.movingAverage,
-        borderColor: '#007bff',
-        backgroundColor: 'rgba(0, 123, 255, 0.1)',
-        fill: true
-      }]
-    };
-  }
-
-  /**
-   * Obtiene color según nivel de riesgo
-   */
-  private getRiskColor(riskLevel: string): string {
-    switch (riskLevel.toLowerCase()) {
-      case 'muy bajo': return 'success';
-      case 'bajo': return 'info';
-      case 'moderado': return 'warning';
-      case 'alto': return 'danger';
-      case 'muy alto': return 'danger';
-      default: return 'secondary';
+      });
     }
   }
 
-  /**
-   * Resetea el formulario de maternidad
-   */
   resetMaternalForm(): void {
-    this.maternalForm.reset({
-      cesareans: 100,
-      totalDeliveries: 500,
-      maternalDeaths: 2,
-      totalBirths: 10000
-    });
+    this.maternalForm.reset();
     this.maternalKpis = undefined;
     this.maternalKpiCards = [];
   }
 
-  /**
-   * Resetea el formulario de estadísticas
-   */
   resetStatsForm(): void {
     this.statsForm.reset({
-      values: '85,92,78,95,89,91,87,93,90,88',
       windowSize: 3
     });
     this.advancedStats = undefined;
     this.statsKpiCards = [];
+    this.chartData = [];
+  }
+
+  private createMaternalKpiCards(data: MaternalKpisDto): KpiCard[] {
+    return [
+      {
+        id: 1,
+        title: 'Tasa de Cesáreas',
+        value: `${data.cesareanRate.toFixed(1)}%`,
+        unit: '',
+        status: data.whoCompliant ? 'excellent' : 'poor',
+        statusText: data.whoCompliant ? 'Excelente' : 'Requiere Atención',
+        icon: 'bi bi-scissors',
+        subtitle: 'Porcentaje de cesáreas',
+        target: '≤ 15% (OMS)',
+        recommendation: data.whoCompliant ? 
+          'Cumple con estándares OMS' : 
+          'Revisar protocolos para reducir cesáreas innecesarias'
+      },
+      {
+        id: 2,
+        title: 'Mortalidad Materna',
+        value: `${data.mortalityRatePer100k.toFixed(2)}`,
+        unit: 'por 100,000 nacimientos',
+        status: this.getMortalityStatus(data.mortalityRatePer100k),
+        statusText: this.getMortalityStatusText(data.mortalityRatePer100k),
+        icon: 'bi bi-heart-break',
+        subtitle: 'Muertes maternas',
+        target: '< 70 (OMS)',
+        recommendation: this.getMortalityRecommendation(data.mortalityRatePer100k)
+      },
+      {
+        id: 3,
+        title: 'Riesgo Materno',
+        value: data.riskLevel,
+        unit: '',
+        status: this.getRiskStatus(data.riskLevel),
+        statusText: this.getRiskStatusText(data.riskLevel),
+        icon: 'bi bi-shield-exclamation',
+        subtitle: 'Nivel de riesgo',
+        target: 'Bajo',
+        recommendation: this.getRiskRecommendation(data.riskLevel)
+      }
+    ];
+  }
+
+  private createStatsKpiCards(data: AdvancedStatsDto): KpiCard[] {
+    return [
+      {
+        id: 4,
+        title: 'Promedio',
+        value: data.mean.toFixed(2),
+        unit: '',
+        status: 'good',
+        statusText: 'Estable',
+        icon: 'bi bi-calculator',
+        subtitle: 'Valor promedio',
+        target: 'N/A'
+      },
+      {
+        id: 5,
+        title: 'Desviación Estándar',
+        value: data.standardDeviation.toFixed(2),
+        unit: '',
+        status: 'good',
+        statusText: 'Estable',
+        icon: 'bi bi-graph-up',
+        subtitle: 'Variabilidad',
+        target: 'N/A'
+      },
+      {
+        id: 6,
+        title: 'Tendencia',
+        value: this.getTrendValue(data.movingAverage),
+        unit: '',
+        status: this.getTrendStatus(data.movingAverage),
+        statusText: this.getTrendStatusText(data.movingAverage),
+        icon: 'bi bi-arrow-trend-up',
+        subtitle: 'Dirección de tendencia',
+        target: 'Estable',
+        recommendation: this.getTrendRecommendation(data.movingAverage)
+      }
+    ];
+  }
+
+  private createChartData(data: AdvancedStatsDto): any[] {
+    const labels = data.movingAverage.map((_: number, index: number) => `Día ${index + 1}`);
+    
+    return [
+      {
+        label: 'Promedio Móvil',
+        data: data.movingAverage,
+        backgroundColor: '#667eea',
+        borderColor: '#667eea',
+        borderWidth: 2
+      }
+    ];
+  }
+
+  private createChartOptions(): any {
+    return {
+      responsive: true,
+      maintainAspectRatio: false,
+      scales: {
+        y: {
+          beginAtZero: true,
+          grid: {
+            color: '#e2e8f0'
+          }
+        },
+        x: {
+          grid: {
+            color: '#e2e8f0'
+          }
+        }
+      },
+      plugins: {
+        legend: {
+          display: true,
+          position: 'top'
+        }
+      }
+    };
+  }
+
+  private getMortalityStatus(rate: number): string {
+    if (rate < 70) return 'excellent';
+    if (rate < 140) return 'good';
+    return 'poor';
+  }
+
+  private getMortalityStatusText(rate: number): string {
+    if (rate < 70) return 'Excelente';
+    if (rate < 140) return 'Bueno';
+    return 'Requiere Atención';
+  }
+
+  private getMortalityRecommendation(rate: number): string {
+    if (rate < 70) return 'Cumple con estándares OMS';
+    if (rate < 140) return 'Implementar mejoras en atención prenatal';
+    return 'Revisar urgentemente protocolos de atención materna';
+  }
+
+  private getRiskStatus(riskLevel: string): string {
+    switch (riskLevel.toLowerCase()) {
+      case 'bajo': return 'excellent';
+      case 'medio': return 'good';
+      case 'alto': return 'poor';
+      default: return 'good';
+    }
+  }
+
+  private getRiskStatusText(riskLevel: string): string {
+    switch (riskLevel.toLowerCase()) {
+      case 'bajo': return 'Excelente';
+      case 'medio': return 'Bueno';
+      case 'alto': return 'Requiere Atención';
+      default: return 'Bueno';
+    }
+  }
+
+  private getRiskRecommendation(riskLevel: string): string {
+    switch (riskLevel.toLowerCase()) {
+      case 'bajo': return 'Mantener protocolos actuales';
+      case 'medio': return 'Reforzar medidas preventivas';
+      case 'alto': return 'Implementar protocolos de alto riesgo';
+      default: return 'Revisar protocolos';
+    }
+  }
+
+  private getTrendValue(movingAverage: number[]): string {
+    if (movingAverage.length < 2) return 'Estable';
+    
+    const first = movingAverage[0];
+    const last = movingAverage[movingAverage.length - 1];
+    const change = ((last - first) / first) * 100;
+    
+    if (change > 5) return '↗️ Creciente';
+    if (change < -5) return '↘️ Decreciente';
+    return '→ Estable';
+  }
+
+  private getTrendStatus(movingAverage: number[]): string {
+    if (movingAverage.length < 2) return 'good';
+    
+    const first = movingAverage[0];
+    const last = movingAverage[movingAverage.length - 1];
+    const change = ((last - first) / first) * 100;
+    
+    if (Math.abs(change) < 5) return 'excellent';
+    if (Math.abs(change) < 15) return 'good';
+    return 'poor';
+  }
+
+  private getTrendStatusText(movingAverage: number[]): string {
+    if (movingAverage.length < 2) return 'Estable';
+    
+    const first = movingAverage[0];
+    const last = movingAverage[movingAverage.length - 1];
+    const change = ((last - first) / first) * 100;
+    
+    if (Math.abs(change) < 5) return 'Excelente';
+    if (Math.abs(change) < 15) return 'Bueno';
+    return 'Requiere Atención';
+  }
+
+  private getTrendRecommendation(movingAverage: number[]): string {
+    if (movingAverage.length < 2) return 'Mantener monitoreo';
+    
+    const first = movingAverage[0];
+    const last = movingAverage[movingAverage.length - 1];
+    const change = ((last - first) / first) * 100;
+    
+    if (Math.abs(change) < 5) return 'Tendencia estable, mantener protocolos';
+    if (change > 15) return 'Tendencia creciente, revisar causas';
+    if (change < -15) return 'Tendencia decreciente, verificar datos';
+    return 'Monitorear tendencia';
   }
 }
 

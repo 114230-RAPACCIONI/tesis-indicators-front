@@ -37,7 +37,7 @@
           </div>
 
           <!-- Contenido del modal -->
-          <div class="help-modal-body" [innerHTML]="helpContent.html"></div>
+          <div class="help-modal-body" [innerHTML]="getSafeHtml(helpContent.html)"></div>
         </div>
       </div>
     }

@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy, Output, EventEmitter } from '@angular/core';
+import { Component, OnInit, OnDestroy, Output, EventEmitter, SecurityContext } from '@angular/core';
 import {Router, RouterLink} from '@angular/router';
 import { AuthService } from '../../../core/services/auth.service';
 import { NotificationService, Notification } from '../../../core/services/notification.service';
@@ -6,6 +6,7 @@ import { HelpService, HelpContent } from '../../../core/services/help.service';
 import { Subject, takeUntil } from 'rxjs';
 import {NgClass, NgStyle} from '@angular/common';
 import { NotificationsComponent } from '../notifications/notifications.component';
+import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 
 @Component({
   selector: 'app-header',
@@ -34,7 +35,8 @@ export class HeaderComponent implements OnInit, OnDestroy {
     private authService: AuthService,
     private router: Router,
     private notificationService: NotificationService,
-    private helpService: HelpService
+    private helpService: HelpService,
+    private sanitizer: DomSanitizer
   ) {
     // Inicializar el contenido de ayuda
     this.helpContent = this.helpService.getHelpContent();
@@ -106,18 +108,30 @@ export class HeaderComponent implements OnInit, OnDestroy {
   }
 
   private showNotificationToast(notification: Notification): void {
-    // Crear y mostrar un toast de notificación
+    // Crear y mostrar un toast de notificación de forma segura
     const toast = document.createElement('div');
-    toast.className = `toast-notification toast-${notification.type}`;
-    toast.innerHTML = `
-      <div class="toast-header">
-        <strong>${notification.title}</strong>
-        <button type="button" class="btn-close" onclick="this.parentElement.parentElement.remove()"></button>
-      </div>
-      <div class="toast-body">
-        ${notification.message}
-      </div>
-    `;
+    toast.className = `toast-notification toast-${this.escapeHtml(notification.type)}`;
+    
+    // Crear elementos de forma segura sin innerHTML
+    const toastHeader = document.createElement('div');
+    toastHeader.className = 'toast-header';
+    
+    const strong = document.createElement('strong');
+    strong.textContent = notification.title; // textContent es seguro
+    
+    const closeButton = document.createElement('button');
+    closeButton.type = 'button';
+    closeButton.className = 'btn-close';
+    closeButton.addEventListener('click', () => toast.remove());
+    
+    const toastBody = document.createElement('div');
+    toastBody.className = 'toast-body';
+    toastBody.textContent = notification.message; // textContent es seguro
+    
+    toastHeader.appendChild(strong);
+    toastHeader.appendChild(closeButton);
+    toast.appendChild(toastHeader);
+    toast.appendChild(toastBody);
 
     // Agregar al contenedor de toasts
     const container = document.querySelector('.toast-container');
@@ -229,5 +243,23 @@ export class HeaderComponent implements OnInit, OnDestroy {
   logout(): void {
     this.authService.logout();
     this.router.navigate(['/auth/login']);
+  }
+
+  /**
+   * Sanitiza HTML de forma segura para prevenir XSS
+   */
+  getSafeHtml(html: string): SafeHtml {
+    if (!html) return '';
+    return this.sanitizer.sanitize(SecurityContext.HTML, html) || '';
+  }
+
+  /**
+   * Escapa caracteres HTML para prevenir XSS
+   */
+  private escapeHtml(text: string): string {
+    if (!text) return '';
+    const div = document.createElement('div');
+    div.textContent = text;
+    return div.innerHTML;
   }
 }

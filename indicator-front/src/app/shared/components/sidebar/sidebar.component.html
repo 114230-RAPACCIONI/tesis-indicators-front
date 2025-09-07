@@ -1,4 +1,4 @@
-<aside class="sidebar-main" role="complementary" aria-label="Menú principal">
+<aside class="sidebar-main" [class.collapsed]="isSidebarOpen === false" role="complementary" aria-label="Menú principal">
   <!-- Navegación principal -->
   <nav class="sidebar-nav" aria-label="Navegación principal">
     <ul class="sidebar-menu list-unstyled">
@@ -16,7 +16,8 @@
                    (click)="onMenuItemClick(menuItem)"
                    [class.expanded]="menuItem.expanded"
                    aria-haspopup="true"
-                   [attr.aria-expanded]="menuItem.expanded">
+                   [attr.aria-expanded]="menuItem.expanded"
+                   [title]="isSidebarOpen ? '' : menuItem.label">
                   <i [class]="menuItem.icon + ' sidebar-icon'"></i>
                   <span>{{ menuItem.label }}</span>
                   <i class="bi bi-chevron-down sidebar-submenu-arrow"></i>
@@ -43,7 +44,8 @@
                  [routerLink]="menuItem.route"
                  routerLinkActive="active"
                  (click)="onMenuItemClick(menuItem)"
-                 [attr.aria-label]="menuItem.label">
+                 [attr.aria-label]="menuItem.label"
+                 [title]="isSidebarOpen ? '' : menuItem.label">
                 <i [class]="menuItem.icon + ' sidebar-icon'"></i>
                 <span>{{ menuItem.label }}</span>
               </a>

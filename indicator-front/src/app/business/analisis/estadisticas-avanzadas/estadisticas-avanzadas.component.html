@@ -1,175 +1,404 @@
-<div class="estadisticas-container">
-  <div class="estadisticas-header">
-    <h1 class="estadisticas-title">
-      <i class="bi bi-graph-up me-3"></i>
-      Estadísticas Avanzadas
-    </h1>
-    <p class="estadisticas-subtitle">
-      Análisis estadístico detallado con desviación estándar, promedios móviles y análisis de tendencias
-    </p>
+<!-- Estadísticas Avanzadas - Diseño Moderno Renovado -->
+<div class="stats-main-container">
+  
+  <!-- Header Principal Moderno -->
+  <div class="stats-header-modern">
+    <div class="header-content-modern">
+      <div class="title-section-modern">
+        <div class="title-icon-modern">
+          <i class="bi bi-graph-up-arrow"></i>
+        </div>
+        <div class="title-text-modern">
+          <h1 class="main-title-modern">Estadísticas Avanzadas</h1>
+          <p class="subtitle-modern">Análisis estadístico inteligente con visualizaciones interactivas</p>
+        </div>
+      </div>
+      <div class="header-stats-modern">
+        <div class="stat-item-modern">
+          <div class="stat-icon-modern">
+            <i class="bi bi-lightning-charge"></i>
+          </div>
+          <div class="stat-info-modern">
+            <span class="stat-value-modern">Real-time</span>
+            <span class="stat-label-modern">Cálculos</span>
+          </div>
+        </div>
+        <div class="stat-item-modern">
+          <div class="stat-icon-modern">
+            <i class="bi bi-shield-check"></i>
+          </div>
+          <div class="stat-info-modern">
+            <span class="stat-value-modern">Precisión</span>
+            <span class="stat-label-modern">99.9%</span>
+          </div>
+        </div>
+      </div>
+    </div>
   </div>
 
-  <div class="estadisticas-content">
-    <!-- Formulario de Datos -->
-    <div class="estadisticas-section">
-      <h3 class="section-title">
-        <i class="bi bi-input-cursor me-2"></i>
-        Ingreso de Datos
-      </h3>
-      
-      <form [formGroup]="datosForm" (ngSubmit)="calcularEstadisticas()" class="datos-form">
-        <div class="form-row">
-          <div class="form-group">
-            <label for="datos">Datos Históricos</label>
-            <textarea 
-              id="datos"
-              formControlName="datos"
-              class="form-control"
-              rows="4"
-              placeholder="Ingresa valores numéricos separados por comas (ej: 15.2, 14.8, 16.1, 15.9, 14.5, 16.3, 15.7, 14.9, 16.0, 15.4)"></textarea>
-            <small class="form-text">Ingresa al menos 5 valores numéricos para un análisis significativo</small>
+  <!-- Layout Principal Vertical -->
+  <div class="stats-content-vertical">
+    
+    <!-- Sección 1: Panel de Entrada de Datos -->
+    <div class="data-input-section-vertical">
+      <div class="input-card-modern">
+        <div class="card-header-modern">
+          <div class="header-left-modern">
+            <h3 class="card-title-modern">
+              <i class="bi bi-input-cursor"></i>
+              Entrada de Datos
+            </h3>
+            <p class="card-subtitle-modern">Ingresa tus datos para análisis estadístico avanzado</p>
+          </div>
+          <div class="header-right-modern">
+            <div class="status-indicator-modern">
+              <span class="status-dot-modern"></span>
+              <span class="status-text-modern">Listo para analizar</span>
+            </div>
           </div>
         </div>
         
-        <div class="form-row">
-          <div class="form-group">
-            <label for="ventana">Tamaño de Ventana (Promedio Móvil)</label>
-            <input 
-              type="number" 
-              id="ventana"
-              formControlName="ventana"
-              class="form-control"
-              placeholder="Ej: 3"
-              min="2"
-              max="10">
-            <small class="form-text">Número de períodos para calcular el promedio móvil</small>
-          </div>
-          
-          <div class="form-group">
-            <label for="tipoAnalisis">Tipo de Análisis</label>
-            <select 
-              id="tipoAnalisis"
-              formControlName="tipoAnalisis"
-              class="form-control">
-              <option value="completo">Análisis Completo</option>
-              <option value="tendencia">Análisis de Tendencia</option>
-              <option value="variabilidad">Análisis de Variabilidad</option>
-            </select>
-          </div>
-        </div>
-        
-        <div class="form-actions">
-          <button type="submit" class="btn btn-primary" [disabled]="datosForm.invalid">
-            <i class="bi bi-calculator me-2"></i>
-            Calcular Estadísticas
-          </button>
-          <button type="button" class="btn btn-secondary" (click)="limpiarFormulario()">
-            <i class="bi bi-arrow-clockwise me-2"></i>
-            Limpiar
-          </button>
-        </div>
-      </form>
-    </div>
-
-    <!-- Resultados Estadísticos -->
-    @if (resultados) {
-      <div class="estadisticas-section">
-        <h3 class="section-title">
-          <i class="bi bi-bar-chart me-2"></i>
-          Resultados del Análisis
-        </h3>
-        
-        <div class="stats-grid">
-          <div class="stat-card">
-            <div class="stat-icon">
-              <i class="bi bi-calculator"></i>
-            </div>
-            <div class="stat-content">
-              <h4>Media</h4>
-              <p class="stat-value">{{ resultados.media | number:'1.2-2' }}</p>
-              <p class="stat-description">Promedio de todos los valores</p>
-            </div>
-          </div>
-          
-          <div class="stat-card">
-            <div class="stat-icon">
-              <i class="bi bi-graph-up"></i>
-            </div>
-            <div class="stat-content">
-              <h4>Desviación Estándar</h4>
-              <p class="stat-value">{{ resultados.desviacionEstandar | number:'1.2-2' }}</p>
-              <p class="stat-description">Medida de variabilidad</p>
-            </div>
-          </div>
-          
-          <div class="stat-card">
-            <div class="stat-icon">
-              <i class="bi bi-arrow-up"></i>
-            </div>
-            <div class="stat-content">
-              <h4>Valor Máximo</h4>
-              <p class="stat-value">{{ resultados.maximo | number:'1.2-2' }}</p>
-              <p class="stat-description">Valor más alto registrado</p>
-            </div>
-          </div>
-          
-          <div class="stat-card">
-            <div class="stat-icon">
-              <i class="bi bi-arrow-down"></i>
-            </div>
-            <div class="stat-content">
-              <h4>Valor Mínimo</h4>
-              <p class="stat-value">{{ resultados.minimo | number:'1.2-2' }}</p>
-              <p class="stat-description">Valor más bajo registrado</p>
-            </div>
-          </div>
-          
-          <div class="stat-card">
-            <div class="stat-icon">
-              <i class="bi bi-calendar-trend"></i>
-            </div>
-            <div class="stat-content">
-              <h4>Promedio Móvil</h4>
-              <p class="stat-value">{{ resultados.promedioMovil.length }} valores</p>
-              <p class="stat-description">Tendencia suavizada</p>
-            </div>
-          </div>
-          
-          <div class="stat-card">
-            <div class="stat-icon">
-              <i class="bi bi-speedometer2"></i>
-            </div>
-            <div class="stat-content">
-              <h4>Coeficiente de Variación</h4>
-              <p class="stat-value">{{ resultados.coeficienteVariacion | number:'1.2-2' }}%</p>
-              <p class="stat-description">Variabilidad relativa</p>
-            </div>
-          </div>
-        </div>
-
-        <!-- Gráficos -->
-        @if (resultados.promedioMovil.length > 0) {
-          <div class="charts-section">
-            <h4 class="charts-title">
-              <i class="bi bi-graph-up me-2"></i>
-              Visualización de Datos
-            </h4>
+        <div class="card-body-modern">
+          <form [formGroup]="datosForm" (ngSubmit)="calcularEstadisticas()" class="data-form-modern">
             
-            <div class="charts-grid">
-              <div class="chart-container">
-                <h5>Datos Originales vs Promedio Móvil</h5>
-                <app-bar-chart 
-                  [chartData]="chartDataOriginal"
-                  [chartOptions]="chartOptions">
-                </app-bar-chart>
+            <!-- Input Principal de Datos -->
+            <div class="input-group-modern">
+              <div class="input-label-modern">
+                <i class="bi bi-list-ol"></i>
+                <span>Datos Históricos</span>
+                <div class="input-hint-modern">Valores numéricos separados por comas</div>
+              </div>
+              <div class="textarea-wrapper-modern">
+                <textarea 
+                  formControlName="datos"
+                  class="data-textarea-modern"
+                  rows="6"
+                  placeholder="Ej: 15.2, 14.8, 16.1, 15.9, 14.5, 16.3, 15.7, 14.9, 16.0, 15.4"
+                  (input)="onDataInput()">
+                </textarea>
+                <div class="textarea-icon-modern">
+                  <i class="bi bi-graph-up"></i>
+                </div>
+              </div>
+              @if (datosForm.get('datos')?.invalid && datosForm.get('datos')?.touched) {
+                <div class="error-message-modern">
+                  <i class="bi bi-exclamation-triangle"></i>
+                  <span>Ingresa al menos 5 valores numéricos</span>
+                </div>
+              }
+              <div class="data-preview-modern">
+                <span class="preview-label">Vista previa:</span>
+                <span class="preview-count">{{ getDataCount() }} valores</span>
+                <span class="preview-range" *ngIf="getDataRange()">
+                  Rango: {{ getDataRange() }}
+                </span>
+              </div>
+            </div>
+            
+            <!-- Configuración Avanzada -->
+            <div class="config-grid-modern">
+              
+              <!-- Tamaño de Ventana -->
+              <div class="config-item-modern">
+                <div class="config-label-modern">
+                  <i class="bi bi-window"></i>
+                  <span>Tamaño de Ventana</span>
+                  <div class="config-hint-modern">Para promedio móvil</div>
+                </div>
+                <div class="input-wrapper-modern">
+                  <input 
+                    type="number" 
+                    formControlName="ventana"
+                    class="config-input-modern"
+                    placeholder="3"
+                    min="2"
+                    max="10">
+                  <div class="input-icon-modern">
+                    <i class="bi bi-sliders"></i>
+                  </div>
+                </div>
               </div>
               
-              <div class="chart-container">
-                <h5>Promedio Móvil</h5>
-                <app-bar-chart 
-                  [chartData]="chartDataMovil"
-                  [chartOptions]="chartOptions">
-                </app-bar-chart>
+              <!-- Tipo de Análisis -->
+              <div class="config-item-modern">
+                <div class="config-label-modern">
+                  <i class="bi bi-gear"></i>
+                  <span>Tipo de Análisis</span>
+                  <div class="config-hint-modern">Selecciona el enfoque</div>
+                </div>
+                <div class="select-wrapper-modern">
+                  <select formControlName="tipoAnalisis" class="config-select-modern">
+                    <option value="completo">Análisis Completo</option>
+                    <option value="tendencia">Análisis de Tendencia</option>
+                    <option value="variabilidad">Análisis de Variabilidad</option>
+                  </select>
+                  <div class="select-icon-modern">
+                    <i class="bi bi-chevron-down"></i>
+                  </div>
+                </div>
+              </div>
+            </div>
+            
+            <!-- Botones de Acción -->
+            <div class="form-actions-modern">
+              <div class="action-buttons-modern">
+                <button type="submit" class="btn-calculate-modern" [disabled]="datosForm.invalid">
+                  <i class="bi bi-calculator"></i>
+                  <span>Calcular Estadísticas</span>
+                </button>
+                <button type="button" class="btn-reset-modern" (click)="limpiarFormulario()">
+                  <i class="bi bi-arrow-clockwise"></i>
+                  <span>Limpiar Datos</span>
+                </button>
+              </div>
+              <div class="form-status-modern">
+                @if (datosForm.valid) {
+                  <div class="status-valid-modern">
+                    <i class="bi bi-check-circle"></i>
+                    <span>Datos válidos</span>
+                  </div>
+                } @else {
+                  <div class="status-invalid-modern">
+                    <i class="bi bi-exclamation-circle"></i>
+                    <span>Completa los campos requeridos</span>
+                  </div>
+                }
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sección 2: Resultados y Visualizaciones -->
+    @if (resultados) {
+      <div class="results-section-vertical">
+        
+        <!-- Tarjetas de Estadísticas -->
+        <div class="stats-cards-section">
+          <div class="section-header-modern">
+            <h3 class="section-title-modern">
+              <i class="bi bi-bar-chart"></i>
+              Resultados del Análisis
+            </h3>
+            <div class="section-badge-modern">
+              <i class="bi bi-check-circle"></i>
+              <span>Análisis Completo</span>
+            </div>
+          </div>
+          
+          <div class="stats-cards-grid">
+            
+            <!-- Media -->
+            <div class="stat-card-modern">
+              <div class="card-header-modern">
+                <div class="card-icon-modern">
+                  <i class="bi bi-calculator"></i>
+                </div>
+                <div class="card-title-modern">
+                  <h4>Media</h4>
+                  <span class="card-subtitle-modern">Promedio aritmético</span>
+                </div>
+                <div class="card-status-modern">
+                  <span class="status-badge-modern excellent">Estable</span>
+                </div>
+              </div>
+              <div class="card-body-modern">
+                <div class="value-display-modern">
+                  <span class="main-value-modern">{{ resultados.media | number:'1.2-2' }}</span>
+                  <span class="unit-modern">unidades</span>
+                </div>
+                <div class="value-info-modern">
+                  <span class="info-label-modern">Centro de distribución</span>
+                </div>
+              </div>
+            </div>
+            
+            <!-- Desviación Estándar -->
+            <div class="stat-card-modern">
+              <div class="card-header-modern">
+                <div class="card-icon-modern">
+                  <i class="bi bi-graph-up"></i>
+                </div>
+                <div class="card-title-modern">
+                  <h4>Desviación Estándar</h4>
+                  <span class="card-subtitle-modern">Medida de dispersión</span>
+                </div>
+                <div class="card-status-modern">
+                  <span class="status-badge-modern" [ngClass]="getVariabilityClass(resultados.desviacionEstandar)">
+                    {{ getVariabilityText(resultados.desviacionEstandar) }}
+                  </span>
+                </div>
+              </div>
+              <div class="card-body-modern">
+                <div class="value-display-modern">
+                  <span class="main-value-modern">{{ resultados.desviacionEstandar | number:'1.2-2' }}</span>
+                  <span class="unit-modern">σ</span>
+                </div>
+                <div class="value-info-modern">
+                  <span class="info-label-modern">Variabilidad de los datos</span>
+                </div>
+              </div>
+            </div>
+            
+            <!-- Valor Máximo -->
+            <div class="stat-card-modern">
+              <div class="card-header-modern">
+                <div class="card-icon-modern">
+                  <i class="bi bi-arrow-up"></i>
+                </div>
+                <div class="card-title-modern">
+                  <h4>Valor Máximo</h4>
+                  <span class="card-subtitle-modern">Punto más alto</span>
+                </div>
+                <div class="card-status-modern">
+                  <span class="status-badge-modern good">Máximo</span>
+                </div>
+              </div>
+              <div class="card-body-modern">
+                <div class="value-display-modern">
+                  <span class="main-value-modern">{{ resultados.maximo | number:'1.2-2' }}</span>
+                  <span class="unit-modern">max</span>
+                </div>
+                <div class="value-info-modern">
+                  <span class="info-label-modern">Valor más alto registrado</span>
+                </div>
+              </div>
+            </div>
+            
+            <!-- Valor Mínimo -->
+            <div class="stat-card-modern">
+              <div class="card-header-modern">
+                <div class="card-icon-modern">
+                  <i class="bi bi-arrow-down"></i>
+                </div>
+                <div class="card-title-modern">
+                  <h4>Valor Mínimo</h4>
+                  <span class="card-subtitle-modern">Punto más bajo</span>
+                </div>
+                <div class="card-status-modern">
+                  <span class="status-badge-modern good">Mínimo</span>
+                </div>
+              </div>
+              <div class="card-body-modern">
+                <div class="value-display-modern">
+                  <span class="main-value-modern">{{ resultados.minimo | number:'1.2-2' }}</span>
+                  <span class="unit-modern">min</span>
+                </div>
+                <div class="value-info-modern">
+                  <span class="info-label-modern">Valor más bajo registrado</span>
+                </div>
+              </div>
+            </div>
+            
+            <!-- Promedio Móvil -->
+            <div class="stat-card-modern">
+              <div class="card-header-modern">
+                <div class="card-icon-modern">
+                  <i class="bi bi-calendar-trend"></i>
+                </div>
+                <div class="card-title-modern">
+                  <h4>Promedio Móvil</h4>
+                  <span class="card-subtitle-modern">Tendencia suavizada</span>
+                </div>
+                <div class="card-status-modern">
+                  <span class="status-badge-modern excellent">Calculado</span>
+                </div>
+              </div>
+              <div class="card-body-modern">
+                <div class="value-display-modern">
+                  <span class="main-value-modern">{{ resultados.promedioMovil.length }}</span>
+                  <span class="unit-modern">valores</span>
+                </div>
+                <div class="value-info-modern">
+                  <span class="info-label-modern">Ventana: {{ datosForm.get('ventana')?.value || 3 }}</span>
+                </div>
+              </div>
+            </div>
+            
+            <!-- Coeficiente de Variación -->
+            <div class="stat-card-modern">
+              <div class="card-header-modern">
+                <div class="card-icon-modern">
+                  <i class="bi bi-speedometer2"></i>
+                </div>
+                <div class="card-title-modern">
+                  <h4>Coeficiente de Variación</h4>
+                  <span class="card-subtitle-modern">Variabilidad relativa</span>
+                </div>
+                <div class="card-status-modern">
+                  <span class="status-badge-modern" [ngClass]="getCVClass(resultados.coeficienteVariacion)">
+                    {{ getCVText(resultados.coeficienteVariacion) }}
+                  </span>
+                </div>
+              </div>
+              <div class="card-body-modern">
+                <div class="value-display-modern">
+                  <span class="main-value-modern">{{ resultados.coeficienteVariacion | number:'1.2-2' }}%</span>
+                  <span class="unit-modern">CV</span>
+                </div>
+                <div class="value-info-modern">
+                  <span class="info-label-modern">Variabilidad estandarizada</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Gráficos Interactivos -->
+        @if (resultados.promedioMovil.length > 0) {
+          <div class="charts-section-modern">
+            <div class="charts-card-modern">
+              <div class="card-header-modern">
+                <h3 class="card-title-modern">
+                  <i class="bi bi-graph-up-arrow"></i>
+                  Visualización de Datos
+                </h3>
+                <p class="card-subtitle-modern">Gráficos interactivos para análisis visual</p>
+              </div>
+              
+              <div class="card-body-modern">
+                <div class="charts-grid-modern">
+                  <div class="chart-container-modern">
+                    <div class="chart-header-modern">
+                      <h4 class="chart-title-modern">Datos Originales vs Promedio Móvil</h4>
+                      <div class="chart-legend-modern">
+                        <span class="legend-item-modern">
+                          <span class="legend-color-modern original"></span>
+                          <span>Datos Originales</span>
+                        </span>
+                        <span class="legend-item-modern">
+                          <span class="legend-color-modern average"></span>
+                          <span>Promedio Móvil</span>
+                        </span>
+                      </div>
+                    </div>
+                    <div class="chart-wrapper-modern">
+                      <app-bar-chart 
+                        [chartData]="chartDataOriginal"
+                        [chartOptions]="chartOptions">
+                      </app-bar-chart>
+                    </div>
+                  </div>
+                  
+                  <div class="chart-container-modern">
+                    <div class="chart-header-modern">
+                      <h4 class="chart-title-modern">Promedio Móvil</h4>
+                      <div class="chart-info-modern">
+                        <span class="info-badge-modern">
+                          <i class="bi bi-info-circle"></i>
+                          <span>Tendencia suavizada</span>
+                        </span>
+                      </div>
+                    </div>
+                    <div class="chart-wrapper-modern">
+                      <app-bar-chart 
+                        [chartData]="chartDataMovil"
+                        [chartOptions]="chartOptions">
+                      </app-bar-chart>
+                    </div>
+                  </div>
+                </div>
               </div>
             </div>
           </div>
@@ -177,21 +406,39 @@
 
         <!-- Análisis de Tendencia -->
         @if (resultados.tendencia) {
-          <div class="tendencia-section">
-            <h4 class="tendencia-title">
-              <i class="bi bi-arrow-trend-up me-2"></i>
-              Análisis de Tendencia
-            </h4>
-            
-            <div class="tendencia-info">
-              <div class="tendencia-card">
-                <div class="tendencia-icon" [class]="resultados.tendencia.direccion">
-                  <i [class]="resultados.tendencia.direccion === 'ascendente' ? 'bi-arrow-up' : resultados.tendencia.direccion === 'descendente' ? 'bi-arrow-down' : 'bi-arrow-right'"></i>
-                </div>
-                <div class="tendencia-content">
-                  <h5>Tendencia: {{ resultados.tendencia.direccion | titlecase }}</h5>
-                  <p>Pendiente: {{ resultados.tendencia.pendiente | number:'1.4-4' }}</p>
-                  <p>Fuerza: {{ resultados.tendencia.fuerza }}</p>
+          <div class="trend-section-modern">
+            <div class="trend-card-modern">
+              <div class="card-header-modern">
+                <h3 class="card-title-modern">
+                  <i class="bi bi-arrow-trend-up"></i>
+                  Análisis de Tendencia
+                </h3>
+                <p class="card-subtitle-modern">Evaluación de la dirección y fuerza de la tendencia</p>
+              </div>
+              
+              <div class="card-body-modern">
+                <div class="trend-analysis-modern">
+                  <div class="trend-card-modern">
+                    <div class="trend-icon-modern" [ngClass]="resultados.tendencia.direccion">
+                      <i [class]="getTrendIcon(resultados.tendencia.direccion)"></i>
+                    </div>
+                    <div class="trend-content-modern">
+                      <h5 class="trend-title-modern">Tendencia: {{ resultados.tendencia.direccion | titlecase }}</h5>
+                      <div class="trend-metrics-modern">
+                        <div class="metric-item-modern">
+                          <span class="metric-label-modern">Pendiente:</span>
+                          <span class="metric-value-modern">{{ resultados.tendencia.pendiente | number:'1.4-4' }}</span>
+                        </div>
+                        <div class="metric-item-modern">
+                          <span class="metric-label-modern">Fuerza:</span>
+                          <span class="metric-value-modern">{{ resultados.tendencia.fuerza }}</span>
+                        </div>
+                      </div>
+                      <div class="trend-description-modern">
+                        <p>{{ getTrendDescription(resultados.tendencia) }}</p>
+                      </div>
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>
@@ -200,27 +447,49 @@
       </div>
     }
 
-    <!-- Información Adicional -->
-    <div class="estadisticas-section">
-      <h3 class="section-title">
-        <i class="bi bi-info-circle me-2"></i>
-        Información del Análisis
-      </h3>
-      
-      <div class="info-grid">
-        <div class="info-card">
-          <h4>¿Qué es la Desviación Estándar?</h4>
-          <p>Mide qué tan dispersos están los valores respecto a la media. Un valor bajo indica que los datos están agrupados cerca de la media, mientras que un valor alto indica mayor dispersión.</p>
+    <!-- Sección 3: Información Educativa -->
+    <div class="info-section-modern">
+      <div class="info-card-modern">
+        <div class="card-header-modern">
+          <h3 class="card-title-modern">
+            <i class="bi bi-info-circle"></i>
+            Información del Análisis
+          </h3>
+          <p class="card-subtitle-modern">Explicaciones detalladas de los conceptos estadísticos</p>
         </div>
         
-        <div class="info-card">
-          <h4>¿Qué es el Promedio Móvil?</h4>
-          <p>Es una técnica de suavizado que calcula el promedio de un número específico de períodos consecutivos. Ayuda a identificar tendencias eliminando las fluctuaciones aleatorias.</p>
-        </div>
-        
-        <div class="info-card">
-          <h4>¿Qué es el Coeficiente de Variación?</h4>
-          <p>Es la desviación estándar dividida por la media, expresada como porcentaje. Permite comparar la variabilidad entre diferentes conjuntos de datos.</p>
+        <div class="card-body-modern">
+          <div class="info-grid-modern">
+            <div class="info-item-modern">
+              <div class="info-icon-modern">
+                <i class="bi bi-graph-up"></i>
+              </div>
+              <div class="info-content-modern">
+                <h4 class="info-title-modern">Desviación Estándar</h4>
+                <p class="info-description-modern">Mide qué tan dispersos están los valores respecto a la media. Un valor bajo indica que los datos están agrupados cerca de la media, mientras que un valor alto indica mayor dispersión.</p>
+              </div>
+            </div>
+            
+            <div class="info-item-modern">
+              <div class="info-icon-modern">
+                <i class="bi bi-calendar-trend"></i>
+              </div>
+              <div class="info-content-modern">
+                <h4 class="info-title-modern">Promedio Móvil</h4>
+                <p class="info-description-modern">Es una técnica de suavizado que calcula el promedio de un número específico de períodos consecutivos. Ayuda a identificar tendencias eliminando las fluctuaciones aleatorias.</p>
+              </div>
+            </div>
+            
+            <div class="info-item-modern">
+              <div class="info-icon-modern">
+                <i class="bi bi-speedometer2"></i>
+              </div>
+              <div class="info-content-modern">
+                <h4 class="info-title-modern">Coeficiente de Variación</h4>
+                <p class="info-description-modern">Es la desviación estándar dividida por la media, expresada como porcentaje. Permite comparar la variabilidad entre diferentes conjuntos de datos de manera estandarizada.</p>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </div>
