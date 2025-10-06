@@ -184,16 +184,10 @@ export class UserListComponent implements OnInit {
   }
 
   loadUsers(): void {
-    this.loadingService.show();
+    this.loadingService.show('Cargando usuarios...');
     this.userService.getAllUsers().subscribe({
       next: (response: any) => {
         this.users = response.data || [];
-        console.log('Respuesta completa del backend:', response);
-        console.log('Usuarios cargados:', this.users);
-        if (this.users.length > 0) {
-          console.log('Primer usuario:', this.users[0]);
-          console.log('userAreas del primer usuario:', this.users[0].userAreas);
-        }
         this.totalCount = this.users.length;
         this.currentPage = 1;
         this.pageSize = 5;
@@ -403,12 +397,12 @@ export class UserListComponent implements OnInit {
 
         // Guardar archivo
         XLSX.writeFile(wb, 'usuarios.xlsx');
-        this.toastService.success('Excel descargado correctamente');
         this.loadingService.hide();
+        this.toastService.success('Excel descargado correctamente');
       },
       error: (error: any) => {
-        this.toastService.error('Error al exportar usuarios');
         this.loadingService.hide();
+        this.toastService.error('Error al exportar usuarios');
       }
     });
   }
@@ -420,10 +414,9 @@ export class UserListComponent implements OnInit {
   onConfirmDelete(): void {
     if (!this.userIdToDelete) return;
 
-    this.loadingService.show('Eliminando usuario...');
+    
     this.userService.deleteUser(this.userIdToDelete).subscribe({
       next: (response: any) => {
-        this.loadingService.hide();
         this.toastService.success('Usuario eliminado correctamente');
 
         // Remover el usuario de la lista local
@@ -444,7 +437,6 @@ export class UserListComponent implements OnInit {
       },
       error: (error: any) => {
         console.error('Error al eliminar usuario:', error);
-        this.loadingService.hide();
 
         let errorMessage = 'Error al eliminar usuario';
         if (error.status === 403) {

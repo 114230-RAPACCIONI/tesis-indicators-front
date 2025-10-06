@@ -48,7 +48,6 @@ export class SignalRService {
       this.setupEventHandlers();
       
       await this.hubConnection.start();
-      console.log('SignalR Connected!');
 
       // Suscribirse al grupo de usuario
       const user = this.authService.getUser();
@@ -65,7 +64,6 @@ export class SignalRService {
 
     // Escuchar nuevas notificaciones
     this.hubConnection.on('ReceiveNotification', (notification: NotificationDto) => {
-      console.log('New notification received:', notification);
       
       // Verificar si la notificación ya existe para evitar duplicados
       const currentNotifications = this.notificationsSubject.value;
@@ -78,7 +76,6 @@ export class SignalRService {
 
     // Escuchar actualización del contador
     this.hubConnection.on('ReceiveNotificationCount', (count: number) => {
-      console.log('Notification count updated:', count);
       this.unreadCountSubject.next(count);
     });
   }
@@ -86,7 +83,6 @@ export class SignalRService {
   async stopConnection(): Promise<void> {
     if (this.hubConnection) {
       await this.hubConnection.stop();
-      console.log('SignalR Disconnected!');
     }
   }
 

@@ -138,7 +138,7 @@ export class AreaListComponent implements OnInit {
   }
 
   loadAreas(): void {
-    this.loadingService.show();
+    
     this.areaService.getVisibleAreas().subscribe({
       next: (response: any) => {
         this.areas = response.data || [];
@@ -146,12 +146,12 @@ export class AreaListComponent implements OnInit {
         this.currentPage = 1;
         this.pageSize = 5;
         this.applyUnifiedFilters();
-        this.loadingService.hide();
+        
       },
       error: (error: any) => {
         console.error('Error al cargar áreas:', error);
         this.toastService.error('Error al cargar las áreas');
-        this.loadingService.hide();
+        
       }
     });
   }
@@ -271,7 +271,7 @@ export class AreaListComponent implements OnInit {
   }
 
   exportToExcel(): void {
-    this.loadingService.show('Exportando áreas...');
+    
     this.areaService.getVisibleAreas().subscribe({
       next: (response: any) => {
         const allAreas = response.data;
@@ -299,11 +299,11 @@ export class AreaListComponent implements OnInit {
         // Guardar archivo
         XLSX.writeFile(wb, 'areas.xlsx');
         this.toastService.success('Excel descargado correctamente');
-        this.loadingService.hide();
+        
       },
       error: (error: any) => {
         this.toastService.error('Error al exportar áreas');
-        this.loadingService.hide();
+        
       }
     });
   }
@@ -315,10 +315,10 @@ export class AreaListComponent implements OnInit {
   onConfirmDelete(): void {
     if (!this.areaIdToDelete) return;
 
-    this.loadingService.show('Eliminando área...');
+    
     this.areaService.deleteArea(this.areaIdToDelete).subscribe({
       next: (response: any) => {
-        this.loadingService.hide();
+        
         this.toastService.success('Área eliminada correctamente');
 
         // Remover el área de la lista local
@@ -339,7 +339,7 @@ export class AreaListComponent implements OnInit {
       },
       error: (error: any) => {
         console.error('Error al eliminar área:', error);
-        this.loadingService.hide();
+        
 
         let errorMessage = 'Error al eliminar área';
         if (error.status === 403) {

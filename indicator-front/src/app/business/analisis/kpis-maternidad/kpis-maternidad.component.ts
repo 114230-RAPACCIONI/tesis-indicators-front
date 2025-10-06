@@ -65,7 +65,7 @@ export class KpisMaternidadComponent implements OnInit {
     if (this.maternalForm.invalid) return;
 
     const values = this.maternalForm.value;
-    this.loadingService.show('Calculando KPIs de maternidad...');
+    
 
     this.dashboardService.getMaternalKpis(
       values.cesareans!,
@@ -74,7 +74,7 @@ export class KpisMaternidadComponent implements OnInit {
       values.totalBirths!
     ).subscribe({
       next: (response) => {
-        this.loadingService.hide();
+        
         if (response.success) {
           this.maternalKpiCards = this.createKpiCards(response.data);
           this.toastService.showSuccess('KPIs calculados exitosamente');
@@ -83,7 +83,7 @@ export class KpisMaternidadComponent implements OnInit {
         }
       },
       error: (error) => {
-        this.loadingService.hide();
+        
         console.error('Error calculating maternal KPIs:', error);
         this.toastService.showError('Error al calcular KPIs');
       }
@@ -111,11 +111,11 @@ export class KpisMaternidadComponent implements OnInit {
       windowSize: values.windowSize!
     };
 
-    this.loadingService.show('Calculando estadísticas avanzadas...');
+    
 
     this.dashboardService.getAdvancedStats(request).subscribe({
       next: (response) => {
-        this.loadingService.hide();
+        
         if (response.success) {
           this.advancedStats = response.data;
           this.createMovingAverageChart();
@@ -125,7 +125,7 @@ export class KpisMaternidadComponent implements OnInit {
         }
       },
       error: (error) => {
-        this.loadingService.hide();
+        
         console.error('Error calculating advanced stats:', error);
         this.toastService.showError('Error al calcular estadísticas');
       }

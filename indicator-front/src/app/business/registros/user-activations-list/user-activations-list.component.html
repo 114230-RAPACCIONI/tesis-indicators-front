@@ -6,74 +6,97 @@
   <h4 class="mb-0 fw-semibold flex-grow-1">Registros de Activación de Usuario</h4>
 </div>
 
-<!-- Tabla estandarizada -->
+<!-- Wrapper principal -->
 <div class="user-activations-list-wrapper">
-  <div class="table-container">
-  <div class="table-header">
-    <div class="table-actions w-100 d-flex flex-wrap gap-2 align-items-center justify-content-between">
-      <div class="position-relative" style="max-width: 300px; width: 100%;">
-        <i class="bi bi-search position-absolute ms-3" style="top: 50%; left: 12px; transform: translateY(-50%); color: var(--color-texto-lighter);"></i>
+<!-- Sección unificada de controles -->
+<div class="unified-controls">
+  <div class="controls-row">
+    <!-- Buscador -->
+    <div class="search-section">
+      <div class="search-container">
+        <i class="bi bi-search search-icon"></i>
         <input
           type="text"
-          class="form-control ps-5"
-          style="padding-left: 2.2rem; height: 40px;"
+          class="form-control search-input"
           placeholder="Buscar usuario..."
           [formControl]="searchTerm">
       </div>
-      
-      <div class="d-flex gap-2">
-        <button type="button" class="btn btn-sm btn-primary"
-                [routerLink]="['/registros', 'nuevo']">
-          <i class="bi bi-plus-lg"></i>
-          <span class="d-none d-md-inline ms-2">Nuevo</span>
-        </button>
-        <button class="btn btn-action btn-sm btn-danger"
-                (click)="downloadPDF()" title="Exportar a PDF">
+    </div>
+
+    <!-- Botones de acción -->
+    <div class="action-buttons">
+      <button type="button" class="btn btn-primary"
+              [routerLink]="['/registros', 'nuevo']">
+        <i class="bi bi-plus-lg me-2"></i>
+        Nuevo
+      </button>
+
+      <div class="export-buttons">
+        <button class="btn btn-outline-danger"
+                (click)="downloadPDF()"
+                title="Exportar a PDF">
           <i class="bi bi-file-earmark-pdf"></i>
         </button>
-        <button class="btn btn-action btn-sm btn-success"
-                (click)="downloadExcel()" title="Exportar a Excel">
+        <button class="btn btn-outline-success"
+                (click)="downloadExcel()"
+                title="Exportar a Excel">
           <i class="bi bi-file-earmark-excel"></i>
         </button>
       </div>
     </div>
   </div>
+</div>
 
+<!-- Tabla estandarizada -->
+<div class="table-container">
   <div class="table-responsive">
-    <table class="table">
-      <thead>
+    <table class="table table-hover">
+      <thead class="table-light">
         <tr>
-          <th>#</th>
-          <th>Nombre completo</th>
-          <th>Email</th>
-          <th>Rol</th>
-          <th>Area</th>
+          <th style="width: 5%">#</th>
+          <th style="width: 25%">Nombre Completo</th>
+          <th style="width: 25%">Email</th>
+          <th style="width: 20%">Rol</th>
+          <th style="width: 25%">Área</th>
         </tr>
       </thead>
       <tbody>
         @for (Inactive of filteredInactiveUsers; track $index) {
           <tr>
-            <td>{{ $index + 1 }}</td>
-            <td class="fw-medium">{{ Inactive.name }} {{ Inactive.lastName }}</td>
-            <td class="fw-medium">{{ Inactive.email }}</td>
+            <td class="text-center">{{ $index + 1 }}</td>
             <td>
-              <app-badge type="info" size="small">
-                {{ Inactive.role.name }}
-              </app-badge>
+              <div class="d-flex flex-column">
+                <span class="fw-medium text-primary">{{ Inactive.name }} {{ Inactive.lastName }}</span>
+                @if (Inactive.email) {
+                  <small class="text-muted">{{ Inactive.email }}</small>
+                }
+              </div>
             </td>
             <td>
-              <app-badge type="warning" size="small">
-                {{ Inactive.area.name }}
-              </app-badge>
+              <span class="text-secondary">{{ Inactive.email }}</span>
+            </td>
+            <td>
+              @if (Inactive.role.name) {
+                <span class="badge bg-primary-subtle text-primary border border-primary-subtle">{{ Inactive.role.name }}</span>
+              } @else {
+                <span class="text-muted">-</span>
+              }
+            </td>
+            <td>
+              @if (Inactive.area.name) {
+                <span class="badge bg-warning-subtle text-warning border border-warning-subtle">{{ Inactive.area.name }}</span>
+              } @else {
+                <span class="text-muted">-</span>
+              }
             </td>
           </tr>
         }
         @if (filteredInactiveUsers.length === 0) {
           <tr>
             <td colspan="5">
-              <div class="empty-state">
-                <i class="bi bi-search"></i>
-                <p>No se encontraron registros</p>
+              <div class="empty-state text-center py-4">
+                <i class="bi bi-search text-muted" style="font-size: 2rem;"></i>
+                <p class="text-muted mt-2">No se encontraron usuarios</p>
               </div>
             </td>
           </tr>
@@ -82,27 +105,32 @@
     </table>
   </div>
 
-  <!-- Paginación -->
-  <div class="d-flex justify-content-center align-items-center p-3 border-top">
-    <div class="btn-group">
-      <button
-        class="btn btn-light"
-        (click)="changePage(currentPage - 1)"
-        [disabled]="currentPage === 1">
-        <i class="bi bi-chevron-left"></i>
-      </button>
-      <button class="btn btn-light disabled">
-        <span class="text-muted">
-          Página <strong>{{ currentPage }}</strong> de <strong>{{ totalPages() }}</strong>
-        </span>
-      </button>
-      <button
-        class="btn btn-light"
-        (click)="changePage(currentPage + 1)"
-        [disabled]="currentPage >= totalPages()">
-        <i class="bi bi-chevron-right"></i>
-      </button>
+  <!-- Paginación mejorada -->
+  <div class="pagination-section">
+    <div class="pagination-info">
+      Mostrando {{ (currentPage - 1) * pageSize + 1 }} a {{ Math.min(currentPage * pageSize, totalCount) }} de {{ totalCount }} registros
+    </div>
+    <div class="pagination-controls">
+      <div class="btn-group">
+        <button
+          class="btn btn-light"
+          (click)="changePage(currentPage - 1)"
+          [disabled]="currentPage === 1">
+          <i class="bi bi-chevron-left"></i>
+        </button>
+        <button class="btn btn-light disabled">
+          <span class="text-muted">
+            Página <strong>{{ currentPage }}</strong> de <strong>{{ totalPages() }}</strong>
+          </span>
+        </button>
+        <button
+          class="btn btn-light"
+          (click)="changePage(currentPage + 1)"
+          [disabled]="currentPage >= totalPages()">
+          <i class="bi bi-chevron-right"></i>
+        </button>
       </div>
     </div>
   </div>
+</div>
 </div>

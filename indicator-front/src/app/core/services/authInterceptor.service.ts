@@ -21,10 +21,6 @@ export class AuthInterceptor implements HttpInterceptor {
 
   intercept(request: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {
     const token = localStorage.getItem('token');
-    
-    console.log('AuthInterceptor: URL de la petición:', request.url);
-    console.log('AuthInterceptor: Token presente:', !!token);
-    console.log('AuthInterceptor: Token completo:', token);
 
     if (token) {
       const cloned = request.clone({
@@ -32,13 +28,10 @@ export class AuthInterceptor implements HttpInterceptor {
           Authorization: `Bearer ${token}`
         }
       });
-      console.log('AuthInterceptor: Headers de la petición clonada:', cloned.headers);
       
       return next.handle(cloned).pipe(
         catchError((error: HttpErrorResponse) => {
-          console.error('AuthInterceptor: Error en petición:', error);
           if (error.status === 401 && !request.url.includes('auth')) {
-            console.log('AuthInterceptor: Error 401, haciendo logout');
             this.authService.logout();
           }
           return throwError(() => error);
@@ -46,7 +39,6 @@ export class AuthInterceptor implements HttpInterceptor {
       );
     }
 
-    console.log('AuthInterceptor: No hay token, enviando petición sin autorización');
     return next.handle(request);
   }
 }

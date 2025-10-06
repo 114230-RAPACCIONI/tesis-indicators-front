@@ -24,6 +24,10 @@ export class AreaCreateComponent {
   private readonly toastService = inject(ToastService);
   private readonly loadingService = inject(LoadingService);
 
+  get isFormInvalid(): boolean {
+    return this.form.invalid;
+  }
+
   form: FormGroup = new FormGroup({
     name: new FormControl('', [Validators.required, Validators.minLength(4)]),
     description: new FormControl(''),
@@ -31,7 +35,7 @@ export class AreaCreateComponent {
 
   onSubmit(): void {
     if (this.form.valid) {
-      this.loadingService.show('Creando área...');
+      
 
       const createData: AreaCreateDto = {
         name: this.form.value.name,
@@ -40,7 +44,7 @@ export class AreaCreateComponent {
 
       this.areaService.createArea(createData).subscribe({
         next: (response) => {
-          this.loadingService.hide();
+          
           this.toastService.success('Área creada exitosamente');
           this.form.reset();
 
@@ -49,7 +53,7 @@ export class AreaCreateComponent {
           }, 2000);
         },
         error: (error) => {
-          this.loadingService.hide();
+          
           this.toastService.error(error.error?.message || 'Error al crear el área');
         }
       });

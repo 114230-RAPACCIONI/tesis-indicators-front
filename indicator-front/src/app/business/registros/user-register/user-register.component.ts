@@ -9,6 +9,7 @@ import {AreaDto} from '../../../core/models/area.model';
 import {RegisterUserService} from '../../../core/services/register-user.service';
 import {CreateActivationRequestDto} from '../../../core/models/user.model';
 import {ToastService} from '../../../core/services/toast.service';
+import {LoadingService} from '../../../core/services/loading.service';
 import { NgSelectModule } from '@ng-select/ng-select';
 
 @Component({
@@ -29,10 +30,10 @@ export class UserRegisterComponent implements OnInit {
   private readonly router = inject(Router);
   private location = inject(Location);
   private readonly toastService = inject(ToastService);
+  private readonly loadingService = inject(LoadingService);
 
   roles: RoleDto[] = [];
   areas: AreaDto[] = [];
-  isLoading = false;
 
   form: FormGroup = new FormGroup({
     name: new FormControl('', Validators.required),
@@ -41,6 +42,10 @@ export class UserRegisterComponent implements OnInit {
     roleId: new FormControl('', Validators.required),
     areaId: new FormControl('', Validators.required),
   });
+
+  get isFormInvalid(): boolean {
+    return this.form.invalid;
+  }
 
   ngOnInit() {
     this.loadRoles();
@@ -53,7 +58,7 @@ export class UserRegisterComponent implements OnInit {
 
   onSubmit(): void {
     if (this.form.valid) {
-      this.isLoading = true;
+      
 
       const createData: CreateActivationRequestDto = {
         name: this.form.value.name,
@@ -65,7 +70,7 @@ export class UserRegisterComponent implements OnInit {
 
       this.activationServices.registerUser(createData).subscribe({
         next: (response) => {
-          this.isLoading = false;
+          
           this.toastService.success('Registro creado exitosamente.');
           this.form.reset();
 
@@ -74,7 +79,7 @@ export class UserRegisterComponent implements OnInit {
           }, 2000);
         },
         error: (error) => {
-          this.isLoading = false;
+          
           this.toastService.error(error.error?.message || 'Error al crear el registro.');
           console.error('Error de registro:', error);
         }

@@ -53,7 +53,7 @@ export class NotificationService {
 
       // @ts-ignore - SignalR está disponible globalmente
       this.hubConnection = new signalR.HubConnectionBuilder()
-        .withUrl(`http://localhost:5125/notification-hub?access_token=${token}`)
+        .withUrl(`${environment.apiUrl}/notification-hub?access_token=${token}`)
         .withAutomaticReconnect()
         .build();
 
@@ -68,8 +68,6 @@ export class NotificationService {
       });
 
       await this.hubConnection.start();
-      console.log('SignalR Connected');
-
       // Suscribirse al grupo del usuario
       const user = JSON.parse(localStorage.getItem('user') || '{}');
       if (user.id) {

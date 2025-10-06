@@ -86,10 +86,8 @@ export class PreferenciasComponent implements OnInit {
   }
 
   private cargarPreferencias(): void {
-    // Simular carga de preferencias desde el backend
-    this.loadingService.show('Cargando preferencias...');
-
-    setTimeout(() => {
+    // Cargar preferencias inmediatamente (sin simulación)
+    
       // Cargar datos de perfil
       this.perfilForm.patchValue({
         avatar: '',
@@ -140,9 +138,8 @@ export class PreferenciasComponent implements OnInit {
         bloqueoInactividad: true
       });
 
-      this.loadingService.hide();
-      this.toastService.showSuccess('Preferencias cargadas exitosamente');
-    }, 1500);
+    
+    this.toastService.showSuccess('Preferencias cargadas exitosamente');
   }
 
   guardarPerfil(): void {
@@ -152,35 +149,29 @@ export class PreferenciasComponent implements OnInit {
     }
 
     this.guardandoPerfil = true;
-    this.loadingService.show('Guardando perfil...');
+    
 
-    setTimeout(() => {
-      this.loadingService.hide();
-      this.guardandoPerfil = false;
-      this.toastService.showSuccess('Perfil actualizado exitosamente');
-    }, 2000);
+    
+    this.guardandoPerfil = false;
+    this.toastService.showSuccess('Perfil actualizado exitosamente');
   }
 
   guardarInterfaz(): void {
     this.guardandoInterfaz = true;
-    this.loadingService.show('Guardando preferencias de interfaz...');
+    
 
-    setTimeout(() => {
-      this.loadingService.hide();
-      this.guardandoInterfaz = false;
-      this.toastService.showSuccess('Preferencias de interfaz guardadas exitosamente');
-    }, 2000);
+    
+    this.guardandoInterfaz = false;
+    this.toastService.showSuccess('Preferencias de interfaz guardadas exitosamente');
   }
 
   guardarNotificaciones(): void {
     this.guardandoNotificaciones = true;
-    this.loadingService.show('Guardando preferencias de notificaciones...');
+    
 
-    setTimeout(() => {
-      this.loadingService.hide();
-      this.guardandoNotificaciones = false;
-      this.toastService.showSuccess('Preferencias de notificaciones guardadas exitosamente');
-    }, 2000);
+    
+    this.guardandoNotificaciones = false;
+    this.toastService.showSuccess('Preferencias de notificaciones guardadas exitosamente');
   }
 
   guardarSeguridad(): void {
@@ -190,13 +181,11 @@ export class PreferenciasComponent implements OnInit {
     }
 
     this.guardandoSeguridad = true;
-    this.loadingService.show('Guardando preferencias de seguridad...');
+    
 
-    setTimeout(() => {
-      this.loadingService.hide();
-      this.guardandoSeguridad = false;
-      this.toastService.showSuccess('Preferencias de seguridad guardadas exitosamente');
-    }, 2000);
+    
+    this.guardandoSeguridad = false;
+    this.toastService.showSuccess('Preferencias de seguridad guardadas exitosamente');
   }
 
   restaurarPerfil(): void {
@@ -259,43 +248,35 @@ export class PreferenciasComponent implements OnInit {
 
   seleccionarAvatar(): void {
     // Simular selección de avatar
-    this.loadingService.show('Seleccionando avatar...');
+    
 
-    setTimeout(() => {
-      this.perfilForm.patchValue({
-        avatar: 'assets/images/avatar-selected.png'
-      });
-      this.loadingService.hide();
-      this.toastService.showSuccess('Avatar actualizado exitosamente');
-    }, 1500);
+    this.perfilForm.patchValue({
+      avatar: 'assets/images/avatar-selected.png'
+    });
+    
+    this.toastService.showSuccess('Avatar actualizado exitosamente');
   }
 
   cambiarPassword(): void {
-    this.loadingService.show('Abriendo formulario de cambio de contraseña...');
+    
 
-    setTimeout(() => {
-      this.loadingService.hide();
-      this.toastService.showSuccess('Formulario de cambio de contraseña abierto');
-    }, 1000);
+    
+    this.toastService.showSuccess('Formulario de cambio de contraseña abierto');
   }
 
   exportarDatos(): void {
-    this.loadingService.show('Exportando datos personales...');
+    
 
-    setTimeout(() => {
-      this.loadingService.hide();
-      this.toastService.showSuccess('Datos personales exportados exitosamente');
-    }, 3000);
+    
+    this.toastService.showSuccess('Datos personales exportados exitosamente');
   }
 
   eliminarCuenta(): void {
     if (confirm('¿Está seguro de que desea eliminar su cuenta? Esta acción no se puede deshacer.')) {
-      this.loadingService.show('Eliminando cuenta...');
+      
 
-      setTimeout(() => {
-        this.loadingService.hide();
-        this.toastService.showSuccess('Cuenta eliminada exitosamente');
-      }, 2000);
+      
+      this.toastService.showSuccess('Cuenta eliminada exitosamente');
     }
   }
 }

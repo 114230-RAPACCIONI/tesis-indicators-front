@@ -4,15 +4,12 @@ import { Observable } from 'rxjs';
 import { environment } from '../../../environmets/environment';
 
 export interface IndicatorSummaryDto {
-  id: number;
-  name: string;
-  currentValue: number;
-  targetValue: number;
-  percentage: number;
-  unit: string;
-  trend: string;
-  color: string;
-  status: string;
+  indicatorId: number;
+  indicatorName: string;
+  recordCount: number;
+  minValue: number;
+  maxValue: number;
+  averageValue: number;
 }
 
 export interface AreaSummaryDto {
@@ -26,8 +23,8 @@ export interface AreaSummaryDto {
 
 export interface ReportFilters {
   areaId?: number;
-  fromDate: Date;
-  toDate: Date;
+  fromDate: Date | string;
+  toDate: Date | string;
   includeInactive?: boolean;
 }
 
@@ -54,10 +51,24 @@ export class ReportService {
     });
   }
 
-  getIndicatorSummariesByArea(areaId: number, fromDate: Date, toDate: Date): Observable<ApiResponse<IndicatorSummaryDto[]>> {
+  getIndicatorSummariesByArea(areaId: number, fromDate: Date | string, toDate: Date | string): Observable<ApiResponse<IndicatorSummaryDto[]>> {
+    // Asegurar que las fechas sean válidas
+    if (!fromDate || !toDate) {
+      throw new Error('Las fechas son requeridas');
+    }
+
+    // Convertir a string en formato ISO sin timezone
+    const formatDate = (date: Date | string) => {
+      const dateObj = typeof date === 'string' ? new Date(date) : date;
+      if (isNaN(dateObj.getTime())) {
+        throw new Error('Fecha inválida');
+      }
+      return dateObj.toISOString().split('T')[0];
+    };
+
     const params = {
-      from: fromDate.toISOString(),
-      to: toDate.toISOString()
+      from: formatDate(fromDate),
+      to: formatDate(toDate)
     };
     
     return this.http.get<ApiResponse<IndicatorSummaryDto[]>>(
@@ -69,10 +80,24 @@ export class ReportService {
     );
   }
 
-  getAreaSummary(areaId: number, fromDate: Date, toDate: Date): Observable<ApiResponse<AreaSummaryDto>> {
+  getAreaSummary(areaId: number, fromDate: Date | string, toDate: Date | string): Observable<ApiResponse<AreaSummaryDto>> {
+    // Asegurar que las fechas sean válidas
+    if (!fromDate || !toDate) {
+      throw new Error('Las fechas son requeridas');
+    }
+
+    // Convertir a string en formato ISO sin timezone
+    const formatDate = (date: Date | string) => {
+      const dateObj = typeof date === 'string' ? new Date(date) : date;
+      if (isNaN(dateObj.getTime())) {
+        throw new Error('Fecha inválida');
+      }
+      return dateObj.toISOString().split('T')[0];
+    };
+
     const params = {
-      from: fromDate.toISOString(),
-      to: toDate.toISOString()
+      from: formatDate(fromDate),
+      to: formatDate(toDate)
     };
     
     return this.http.get<ApiResponse<AreaSummaryDto>>(

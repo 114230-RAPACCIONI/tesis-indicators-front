@@ -275,7 +275,7 @@
                   @if (selectedIndicator.unit) {
                     <p><strong>Unidad:</strong> {{ selectedIndicator.unit }}</p>
                   }
-                  <p><strong>Área:</strong> {{ selectedIndicator.area?.name }}</p>
+                  <p><strong>Área:</strong> {{ selectedIndicator.area.name }}</p>
                 </div>
                 <div class="col-md-6">
                   <p><strong>Tipo:</strong> {{ selectedIndicator.type }}</p>
@@ -304,7 +304,7 @@
         <button
           type="submit"
           class="btn btn-primary"
-          [disabled]="form.invalid">
+          [disabled]="isFormInvalid">
           <i class="bi bi-check2 me-2"></i> Guardar registro
         </button>
       </div>

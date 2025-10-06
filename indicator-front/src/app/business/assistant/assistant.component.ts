@@ -50,27 +50,25 @@ export class AssistantComponent implements OnInit {
     }
 
     this.loading = true;
-    this.loadingService.show();
+    
 
     // Simular respuesta del asistente basada en la pregunta
-    setTimeout(() => {
-      const response = this.generateResponse(this.question.toLowerCase());
-      this.currentResponse = {
-        id: Date.now(),
-        question: this.question,
-        answer: response.answer,
-        confidence: response.confidence,
-        sources: response.sources,
-        createdAt: new Date().toISOString(),
-        userId: 1
-      };
-      
-      this.addToChatHistory(this.question, this.currentResponse.answer);
-      this.question = '';
-      this.loading = false;
-      this.loadingService.hide();
-      this.toastService.success('Respuesta generada exitosamente');
-    }, 2000);
+    const response = this.generateResponse(this.question.toLowerCase());
+    this.currentResponse = {
+      id: Date.now(),
+      question: this.question,
+      answer: response.answer,
+      confidence: response.confidence,
+      sources: response.sources,
+      createdAt: new Date().toISOString(),
+      userId: 1
+    };
+    
+    this.addToChatHistory(this.question, this.currentResponse.answer);
+    this.question = '';
+    this.loading = false;
+    
+    this.toastService.success('Respuesta generada exitosamente');
 
     // Comentado el código original para pruebas
     /*
@@ -96,7 +94,7 @@ export class AssistantComponent implements OnInit {
       },
       complete: () => {
         this.loading = false;
-        this.loadingService.hide();
+        
       }
     });
     */

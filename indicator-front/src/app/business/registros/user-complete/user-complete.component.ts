@@ -84,9 +84,6 @@ export class UserCompleteComponent implements OnInit {
           this.toastService.success('Registro completado exitosamente.');
           this.form.reset();
 
-          console.log('Datos enviados:', completeData);
-          console.log('Respuesta del servicio:', response);
-
           setTimeout(() => {
             this.router.navigate(['/login']);
           }, 2000);
@@ -95,7 +92,6 @@ export class UserCompleteComponent implements OnInit {
           this.isLoading = false;
           this.toastService.error(error.error?.message || 'Error al completar el registro.');
           console.error('Error en el servicio:', error);
-          console.log('Datos enviados:', completeData);
         }
       });
 

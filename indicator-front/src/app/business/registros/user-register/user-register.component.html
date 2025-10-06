@@ -170,13 +170,8 @@
         <button
           type="submit"
           class="btn btn-primary"
-          [disabled]="form.invalid || isLoading">
-          @if (isLoading) {
-            <span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
-            Guardando usuario...
-          } @else {
-            <i class="bi bi-check2 me-2"></i> Guardar usuario
-          }
+          [disabled]="isFormInvalid">
+          <i class="bi bi-check2 me-2"></i> Guardar usuario
         </button>
       </div>
     </form>

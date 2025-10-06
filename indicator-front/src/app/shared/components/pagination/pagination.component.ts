@@ -22,9 +22,7 @@ export class PaginationComponent implements OnChanges {
   @Output() pageSizeChange = new EventEmitter<number>();
 
   ngOnChanges(changes: SimpleChanges): void {
-    if (changes['config']) {
-      console.log('Pagination config changed:', this.config);
-    }
+    // Configuración de paginación actualizada
   }
 
   get totalPages(): number {

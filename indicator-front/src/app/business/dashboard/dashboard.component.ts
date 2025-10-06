@@ -144,19 +144,13 @@ export class DashboardComponent implements OnInit {
 
   loadKpis(): void {
     this.isLoading = true;
-    console.log('Dashboard: Iniciando carga de KPIs');
-    console.log('Dashboard: Área seleccionada:', this.selectedArea);
-    console.log('Dashboard: Periodo seleccionado:', this.selectedPeriodo);
 
     this.dashboardService.getKpis(this.selectedArea, this.selectedPeriodo).subscribe({
       next: (kpis) => {
-        console.log('Dashboard: KPIs recibidos del backend:', kpis);
         this.kpis = kpis || [];
         this.isLoading = false;
-        console.log('Dashboard: KPIs asignados al componente:', this.kpis);
       },
       error: (error) => {
-        console.error('Dashboard: Error al cargar KPIs:', error);
         this.kpis = [];
         this.isLoading = false;
       }

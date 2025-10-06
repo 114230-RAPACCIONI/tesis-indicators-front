@@ -28,6 +28,10 @@ export class RegistrosUpdateComponent implements OnInit {
   private readonly toastService = inject(ToastService);
   private readonly loadingService = inject(LoadingService);
 
+  get isFormInvalid(): boolean {
+    return this.form.invalid;
+  }
+
   indicators: IndicatorDto[] = [];
   users: UserDto[] = [];
   recordId: number = 0;
@@ -71,7 +75,7 @@ export class RegistrosUpdateComponent implements OnInit {
 
   loadRecord(): void {
     if (!this.recordId) return;
-    this.loadingService.show('Cargando registro...');
+    
     this.indicatorRecordsService.getIndicatorRecordById(this.recordId).subscribe({
       next: (response: any) => {
         this.record = response.data;
@@ -83,10 +87,10 @@ export class RegistrosUpdateComponent implements OnInit {
             total: this.record.total
           });
         }
-        this.loadingService.hide();
+        
       },
       error: () => {
-        this.loadingService.hide();
+        
         this.toastService.error('Error al cargar el registro');
       }
     });
@@ -94,7 +98,7 @@ export class RegistrosUpdateComponent implements OnInit {
 
   onSubmit(): void {
     if (this.form.valid && this.recordId) {
-      this.loadingService.show('Actualizando registro...');
+      
       const updateData: IndicatorRecordCreateDto = {
         indicatorId: Number(this.form.value.indicatorId),
         userId: Number(this.form.value.userId),
@@ -106,28 +110,28 @@ export class RegistrosUpdateComponent implements OnInit {
       if ((this.indicatorRecordsService as any).updateIndicatorRecord) {
         (this.indicatorRecordsService as any).updateIndicatorRecord(this.recordId, updateData).subscribe({
           next: () => {
-            this.loadingService.hide();
+            
             this.toastService.success('Registro actualizado exitosamente');
             setTimeout(() => {
               this.router.navigate(['/registro-indicador']);
             }, 1200);
           },
           error: (error: any) => {
-            this.loadingService.hide();
+            
             this.toastService.error(error.error?.message || 'Error al actualizar el registro');
           }
         });
       } else {
         this.indicatorRecordsService.createIndicatorRecord(updateData).subscribe({
           next: () => {
-            this.loadingService.hide();
+            
             this.toastService.success('Registro actualizado exitosamente');
             setTimeout(() => {
               this.router.navigate(['/registro-indicador']);
             }, 1200);
           },
           error: (error: any) => {
-            this.loadingService.hide();
+            
             this.toastService.error(error.error?.message || 'Error al actualizar el registro');
           }
         });

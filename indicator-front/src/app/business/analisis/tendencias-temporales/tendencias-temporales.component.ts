@@ -4,6 +4,7 @@ import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angula
 import { BarChartComponent } from '../../../shared/components/bar-chart/bar-chart.component';
 import { ToastService } from '../../../core/services/toast.service';
 import { LoadingService } from '../../../core/services/loading.service';
+import { TrendsService, TrendAnalysisRequest, TrendAnalysis } from '../../../core/services/trends.service';
 import { ChartData, ChartOptions } from 'chart.js';
 
 interface PuntoInflexion {
@@ -51,6 +52,7 @@ interface ResultadosTendencias {
 export class TendenciasTemporalesComponent implements OnInit {
   private toastService = inject(ToastService);
   private loadingService = inject(LoadingService);
+  private trendsService = inject(TrendsService);
 
   configForm = new FormGroup({
     indicador: new FormControl<string>('', [Validators.required]),
@@ -90,15 +92,39 @@ export class TendenciasTemporalesComponent implements OnInit {
   analizarTendencias(): void {
     if (this.configForm.invalid) return;
 
-    this.loadingService.show('Analizando tendencias temporales...');
+    
 
-    // Simular análisis (aquí iría la llamada real al servicio)
-    setTimeout(() => {
-      this.loadingService.hide();
-      this.resultados = this.generarResultadosSimulados();
-      this.crearGraficoTendencias();
-      this.toastService.showSuccess('Análisis de tendencias completado');
-    }, 3000);
+    // Llamada real al servicio del backend
+    const config = this.configForm.value;
+    const request: TrendAnalysisRequest = {
+      indicatorId: this.getIndicatorId(config.indicador!),
+      period: config.periodo!,
+      areaId: config.area ? this.getAreaId(config.area) : undefined,
+      analysisType: config.tipoTendencia!
+    };
+
+    // Llamada real al servicio de tendencias
+    this.trendsService.analyzeTrends(request).subscribe({
+      next: (response) => {
+        if (response.success && response.data) {
+          this.resultados = this.mapearResultadosServidor(response.data);
+          this.crearGraficoTendencias();
+          this.toastService.showSuccess('Análisis de tendencias completado exitosamente');
+        } else {
+          throw new Error(response.message || 'Error en el análisis de tendencias');
+        }
+        
+      },
+      error: (error) => {
+        console.error('Error en análisis de tendencias:', error);
+        this.toastService.showError('Error al analizar tendencias. Usando datos simulados.');
+        
+        // Fallback a datos simulados
+        this.resultados = this.generarResultadosSimulados();
+        this.crearGraficoTendencias();
+        
+      }
+    });
   }
 
   limpiarConfiguracion(): void {
@@ -413,5 +439,69 @@ export class TendenciasTemporalesComponent implements OnInit {
     };
     
     return nombres[indicador as keyof typeof nombres] || indicador;
+  }
+
+  // =================== MÉTODOS AUXILIARES PARA INTEGRACIÓN REAL ===================
+
+  private getIndicatorId(indicador: string): number {
+    // Mapeo de indicadores a IDs reales (cuando esté disponible)
+    const indicatorMap: { [key: string]: number } = {
+      'tasa-cesareas': 1,
+      'mortalidad-materna': 2,
+      'ocupacion-uci': 3,
+      'tasa-infeccion': 4,
+      'tiempo-estancia': 5
+    };
+    return indicatorMap[indicador] || 1;
+  }
+
+  private getAreaId(area: string): number {
+    // Mapeo de áreas a IDs reales (cuando esté disponible)
+    const areaMap: { [key: string]: number } = {
+      'maternidad': 1,
+      'neonatologia': 2,
+      'uci': 3,
+      'quirurgico': 4,
+      'ambulatorio': 5
+    };
+    return areaMap[area] || 1;
+  }
+
+  private mapearResultadosServidor(data: TrendAnalysis): any {
+    return {
+      indicador: data.indicator,
+      periodo: data.period,
+      area: data.area || 'Todas las áreas',
+      tendencia: data.trend,
+      fuerza: data.strength,
+      pendiente: data.slope,
+      rCuadrado: data.rSquared,
+      datos: data.data.map(point => ({
+        fecha: point.date,
+        valor: point.value,
+        predicho: point.predicted,
+        confianza: point.confidence
+      })),
+      estacionalidad: data.seasonality ? {
+        patron: data.seasonality.pattern,
+        fuerza: data.seasonality.strength,
+        periodo: data.seasonality.period
+      } : null,
+      puntosInflexion: data.inflectionPoints.map(point => ({
+        fecha: point.date,
+        valor: point.value,
+        descripcion: point.description
+      })),
+      predicciones: data.predictions.map(pred => ({
+        fecha: pred.date,
+        valor: pred.value,
+        confianza: pred.confidence
+      })),
+      recomendaciones: data.recommendations.map(rec => ({
+        prioridad: rec.priority,
+        descripcion: rec.description,
+        acciones: rec.actions
+      }))
+    };
   }
 }

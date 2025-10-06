@@ -78,7 +78,7 @@ export class IndicatorDetailComponent implements OnInit {
   }
 
   private loadIndicatorData(indicatorId: number) {
-    this.loadingService.show('Cargando indicador...');
+    
     this.indicatorService.getIndicatorById(indicatorId).subscribe({
       next: (response) => {
         this.indicator = response.data;
@@ -98,10 +98,10 @@ export class IndicatorDetailComponent implements OnInit {
           formula: this.indicator.formula || 'No especificada'
         });
         this.form.disable();
-        this.loadingService.hide();
+        
       },
       error: (err) => {
-        this.loadingService.hide();
+        
         console.error('Error al cargar el indicador', err);
         this.toastService.error('Error al cargar el indicador. Verifica la conexión con el servidor.');
       }

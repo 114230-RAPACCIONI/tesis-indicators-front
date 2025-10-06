@@ -55,26 +55,22 @@ export class AlertasActivasComponent implements OnInit {
   }
 
   cargarAlertas(): void {
-    this.loadingService.show('Cargando alertas activas...');
+    
 
     // Simular carga de datos (aquí iría la llamada real al servicio)
-    setTimeout(() => {
-      this.loadingService.hide();
-      this.alertas = this.generarAlertasSimuladas();
-      this.calcularResumen();
-      this.calcularPaginacion();
-      this.toastService.showSuccess('Alertas cargadas exitosamente');
-    }, 2000);
+    
+    this.alertas = this.generarAlertasSimuladas();
+    this.calcularResumen();
+    this.calcularPaginacion();
+    this.toastService.showSuccess('Alertas cargadas exitosamente');
   }
 
   aplicarFiltros(): void {
-    this.loadingService.show('Aplicando filtros...');
+    
 
-    setTimeout(() => {
-      this.loadingService.hide();
-      // Aquí se aplicarían los filtros reales
-      this.toastService.showSuccess('Filtros aplicados');
-    }, 1000);
+    
+    // Aquí se aplicarían los filtros reales
+    this.toastService.showSuccess('Filtros aplicados');
   }
 
   limpiarFiltros(): void {
@@ -88,12 +84,10 @@ export class AlertasActivasComponent implements OnInit {
   }
 
   exportarAlertas(): void {
-    this.loadingService.show('Exportando alertas...');
+    
 
-    setTimeout(() => {
-      this.loadingService.hide();
-      this.toastService.showSuccess('Alertas exportadas exitosamente');
-    }, 2000);
+    
+    this.toastService.showSuccess('Alertas exportadas exitosamente');
   }
 
   resolverTodas(): void {
@@ -102,14 +96,12 @@ export class AlertasActivasComponent implements OnInit {
       return;
     }
 
-    this.loadingService.show('Resolviendo todas las alertas...');
+    
 
-    setTimeout(() => {
-      this.loadingService.hide();
-      this.alertas = [];
-      this.calcularResumen();
-      this.toastService.showSuccess('Todas las alertas han sido resueltas');
-    }, 2000);
+    
+    this.alertas = [];
+    this.calcularResumen();
+    this.toastService.showSuccess('Todas las alertas han sido resueltas');
   }
 
   verDetalles(alerta: Alerta): void {
@@ -118,34 +110,28 @@ export class AlertasActivasComponent implements OnInit {
   }
 
   marcarEnRevision(alerta: Alerta): void {
-    this.loadingService.show('Marcando alerta en revisión...');
+    
 
-    setTimeout(() => {
-      this.loadingService.hide();
-      alerta.estado = 'en_revision';
-      this.toastService.showSuccess('Alerta marcada como "En Revisión"');
-    }, 1000);
+    
+    alerta.estado = 'en_revision';
+    this.toastService.showSuccess('Alerta marcada como "En Revisión"');
   }
 
   escalarAlerta(alerta: Alerta): void {
-    this.loadingService.show('Escalando alerta...');
+    
 
-    setTimeout(() => {
-      this.loadingService.hide();
-      alerta.estado = 'escalada';
-      this.toastService.showSuccess('Alerta escalada exitosamente');
-    }, 1000);
+    
+    alerta.estado = 'escalada';
+    this.toastService.showSuccess('Alerta escalada exitosamente');
   }
 
   resolverAlerta(alerta: Alerta): void {
-    this.loadingService.show('Resolviendo alerta...');
+    
 
-    setTimeout(() => {
-      this.loadingService.hide();
-      this.alertas = this.alertas.filter(a => a.id !== alerta.id);
-      this.calcularResumen();
-      this.toastService.showSuccess('Alerta resuelta exitosamente');
-    }, 1000);
+    
+    this.alertas = this.alertas.filter(a => a.id !== alerta.id);
+    this.calcularResumen();
+    this.toastService.showSuccess('Alerta resuelta exitosamente');
   }
 
   cambiarPagina(pagina: number): void {

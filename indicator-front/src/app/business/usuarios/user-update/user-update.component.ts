@@ -42,6 +42,14 @@ export class UserUpdateComponent implements OnInit {
   isLoading = false;
   isSubmitting = false;
   userId: number = 0;
+
+  get isFormPristine(): boolean {
+    return this.form.pristine;
+  }
+
+  get isSubmittingState(): boolean {
+    return this.isSubmitting;
+  }
   initialFormValue: any = {};
 
   form: FormGroup = new FormGroup({
@@ -79,7 +87,7 @@ export class UserUpdateComponent implements OnInit {
   }
 
   loadUserData(id: number): void {
-    this.loadingService.show('Cargando usuario...');
+
     this.userService.getUserById(id).subscribe({
       next: (response) => {
         const user = response.data;
@@ -126,12 +134,12 @@ export class UserUpdateComponent implements OnInit {
         this.form.patchValue(formData);
         this.selectedAreas = [...userAreaIds];
         this.initialFormValue = { ...formData };
-        this.loadingService.hide();
+
       },
       error: (err) => {
         console.error('Error al cargar el usuario', err);
         this.toastService.error('Error al cargar los datos del usuario');
-        this.loadingService.hide();
+
       }
     });
   }
@@ -248,8 +256,6 @@ export class UserUpdateComponent implements OnInit {
     const area = source.find(a => Number(a.id) === Number(idToFind));
     return area ? area.name : 'Área desconocida';
   }
-
-
   // ============= ACCIONES DEL FORMULARIO =============
 
   onCancel(): void {
@@ -288,7 +294,7 @@ export class UserUpdateComponent implements OnInit {
 
   onSubmit(): void {
     if (this.form.valid) {
-      this.loadingService.show('Actualizando usuario...');
+
       const updateData = {
         username: this.form.value.username,
         name: this.form.value.name,
@@ -315,7 +321,7 @@ export class UserUpdateComponent implements OnInit {
 
       this.userService.updateUser(this.userId, updateData).subscribe({
         next: (response: any) => {
-          this.loadingService.hide();
+
           this.toastService.success('Usuario actualizado exitosamente');
           this.form.markAsPristine();
           setTimeout(() => {
@@ -323,7 +329,7 @@ export class UserUpdateComponent implements OnInit {
           }, 2000);
         },
         error: (error: any) => {
-          this.loadingService.hide();
+
           this.toastService.error(error.error?.message || 'Error al actualizar el usuario');
           console.error('Error:', error);
         }
@@ -345,10 +351,8 @@ export class UserUpdateComponent implements OnInit {
   }
 
   private loadRoles(): void {
-    console.log('Cargando roles...');
     this.roleService.getAllRoles().subscribe({
       next: (response: any) => {
-        console.log('Respuesta de roles:', response);
         if (response && response.data && Array.isArray(response.data)) {
           this.roles = response.data;
         } else {

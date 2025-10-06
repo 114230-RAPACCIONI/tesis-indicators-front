@@ -43,7 +43,6 @@
               <a class="sidebar-link"
                  [routerLink]="menuItem.route"
                  routerLinkActive="active"
-                 (click)="onMenuItemClick(menuItem)"
                  [attr.aria-label]="menuItem.label"
                  [title]="isSidebarOpen ? '' : menuItem.label">
                 <i [class]="menuItem.icon + ' sidebar-icon'"></i>

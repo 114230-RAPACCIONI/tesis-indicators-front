@@ -61,8 +61,6 @@ export class ChangePasswordComponent implements OnInit {
       confirmPassword: this.form.value.confirmPassword
     };
 
-    console.log('Enviando DTO:', data);
-
     this.authService.changePassword(data).subscribe({
       next: (response) => {
         this.isLoading = false;

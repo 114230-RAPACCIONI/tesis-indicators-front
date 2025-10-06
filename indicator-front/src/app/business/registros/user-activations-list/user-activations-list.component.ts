@@ -9,6 +9,7 @@ import {saveAs} from 'file-saver';
 import {RegisterUserService} from '../../../core/services/register-user.service';
 import {CreateActivationResponseDto} from '../../../core/models/user.model';
 import {ToastService} from '../../../core/services/toast.service';
+import {LoadingService} from '../../../core/services/loading.service';
 import {BadgeComponent} from '../../../shared/components/badges/badges.component';
 
 @Component({
@@ -17,7 +18,6 @@ import {BadgeComponent} from '../../../shared/components/badges/badges.component
     FormsModule,
     ReactiveFormsModule,
     RouterLink,
-    BadgeComponent
   ],
   templateUrl: './user-activations-list.component.html',
   styleUrl: './user-activations-list.component.css'
@@ -27,6 +27,7 @@ export class UserActivationsListComponent implements OnInit {
   private readonly registerUserService = inject(RegisterUserService);
   private location = inject(Location);
   private readonly toastService = inject(ToastService);
+  private readonly loadingService = inject(LoadingService);
 
   inactiveUsers: CreateActivationResponseDto[] = [];
   filteredInactiveUsers: CreateActivationResponseDto[] = [];
@@ -47,18 +48,19 @@ export class UserActivationsListComponent implements OnInit {
   }
 
   getInactiveUsers(): void {
-    console.log('Cargando usuarios inactivos...');
+    this.loadingService.show('Cargando usuarios inactivos...');
     this.registerUserService.getPagedInactiveUsers(this.currentPage, this.pageSize).subscribe({
       next: (response) => {
-        console.log('Datos recibidos:', response);
         this.inactiveUsers = response.items;
         this.filteredInactiveUsers = response.items;
         this.totalCount = response.totalCount;
+        this.loadingService.hide();
       },
       error: (error) => {
         console.error('Error al cargar usuarios inactivos:', error);
         this.toastService.error('Error al cargar los usuarios inactivos');
         this.inactiveUsers = [];
+        this.loadingService.hide();
       }
     });
   }
@@ -88,11 +90,11 @@ export class UserActivationsListComponent implements OnInit {
   }
 
   downloadPDF(): void {
-    this.toastService.info('Descargando PDF...');
+
 
     this.registerUserService.getInactiveUsers().subscribe({
       next: (response) => {
-        this.toastService.clear();
+
         const requestDtos = response.data;
         const doc = new jsPDF();
 
@@ -130,7 +132,7 @@ export class UserActivationsListComponent implements OnInit {
         this.toastService.success('PDF descargado correctamente');
       },
       error: (error) => {
-        this.toastService.clear();
+
         console.error('Error al descargar PDF:', error);
         this.toastService.error('Error al generar el PDF');
       }
@@ -138,11 +140,11 @@ export class UserActivationsListComponent implements OnInit {
   }
 
   downloadExcel(): void {
-    this.toastService.info('Descargando Excel...');
+
 
     this.registerUserService.getInactiveUsers().subscribe({
       next: (response) => {
-        this.toastService.clear();
+
         const requestDtos = response.data;
 
         // Preparar datos para Excel
@@ -174,10 +176,12 @@ export class UserActivationsListComponent implements OnInit {
         this.toastService.success('Excel descargado correctamente');
       },
       error: (error) => {
-        this.toastService.clear();
+
         console.error('Error al descargar Excel:', error);
         this.toastService.error('Error al generar el Excel');
       }
     });
   }
+
+  protected readonly Math = Math;
 }

@@ -24,6 +24,10 @@ export class RoleUpdateComponent implements OnInit {
   private readonly toastService = inject(ToastService);
   private readonly loadingService = inject(LoadingService);
 
+  get isFormInvalid(): boolean {
+    return this.form.invalid;
+  }
+
   roleId: number = 0;
 
   form: FormGroup = new FormGroup({
@@ -46,11 +50,8 @@ export class RoleUpdateComponent implements OnInit {
   }
 
   private loadRoleData(roleId: number) {
-    console.log('RoleUpdateComponent - Cargando rol con ID:', roleId);
-
     this.roleService.getRoleById(roleId).subscribe({
       next: (response) => {
-        console.log('RoleUpdateComponent - Respuesta exitosa:', response);
         const role = response.data;
         this.form.patchValue({
           name: role.name,
@@ -65,7 +66,7 @@ export class RoleUpdateComponent implements OnInit {
 
   onSubmit(): void {
     if (this.form.valid) {
-      this.loadingService.show('Actualizando rol...');
+
 
       const updateData: RoleUpdateDto = {
         name: this.form.value.name,
@@ -73,7 +74,7 @@ export class RoleUpdateComponent implements OnInit {
 
       this.roleService.updateRole(this.roleId, updateData).subscribe({
         next: (response) => {
-          this.loadingService.hide();
+
           this.toastService.success('Rol actualizado exitosamente.');
 
           setTimeout(() => {
@@ -81,7 +82,7 @@ export class RoleUpdateComponent implements OnInit {
           }, 2000);
         },
         error: (error) => {
-          this.loadingService.hide();
+
           this.toastService.error(error.error?.message || 'Error al actualizar el rol.');
         }
       });
@@ -96,4 +97,4 @@ export class RoleUpdateComponent implements OnInit {
       control?.markAsTouched();
     });
   }
-} 
+}

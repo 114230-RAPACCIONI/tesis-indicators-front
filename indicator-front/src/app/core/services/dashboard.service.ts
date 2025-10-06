@@ -144,9 +144,6 @@ export class DashboardService {
     if (period) params.append('period', period);
     if (params.toString()) url += '?' + params.toString();
     
-    console.log('DashboardService: URL de KPIs:', url);
-    console.log('DashboardService: Parámetros:', { areaId, period });
-    
     // Usar HttpClient directamente para que pase por el interceptor
     return this.http.get<KpiDashboardDto[]>(url);
   }
@@ -198,9 +195,6 @@ export class DashboardService {
     const fromStr = fromDate.toISOString();
     const toStr = toDate.toISOString();
     const url = `${this.baseUrl}/dashboard/executive-summary?fromDate=${fromStr}&toDate=${toStr}`;
-    
-    console.log('DashboardService: URL de resumen ejecutivo:', url);
-    console.log('DashboardService: Fechas:', { fromDate, toDate, fromStr, toStr });
     
     // Usar HttpClient directamente para que pase por el interceptor
     return this.http.get<ApiResponse<ExecutiveSummaryDto>>(url);

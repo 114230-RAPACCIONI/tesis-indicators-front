@@ -290,11 +290,10 @@ export class LogsSistemaComponent implements OnInit, AfterViewInit {
 
   aplicarFiltros(): void {
     this.aplicandoFiltros = true;
-    this.loadingService.show('Aplicando filtros...');
+    
 
-    setTimeout(() => {
-      const filtros = this.filtrosForm.value;
-      let filtrados = [...this.logs];
+    const filtros = this.filtrosForm.value;
+    let filtrados = [...this.logs];
 
       if (filtros.nivelLog) {
         filtrados = filtrados.filter(log => log.nivel === filtros.nivelLog);
@@ -305,19 +304,19 @@ export class LogsSistemaComponent implements OnInit, AfterViewInit {
       }
 
       if (filtros.usuarioLog) {
-        filtrados = filtrados.filter(log => 
+        filtrados = filtrados.filter(log =>
           log.usuario?.toLowerCase().includes(filtros.usuarioLog.toLowerCase())
         );
       }
 
       if (filtros.ipLog) {
-        filtrados = filtrados.filter(log => 
+        filtrados = filtrados.filter(log =>
           log.ip?.includes(filtros.ipLog)
         );
       }
 
       if (filtros.mensajeLog) {
-        filtrados = filtrados.filter(log => 
+        filtrados = filtrados.filter(log =>
           log.mensaje.toLowerCase().includes(filtros.mensajeLog.toLowerCase())
         );
       }
@@ -340,10 +339,9 @@ export class LogsSistemaComponent implements OnInit, AfterViewInit {
       this.paginaActual = 1;
       this.calcularPaginacion();
 
-      this.loadingService.hide();
-      this.aplicandoFiltros = false;
-      this.toastService.showSuccess(`Filtros aplicados: ${filtrados.length} registros encontrados`);
-    }, 1000);
+    
+    this.aplicandoFiltros = false;
+    this.toastService.showSuccess(`Filtros aplicados: ${filtrados.length} registros encontrados`);
   }
 
   limpiarFiltros(): void {
@@ -356,23 +354,19 @@ export class LogsSistemaComponent implements OnInit, AfterViewInit {
 
   refrescarLogs(): void {
     this.refrescando = true;
-    this.loadingService.show('Actualizando logs...');
+    
 
-    setTimeout(() => {
-      this.cargarLogs();
-      this.loadingService.hide();
-      this.refrescando = false;
-      this.toastService.showSuccess('Logs actualizados');
-    }, 1500);
+    this.cargarLogs();
+    
+    this.refrescando = false;
+    this.toastService.showSuccess('Logs actualizados');
   }
 
   exportarLogs(): void {
-    this.loadingService.show('Exportando logs...');
+    
 
-    setTimeout(() => {
-      this.loadingService.hide();
-      this.toastService.showSuccess('Logs exportados exitosamente');
-    }, 2000);
+    
+    this.toastService.showSuccess('Logs exportados exitosamente');
   }
 
   cambiarVista(): void {
@@ -403,7 +397,7 @@ export class LogsSistemaComponent implements OnInit, AfterViewInit {
   private calcularPaginacion(): void {
     this.totalPaginas = Math.ceil(this.logsFiltrados.length / this.elementosPorPagina);
     this.paginaActual = Math.min(this.paginaActual, this.totalPaginas);
-    
+
     const inicio = (this.paginaActual - 1) * this.elementosPorPagina;
     const fin = inicio + this.elementosPorPagina;
     this.logsFiltrados = this.logsFiltrados.slice(inicio, fin);

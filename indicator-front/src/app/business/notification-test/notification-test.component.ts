@@ -54,15 +54,15 @@ export class NotificationTestComponent implements OnInit {
   }
 
   createAlert(): void {
-    this.loadingService.show('Creando alerta...');
+
     this.notificationTestService.createIndicatorAlert(this.alertRequest).subscribe({
       next: (response) => {
-        this.loadingService.hide();
+
         this.toastService.success('Alerta creada exitosamente');
         this.refreshCounts();
       },
       error: (error) => {
-        this.loadingService.hide();
+
         this.toastService.error('Error al crear alerta');
         console.error('Error al crear alerta:', error);
       }
@@ -72,7 +72,6 @@ export class NotificationTestComponent implements OnInit {
   createTargetAchieved(): void {
     this.notificationTestService.createTargetAchieved(this.targetRequest).subscribe({
       next: (response) => {
-        console.log('Meta alcanzada creada:', response);
         this.refreshCounts();
       },
       error: (error) => {
@@ -84,7 +83,6 @@ export class NotificationTestComponent implements OnInit {
   createTargetNotMet(): void {
     this.notificationTestService.createTargetNotMet(this.targetRequest).subscribe({
       next: (response) => {
-        console.log('Meta no alcanzada creada:', response);
         this.refreshCounts();
       },
       error: (error) => {
@@ -96,7 +94,6 @@ export class NotificationTestComponent implements OnInit {
   createNewIndicator(): void {
     this.notificationTestService.createNewIndicator(this.newIndicatorRequest).subscribe({
       next: (response) => {
-        console.log('Nuevo indicador creado:', response);
         this.refreshCounts();
       },
       error: (error) => {
@@ -108,7 +105,6 @@ export class NotificationTestComponent implements OnInit {
   createSystemNotification(): void {
     this.notificationTestService.createSystemNotification(this.systemRequest).subscribe({
       next: (response) => {
-        console.log('Notificación del sistema creada:', response);
         this.refreshCounts();
       },
       error: (error) => {
@@ -120,7 +116,6 @@ export class NotificationTestComponent implements OnInit {
   createReminder(): void {
     this.notificationTestService.createReminder(this.reminderRequest).subscribe({
       next: (response) => {
-        console.log('Recordatorio creado:', response);
         this.refreshCounts();
       },
       error: (error) => {
@@ -148,4 +143,4 @@ export class NotificationTestComponent implements OnInit {
       }
     });
   }
-} 
+}

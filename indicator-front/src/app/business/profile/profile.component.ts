@@ -103,15 +103,15 @@ export class ProfileComponent  implements OnInit {
   }
 
   loadProfile() {
-    this.loadingService.show('Cargando perfil...');
+    
     this.userService.getOwnProfile().subscribe({
       next: (response: any) => {
         this.userProfile = response.data;
         this.initialProfile = { ...response.data };
-        this.loadingService.hide();
+        
       },
       error: (error: any) => {
-        this.loadingService.hide();
+        
         this.toastService.error('Error al cargar el perfil');
       }
     });
@@ -149,8 +149,6 @@ export class ProfileComponent  implements OnInit {
 
     this.form.disable();
   }
-
-
   getRoleName(roleId: number): string {
     const role = this.roles?.find(r => r.id === roleId);
     return role?.name || '';
@@ -212,12 +210,12 @@ export class ProfileComponent  implements OnInit {
     }
 
     this.isUploadingPhoto = true;
-    this.loadingService.show('Subiendo foto de perfil...');
+    
 
     this.userService.uploadProfilePicture(this.userProfile.id, this.selectedFile).subscribe({
       next: (response) => {
         this.isUploadingPhoto = false;
-        this.loadingService.hide();
+        
         
         // Actualizar la ruta de la foto en el formulario
         this.form.patchValue({
@@ -235,7 +233,7 @@ export class ProfileComponent  implements OnInit {
       },
       error: (error) => {
         this.isUploadingPhoto = false;
-        this.loadingService.hide();
+        
         console.error('Error al subir foto:', error);
         this.toastService.error('Error al subir la foto de perfil');
       }

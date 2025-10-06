@@ -162,7 +162,7 @@ export class BackupRestauracionComponent implements OnInit {
     }
 
     this.creandoBackup = true;
-    this.loadingService.show('Creando backup del sistema...');
+    
 
     const backupData = this.backupForm.value;
 
@@ -182,7 +182,7 @@ export class BackupRestauracionComponent implements OnInit {
       this.backupsDisponibles = this.backups.filter(b => b.estado === 'completado' || b.estado === 'verificado');
       this.aplicarFiltros();
 
-      this.loadingService.hide();
+      
       this.creandoBackup = false;
       this.toastService.showSuccess('Backup creado exitosamente');
       this.limpiarFormulario();
@@ -196,14 +196,12 @@ export class BackupRestauracionComponent implements OnInit {
     }
 
     this.restaurando = true;
-    this.loadingService.show('Iniciando restauración del sistema...');
+    
 
-    setTimeout(() => {
-      this.loadingService.hide();
-      this.restaurando = false;
-      this.toastService.showSuccess('Restauración completada exitosamente');
-      this.limpiarRestauracion();
-    }, 5000);
+    
+    this.restaurando = false;
+    this.toastService.showSuccess('Restauración completada exitosamente');
+    this.limpiarRestauracion();
   }
 
   guardarConfiguracion(): void {
@@ -213,22 +211,18 @@ export class BackupRestauracionComponent implements OnInit {
     }
 
     this.guardandoConfig = true;
-    this.loadingService.show('Guardando configuración...');
+    
 
-    setTimeout(() => {
-      this.loadingService.hide();
-      this.guardandoConfig = false;
-      this.toastService.showSuccess('Configuración guardada exitosamente');
-    }, 2000);
+    
+    this.guardandoConfig = false;
+    this.toastService.showSuccess('Configuración guardada exitosamente');
   }
 
   descargarBackup(backup: Backup): void {
-    this.loadingService.show(`Descargando ${backup.nombre}...`);
+    
 
-    setTimeout(() => {
-      this.loadingService.hide();
-      this.toastService.showSuccess(`Backup ${backup.nombre} descargado exitosamente`);
-    }, 2000);
+    
+    this.toastService.showSuccess(`Backup ${backup.nombre} descargado exitosamente`);
   }
 
   restaurarBackup(backup: Backup): void {
@@ -241,27 +235,23 @@ export class BackupRestauracionComponent implements OnInit {
   }
 
   verificarBackup(backup: Backup): void {
-    this.loadingService.show(`Verificando ${backup.nombre}...`);
+    
 
-    setTimeout(() => {
-      backup.estado = 'verificado';
-      this.loadingService.hide();
-      this.toastService.showSuccess(`Backup ${backup.nombre} verificado exitosamente`);
-    }, 2000);
+    backup.estado = 'verificado';
+    
+    this.toastService.showSuccess(`Backup ${backup.nombre} verificado exitosamente`);
   }
 
   eliminarBackup(backup: Backup): void {
     if (confirm(`¿Está seguro de que desea eliminar el backup "${backup.nombre}"?`)) {
-      this.loadingService.show(`Eliminando ${backup.nombre}...`);
+      
 
-      setTimeout(() => {
-        this.backups = this.backups.filter(b => b.id !== backup.id);
-        this.backupsDisponibles = this.backups.filter(b => b.estado === 'completado' || b.estado === 'verificado');
-        this.aplicarFiltros();
+      this.backups = this.backups.filter(b => b.id !== backup.id);
+      this.backupsDisponibles = this.backups.filter(b => b.estado === 'completado' || b.estado === 'verificado');
+      this.aplicarFiltros();
 
-        this.loadingService.hide();
-        this.toastService.showSuccess(`Backup ${backup.nombre} eliminado exitosamente`);
-      }, 1500);
+      
+      this.toastService.showSuccess(`Backup ${backup.nombre} eliminado exitosamente`);
     }
   }
 

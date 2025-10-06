@@ -31,7 +31,7 @@ export class UserSearchComponent {
 
   onSearch(): void {
     if (this.searchForm.valid) {
-      this.loadingService.show('Buscando usuario...');
+      
       this.user = null;
       this.searched = false;
 
@@ -39,7 +39,7 @@ export class UserSearchComponent {
 
       this.userService.getUserByEmail(email!).subscribe({
         next: (response) => {
-          this.loadingService.hide();
+          
           if (response.success && response.data) {
             this.user = response.data;
             this.searched = true;
@@ -50,7 +50,7 @@ export class UserSearchComponent {
           }
         },
         error: (error) => {
-          this.loadingService.hide();
+          
           this.searched = true;
           console.error('Error al buscar usuario:', error);
         }

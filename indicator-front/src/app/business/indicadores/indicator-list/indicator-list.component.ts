@@ -221,7 +221,7 @@ export class IndicatorListComponent implements OnInit {
   }
 
   loadIndicators(): void {
-    this.loadingService.show();
+    
     this.indicatorService.getAllIndicators().subscribe({
       next: (response: any) => {
         this.indicators = response.data || [];
@@ -229,12 +229,12 @@ export class IndicatorListComponent implements OnInit {
         this.currentPage = 1;
         this.pageSize = 5;
         this.applyUnifiedFilters();
-        this.loadingService.hide();
+        
       },
       error: (error: any) => {
         console.error('Error al cargar indicadores:', error);
         this.toastService.error('Error al cargar los indicadores');
-        this.loadingService.hide();
+        
       }
     });
   }
@@ -377,7 +377,7 @@ export class IndicatorListComponent implements OnInit {
   }
 
   exportToExcel(): void {
-    this.loadingService.show('Exportando indicadores...');
+    
     this.indicatorService.getAllIndicators().subscribe({
       next: (response: any) => {
         const allIndicators = response.data;
@@ -419,11 +419,11 @@ export class IndicatorListComponent implements OnInit {
         // Guardar archivo
         XLSX.writeFile(wb, 'indicadores.xlsx');
         this.toastService.success('Excel descargado correctamente');
-        this.loadingService.hide();
+        
       },
       error: (error: any) => {
         this.toastService.error('Error al exportar indicadores');
-        this.loadingService.hide();
+        
       }
     });
   }
@@ -435,10 +435,10 @@ export class IndicatorListComponent implements OnInit {
   onConfirmDelete(): void {
     if (!this.indicatorIdToDelete) return;
 
-    this.loadingService.show('Eliminando indicador...');
+    
     this.indicatorService.deleteIndicator(this.indicatorIdToDelete).subscribe({
       next: (response: any) => {
-        this.loadingService.hide();
+        
         this.toastService.success('Indicador eliminado correctamente');
 
         // Remover el indicador de la lista local
@@ -459,7 +459,7 @@ export class IndicatorListComponent implements OnInit {
       },
       error: (error: any) => {
         console.error('Error al eliminar indicador:', error);
-        this.loadingService.hide();
+        
 
         let errorMessage = 'Error al eliminar indicador';
         if (error.status === 403) {

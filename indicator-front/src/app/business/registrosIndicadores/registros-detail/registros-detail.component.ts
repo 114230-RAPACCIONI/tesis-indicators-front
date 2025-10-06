@@ -48,7 +48,7 @@ export class RegistrosDetailComponent implements OnInit {
   }
 
   private loadRecordData(recordId: number) {
-    this.loadingService.show('Cargando registro...');
+    
     this.indicatorRecordsService.getIndicatorRecordById(recordId).subscribe({
       next: (response) => {
         this.record = response.data;
@@ -66,10 +66,10 @@ export class RegistrosDetailComponent implements OnInit {
         });
 
         this.form.disable();
-        this.loadingService.hide();
+        
       },
       error: (err) => {
-        this.loadingService.hide();
+        
         console.error('Error al cargar el registro', err);
         this.toastService.error('Error al cargar el registro. Verifica la conexión con el servidor.');
       }

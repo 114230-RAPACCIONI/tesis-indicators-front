@@ -58,7 +58,7 @@ export class ReportsComponent implements OnInit {
     }
 
     this.loading = true;
-    this.loadingService.show();
+    
 
     const filters: ReportFilters = {
       areaId: this.selectedAreaId,
@@ -83,7 +83,7 @@ export class ReportsComponent implements OnInit {
       },
       complete: () => {
         this.loading = false;
-        this.loadingService.hide();
+        
       }
     });
 
@@ -159,25 +159,14 @@ export class ReportsComponent implements OnInit {
     });
   }
 
-  getStatusColor(status: string): string {
-    switch (status.toLowerCase()) {
-      case 'excelente':
-        return 'text-success';
-      case 'bueno':
-        return 'text-info';
-      case 'regular':
-        return 'text-warning';
-      case 'crítico':
-        return 'text-danger';
-      default:
-        return 'text-secondary';
-    }
+  getPerformanceClass(averageValue: number): string {
+    if (averageValue >= 90) return 'text-success';
+    if (averageValue >= 70) return 'text-info';
+    if (averageValue >= 50) return 'text-warning';
+    return 'text-danger';
   }
 
-  getPerformanceClass(percentage: number): string {
-    if (percentage >= 90) return 'text-success';
-    if (percentage >= 70) return 'text-info';
-    if (percentage >= 50) return 'text-warning';
-    return 'text-danger';
+  formatValue(value: number): string {
+    return value.toFixed(2);
   }
 }

@@ -74,10 +74,6 @@ export class SidebarComponent implements OnInit {
     const user = this.getCurrentUser();
     const isAdmin = user?.role?.name === 'Administrador';
 
-    console.log('Usuario actual:', user);
-    console.log('Es admin?', isAdmin);
-    console.log('Rol del usuario:', user?.role?.name);
-
     this.menuItems = [
       // SECCIÓN PRINCIPAL
       {
@@ -98,7 +94,7 @@ export class SidebarComponent implements OnInit {
         hasSubmenu: false,
         expanded: false
       },
-      
+
       // SECCIÓN INDICADORES
       {
         id: 'section-indicadores',
@@ -160,7 +156,7 @@ export class SidebarComponent implements OnInit {
           }
         ]
       },
-      
+
       // SECCIÓN ANÁLISIS
       {
         id: 'section-analisis',
@@ -211,7 +207,7 @@ export class SidebarComponent implements OnInit {
           }
         ]
       },
-      
+
       // SECCIÓN ALERTAS
       {
         id: 'section-alertas',
@@ -255,7 +251,7 @@ export class SidebarComponent implements OnInit {
           }
         ]
       },
-      
+
       // SECCIÓN ADMINISTRACIÓN
       {
         id: 'section-administracion',
@@ -372,7 +368,7 @@ export class SidebarComponent implements OnInit {
         hasSubmenu: false,
         expanded: false
       },
-      
+
       // SECCIÓN CONFIGURACIÓN
       {
         id: 'section-configuracion',
@@ -416,7 +412,7 @@ export class SidebarComponent implements OnInit {
           }
         ]
       },
-      
+
       // SECCIÓN CUENTA
       {
         id: 'section-cuenta',
@@ -491,8 +487,6 @@ export class SidebarComponent implements OnInit {
 
   onAreaChange(areaId: number): void {
     this.selectedAreaId = areaId;
-    // Aquí puedes implementar la lógica para cambiar el contexto del área
-    console.log('Área seleccionada:', areaId);
   }
 
   isAdmin(): boolean {

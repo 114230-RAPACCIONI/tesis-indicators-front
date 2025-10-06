@@ -98,7 +98,7 @@ export class UserService {
   }
 
   assignAreas(id: number, areaIds: number[]): Observable<ApiResponse<UserDto>> {
-    return this.http.post<ApiResponse<UserDto>>(`${this.baseUrl}/user/${id}/assign-areas`, { areaIds }, {
+    return this.http.post<ApiResponse<UserDto>>(`${this.baseUrl}/user/${id}/assign-areas`, { AreaIds: areaIds }, {
       headers: this.getHeaders()
     });
   }

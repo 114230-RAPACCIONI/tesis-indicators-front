@@ -32,6 +32,10 @@ export class IndicatorCreateComponent implements OnInit {
   private readonly authorizationService = inject(AuthorizationService);
 
   areas: AreaDto[] = [];
+
+  get isFormInvalid(): boolean {
+    return this.form.invalid;
+  }
   selectedArea: AreaDto | null = null;
 
   // Enums para los selectores
@@ -106,7 +110,7 @@ export class IndicatorCreateComponent implements OnInit {
   }
 
   loadUserAreas(): void {
-    this.loadingService.show('Cargando áreas disponibles...');
+
 
     // Obtener las áreas disponibles para el usuario desde el servidor
     this.areaService.getUserAreas().subscribe({
@@ -115,7 +119,7 @@ export class IndicatorCreateComponent implements OnInit {
 
         if (this.areas.length === 0) {
           this.toastService.error('No tienes áreas asignadas. Contacta al administrador.');
-          this.loadingService.hide();
+
           return;
         }
 
@@ -125,12 +129,12 @@ export class IndicatorCreateComponent implements OnInit {
           this.form.patchValue({ areaId: this.areas[0].id });
         }
 
-        this.loadingService.hide();
+
       },
       error: (error: any) => {
         console.error('Error al cargar áreas:', error);
         this.toastService.error('Error al cargar las áreas disponibles');
-        this.loadingService.hide();
+
       }
     });
   }
@@ -142,7 +146,7 @@ export class IndicatorCreateComponent implements OnInit {
 
   onSubmit(): void {
     if (this.form.valid && this.selectedArea) {
-      this.loadingService.show('Creando indicador...');
+
       const createData: IndicatorCreateDto = {
         name: this.form.value.name,
         description: this.form.value.description,
@@ -159,15 +163,9 @@ export class IndicatorCreateComponent implements OnInit {
         formula: this.form.value.formula || undefined
       };
 
-      console.log('Datos a enviar:', createData);
-      console.log('Form values:', this.form.value);
-      console.log('Type value:', this.form.value.type, typeof this.form.value.type);
-      console.log('Frequency value:', this.form.value.frequency, typeof this.form.value.frequency);
-      console.log('AlertColor value:', this.form.value.alertColor, typeof this.form.value.alertColor);
-
       this.indicatorService.createIndicator(createData).subscribe({
         next: (response) => {
-          this.loadingService.hide();
+
           this.toastService.success('Indicador creado exitosamente', undefined, {
             delay: 3000,
             autoClose: true
@@ -178,7 +176,7 @@ export class IndicatorCreateComponent implements OnInit {
           }, 2000);
         },
         error: (error) => {
-          this.loadingService.hide();
+
           console.error('Error completo:', error);
           console.error('Error response:', error.error);
           console.error('Error details:', error.error?.errors);

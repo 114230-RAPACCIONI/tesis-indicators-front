@@ -238,31 +238,31 @@ export class RegistrosListComponent implements OnInit {
   }
 
   loadUsers(): void {
-    this.loadingService.show('Cargando usuarios...');
+    
     this.userService.getAllUsers().subscribe({
       next: (response: any) => {
         this.users = response.data || [];
-        this.loadingService.hide();
+        
       },
       error: (error: any) => {
         console.error('Error al cargar usuarios:', error);
         this.toastService.error('Error al cargar los usuarios');
-        this.loadingService.hide();
+        
       }
     });
   }
 
   loadIndicators(): void {
-    this.loadingService.show('Cargando indicadores...');
+    
     this.indicatorService.getAllIndicators().subscribe({
       next: (response: any) => {
         this.indicators = response.data || [];
-        this.loadingService.hide();
+        
       },
       error: (error: any) => {
         console.error('Error al cargar indicadores:', error);
         this.toastService.error('Error al cargar los indicadores');
-        this.loadingService.hide();
+        
       }
     });
   }
@@ -272,7 +272,7 @@ export class RegistrosListComponent implements OnInit {
   }
 
   loadRecords(): void {
-    this.loadingService.show();
+    
     this.indicatorRecordsService.getAllIndicatorRecords().subscribe({
       next: (response: any) => {
         this.records = response.data || [];
@@ -280,12 +280,12 @@ export class RegistrosListComponent implements OnInit {
         this.currentPage = 1;
         this.pageSize = 5;
         this.applyUnifiedFilters();
-        this.loadingService.hide();
+        
       },
       error: (error: any) => {
         console.error('Error al cargar registros:', error);
         this.toastService.error('Error al cargar los registros');
-        this.loadingService.hide();
+        
       }
     });
   }
@@ -472,7 +472,7 @@ export class RegistrosListComponent implements OnInit {
   }
 
   exportToExcel(): void {
-    this.loadingService.show('Exportando registros...');
+    
     this.indicatorRecordsService.getAllIndicatorRecords().subscribe({
       next: (response: any) => {
         const allRecords = response.data;
@@ -502,11 +502,11 @@ export class RegistrosListComponent implements OnInit {
         // Guardar archivo
         XLSX.writeFile(wb, 'registros-indicadores.xlsx');
         this.toastService.success('Excel descargado correctamente');
-        this.loadingService.hide();
+        
       },
       error: (error: any) => {
         this.toastService.error('Error al exportar registros');
-        this.loadingService.hide();
+        
       }
     });
   }
@@ -518,10 +518,10 @@ export class RegistrosListComponent implements OnInit {
   onConfirmDelete(): void {
     if (!this.recordIdToDelete) return;
 
-    this.loadingService.show('Eliminando registro...');
+    
     this.indicatorRecordsService.deleteIndicatorRecord(this.recordIdToDelete).subscribe({
       next: (response: any) => {
-        this.loadingService.hide();
+        
         this.toastService.success('Registro eliminado correctamente');
 
         // Remover el registro de la lista local
@@ -542,7 +542,7 @@ export class RegistrosListComponent implements OnInit {
       },
       error: (error: any) => {
         console.error('Error al eliminar registro:', error);
-        this.loadingService.hide();
+        
 
         let errorMessage = 'Error al eliminar registro';
         if (error.status === 403) {

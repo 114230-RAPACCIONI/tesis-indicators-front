@@ -18,12 +18,12 @@ export abstract class BaseService {
   /**
    * Realiza una petición GET con manejo automático de errores y loading
    */
-  protected get<T>(url: string, showLoading: boolean = true): Observable<T> {
+  protected get<T>(url: string, showLoading: boolean = true, loadingMessage: string = 'Cargando datos...'): Observable<T> {
     const fullUrl = `${this.apiUrl}${url}`;
-    console.log('BaseService - GET - URL completa:', fullUrl);
+    const operationId = `get_${Date.now()}_${Math.random().toString(36).substr(2, 5)}`;
     
     if (showLoading) {
-      this.loadingService.show('Cargando datos...');
+      this.loadingService.showOperation(operationId, loadingMessage);
     }
 
     return this.http.get<T>(fullUrl).pipe(
@@ -36,7 +36,7 @@ export abstract class BaseService {
       }),
       finalize(() => {
         if (showLoading) {
-          this.loadingService.hide();
+          this.loadingService.hideOperation(operationId);
         }
       })
     );
@@ -47,10 +47,10 @@ export abstract class BaseService {
    */
   protected post<T>(url: string, data: any, showLoading: boolean = true, loadingMessage: string = 'Guardando...'): Observable<T> {
     const fullUrl = `${this.apiUrl}${url}`;
-    console.log('BaseService - POST - URL completa:', fullUrl);
+    const operationId = `post_${Date.now()}_${Math.random().toString(36).substr(2, 5)}`;
     
     if (showLoading) {
-      this.loadingService.show(loadingMessage);
+      this.loadingService.showOperation(operationId, loadingMessage);
     }
 
     return this.http.post<T>(fullUrl, data).pipe(
@@ -61,7 +61,7 @@ export abstract class BaseService {
       }),
       finalize(() => {
         if (showLoading) {
-          this.loadingService.hide();
+          this.loadingService.hideOperation(operationId);
         }
       })
     );
@@ -72,10 +72,10 @@ export abstract class BaseService {
    */
   protected put<T>(url: string, data: any, showLoading: boolean = true, loadingMessage: string = 'Actualizando...'): Observable<T> {
     const fullUrl = `${this.apiUrl}${url}`;
-    console.log('BaseService - PUT - URL completa:', fullUrl);
+    const operationId = `put_${Date.now()}_${Math.random().toString(36).substr(2, 5)}`;
     
     if (showLoading) {
-      this.loadingService.show(loadingMessage);
+      this.loadingService.showOperation(operationId, loadingMessage);
     }
 
     return this.http.put<T>(fullUrl, data).pipe(
@@ -86,7 +86,7 @@ export abstract class BaseService {
       }),
       finalize(() => {
         if (showLoading) {
-          this.loadingService.hide();
+          this.loadingService.hideOperation(operationId);
         }
       })
     );
@@ -97,10 +97,10 @@ export abstract class BaseService {
    */
   protected patch<T>(url: string, data: any, showLoading: boolean = true, loadingMessage: string = 'Actualizando...'): Observable<T> {
     const fullUrl = `${this.apiUrl}${url}`;
-    console.log('BaseService - PATCH - URL completa:', fullUrl);
+    const operationId = `patch_${Date.now()}_${Math.random().toString(36).substr(2, 5)}`;
     
     if (showLoading) {
-      this.loadingService.show(loadingMessage);
+      this.loadingService.showOperation(operationId, loadingMessage);
     }
 
     return this.http.patch<T>(fullUrl, data).pipe(
@@ -111,7 +111,7 @@ export abstract class BaseService {
       }),
       finalize(() => {
         if (showLoading) {
-          this.loadingService.hide();
+          this.loadingService.hideOperation(operationId);
         }
       })
     );
@@ -122,10 +122,10 @@ export abstract class BaseService {
    */
   protected delete<T>(url: string, showLoading: boolean = true, loadingMessage: string = 'Eliminando...'): Observable<T> {
     const fullUrl = `${this.apiUrl}${url}`;
-    console.log('BaseService - DELETE - URL completa:', fullUrl);
+    const operationId = `delete_${Date.now()}_${Math.random().toString(36).substr(2, 5)}`;
     
     if (showLoading) {
-      this.loadingService.show(loadingMessage);
+      this.loadingService.showOperation(operationId, loadingMessage);
     }
 
     return this.http.delete<T>(fullUrl).pipe(
@@ -136,7 +136,7 @@ export abstract class BaseService {
       }),
       finalize(() => {
         if (showLoading) {
-          this.loadingService.hide();
+          this.loadingService.hideOperation(operationId);
         }
       })
     );

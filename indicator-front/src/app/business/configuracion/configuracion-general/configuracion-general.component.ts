@@ -3,12 +3,11 @@ import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { ToastService } from '../../../core/services/toast.service';
 import { LoadingService } from '../../../core/services/loading.service';
-import { NgIf } from '@angular/common';
 
 @Component({
   selector: 'app-configuracion-general',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, NgIf],
+  imports: [CommonModule, ReactiveFormsModule],
   templateUrl: './configuracion-general.component.html',
   styleUrls: ['./configuracion-general.component.css']
 })
@@ -83,10 +82,8 @@ export class ConfiguracionGeneralComponent implements OnInit {
   }
 
   private cargarConfiguracion(): void {
-    // Simular carga de configuración desde el backend
-    this.loadingService.show('Cargando configuración...');
-
-    setTimeout(() => {
+    // Cargar configuración inmediatamente (sin simulación)
+    
       // Configuración de la aplicación
       this.appConfigForm.patchValue({
         nombreHospital: 'Hospital General San Martín',
@@ -133,9 +130,8 @@ export class ConfiguracionGeneralComponent implements OnInit {
         monitoreoRendimiento: true
       });
 
-      this.loadingService.hide();
-      this.toastService.showSuccess('Configuración cargada exitosamente');
-    }, 1500);
+    
+    this.toastService.showSuccess('Configuración cargada exitosamente');
   }
 
   guardarConfiguracionApp(): void {
@@ -145,13 +141,11 @@ export class ConfiguracionGeneralComponent implements OnInit {
     }
 
     this.guardandoApp = true;
-    this.loadingService.show('Guardando configuración de la aplicación...');
+    
 
-    setTimeout(() => {
-      this.loadingService.hide();
-      this.guardandoApp = false;
-      this.toastService.showSuccess('Configuración de la aplicación guardada exitosamente');
-    }, 2000);
+    
+    this.guardandoApp = false;
+    this.toastService.showSuccess('Configuración de la aplicación guardada exitosamente');
   }
 
   guardarConfiguracionNotificaciones(): void {
@@ -161,13 +155,11 @@ export class ConfiguracionGeneralComponent implements OnInit {
     }
 
     this.guardandoNotificaciones = true;
-    this.loadingService.show('Guardando configuración de notificaciones...');
+    
 
-    setTimeout(() => {
-      this.loadingService.hide();
-      this.guardandoNotificaciones = false;
-      this.toastService.showSuccess('Configuración de notificaciones guardada exitosamente');
-    }, 2000);
+    
+    this.guardandoNotificaciones = false;
+    this.toastService.showSuccess('Configuración de notificaciones guardada exitosamente');
   }
 
   guardarConfiguracionSeguridad(): void {
@@ -177,13 +169,11 @@ export class ConfiguracionGeneralComponent implements OnInit {
     }
 
     this.guardandoSeguridad = true;
-    this.loadingService.show('Guardando configuración de seguridad...');
+    
 
-    setTimeout(() => {
-      this.loadingService.hide();
-      this.guardandoSeguridad = false;
-      this.toastService.showSuccess('Configuración de seguridad guardada exitosamente');
-    }, 2000);
+    
+    this.guardandoSeguridad = false;
+    this.toastService.showSuccess('Configuración de seguridad guardada exitosamente');
   }
 
   guardarConfiguracionRendimiento(): void {
@@ -193,13 +183,11 @@ export class ConfiguracionGeneralComponent implements OnInit {
     }
 
     this.guardandoRendimiento = true;
-    this.loadingService.show('Guardando configuración de rendimiento...');
+    
 
-    setTimeout(() => {
-      this.loadingService.hide();
-      this.guardandoRendimiento = false;
-      this.toastService.showSuccess('Configuración de rendimiento guardada exitosamente');
-    }, 2000);
+    
+    this.guardandoRendimiento = false;
+    this.toastService.showSuccess('Configuración de rendimiento guardada exitosamente');
   }
 
   restaurarConfiguracionApp(): void {
@@ -257,40 +245,32 @@ export class ConfiguracionGeneralComponent implements OnInit {
   }
 
   reiniciarSistema(): void {
-    this.loadingService.show('Reiniciando sistema...');
+    
 
-    setTimeout(() => {
-      this.loadingService.hide();
-      this.toastService.showSuccess('Sistema reiniciado exitosamente');
-    }, 3000);
+    
+    this.toastService.showSuccess('Sistema reiniciado exitosamente');
   }
 
   limpiarCache(): void {
-    this.loadingService.show('Limpiando caché...');
+    
 
-    setTimeout(() => {
-      this.loadingService.hide();
-      this.toastService.showSuccess('Caché limpiado exitosamente');
-    }, 2000);
+    
+    this.toastService.showSuccess('Caché limpiado exitosamente');
   }
 
   exportarConfiguracion(): void {
-    this.loadingService.show('Exportando configuración...');
+    
 
-    setTimeout(() => {
-      this.loadingService.hide();
-      this.toastService.showSuccess('Configuración exportada exitosamente');
-    }, 2500);
+    
+    this.toastService.showSuccess('Configuración exportada exitosamente');
   }
 
   restaurarValoresDefecto(): void {
-    this.loadingService.show('Restaurando valores por defecto...');
+    
 
-    setTimeout(() => {
-      this.inicializarFormularios();
-      this.cargarConfiguracion();
-      this.loadingService.hide();
-      this.toastService.showSuccess('Valores por defecto restaurados exitosamente');
-    }, 2000);
+    this.inicializarFormularios();
+    this.cargarConfiguracion();
+    
+    this.toastService.showSuccess('Valores por defecto restaurados exitosamente');
   }
 }

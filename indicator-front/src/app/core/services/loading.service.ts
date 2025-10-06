@@ -1,10 +1,18 @@
 import { Injectable } from '@angular/core';
-import { BehaviorSubject } from 'rxjs';
+import { BehaviorSubject, Observable } from 'rxjs';
+import { finalize } from 'rxjs/operators';
 
 export interface LoadingState {
   isLoading: boolean;
   message: string;
   requestId?: string;
+  operationCount: number;
+}
+
+export interface LoadingOperation {
+  id: string;
+  message: string;
+  timestamp: number;
 }
 
 @Injectable({
@@ -13,8 +21,11 @@ export interface LoadingState {
 export class LoadingService {
   private loadingSubject = new BehaviorSubject<LoadingState>({
     isLoading: false,
-    message: ''
+    message: '',
+    operationCount: 0
   });
+
+  private activeOperations = new Map<string, LoadingOperation>();
 
   loading$ = this.loadingSubject.asObservable();
 
@@ -26,24 +37,76 @@ export class LoadingService {
     return this.loadingSubject.value.message;
   }
 
-  /**
-   * Muestra el loading global
-   */
-  show(message?: string, requestId?: string): void {
-    this.loadingSubject.next({
-      isLoading: true,
-      message: message || 'Cargando...',
-      requestId
-    });
+  get operationCount(): number {
+    return this.loadingSubject.value.operationCount;
+  }
+
+  get activeOperationsList(): LoadingOperation[] {
+    return Array.from(this.activeOperations.values());
   }
 
   /**
-   * Oculta el loading global
+   * Muestra el loading global (método legacy - mantiene compatibilidad)
+   */
+  show(message?: string, requestId?: string): void {
+    const operationId = requestId || `legacy_${Date.now()}`;
+    this.showOperation(operationId, message || 'Cargando...');
+  }
+
+  /**
+   * Oculta el loading global (método legacy - mantiene compatibilidad)
    */
   hide(): void {
+    // Si hay operaciones activas, ocultar la más antigua
+    if (this.activeOperations.size > 0) {
+      const oldestOperation = Array.from(this.activeOperations.values())
+        .sort((a, b) => a.timestamp - b.timestamp)[0];
+      this.hideOperation(oldestOperation.id);
+    }
+  }
+
+  /**
+   * Muestra una operación de loading específica
+   */
+  showOperation(operationId: string, message: string): void {
+    const operation: LoadingOperation = {
+      id: operationId,
+      message,
+      timestamp: Date.now()
+    };
+
+    this.activeOperations.set(operationId, operation);
+    this.updateLoadingState();
+  }
+
+  /**
+   * Oculta una operación de loading específica
+   */
+  hideOperation(operationId: string): void {
+    this.activeOperations.delete(operationId);
+    this.updateLoadingState();
+  }
+
+  /**
+   * Actualiza el estado del loading basado en las operaciones activas
+   */
+  private updateLoadingState(): void {
+    const operationCount = this.activeOperations.size;
+    const isLoading = operationCount > 0;
+    
+    let message = '';
+    if (operationCount > 0) {
+      if (operationCount === 1) {
+        message = Array.from(this.activeOperations.values())[0].message;
+      } else {
+        message = `${operationCount} operaciones en progreso...`;
+      }
+    }
+
     this.loadingSubject.next({
-      isLoading: false,
-      message: ''
+      isLoading,
+      message,
+      operationCount
     });
   }
 
@@ -76,12 +139,56 @@ export class LoadingService {
    * Muestra loading con timeout automático
    */
   showWithTimeout(message: string, timeout: number = 10000): void {
-    this.show(message);
+    const operationId = `timeout_${Date.now()}`;
+    this.showOperation(operationId, message);
     
     setTimeout(() => {
-      if (this.isLoading) {
-        this.hide();
-      }
+      this.hideOperation(operationId);
     }, timeout);
+  }
+
+  /**
+   * Limpia todas las operaciones activas
+   */
+  clearAll(): void {
+    this.activeOperations.clear();
+    this.updateLoadingState();
+  }
+
+  /**
+   * Muestra loading para operaciones HTTP con ID único
+   */
+  showForHttpRequest(requestId: string, message: string): void {
+    this.showOperation(`http_${requestId}`, message);
+  }
+
+  /**
+   * Oculta loading para operaciones HTTP
+   */
+  hideForHttpRequest(requestId: string): void {
+    this.hideOperation(`http_${requestId}`);
+  }
+
+  /**
+   * Crea un wrapper para operaciones asíncronas con loading automático
+   */
+  wrapAsyncOperation<T>(
+    operation: () => Promise<T> | Observable<T>,
+    message: string,
+    operationId?: string
+  ): Promise<T> | Observable<T> {
+    const id = operationId || `async_${Date.now()}`;
+    this.showOperation(id, message);
+
+    const result = operation();
+    
+    if (result instanceof Promise) {
+      return result.finally(() => this.hideOperation(id)) as Promise<T>;
+    } else {
+      // Observable
+      return result.pipe(
+        finalize(() => this.hideOperation(id))
+      );
+    }
   }
 } 

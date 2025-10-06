@@ -65,8 +65,6 @@ export class UserDetailComponent  implements OnInit {
     areaIds: new FormControl([]),
     userAreas: new FormControl([], Validators.required)
   });
-
-
   ngOnInit() {
     this.userId = Number(this.route.snapshot.paramMap.get('id'));
     this.loadRoles();
@@ -143,10 +141,8 @@ export class UserDetailComponent  implements OnInit {
       { value: 'Rotating', label: 'Rotativo' }
     ];
   }
-
-
   loadUserData(id: number): void {
-    this.loadingService.show('Cargando usuario...');
+    
     this.userService.getUserById(id).subscribe({
       next: (response: any) => {
         const user = response.data;
@@ -181,12 +177,12 @@ export class UserDetailComponent  implements OnInit {
           areaIds: areaIds
         });
         this.form.disable();
-        this.loadingService.hide();
+        
       },
       error: (error: any) => {
         console.error('Error al cargar usuario', error);
         this.toastService.error('Error al cargar el usuario. Verifica la conexión con el servidor.');
-        this.loadingService.hide();
+        
       }
     });
   }
@@ -198,7 +194,5 @@ export class UserDetailComponent  implements OnInit {
       this.router.navigate([defaultRoute]);
     }
   }
-
-
   protected readonly userDtoHelper = UserDtoHelper;
 }

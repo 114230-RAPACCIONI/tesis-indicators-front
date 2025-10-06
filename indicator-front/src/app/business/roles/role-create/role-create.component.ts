@@ -24,13 +24,17 @@ export class RoleCreateComponent {
   private readonly toastService = inject(ToastService);
   private readonly loadingService = inject(LoadingService);
 
+  get isFormInvalid(): boolean {
+    return this.form.invalid;
+  }
+
   form: FormGroup = new FormGroup({
     name: new FormControl('', [Validators.required, Validators.minLength(4)]),
   });
 
   onSubmit(): void {
     if (this.form.valid) {
-      this.loadingService.show('Creando rol...');
+      
 
       const createData: RoleCreateDto = {
         name: this.form.value.name,
@@ -38,7 +42,7 @@ export class RoleCreateComponent {
 
       this.roleService.createRole(createData).subscribe({
         next: (response) => {
-          this.loadingService.hide();
+          
           this.toastService.success('Rol creado exitosamente');
           this.form.reset();
 
@@ -47,7 +51,7 @@ export class RoleCreateComponent {
           }, 2000);
         },
         error: (error) => {
-          this.loadingService.hide();
+          
           this.toastService.error(error.error?.message || 'Error al crear el rol');
         }
       });

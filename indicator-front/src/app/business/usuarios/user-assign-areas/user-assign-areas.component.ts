@@ -18,11 +18,12 @@ export class UserAssignAreasComponent implements OnInit {
   user: UserDto | null = null;
   areas: AreaDto[] = [];
   selectedAreaIds: number[] = [];
-  loading = false;
-  loadingUser = false;
-  loadingAreas = false;
   loadError = false;
   userId: number | null = null;
+
+  get isSaveButtonDisabled(): boolean {
+    return this.areas.length === 0;
+  }
 
   constructor(
     private route: ActivatedRoute,
@@ -43,32 +44,32 @@ export class UserAssignAreasComponent implements OnInit {
 
   private loadUser(): void {
     if (!this.userId) return;
-    this.loadingUser = true;
+    this.loadingService.show('Cargando información del usuario...');
     this.userService.getUserById(this.userId).subscribe({
       next: (response) => {
         this.user = response.data;
         this.selectedAreaIds = this.user?.userAreas?.map(ua => ua.area.id) || [];
-        this.loadingUser = false;
+        this.loadingService.hide();
       },
       error: (error) => {
         console.error('Error loading user:', error);
-        this.loadingUser = false;
         this.loadError = true;
+        this.loadingService.hide();
       }
     });
   }
 
   private loadAreas(): void {
-    this.loadingAreas = true;
+    this.loadingService.show('Cargando áreas disponibles...');
     this.areaService.getVisibleAreas().subscribe({
       next: (response) => {
         this.areas = response.data;
-        this.loadingAreas = false;
+        this.loadingService.hide();
       },
       error: (error) => {
         console.error('Error loading areas:', error);
-        this.loadingAreas = false;
         this.loadError = true;
+        this.loadingService.hide();
       }
     });
   }
@@ -87,19 +88,20 @@ export class UserAssignAreasComponent implements OnInit {
 
   onSubmit(): void {
     if (!this.userId || !this.user) return;
-
-    this.loading = true;
-    this.loadingService.show('Asignando áreas...');
+    
     this.userService.assignAreas(this.userId, this.selectedAreaIds).subscribe({
       next: (response) => {
-        this.loading = false;
-        this.loadingService.hide();
+        // Actualizar los datos del usuario con la respuesta del backend
+        if (response.data) {
+          this.user = response.data;
+          // Actualizar también las áreas seleccionadas basándose en las nuevas asignaciones
+          this.selectedAreaIds = this.user.userAreas?.map(ua => ua.area.id) || [];
+        }
+        
         this.toastService.success('Áreas asignadas correctamente');
         this.goBack();
       },
       error: (error) => {
-        this.loading = false;
-        this.loadingService.hide();
         console.error('Error assigning areas:', error);
         this.toastService.error('No se pudieron asignar las áreas');
       }

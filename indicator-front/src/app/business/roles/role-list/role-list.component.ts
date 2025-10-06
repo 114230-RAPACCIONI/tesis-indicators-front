@@ -1,5 +1,5 @@
 import { Component, inject, OnInit } from '@angular/core';
-import { FormControl, ReactiveFormsModule } from "@angular/forms";
+import { FormControl, ReactiveFormsModule, FormsModule } from "@angular/forms";
 import { RouterLink } from '@angular/router';
 import { RoleService } from '../../../core/services/role.service';
 import { RoleDto } from '../../../core/models/role.model';
@@ -14,15 +14,18 @@ import { ToastService } from '../../../core/services/toast.service';
 import { AuthorizationService } from '../../../core/services/authorization.service';
 import { HasPermissionDirective } from '../../../core/directives/permission.directive';
 import { LoadingService } from '../../../core/services/loading.service';
+import { PaginationComponent, PaginationConfig } from '../../../shared/components/pagination/pagination.component';
+import { ConfirmModalComponent, ConfirmModalConfig } from '../../../shared/components/confirm-modal/confirm-modal.component';
 declare var bootstrap: any;
-
-
 @Component({
   selector: 'app-role-list',
   imports: [
     ReactiveFormsModule,
+    FormsModule,
     RouterLink,
-    HasPermissionDirective
+    HasPermissionDirective,
+    PaginationComponent,
+    ConfirmModalComponent
   ],
   templateUrl: './role-list.component.html',
   styleUrl: './role-list.component.css'
@@ -40,10 +43,33 @@ export class RoleListComponent implements OnInit {
   roleIdToDelete?: number;
   confirmModal: any;
   filteredRoles: RoleDto[] = [];
+  displayedRoles: RoleDto[] = [];
   searchTerm = new FormControl('');
   currentPage = 1;
   pageSize = 10;
   totalCount = 0;
+
+  // Filtros
+  showStatusFilter = false;
+  selectedStatus = '';
+  selectedStatusLabel = '';
+
+  // Configuración de paginación
+  paginationConfig: PaginationConfig = {
+    currentPage: 1,
+    pageSize: 10,
+    totalCount: 0,
+    pageSizeOptions: [5, 10, 25, 50]
+  };
+
+  // Configuración del modal
+  modalConfig: ConfirmModalConfig = {
+    title: 'Confirmar eliminación',
+    message: '¿Estás seguro de que deseas eliminar este rol?',
+    confirmText: 'Eliminar',
+    cancelText: 'Cancelar',
+    type: 'danger'
+  };
 
   constructor(private router: Router) {
     this.router.events.pipe(
@@ -64,21 +90,24 @@ export class RoleListComponent implements OnInit {
   ngOnInit(): void {
     this.loadRoles();
     this.searchTerm.valueChanges.subscribe(term => {
-      this.filteredRoles = this.filterRoles(term || '');
-    })
+      this.onSearchChange();
+    });
+    this.updatePaginationConfig();
   }
 
   loadRoles(): void {
-    this.loadingService.show('Cargando roles...');
+    
     this.roleService.getAllRoles().subscribe({
       next: (response: any) => {
         this.roles = response.data;
-        this.filteredRoles = [...this.roles];
-        this.loadingService.hide();
+        this.applyFilters();
+        this.updatePaginationConfig();
+        this.updateDisplayedRoles();
+        
       },
       error: (error: any) => {
         this.toastService.error('Error al cargar los roles');
-        this.loadingService.hide();
+        
       }
     });
   }
@@ -93,6 +122,102 @@ export class RoleListComponent implements OnInit {
     return Math.ceil(this.totalCount / this.pageSize);
   }
 
+  // Métodos de búsqueda y filtros
+  onSearchChange(): void {
+    this.applyFilters();
+    this.updatePaginationConfig();
+    this.updateDisplayedRoles();
+  }
+
+  applyFilters(): void {
+    let filtered = [...this.roles];
+
+    // Filtro por búsqueda
+    const searchTerm = this.searchTerm.value?.toLowerCase() || '';
+    if (searchTerm.trim()) {
+      filtered = filtered.filter(role =>
+        role.name.toLowerCase().includes(searchTerm)
+      );
+    }
+
+    // Filtro por estado
+    if (this.selectedStatus) {
+      filtered = filtered.filter(role => {
+        // Por ahora todos los roles se consideran activos
+        // En el futuro se puede agregar un campo isActive al modelo
+        return this.selectedStatus === 'active';
+      });
+    }
+
+    this.filteredRoles = filtered;
+    this.totalCount = filtered.length;
+  }
+
+  // Métodos de filtros
+  toggleStatusFilter(): void {
+    this.showStatusFilter = !this.showStatusFilter;
+  }
+
+  selectStatus(status: string): void {
+    this.selectedStatus = status;
+    this.selectedStatusLabel = this.getStatusLabel(status);
+    this.showStatusFilter = false;
+    this.applyFilters();
+    this.updatePaginationConfig();
+    this.updateDisplayedRoles();
+  }
+
+  getStatusLabel(status: string): string {
+    switch (status) {
+      case 'active': return 'Activo';
+      case 'inactive': return 'Inactivo';
+      default: return '';
+    }
+  }
+
+  hasActiveFilters(): boolean {
+    return this.selectedStatus !== '';
+  }
+
+  clearAllFilters(): void {
+    this.selectedStatus = '';
+    this.selectedStatusLabel = '';
+    this.searchTerm.setValue('');
+    this.showStatusFilter = false;
+    this.applyFilters();
+    this.updatePaginationConfig();
+    this.updateDisplayedRoles();
+  }
+
+  // Métodos de paginación
+  updatePaginationConfig(): void {
+    this.paginationConfig = {
+      currentPage: this.currentPage,
+      pageSize: this.pageSize,
+      totalCount: this.totalCount,
+      pageSizeOptions: [5, 10, 25, 50]
+    };
+  }
+
+  updateDisplayedRoles(): void {
+    const startIndex = (this.currentPage - 1) * this.pageSize;
+    const endIndex = startIndex + this.pageSize;
+    this.displayedRoles = this.filteredRoles.slice(startIndex, endIndex);
+  }
+
+  onPageChange(page: number): void {
+    this.currentPage = page;
+    this.updateDisplayedRoles();
+  }
+
+  onPageSizeChange(pageSize: number): void {
+    this.pageSize = pageSize;
+    this.currentPage = 1;
+    this.updateDisplayedRoles();
+    this.updatePaginationConfig();
+  }
+
+  // Método legacy para compatibilidad
   filterRoles(searchTerm: string): RoleDto[] {
     if (!searchTerm.trim()) {
       return this.roles;
@@ -106,32 +231,28 @@ export class RoleListComponent implements OnInit {
 
   openDeleteModal(roleId: number) {
     this.roleIdToDelete = roleId;
+    // El modal se abrirá automáticamente con la configuración del modalConfig
+  }
 
-    const modalElement = document.getElementById('confirmDeleteModal');
-    if (modalElement) {
-      this.confirmModal = new bootstrap.Modal(modalElement);
-      this.confirmModal.show();
+  onConfirmDelete(): void {
+    if (this.roleIdToDelete) {
+      this.roleService.deleteRole(this.roleIdToDelete).subscribe({
+        next: (response: any) => {
+          this.toastService.success('Rol eliminado correctamente');
+          this.loadRoles();
+          this.roleIdToDelete = undefined;
+        },
+        error: (error: any) => {
+          this.toastService.error('Error al eliminar el rol');
+        }
+      });
     }
-
   }
 
+  // Método legacy para compatibilidad
   confirmDelete() {
-    if (!this.roleIdToDelete) return;
-
-    this.roleService.deleteRole(this.roleIdToDelete).subscribe({
-      next: () => {
-        this.loadRoles();
-        this.toastService.success('El rol se eliminó correctamente.');
-        this.confirmModal.hide();
-      },
-      error: () => {
-        this.toastService.error('Error al eliminar el rol');
-        this.confirmModal.hide();
-      }
-    });
+    this.onConfirmDelete();
   }
-
-
   downloadPDF(): void {
     this.toastService.info('Descargando PDF...');
     
@@ -217,8 +338,6 @@ export class RoleListComponent implements OnInit {
       }
     });
   }
-
-
   onSearch(): void {
     if (!this.searchTerm.value?.trim()) {
       this.filteredRoles = [...this.roles];

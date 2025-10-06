@@ -31,6 +31,10 @@ export class IndicatorUpdateComponent implements OnInit {
   private readonly authorizationService = inject(AuthorizationService);
 
   areas: AreaDto[] = [];
+
+  get isFormInvalid(): boolean {
+    return this.form.invalid;
+  }
   indicatorId: number = 0;
 
   // Enums para los selectores
@@ -114,7 +118,7 @@ export class IndicatorUpdateComponent implements OnInit {
   }
 
   private loadIndicatorData(indicatorId: number) {
-    this.loadingService.show('Cargando indicador...');
+
     this.indicatorService.getIndicatorById(indicatorId).subscribe({
       next: (response) => {
         const indicator = response.data;
@@ -133,18 +137,18 @@ export class IndicatorUpdateComponent implements OnInit {
           requiresJustification: indicator.requiresJustification,
           formula: indicator.formula
         });
-        this.loadingService.hide();
+
       },
       error: (err) => {
         console.error('Error al cargar el indicador', err);
         this.toastService.error('Error al cargar el indicador. Verifica la conexión con el servidor.');
-        this.loadingService.hide();
+
       }
     })
   }
 
   loadUserAreas(): void {
-    this.loadingService.show('Cargando áreas disponibles...');
+
 
     // Obtener las áreas disponibles para el usuario desde el servidor
     this.areaService.getUserAreas().subscribe({
@@ -153,29 +157,27 @@ export class IndicatorUpdateComponent implements OnInit {
 
         if (this.areas.length === 0) {
           this.toastService.error('No tienes áreas asignadas. Contacta al administrador.');
-          this.loadingService.hide();
+
           return;
         }
 
-        this.loadingService.hide();
+
       },
       error: (error: any) => {
         console.error('Error al cargar áreas:', error);
         this.toastService.error('Error al cargar las áreas disponibles');
-        this.loadingService.hide();
+
       }
     });
   }
 
   onAreaChange(areaId: string): void {
     const areaIdNumber = parseInt(areaId, 10);
-    // Aquí puedes agregar lógica adicional si es necesario cuando cambie el área
-    console.log('Área seleccionada:', areaIdNumber);
   }
 
   onSubmit(): void {
     if (this.form.valid) {
-      this.loadingService.show('Actualizando indicador...');
+
 
       const updateData: IndicatorUpdateDto = {
         name: this.form.value.name,
@@ -195,19 +197,17 @@ export class IndicatorUpdateComponent implements OnInit {
 
       this.indicatorService.updateIndicator(this.indicatorId, updateData).subscribe({
         next: (response) => {
-          this.loadingService.hide();
+
           this.toastService.success('Indicador actualizado exitosamente.', undefined, {
             delay: 3000,
             autoClose: true
           });
-          console.log('Respuesta del actualizacion:', response);
-
           setTimeout(() => {
             this.router.navigate(['/indicadores']);
           }, 2000);
         },
         error: (error) => {
-          this.loadingService.hide();
+
           this.toastService.error(error.error?.message || 'Error al actualizar el indicador.', undefined, {
             delay: 5000,
             autoClose: true

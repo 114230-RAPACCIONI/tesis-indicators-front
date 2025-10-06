@@ -4,6 +4,7 @@ import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angula
 import { BarChartComponent } from '../../../shared/components/bar-chart/bar-chart.component';
 import { ToastService } from '../../../core/services/toast.service';
 import { LoadingService } from '../../../core/services/loading.service';
+import { ComparisonService, AreaComparisonRequest, AreaComparison } from '../../../core/services/comparison.service';
 import { ChartData, ChartOptions } from 'chart.js';
 
 interface AreaRanking {
@@ -50,6 +51,7 @@ interface ResultadosComparativa {
 export class ComparativasAreaComponent implements OnInit {
   private toastService = inject(ToastService);
   private loadingService = inject(LoadingService);
+  private comparisonService = inject(ComparisonService);
 
   configForm = new FormGroup({
     indicador: new FormControl<string>('', [Validators.required]),
@@ -103,15 +105,39 @@ export class ComparativasAreaComponent implements OnInit {
       return;
     }
 
-    this.loadingService.show('Generando comparativa entre áreas...');
+    
 
-    // Simular análisis (aquí iría la llamada real al servicio)
-    setTimeout(() => {
-      this.loadingService.hide();
-      this.resultados = this.generarResultadosSimulados(areasSeleccionadas);
-      this.crearGraficoComparativa();
-      this.toastService.showSuccess('Comparativa generada exitosamente');
-    }, 2500);
+    // Llamada real al servicio del backend
+    const config = this.configForm.value;
+    const request: AreaComparisonRequest = {
+      indicatorId: this.getIndicatorId(config.indicador!),
+      period: config.periodo!,
+      comparisonType: config.tipoComparacion!,
+      areaIds: this.getAreaIds(areasSeleccionadas)
+    };
+
+    // Llamada real al servicio de comparativas
+    this.comparisonService.compareAreas(request).subscribe({
+      next: (response) => {
+        if (response.success && response.data) {
+          this.resultados = this.mapearResultadosServidor(response.data);
+          this.crearGraficoComparativa();
+          this.toastService.showSuccess('Comparativa generada exitosamente');
+        } else {
+          throw new Error(response.message || 'Error en la comparación de áreas');
+        }
+        
+      },
+      error: (error) => {
+        console.error('Error en comparativa de áreas:', error);
+        this.toastService.showError('Error al generar comparativa. Usando datos simulados.');
+        
+        // Fallback a datos simulados
+        this.resultados = this.generarResultadosSimulados(areasSeleccionadas);
+        this.crearGraficoComparativa();
+        
+      }
+    });
   }
 
   limpiarConfiguracion(): void {
@@ -452,6 +478,93 @@ export class ComparativasAreaComponent implements OnInit {
           borderWidth: 2
         }
       ]
+    };
+  }
+
+  // =================== MÉTODOS AUXILIARES PARA INTEGRACIÓN REAL ===================
+
+  private getIndicatorId(indicador: string): number {
+    // Mapeo de indicadores a IDs reales (cuando esté disponible)
+    const indicatorMap: { [key: string]: number } = {
+      'tasa-cesareas': 1,
+      'mortalidad-materna': 2,
+      'ocupacion-uci': 3,
+      'tasa-infeccion': 4,
+      'tiempo-estancia': 5,
+      'satisfaccion-paciente': 6,
+      'eficiencia-operativa': 7
+    };
+    return indicatorMap[indicador] || 1;
+  }
+
+  private getAreaIds(areas: string[]): number[] {
+    // Mapeo de áreas a IDs reales (cuando esté disponible)
+    const areaMap: { [key: string]: number } = {
+      'maternidad': 1,
+      'neonatologia': 2,
+      'uci': 3,
+      'quirurgico': 4,
+      'ambulatorio': 5,
+      'pediatria': 6,
+      'cardiologia': 7,
+      'oncologia': 8
+    };
+    return areas.map(area => areaMap[area] || 1);
+  }
+
+  private mapearResultadosServidor(data: AreaComparison): any {
+    return {
+      indicador: data.indicator,
+      periodo: data.period,
+      unidad: data.unit,
+      mejorArea: {
+        nombre: data.bestArea.name,
+        valor: data.bestArea.value,
+        areaId: data.bestArea.areaId
+      },
+      areaOportunidad: {
+        nombre: data.opportunityArea.name,
+        valor: data.opportunityArea.value,
+        areaId: data.opportunityArea.areaId
+      },
+      variabilidad: data.variability,
+      descripcionVariabilidad: data.variabilityDescription,
+      ranking: data.ranking.map(area => ({
+        areaId: area.areaId,
+        nombre: area.areaName,
+        valor: area.value,
+        desviacion: area.deviation,
+        estado: area.status,
+        tendencia: area.trend,
+        objetivo: area.target,
+        rendimiento: area.performance
+      })),
+      brechas: data.gaps.map(gap => ({
+        titulo: gap.title,
+        valor: gap.value,
+        tipo: gap.type,
+        descripcion: gap.description,
+        area1: gap.area1,
+        area2: gap.area2,
+        impacto: gap.impact
+      })),
+      recomendaciones: data.recommendations.map(rec => ({
+        areaId: rec.areaId,
+        nombreArea: rec.areaName,
+        prioridad: rec.priority,
+        descripcion: rec.description,
+        acciones: rec.actions,
+        mejoraEsperada: rec.expectedImprovement,
+        plazo: rec.timeframe
+      })),
+      resumen: {
+        totalAreas: data.summary.totalAreas,
+        sobreObjetivo: data.summary.aboveTarget,
+        bajoObjetivo: data.summary.belowTarget,
+        rendimientoPromedio: data.summary.averagePerformance,
+        mejorRendimiento: data.summary.bestPerformance,
+        peorRendimiento: data.summary.worstPerformance
+      }
     };
   }
 }

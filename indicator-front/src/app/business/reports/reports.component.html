@@ -160,53 +160,40 @@
               <thead class="table-dark">
                 <tr>
                   <th>Indicador</th>
-                  <th>Valor Actual</th>
-                  <th>Meta</th>
-                  <th>Porcentaje</th>
-                  <th>Unidad</th>
-                  <th>Tendencia</th>
+                  <th>Registros</th>
+                  <th>Valor Mínimo</th>
+                  <th>Valor Máximo</th>
+                  <th>Valor Promedio</th>
                   <th>Estado</th>
                 </tr>
               </thead>
               <tbody>
-                @for (indicator of indicatorSummaries; track indicator.id) {
+                @for (indicator of indicatorSummaries; track indicator.indicatorId) {
                   <tr>
                     <td>
-                      <strong>{{ indicator.name }}</strong>
+                      <strong>{{ indicator.indicatorName }}</strong>
                     </td>
                     <td>
-                      <span class="badge bg-secondary">{{ indicator.currentValue | number:'1.2-2' }}</span>
+                      <span class="badge bg-info">{{ indicator.recordCount }}</span>
                     </td>
                     <td>
-                      <span class="badge bg-info">{{ indicator.targetValue | number:'1.2-2' }}</span>
+                      <span class="badge bg-secondary">{{ formatValue(indicator.minValue) }}</span>
                     </td>
                     <td>
-                      <span 
-                        class="badge"
-                        [ngClass]="getPerformanceClass(indicator.percentage)">
-                        {{ indicator.percentage | number:'1.1-1' }}%
-                      </span>
-                    </td>
-                    <td>
-                      <small class="text-muted">{{ indicator.unit }}</small>
+                      <span class="badge bg-secondary">{{ formatValue(indicator.maxValue) }}</span>
                     </td>
                     <td>
                       <span 
                         class="badge"
-                        [ngClass]="indicator.trend === 'Ascendente' ? 'bg-success' : 
-                                   indicator.trend === 'Descendente' ? 'bg-danger' : 'bg-warning'">
-                        <i class="bi" 
-                           [ngClass]="indicator.trend === 'Ascendente' ? 'bi-arrow-up' : 
-                                     indicator.trend === 'Descendente' ? 'bi-arrow-down' : 'bi-arrow-right'">
-                        </i>
-                        {{ indicator.trend }}
+                        [ngClass]="getPerformanceClass(indicator.averageValue)">
+                        {{ formatValue(indicator.averageValue) }}
                       </span>
                     </td>
                     <td>
                       <span 
                         class="badge"
-                        [ngClass]="getStatusColor(indicator.status)">
-                        {{ indicator.status }}
+                        [ngClass]="getPerformanceClass(indicator.averageValue)">
+                        {{ indicator.averageValue >= 70 ? 'Bueno' : indicator.averageValue >= 50 ? 'Regular' : 'Crítico' }}
                       </span>
                     </td>
                   </tr>

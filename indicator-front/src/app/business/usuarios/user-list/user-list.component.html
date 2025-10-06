@@ -127,9 +127,9 @@
             }
           </div>
           @for (area of areas; track area.id) {
-            <div class="filter-option" (click)="selectArea(area.id?.toString() || '')">
+            <div class="filter-option" (click)="selectArea(area.id.toString())">
               <span>{{ area.name }}</span>
-              @if (selectedArea === (area.id?.toString() || '')) {
+              @if (selectedArea === area.id.toString()) {
                 <i class="bi bi-check"></i>
               }
             </div>
@@ -158,7 +158,6 @@
         <tr>
           <th style="width: 5%">#</th>
           <th style="width: 20%">Nombre Completo</th>
-          <th style="width: 20%">Email</th>
           <th style="width: 15%">Rol</th>
           <th style="width: 20%">Áreas</th>
           <th style="width: 10%">Estado</th>
@@ -178,10 +177,7 @@
               </div>
             </td>
             <td>
-              <span class="text-secondary">{{ user.email }}</span>
-            </td>
-            <td>
-              @if (user.role?.name) {
+              @if (user.role.name) {
                 <span class="badge bg-primary-subtle text-primary border border-primary-subtle">{{ user.role.name }}</span>
               } @else {
                 <span class="text-muted">-</span>

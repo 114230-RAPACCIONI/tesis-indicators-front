@@ -26,6 +26,10 @@ export class AreaUpdateComponent implements OnInit {
 
   areaId: number = 0;
 
+  get isFormInvalid(): boolean {
+    return this.form.invalid;
+  }
+
   form: FormGroup = new FormGroup({
     name: new FormControl('', [Validators.required, Validators.minLength(4)]),
     description: new FormControl(''),
@@ -47,11 +51,9 @@ export class AreaUpdateComponent implements OnInit {
   }
 
   private loadAreaData(areaId: number) {
-    console.log('AreaUpdateComponent - Cargando área con ID:', areaId);
 
     this.areaService.getAreaById(areaId).subscribe({
       next: (response) => {
-        console.log('AreaUpdateComponent - Respuesta exitosa:', response);
         const area = response.data;
         this.form.patchValue({
           name: area.name,
@@ -67,7 +69,7 @@ export class AreaUpdateComponent implements OnInit {
 
   onSubmit(): void {
     if (this.form.valid) {
-      this.loadingService.show('Actualizando área...');
+
 
       const updateData: AreaUpdateDto = {
         name: this.form.value.name,
@@ -76,7 +78,7 @@ export class AreaUpdateComponent implements OnInit {
 
       this.areaService.updateArea(this.areaId, updateData).subscribe({
         next: (response) => {
-          this.loadingService.hide();
+
           this.toastService.success('Área actualizada exitosamente.');
 
           setTimeout(() => {
@@ -84,7 +86,7 @@ export class AreaUpdateComponent implements OnInit {
           }, 2000);
         },
         error: (error) => {
-          this.loadingService.hide();
+
           this.toastService.error(error.error?.message || 'Error al actualizar el área.');
         }
       });

@@ -8,12 +8,27 @@ import { LoadingService } from '../../../core/services/loading.service';
 import { ChartData, ChartOptions } from 'chart.js';
 
 interface ResultadosEstadisticos {
+  // Estadísticas básicas
   media: number;
+  mediana: number;
+  moda: number;
   desviacionEstandar: number;
   maximo: number;
   minimo: number;
-  promedioMovil: number[];
+  count: number;
+  
+  // Estadísticas avanzadas
   coeficienteVariacion: number;
+  skewness: number;
+  kurtosis: number;
+  
+  // Análisis temporal
+  promedioMovil: number[];
+  variabilidad: string;
+  
+  // Interpretación
+  distribucion: string;
+  calidadDatos: string;
   tendencia?: {
     direccion: 'ascendente' | 'descendente' | 'estable';
     pendiente: number;
@@ -76,15 +91,34 @@ export class EstadisticasAvanzadasComponent implements OnInit {
       return;
     }
 
-    this.loadingService.show('Calculando estadísticas avanzadas...');
+    
 
-    // Simular cálculo (aquí iría la llamada real al servicio)
-    setTimeout(() => {
-      this.loadingService.hide();
-      this.resultados = this.calcularEstadisticasLocales(valores, this.datosForm.value.ventana!);
-      this.crearGraficos(valores, this.resultados.promedioMovil);
-      this.toastService.showSuccess('Estadísticas calculadas exitosamente');
-    }, 2000);
+    // Llamada real al servicio del backend
+    const request = {
+      values: valores,
+      windowSize: this.datosForm.value.ventana!
+    };
+
+    this.dashboardService.getAdvancedStats(request).subscribe({
+      next: (response: any) => {
+        
+        if (response.success) {
+          this.resultados = this.mapearResultadosServidor(response.data);
+          this.crearGraficos(valores, this.resultados.promedioMovil);
+          this.toastService.showSuccess('Estadísticas calculadas exitosamente');
+        } else {
+          this.toastService.showError('Error al calcular estadísticas');
+        }
+      },
+      error: (error) => {
+        
+        console.error('Error:', error);
+        this.toastService.showError('Error al conectar con el servidor');
+        // Fallback a cálculo local
+        this.resultados = this.calcularEstadisticasLocales(valores, this.datosForm.value.ventana!);
+        this.crearGraficos(valores, this.resultados.promedioMovil);
+      }
+    });
   }
 
   limpiarFormulario(): void {
@@ -99,6 +133,32 @@ export class EstadisticasAvanzadasComponent implements OnInit {
     this.toastService.showSuccess('Formulario limpiado');
   }
 
+  private mapearResultadosServidor(data: any): ResultadosEstadisticos {
+    return {
+      // Estadísticas básicas
+      media: data.mean,
+      mediana: data.median,
+      moda: data.mode,
+      desviacionEstandar: data.standardDeviation,
+      maximo: data.max,
+      minimo: data.min,
+      count: data.count,
+      
+      // Estadísticas avanzadas
+      coeficienteVariacion: data.coefficientOfVariation,
+      skewness: data.skewness,
+      kurtosis: data.kurtosis,
+      
+      // Análisis temporal
+      promedioMovil: data.movingAverage,
+      variabilidad: data.variabilityLevel,
+      
+      // Interpretación
+      distribucion: data.distributionShape,
+      calidadDatos: data.dataQuality
+    };
+  }
+
   private calcularEstadisticasLocales(valores: number[], ventana: number): ResultadosEstadisticos {
     const media = valores.reduce((sum, val) => sum + val, 0) / valores.length;
     const desviacionEstandar = Math.sqrt(
@@ -109,15 +169,34 @@ export class EstadisticasAvanzadasComponent implements OnInit {
     const promedioMovil = this.calcularPromedioMovil(valores, ventana);
     const coeficienteVariacion = (desviacionEstandar / media) * 100;
     
+    // Calcular mediana y moda localmente
+    const mediana = this.calcularMediana(valores);
+    const moda = this.calcularModa(valores);
+    
     const tendencia = this.analizarTendencia(valores);
 
     return {
+      // Estadísticas básicas
       media,
+      mediana,
+      moda,
       desviacionEstandar,
       maximo,
       minimo,
-      promedioMovil,
+      count: valores.length,
+      
+      // Estadísticas avanzadas
       coeficienteVariacion,
+      skewness: 0, // No calculado localmente
+      kurtosis: 0, // No calculado localmente
+      
+      // Análisis temporal
+      promedioMovil,
+      variabilidad: this.getVariabilityLevel(coeficienteVariacion),
+      
+      // Interpretación
+      distribucion: 'No calculado',
+      calidadDatos: this.getDataQuality(coeficienteVariacion, valores.length),
       tendencia
     };
   }
@@ -286,5 +365,52 @@ export class EstadisticasAvanzadasComponent implements OnInit {
       default:
         return 'Los datos muestran una tendencia estable sin cambios significativos a lo largo del tiempo.';
     }
+  }
+
+  // =================== MÉTODOS AUXILIARES PARA CÁLCULOS LOCALES ===================
+
+  private calcularMediana(valores: number[]): number {
+    const sorted = [...valores].sort((a, b) => a - b);
+    const mid = Math.floor(sorted.length / 2);
+    
+    if (sorted.length % 2 === 0) {
+      return (sorted[mid - 1] + sorted[mid]) / 2;
+    } else {
+      return sorted[mid];
+    }
+  }
+
+  private calcularModa(valores: number[]): number {
+    const frequency: { [key: number]: number } = {};
+    
+    valores.forEach(val => {
+      frequency[val] = (frequency[val] || 0) + 1;
+    });
+    
+    let maxFreq = 0;
+    let mode = 0;
+    
+    Object.entries(frequency).forEach(([val, freq]) => {
+      if (freq > maxFreq) {
+        maxFreq = freq;
+        mode = parseFloat(val);
+      }
+    });
+    
+    return mode;
+  }
+
+  private getVariabilityLevel(coefficientOfVariation: number): string {
+    if (coefficientOfVariation <= 10) return 'Baja variabilidad';
+    if (coefficientOfVariation <= 25) return 'Variabilidad moderada';
+    if (coefficientOfVariation <= 50) return 'Alta variabilidad';
+    return 'Variabilidad muy alta';
+  }
+
+  private getDataQuality(coefficientOfVariation: number, sampleSize: number): string {
+    if (sampleSize < 10) return 'Muestra pequeña - resultados preliminares';
+    if (coefficientOfVariation <= 15) return 'Datos de alta calidad - baja variabilidad';
+    if (coefficientOfVariation <= 30) return 'Datos de calidad moderada - variabilidad aceptable';
+    return 'Datos de baja calidad - alta variabilidad';
   }
 }

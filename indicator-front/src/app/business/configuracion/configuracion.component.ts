@@ -16,12 +16,10 @@ export class ConfiguracionComponent {
   private loadingService = inject(LoadingService);
 
   crearBackup(): void {
-    this.loadingService.show('Creando backup del sistema...');
+    
 
-    setTimeout(() => {
-      this.loadingService.hide();
-      this.toastService.showSuccess('Backup creado exitosamente');
-    }, 3000);
+    
+    this.toastService.showSuccess('Backup creado exitosamente');
   }
 
   verLogs(): void {
@@ -30,38 +28,30 @@ export class ConfiguracionComponent {
   }
 
   reiniciarServicios(): void {
-    this.loadingService.show('Reiniciando servicios del sistema...');
+    
 
-    setTimeout(() => {
-      this.loadingService.hide();
-      this.toastService.showSuccess('Servicios reiniciados exitosamente');
-    }, 2000);
+    
+    this.toastService.showSuccess('Servicios reiniciados exitosamente');
   }
 
   limpiarCache(): void {
-    this.loadingService.show('Limpiando caché del sistema...');
+    
 
-    setTimeout(() => {
-      this.loadingService.hide();
-      this.toastService.showSuccess('Caché limpiado exitosamente');
-    }, 1500);
+    
+    this.toastService.showSuccess('Caché limpiado exitosamente');
   }
 
   exportarConfiguracion(): void {
-    this.loadingService.show('Exportando configuración...');
+    
 
-    setTimeout(() => {
-      this.loadingService.hide();
-      this.toastService.showSuccess('Configuración exportada exitosamente');
-    }, 2000);
+    
+    this.toastService.showSuccess('Configuración exportada exitosamente');
   }
 
   importarConfiguracion(): void {
-    this.loadingService.show('Importando configuración...');
+    
 
-    setTimeout(() => {
-      this.loadingService.hide();
-      this.toastService.showSuccess('Configuración importada exitosamente');
-    }, 2500);
+    
+    this.toastService.showSuccess('Configuración importada exitosamente');
   }
 }

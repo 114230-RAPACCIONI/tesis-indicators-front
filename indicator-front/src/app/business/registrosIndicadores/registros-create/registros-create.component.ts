@@ -33,6 +33,10 @@ export class RegistrosCreateComponent implements OnInit {
   private readonly authorizationService = inject(AuthorizationService);
 
   areas: AreaDto[] = [];
+
+  get isFormInvalid(): boolean {
+    return this.form.invalid;
+  }
   indicators: IndicatorDto[] = [];
   filteredIndicators: IndicatorDto[] = [];
   selectedArea: AreaDto | null = null;
@@ -90,7 +94,7 @@ export class RegistrosCreateComponent implements OnInit {
   }
 
   loadUserAreas(): void {
-    this.loadingService.show('Cargando áreas disponibles...');
+    
 
     // Obtener las áreas disponibles para el usuario desde el servidor
     this.areaService.getUserAreas().subscribe({
@@ -99,22 +103,22 @@ export class RegistrosCreateComponent implements OnInit {
 
         if (this.areas.length === 0) {
           this.toastService.error('No tienes áreas asignadas. Contacta al administrador.');
-          this.loadingService.hide();
+          
           return;
         }
 
-        this.loadingService.hide();
+        
       },
       error: (error: any) => {
         console.error('Error al cargar áreas:', error);
         this.toastService.error('Error al cargar las áreas disponibles');
-        this.loadingService.hide();
+        
       }
     });
   }
 
   loadIndicators(): void {
-    this.loadingService.show('Cargando indicadores disponibles...');
+    
 
     this.indicatorService.getAllIndicators().subscribe({
       next: (response: any) => {
@@ -122,16 +126,16 @@ export class RegistrosCreateComponent implements OnInit {
 
         if (this.indicators.length === 0) {
           this.toastService.error('No hay indicadores disponibles.');
-          this.loadingService.hide();
+          
           return;
         }
 
-        this.loadingService.hide();
+        
       },
       error: (error: any) => {
         console.error('Error al cargar indicadores:', error);
         this.toastService.error('Error al cargar los indicadores disponibles');
-        this.loadingService.hide();
+        
       }
     });
   }
@@ -213,7 +217,7 @@ export class RegistrosCreateComponent implements OnInit {
       const recordTime = this.form.value.recordTime || '00:00:00';
       const fullDateTime = `${recordDate}T${recordTime}`;
 
-      this.loadingService.show('Creando registro...');
+      
       const createData: IndicatorRecordCreateDto = {
         indicatorId: this.selectedIndicator.id!,
         userId: currentUser.id,
@@ -223,7 +227,7 @@ export class RegistrosCreateComponent implements OnInit {
 
       this.indicatorRecordsService.createIndicatorRecord(createData).subscribe({
         next: (response) => {
-          this.loadingService.hide();
+          
           this.toastService.success('Registro creado exitosamente', undefined, {
             delay: 3000,
             autoClose: true
@@ -243,7 +247,7 @@ export class RegistrosCreateComponent implements OnInit {
           }, 2000);
         },
         error: (error) => {
-          this.loadingService.hide();
+          
           console.error('Error completo:', error);
           console.error('Error response:', error.error);
           console.error('Error details:', error.error?.errors);

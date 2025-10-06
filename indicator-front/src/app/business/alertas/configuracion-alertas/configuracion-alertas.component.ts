@@ -67,24 +67,21 @@ export class ConfiguracionAlertasComponent implements OnInit {
   }
 
   cargarConfiguracion(): void {
-    this.loadingService.show('Cargando configuración...');
+    
 
-    setTimeout(() => {
-      this.loadingService.hide();
-      // Aquí se cargarían los datos reales desde el backend
-      this.toastService.showSuccess('Configuración cargada exitosamente');
-    }, 1000);
+    
+    // Aquí se cargarían los datos reales desde el backend
+    this.toastService.showSuccess('Configuración cargada exitosamente');
   }
 
   guardarConfiguracionGeneral(): void {
     if (this.configuracionGeneralForm.invalid) return;
 
-    this.loadingService.show('Guardando configuración general...');
+    
 
-    setTimeout(() => {
-      this.loadingService.hide();
+      
       this.toastService.showSuccess('Configuración general guardada exitosamente');
-    }, 1500);
+    ;
   }
 
   restaurarConfiguracionGeneral(): void {
@@ -100,13 +97,12 @@ export class ConfiguracionAlertasComponent implements OnInit {
   }
 
   cargarUmbrales(): void {
-    this.loadingService.show('Cargando umbrales...');
+    
 
-    setTimeout(() => {
-      this.loadingService.hide();
+      
       this.umbrales = this.generarUmbralesSimulados();
       this.toastService.showSuccess('Umbrales cargados exitosamente');
-    }, 1000);
+    ;
   }
 
   agregarUmbral(): void {
@@ -120,42 +116,38 @@ export class ConfiguracionAlertasComponent implements OnInit {
   }
 
   eliminarUmbral(umbral: Umbral): void {
-    this.loadingService.show('Eliminando umbral...');
+    
 
-    setTimeout(() => {
-      this.loadingService.hide();
+      
       this.umbrales = this.umbrales.filter(u => u.id !== umbral.id);
       this.toastService.showSuccess('Umbral eliminado exitosamente');
-    }, 1000);
+    ;
   }
 
   importarUmbrales(): void {
-    this.loadingService.show('Importando configuración...');
+    
 
-    setTimeout(() => {
-      this.loadingService.hide();
+      
       this.toastService.showSuccess('Configuración importada exitosamente');
-    }, 2000);
+    ;
   }
 
   exportarUmbrales(): void {
-    this.loadingService.show('Exportando configuración...');
+    
 
-    setTimeout(() => {
-      this.loadingService.hide();
+      
       this.toastService.showSuccess('Configuración exportada exitosamente');
-    }, 1500);
+    ;
   }
 
   guardarNotificaciones(): void {
     if (this.notificacionesForm.invalid) return;
 
-    this.loadingService.show('Guardando configuración de notificaciones...');
+    
 
-    setTimeout(() => {
-      this.loadingService.hide();
+      
       this.toastService.showSuccess('Configuración de notificaciones guardada exitosamente');
-    }, 1500);
+    ;
   }
 
   restaurarNotificaciones(): void {
@@ -173,22 +165,20 @@ export class ConfiguracionAlertasComponent implements OnInit {
   }
 
   probarNotificaciones(): void {
-    this.loadingService.show('Enviando notificación de prueba...');
+    
 
-    setTimeout(() => {
-      this.loadingService.hide();
+      
       this.toastService.showSuccess('Notificación de prueba enviada exitosamente');
-    }, 2000);
+    ;
   }
 
   cargarPlantillas(): void {
-    this.loadingService.show('Cargando plantillas...');
+    
 
-    setTimeout(() => {
-      this.loadingService.hide();
+      
       this.plantillas = this.generarPlantillasSimuladas();
       this.toastService.showSuccess('Plantillas cargadas exitosamente');
-    }, 1000);
+    ;
   }
 
   agregarPlantilla(): void {
@@ -202,22 +192,20 @@ export class ConfiguracionAlertasComponent implements OnInit {
   }
 
   eliminarPlantilla(plantilla: Plantilla): void {
-    this.loadingService.show('Eliminando plantilla...');
+    
 
-    setTimeout(() => {
-      this.loadingService.hide();
+      
       this.plantillas = this.plantillas.filter(p => p.id !== plantilla.id);
       this.toastService.showSuccess('Plantilla eliminada exitosamente');
-    }, 1000);
+    ;
   }
 
   importarPlantillas(): void {
-    this.loadingService.show('Importando plantillas...');
+    
 
-    setTimeout(() => {
-      this.loadingService.hide();
+      
       this.toastService.showSuccess('Plantillas importadas exitosamente');
-    }, 2000);
+    ;
   }
 
   private generarUmbralesSimulados(): Umbral[] {

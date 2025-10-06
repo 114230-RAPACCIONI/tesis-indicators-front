@@ -85,29 +85,25 @@ export class HistorialAlertasComponent implements OnInit {
   }
 
   cargarHistorial(): void {
-    this.loadingService.show('Cargando historial de alertas...');
+    
 
     // Simular carga de datos (aquí iría la llamada real al servicio)
-    setTimeout(() => {
-      this.loadingService.hide();
-      this.historialAlertas = this.generarHistorialSimulado();
-      this.calcularEstadisticas();
-      this.generarDatosGrafico();
-      this.calcularPaginacion();
-      this.toastService.showSuccess('Historial cargado exitosamente');
-    }, 2000);
+    
+    this.historialAlertas = this.generarHistorialSimulado();
+    this.calcularEstadisticas();
+    this.generarDatosGrafico();
+    this.calcularPaginacion();
+    this.toastService.showSuccess('Historial cargado exitosamente');
   }
 
   aplicarFiltros(): void {
-    this.loadingService.show('Aplicando filtros...');
+    
 
-    setTimeout(() => {
-      this.loadingService.hide();
-      // Aquí se aplicarían los filtros reales
-      this.calcularEstadisticas();
-      this.generarDatosGrafico();
-      this.toastService.showSuccess('Filtros aplicados');
-    }, 1000);
+    
+    // Aquí se aplicarían los filtros reales
+    this.calcularEstadisticas();
+    this.generarDatosGrafico();
+    this.toastService.showSuccess('Filtros aplicados');
   }
 
   limpiarFiltros(): void {
@@ -118,12 +114,10 @@ export class HistorialAlertasComponent implements OnInit {
   }
 
   exportarHistorial(): void {
-    this.loadingService.show('Exportando historial...');
+    
 
-    setTimeout(() => {
-      this.loadingService.hide();
-      this.toastService.showSuccess('Historial exportado exitosamente');
-    }, 2000);
+    
+    this.toastService.showSuccess('Historial exportado exitosamente');
   }
 
   cambiarPeriodoGrafico(periodo: string): void {
@@ -141,21 +135,17 @@ export class HistorialAlertasComponent implements OnInit {
   }
 
   reproducirAlerta(alerta: AlertaHistorico): void {
-    this.loadingService.show('Reproduciendo alerta...');
+    
 
-    setTimeout(() => {
-      this.loadingService.hide();
-      this.toastService.showSuccess('Alerta reproducida exitosamente');
-    }, 1000);
+    
+    this.toastService.showSuccess('Alerta reproducida exitosamente');
   }
 
   exportarAlerta(alerta: AlertaHistorico): void {
-    this.loadingService.show('Exportando alerta...');
+    
 
-    setTimeout(() => {
-      this.loadingService.hide();
-      this.toastService.showSuccess('Alerta exportada exitosamente');
-    }, 1000);
+    
+    this.toastService.showSuccess('Alerta exportada exitosamente');
   }
 
   cambiarPagina(pagina: number): void {
