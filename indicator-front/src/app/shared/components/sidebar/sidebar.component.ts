@@ -1,10 +1,11 @@
-import {Component, EventEmitter, OnInit, Output} from '@angular/core';
+import {Component, EventEmitter, OnInit, Output, Input} from '@angular/core';
 import {Router, RouterLink, RouterLinkActive} from '@angular/router';
 import { AuthService } from '../../../core/services/auth.service';
 import { AreaService } from '../../../core/services/area.service';
 import { AreaDto } from '../../../core/models/area.model';
 import {NgSelectComponent} from '@ng-select/ng-select';
 import {FormsModule} from '@angular/forms';
+import {NgIf} from '@angular/common';
 
 interface MenuItem {
   id: string;
@@ -16,6 +17,7 @@ interface MenuItem {
   expanded: boolean;
   submenu?: SubMenuItem[];
   isSectionTitle?: boolean;
+  description?: string;
 }
 
 interface SubMenuItem {
@@ -32,7 +34,8 @@ interface SubMenuItem {
   imports: [
     FormsModule,
     RouterLink,
-    RouterLinkActive
+    RouterLinkActive,
+    NgIf
   ],
   styleUrls: ['./sidebar.component.css']
 })
@@ -40,7 +43,9 @@ export class SidebarComponent implements OnInit {
   menuItems: MenuItem[] = [];
   areas: AreaDto[] = [];
   selectedAreaId: number | null = null;
-  isSidebarOpen = true; // Estado del sidebar
+
+  // Input para recibir el estado del sidebar desde el layout
+  @Input() isSidebarOpen = true;
 
   // Evento para comunicar con el layout
   @Output() sidebarToggle = new EventEmitter<void>();
@@ -83,7 +88,8 @@ export class SidebarComponent implements OnInit {
         icon: 'bi-house-door-fill',
         visible: true,
         hasSubmenu: false,
-        expanded: false
+        expanded: false,
+        description: 'Vista general de indicadores y métricas del hospital'
       },
       {
         id: 'asistente',
@@ -92,7 +98,8 @@ export class SidebarComponent implements OnInit {
         icon: 'bi-robot',
         visible: true,
         hasSubmenu: false,
-        expanded: false
+        expanded: false,
+        description: 'Asistente virtual para consultas sobre indicadores hospitalarios'
       },
 
       // SECCIÓN INDICADORES
@@ -114,6 +121,7 @@ export class SidebarComponent implements OnInit {
         visible: true,
         hasSubmenu: true,
         expanded: false,
+        description: 'Crear, editar y gestionar indicadores hospitalarios',
         submenu: [
           {
             id: 'indicadores-list',
@@ -139,6 +147,7 @@ export class SidebarComponent implements OnInit {
         visible: true,
         hasSubmenu: true,
         expanded: false,
+        description: 'Registrar y consultar datos de indicadores hospitalarios',
         submenu: [
           {
             id: 'registro-indicador-list',
@@ -176,6 +185,7 @@ export class SidebarComponent implements OnInit {
         visible: true,
         hasSubmenu: true,
         expanded: false,
+        description: 'Análisis estadísticos y reportes avanzados de indicadores',
         submenu: [
           {
             id: 'kpis-maternidad',
@@ -227,6 +237,7 @@ export class SidebarComponent implements OnInit {
         visible: true,
         hasSubmenu: true,
         expanded: false,
+        description: 'Gestionar alertas y notificaciones del sistema',
         submenu: [
           {
             id: 'alertas-activas',
@@ -271,6 +282,7 @@ export class SidebarComponent implements OnInit {
         visible: isAdmin,
         hasSubmenu: true,
         expanded: false,
+        description: 'Gestionar áreas y departamentos del hospital',
         submenu: [
           {
             id: 'areas-list',
@@ -296,6 +308,7 @@ export class SidebarComponent implements OnInit {
         visible: isAdmin,
         hasSubmenu: true,
         expanded: false,
+        description: 'Gestionar usuarios, roles y permisos del sistema',
         submenu: [
           {
             id: 'usuarios-lista',
@@ -342,6 +355,7 @@ export class SidebarComponent implements OnInit {
         visible: isAdmin,
         hasSubmenu: true,
         expanded: false,
+        description: 'Crear y gestionar roles y permisos de usuarios',
         submenu: [
           {
             id: 'roles-list',
@@ -366,7 +380,8 @@ export class SidebarComponent implements OnInit {
         icon: 'bi-file-earmark-text',
         visible: isAdmin,
         hasSubmenu: false,
-        expanded: false
+        expanded: false,
+        description: 'Generar y exportar reportes del sistema'
       },
 
       // SECCIÓN CONFIGURACIÓN
@@ -388,6 +403,7 @@ export class SidebarComponent implements OnInit {
         visible: isAdmin,
         hasSubmenu: true,
         expanded: false,
+        description: 'Configurar parámetros y ajustes del sistema',
         submenu: [
           {
             id: 'configuracion-general',
@@ -431,7 +447,8 @@ export class SidebarComponent implements OnInit {
         icon: 'bi-person-circle',
         visible: true,
         hasSubmenu: false,
-        expanded: false
+        expanded: false,
+        description: 'Ver y editar información de tu perfil de usuario'
       },
       {
         id: 'cambiar-password',
@@ -440,7 +457,8 @@ export class SidebarComponent implements OnInit {
         icon: 'bi-key-fill',
         visible: true,
         hasSubmenu: false,
-        expanded: false
+        expanded: false,
+        description: 'Cambiar tu contraseña de acceso al sistema'
       },
       {
         id: 'preferencias',
@@ -449,7 +467,8 @@ export class SidebarComponent implements OnInit {
         icon: 'bi-sliders',
         visible: true,
         hasSubmenu: false,
-        expanded: false
+        expanded: false,
+        description: 'Configurar tus preferencias personales del sistema'
       },
       {
         id: 'logout',
@@ -475,13 +494,38 @@ export class SidebarComponent implements OnInit {
     }
 
     if (menuItem.hasSubmenu) {
-      menuItem.expanded = !menuItem.expanded;
+      if (this.isSidebarOpen) {
+        // Si el sidebar está expandido, toggle el submenú
+        menuItem.expanded = !menuItem.expanded;
+      } else {
+        // Si el sidebar está colapsado, navegar al primer elemento visible del submenú
+        const firstVisibleSubItem = menuItem.submenu?.find(subItem => subItem.visible);
+        if (firstVisibleSubItem) {
+          this.router.navigate([firstVisibleSubItem.route]);
+        }
+      }
     }
+  }
+
+  // Método para obtener el texto del tooltip mejorado
+  getTooltipText(menuItem: MenuItem): string {
+    if (this.isSidebarOpen) {
+      return menuItem.label;
+    }
+
+    if (menuItem.hasSubmenu) {
+      const firstVisibleSubItem = menuItem.submenu?.find(subItem => subItem.visible);
+      if (firstVisibleSubItem) {
+        return `${menuItem.label}\n${menuItem.description || ''}\n\n→ Ir a: ${firstVisibleSubItem.label}`;
+      }
+      return `${menuItem.label}\n${menuItem.description || ''}\n\n(tiene submenús)`;
+    }
+
+    return `${menuItem.label}\n${menuItem.description || ''}`;
   }
 
   // Método para alternar el sidebar
   toggleSidebar(): void {
-    this.isSidebarOpen = !this.isSidebarOpen;
     this.sidebarToggle.emit();
   }
 

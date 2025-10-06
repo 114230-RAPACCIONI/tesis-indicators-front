@@ -26,14 +26,14 @@
   height: calc(100vh - 70px);
   background: white;
   box-shadow: 0 4px 6px rgba(0, 0, 0, 0.07);
-  transition: transform 0.3s ease;
+  transition: width 0.3s ease;
   z-index: 999;
   border-radius: 0 12px 12px 0;
   overflow: hidden;
 }
 
 .sidebar-container.collapsed {
-  transform: translateX(-280px);
+  width: 70px;
 }
 
 /* Contenido principal */
@@ -45,7 +45,7 @@
 }
 
 .main-content.expanded {
-  margin-left: 0;
+  margin-left: 70px;
 }
 
 .content-area {
@@ -65,7 +65,7 @@
 }
 
 .layout-toggle-container.collapsed {
-  left: -22px; /* Cuando el sidebar está colapsado */
+  left: 48px; /* 70px (sidebar collapsed width) - 22px (mitad del botón) */
 }
 
 .layout-toggle-btn {

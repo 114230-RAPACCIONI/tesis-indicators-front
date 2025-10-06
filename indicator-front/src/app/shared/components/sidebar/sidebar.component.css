@@ -6,6 +6,12 @@
   flex-direction: column;
   background: #ffffff;
   overflow: hidden;
+  transition: all 0.3s ease;
+}
+
+/* Estado colapsado del sidebar */
+.sidebar-main.collapsed {
+  width: 70px;
 }
 
 /* Navegación */
@@ -32,6 +38,7 @@
 .sidebar-section-title {
   padding: 0.75rem 1.5rem 0.5rem 0.5rem;
   margin-top: 1rem;
+  transition: all 0.3s ease;
 }
 
 .sidebar-section-title span {
@@ -42,6 +49,7 @@
   text-transform: uppercase;
   position: relative;
   display: block;
+  transition: all 0.3s ease;
 }
 
 .sidebar-section-title span::after {
@@ -53,6 +61,12 @@
   height: 2px;
   background: #A8DAEE;
   border-radius: 1px;
+  transition: all 0.3s ease;
+}
+
+/* Ocultar títulos de sección cuando está colapsado */
+.sidebar-main.collapsed .sidebar-section-title {
+  display: none;
 }
 
 .sidebar-menu-label {
@@ -63,6 +77,7 @@
   letter-spacing: 1.2px;
   text-transform: uppercase;
   position: relative;
+  transition: all 0.3s ease;
 }
 
 .sidebar-menu-label::after {
@@ -74,6 +89,12 @@
   height: 2px;
   background: #A8DAEE;
   border-radius: 1px;
+  transition: all 0.3s ease;
+}
+
+/* Ocultar label del menú cuando está colapsado */
+.sidebar-main.collapsed .sidebar-menu-label {
+  display: none;
 }
 
 .sidebar-link {
@@ -85,18 +106,37 @@
   font-size: 0.9rem;
   font-weight: 500;
   text-decoration: none;
-  transition: all 0.2s ease;
+  transition: all 0.3s ease;
   margin: 0;
   border-radius: 0.5rem;
   margin-bottom: 0.5rem;
+  position: relative;
+}
+
+/* Estilo para sidebar colapsado */
+.sidebar-main.collapsed .sidebar-link {
+  padding: 0.75rem 0.5rem;
+  justify-content: center;
+  gap: 0;
+}
+
+/* Ocultar texto cuando está colapsado */
+.sidebar-main.collapsed .sidebar-link span {
+  display: none;
 }
 
 .sidebar-link .sidebar-icon {
   font-size: 1.25rem;
   color: #A8DAEE;
-  transition: color 0.2s ease;
+  transition: all 0.3s ease;
   min-width: 20px;
   text-align: center;
+}
+
+/* Centrar iconos cuando está colapsado */
+.sidebar-main.collapsed .sidebar-link .sidebar-icon {
+  font-size: 1.5rem;
+  min-width: auto;
 }
 
 .sidebar-link span {
@@ -172,7 +212,7 @@
   transform: translateY(-50%);
   font-size: 0.875rem;
   color: #A8DAEE;
-  transition: transform 0.3s ease;
+  transition: all 0.3s ease;
 }
 
 .sidebar-submenu-toggle.expanded .sidebar-submenu-arrow {
@@ -180,11 +220,46 @@
   color: #1976d2;
 }
 
+/* Ocultar flecha cuando está colapsado */
+.sidebar-main.collapsed .sidebar-submenu-arrow {
+  display: none;
+}
+
+/* Indicador de submenú para estado colapsado */
+.submenu-indicator {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 6px;
+  height: 6px;
+  background: #667eea;
+  border-radius: 50%;
+  opacity: 0.8;
+  animation: pulse-indicator 2s infinite;
+}
+
+@keyframes pulse-indicator {
+  0%, 100% {
+    opacity: 0.8;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.2);
+  }
+}
+
 .sidebar-submenu {
   margin-left: 0;
   margin-top: 0.25rem;
   padding-left: 0;
   position: relative;
+  transition: all 0.3s ease;
+}
+
+/* Ocultar submenús cuando está colapsado */
+.sidebar-main.collapsed .sidebar-submenu {
+  display: none;
 }
 
 .sidebar-submenu-link {
@@ -264,6 +339,77 @@
 
 .sidebar-nav::-webkit-scrollbar-thumb:hover {
   background: #1976d2;
+}
+
+/* =================== ESTILOS PARA SIDEBAR COLAPSADO =================== */
+
+/* Tooltip para iconos cuando está colapsado */
+.sidebar-main.collapsed .sidebar-link {
+  position: relative;
+}
+
+.sidebar-main.collapsed .sidebar-link::after {
+  content: attr(data-tooltip);
+  position: absolute;
+  left: 100%;
+  top: 50%;
+  transform: translateY(-50%);
+  background: #2d3748;
+  color: white;
+  padding: 0.75rem 1rem;
+  border-radius: 8px;
+  font-size: 0.8rem;
+  white-space: pre-line;
+  max-width: 280px;
+  word-wrap: break-word;
+  opacity: 0;
+  visibility: hidden;
+  transition: all 0.3s ease;
+  z-index: 1000;
+  margin-left: 0.75rem;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
+  pointer-events: none;
+  line-height: 1.4;
+  text-align: left;
+}
+
+.sidebar-main.collapsed .sidebar-link::before {
+  content: '';
+  position: absolute;
+  left: 100%;
+  top: 50%;
+  transform: translateY(-50%);
+  border: 6px solid transparent;
+  border-right-color: #2d3748;
+  opacity: 0;
+  visibility: hidden;
+  transition: all 0.3s ease;
+  z-index: 1000;
+  margin-left: -0.75rem;
+  pointer-events: none;
+}
+
+.sidebar-main.collapsed .sidebar-link:hover::after,
+.sidebar-main.collapsed .sidebar-link:hover::before {
+  opacity: 1;
+  visibility: visible;
+}
+
+/* Mejorar hover en estado colapsado */
+.sidebar-main.collapsed .sidebar-link:hover {
+  background: #f8f9fa;
+  border-radius: 8px;
+  transform: scale(1.05);
+}
+
+/* Ajustar padding del nav cuando está colapsado */
+.sidebar-main.collapsed .sidebar-nav {
+  padding: 1rem 0.5rem;
+}
+
+/* Ajustar margen del menú cuando está colapsado */
+.sidebar-main.collapsed .sidebar-menu {
+  margin-bottom: 1rem;
 }
 
 

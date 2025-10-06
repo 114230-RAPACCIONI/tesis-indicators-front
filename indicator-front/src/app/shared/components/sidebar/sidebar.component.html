@@ -1,4 +1,4 @@
-<aside class="sidebar-main" [class.collapsed]="isSidebarOpen === false" role="complementary" aria-label="Menú principal">
+<aside class="sidebar-main" [class.collapsed]="!isSidebarOpen" role="complementary" aria-label="Menú principal">
   <!-- Navegación principal -->
   <nav class="sidebar-nav" aria-label="Navegación principal">
     <ul class="sidebar-menu list-unstyled">
@@ -17,10 +17,13 @@
                    [class.expanded]="menuItem.expanded"
                    aria-haspopup="true"
                    [attr.aria-expanded]="menuItem.expanded"
-                   [title]="isSidebarOpen ? '' : menuItem.label">
+                   [title]="isSidebarOpen ? '' : menuItem.label"
+                   [attr.data-tooltip]="getTooltipText(menuItem)">
                   <i [class]="menuItem.icon + ' sidebar-icon'"></i>
                   <span>{{ menuItem.label }}</span>
                   <i class="bi bi-chevron-down sidebar-submenu-arrow"></i>
+                  <!-- Indicador de submenú para estado colapsado -->
+                  <div class="submenu-indicator" *ngIf="!isSidebarOpen"></div>
                 </a>
                 @if (menuItem.expanded && menuItem.submenu) {
                   <ul class="sidebar-submenu list-unstyled">
@@ -44,7 +47,8 @@
                  [routerLink]="menuItem.route"
                  routerLinkActive="active"
                  [attr.aria-label]="menuItem.label"
-                 [title]="isSidebarOpen ? '' : menuItem.label">
+                 [title]="isSidebarOpen ? '' : menuItem.label"
+                 [attr.data-tooltip]="menuItem.label">
                 <i [class]="menuItem.icon + ' sidebar-icon'"></i>
                 <span>{{ menuItem.label }}</span>
               </a>
