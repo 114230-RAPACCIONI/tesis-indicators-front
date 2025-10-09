@@ -173,22 +173,52 @@ export class DashboardComponent implements OnInit, OnDestroy {
   }
 
   private generateTrendData(): void {
-    const months = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct'];
-    const baseValue = parseFloat(this.getAveragePerformance());
-
+    const months = ['Nov 2024', 'Dic 2024', 'Ene 2025', 'Feb 2025', 'Mar 2025', 'Abr 2025', 'May 2025', 'Jun 2025', 'Jul 2025', 'Ago 2025', 'Sep 2025', 'Oct 2025'];
+    
+    // Generar datos para múltiples indicadores como en la imagen original
     this.trendData = {
       labels: months,
-      datasets: [{
-        label: 'Rendimiento',
-        data: months.map((_, index) => {
-          const variation = (Math.random() - 0.5) * 10;
-          return Math.max(0, Math.min(100, baseValue + variation));
-        }),
-        backgroundColor: 'rgba(25, 118, 210, 0.1)',
-        borderColor: '#1976d2',
-        borderWidth: 2,
-        fill: true
-      }]
+      datasets: [
+        {
+          label: 'Indicador 1 - Sala de Partos',
+          data: [30, 35, 55, 58, 45, 40, 35, 30, 45, 58, 50, 45],
+          backgroundColor: 'rgba(25, 118, 210, 0.2)',
+          borderColor: '#1976d2',
+          borderWidth: 3,
+          fill: true,
+          tension: 0.4,
+          pointBackgroundColor: '#1976d2',
+          pointBorderColor: '#ffffff',
+          pointBorderWidth: 2,
+          pointRadius: 5
+        },
+        {
+          label: 'Indicador 2 - UCI Neonatal',
+          data: [45, 48, 50, 49, 60, 61, 62, 48, 55, 68, 65, 55],
+          backgroundColor: 'rgba(76, 175, 80, 0.2)',
+          borderColor: '#4caf50',
+          borderWidth: 3,
+          fill: true,
+          tension: 0.4,
+          pointBackgroundColor: '#4caf50',
+          pointBorderColor: '#ffffff',
+          pointBorderWidth: 2,
+          pointRadius: 5
+        },
+        {
+          label: 'Indicador 3 - Maternidad',
+          data: [78, 45, 73, 70, 45, 68, 65, 43, 50, 78, 75, 45],
+          backgroundColor: 'rgba(255, 152, 0, 0.2)',
+          borderColor: '#ff9800',
+          borderWidth: 3,
+          fill: true,
+          tension: 0.4,
+          pointBackgroundColor: '#ff9800',
+          pointBorderColor: '#ffffff',
+          pointBorderWidth: 2,
+          pointRadius: 5
+        }
+      ]
     };
   }
 
