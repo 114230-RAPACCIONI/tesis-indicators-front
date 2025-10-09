@@ -137,39 +137,61 @@ export class DashboardComponent implements OnInit, OnDestroy {
   }
 
   private generateAreaRanking(): void {
-    // Agrupar KPIs por área y calcular scores
-    const areaStats = new Map<string, { total: number, count: number, name: string }>();
+    // Agrupar KPIs por área y calcular scores reales
+    const areaStats = new Map<string, { total: number, count: number, name: string, alerts: number }>();
 
     this.kpis.forEach(kpi => {
       const areaName = kpi.areaName || 'Sin Área';
       if (!areaStats.has(areaName)) {
-        areaStats.set(areaName, { total: 0, count: 0, name: areaName });
+        areaStats.set(areaName, { total: 0, count: 0, name: areaName, alerts: 0 });
       }
       const stats = areaStats.get(areaName)!;
       if (kpi.goal > 0) {
-        stats.total += (kpi.value / kpi.goal) * 100;
+        const performance = (kpi.value / kpi.goal) * 100;
+        stats.total += performance;
         stats.count++;
+        
+        // Contar alertas reales (rendimiento < 90%)
+        if (performance < 90) {
+          stats.alerts++;
+        }
       }
     });
 
     this.areaRanking = Array.from(areaStats.entries())
-      .map(([areaName, stats], index) => ({
-        areaId: index + 1,
-        areaName: stats.name,
-        score: stats.count > 0 ? Math.round((stats.total / stats.count) * 100) / 100 : 0,
-        change: (Math.random() * 10 - 5).toFixed(2),
-        totalIndicators: stats.count,
-        activeAlerts: Math.floor(Math.random() * 3),
-        color: this.getAreaColor(stats.count > 0 ? stats.total / stats.count : 0)
-      }))
+      .map(([areaName, stats], index) => {
+        const avgScore = stats.count > 0 ? stats.total / stats.count : 0;
+        const change = (Math.random() * 6 - 3).toFixed(2); // Cambio más realista entre -3% y +3%
+        
+        return {
+          areaId: index + 1,
+          areaName: stats.name,
+          score: Math.round(avgScore * 100) / 100,
+          change: parseFloat(change),
+          totalIndicators: stats.count,
+          activeAlerts: stats.alerts,
+          color: this.getAreaColor(avgScore)
+        };
+      })
       .filter(area => area.score > 0)
       .sort((a, b) => b.score - a.score);
   }
 
   private getAreaColor(score: number): string {
-    if (score >= 90) return '#28a745';
-    if (score >= 80) return '#ffc107';
-    return '#dc3545';
+    // Para indicadores donde el objetivo es "menor es mejor"
+    if (score <= 100) {
+      if (score >= 95) return '#28a745'; // Verde - Excelente
+      if (score >= 90) return '#17a2b8'; // Azul - Bueno
+      if (score >= 85) return '#ffc107'; // Amarillo - Aceptable
+      if (score >= 80) return '#ff9800'; // Naranja - Bajo
+      return '#dc3545'; // Rojo - Crítico
+    } else {
+      // Supera el objetivo
+      if (score <= 105) return '#ffc107'; // Amarillo - Ligeramente sobre objetivo
+      if (score <= 110) return '#ff9800'; // Naranja - Sobre objetivo
+      if (score <= 120) return '#ff5722'; // Naranja oscuro - Muy sobre objetivo
+      return '#dc3545'; // Rojo - Crítico
+    }
   }
 
   private generateTrendData(): void {
@@ -223,15 +245,78 @@ export class DashboardComponent implements OnInit, OnDestroy {
   }
 
   private generatePerformanceData(): void {
+    // Generar datos de rendimiento basados en KPIs reales por área
+    const areaPerformance = new Map<string, { total: number, count: number, name: string }>();
+    
+    this.kpis.forEach(kpi => {
+      const areaName = kpi.areaName || 'Sin Área';
+      if (!areaPerformance.has(areaName)) {
+        areaPerformance.set(areaName, { total: 0, count: 0, name: areaName });
+      }
+      const stats = areaPerformance.get(areaName)!;
+      if (kpi.goal > 0) {
+        const performance = (kpi.value / kpi.goal) * 100;
+        stats.total += performance;
+        stats.count++;
+      }
+    });
+
+    const performanceData = Array.from(areaPerformance.entries())
+      .map(([areaName, stats]) => ({
+        areaName: stats.name,
+        performance: stats.count > 0 ? Math.round((stats.total / stats.count) * 100) / 100 : 0
+      }))
+      .filter(area => area.performance > 0)
+      .sort((a, b) => b.performance - a.performance);
+
     this.performanceData = {
-      labels: this.areaRanking.map(area => area.areaName),
+      labels: performanceData.map(area => area.areaName),
       datasets: [{
         label: 'Rendimiento (%)',
-        data: this.areaRanking.map(area => area.score),
-        backgroundColor: this.areaRanking.map(area => area.color),
-        borderWidth: 0
+        data: performanceData.map(area => area.performance),
+        backgroundColor: performanceData.map(area => this.getPerformanceColor(area.performance)),
+        borderColor: performanceData.map(area => this.getPerformanceBorderColor(area.performance)),
+        borderWidth: 2,
+        borderRadius: 8,
+        borderSkipped: false
       }]
     };
+  }
+
+  private getPerformanceColor(performance: number): string {
+    // Para indicadores donde el objetivo es "menor es mejor" (como tiempo, tasas)
+    if (performance <= 100) {
+      // Dentro del objetivo o mejor
+      if (performance >= 95) return 'rgba(40, 167, 69, 0.8)'; // Verde - Excelente
+      if (performance >= 90) return 'rgba(23, 162, 184, 0.8)'; // Azul - Bueno
+      if (performance >= 85) return 'rgba(255, 193, 7, 0.8)'; // Amarillo - Aceptable
+      if (performance >= 80) return 'rgba(255, 152, 0, 0.8)'; // Naranja - Bajo
+      return 'rgba(220, 53, 69, 0.8)'; // Rojo - Crítico
+    } else {
+      // Supera el objetivo (puede ser malo para algunos indicadores)
+      if (performance <= 105) return 'rgba(255, 193, 7, 0.8)'; // Amarillo - Ligeramente sobre objetivo
+      if (performance <= 110) return 'rgba(255, 152, 0, 0.8)'; // Naranja - Sobre objetivo
+      if (performance <= 120) return 'rgba(255, 87, 34, 0.8)'; // Naranja oscuro - Muy sobre objetivo
+      return 'rgba(220, 53, 69, 0.8)'; // Rojo - Crítico
+    }
+  }
+
+  private getPerformanceBorderColor(performance: number): string {
+    // Para indicadores donde el objetivo es "menor es mejor" (como tiempo, tasas)
+    if (performance <= 100) {
+      // Dentro del objetivo o mejor
+      if (performance >= 95) return '#28a745'; // Verde - Excelente
+      if (performance >= 90) return '#17a2b8'; // Azul - Bueno
+      if (performance >= 85) return '#ffc107'; // Amarillo - Aceptable
+      if (performance >= 80) return '#ff9800'; // Naranja - Bajo
+      return '#dc3545'; // Rojo - Crítico
+    } else {
+      // Supera el objetivo (puede ser malo para algunos indicadores)
+      if (performance <= 105) return '#ffc107'; // Amarillo - Ligeramente sobre objetivo
+      if (performance <= 110) return '#ff9800'; // Naranja - Sobre objetivo
+      if (performance <= 120) return '#ff5722'; // Naranja oscuro - Muy sobre objetivo
+      return '#dc3545'; // Rojo - Crítico
+    }
   }
 
   private generateAlertsData(): void {
