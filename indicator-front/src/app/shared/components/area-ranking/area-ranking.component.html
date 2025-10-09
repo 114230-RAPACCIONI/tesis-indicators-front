@@ -1,0 +1,52 @@
+<div class="area-ranking-container">
+  <div class="card">
+    <div class="card-header">
+      <h5 class="card-title mb-0">
+        <i class="bi bi-trophy me-2"></i>
+        Ranking de Áreas
+      </h5>
+    </div>
+    <div class="card-body">
+      @if (ranking.length > 0) {
+        <div class="ranking-list">
+          @for (area of ranking; track area.areaId; let i = $index) {
+            <div class="ranking-item" [ngClass]="getRankingClass(i)">
+              <div class="ranking-position" [ngClass]="getPositionClass(i)">
+                <span class="position-number">{{ i + 1 }}</span>
+              </div>
+              <div class="ranking-info">
+                <div class="area-details">
+                  <div class="area-name">
+                    <i [class]="getAreaIcon(area.areaName)" class="me-2"></i>
+                    {{ area.areaName }}
+                  </div>
+                  <div class="area-metrics">
+                    <span class="metric-item">
+                      <i class="bi bi-graph-up me-1"></i>
+                      {{ area.totalIndicators || 0 }} indicadores
+                    </span>
+                    <span class="metric-item" [ngClass]="area.activeAlerts && area.activeAlerts > 0 ? 'alert-active' : 'alert-inactive'">
+                      <i class="bi bi-exclamation-triangle me-1"></i>
+                      {{ area.activeAlerts || 0 }} alertas
+                    </span>
+                  </div>
+                </div>
+                <div class="area-score-section">
+                  <div class="area-score" [ngClass]="getScoreClass(area.score)">{{ area.score }}%</div>
+                  <div class="area-change" [ngClass]="area.change > 0 ? 'change-positive' : area.change < 0 ? 'change-negative' : 'change-neutral'">
+                    {{ area.change > 0 ? '+' : '' }}{{ area.change }}%
+                  </div>
+                </div>
+              </div>
+            </div>
+          }
+        </div>
+      } @else {
+        <div class="text-center py-4 text-muted">
+          <i class="bi bi-trophy" style="font-size: 3rem;"></i>
+          <p class="mt-2">Cargando ranking de áreas...</p>
+        </div>
+      }
+    </div>
+  </div>
+</div>

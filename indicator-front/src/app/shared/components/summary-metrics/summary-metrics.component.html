@@ -1,0 +1,23 @@
+<div class="summary-metrics-container">
+  <div class="row">
+    @for (metric of metrics; track metric.label) {
+      <div class="col-md-3 mb-3">
+        <div class="kpi-summary-card">
+          <div class="summary-icon" [style.color]="metric.color">
+            <i [class]="metric.icon"></i>
+          </div>
+          <div class="summary-content">
+            <div class="summary-value">{{ metric.value }}</div>
+            <div class="summary-label">{{ metric.label }}</div>
+            @if (metric.trend !== undefined) {
+              <div class="summary-trend" [class.positive]="metric.trend > 0" [class.negative]="metric.trend < 0">
+                <i [class]="metric.trend > 0 ? 'bi bi-arrow-up' : metric.trend < 0 ? 'bi bi-arrow-down' : 'bi bi-dash'"></i>
+                {{ Math.abs(metric.trend) }}%
+              </div>
+            }
+          </div>
+        </div>
+      </div>
+    }
+  </div>
+</div>

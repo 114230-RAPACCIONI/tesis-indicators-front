@@ -1,54 +1,173 @@
 <!-- dashboard.component.html -->
 <div class="dashboard-wrapper">
-  <!-- Filtros superiores -->
-  <div class="row mb-4">
+  <!-- Header del Dashboard -->
+  <div class="dashboard-header mb-4">
+    <div class="row align-items-center">
     <div class="col-12">
-      <div class="card border-0 shadow-sm">
+        <h1 class="dashboard-title">
+          <i class="bi bi-speedometer2 me-3"></i>
+          Dashboard de Indicadores Hospitalarios
+        </h1>
+        <p class="dashboard-subtitle">
+          Monitoreo integral de calidad asistencial y eficiencia operativa en tiempo real
+        </p>
+        <div class="dashboard-info">
+          <span class="info-item">
+            <i class="bi bi-calendar3 me-1"></i>
+            <strong>{{ getCurrentMonth() }} {{ getCurrentYear() }}</strong>
+          </span>
+          <span class="info-item">
+            <i class="bi bi-building me-1"></i>
+            <strong>{{ getTotalAreas() }} Áreas Monitoreadas</strong>
+          </span>
+          <span class="info-item">
+            <i class="bi bi-exclamation-triangle me-1"></i>
+            <strong class="text-warning">{{ getActiveAlerts() }} Alertas Activas</strong>
+          </span>
+          <span class="info-item">
+            <i class="bi bi-graph-up me-1"></i>
+            <strong class="text-success">{{ getComplianceRate() }}% Cumplimiento Global</strong>
+          </span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sección Principal: Ranking y Gráficos -->
+  <div class="row mb-4 dashboard-main-section">
+    <!-- Columna Izquierda: Ranking de Áreas -->
+    <div class="col-lg-6">
+      <div class="ranking-container">
+        <app-area-ranking [ranking]="areaRanking"></app-area-ranking>
+      </div>
+    </div>
+
+    <!-- Columna Derecha: Gráficos -->
+    <div class="col-lg-6">
+      <div class="charts-container">
+        <!-- Gráfico 1: Tendencias Anuales -->
+        <div class="chart-row">
+          <div class="card chart-card">
+            <div class="card-header">
+              <h5 class="card-title mb-0">
+                <i class="bi bi-graph-up-arrow me-2"></i>
+                Tendencias Anuales
+              </h5>
+            </div>
         <div class="card-body">
-          <div class="row align-items-center">
-            <div class="col-md-4">
-              <label for="areaSelect" class="form-label fw-semibold">
-                <i class="bi bi-building me-2"></i>Área
-              </label>
-              <select
-                id="areaSelect"
-                class="form-select"
-                [(ngModel)]="selectedArea"
-                (change)="onAreaChange()">
-                <option value="0">Todas las áreas</option>
-                @for (area of areas; track area.id) {
-                  <option [value]="area.id">{{ area.name }}</option>
-                }
-              </select>
+              @if (trendData) {
+                <app-bar-chart
+                  [chartData]="trendData"
+                  [chartOptions]="{
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                      legend: {
+                        position: 'top',
+                        labels: {
+                          color: '#666',
+                          font: { size: 12 }
+                        }
+                      }
+                    },
+                    scales: {
+                      y: {
+                        beginAtZero: true,
+                        max: 100,
+                        ticks: {
+                          color: '#666',
+                          font: { size: 12 },
+                          callback: getYAxisCallback
+                        },
+                        grid: {
+                          color: '#f0f0f0'
+                        }
+                      },
+                      x: {
+                        ticks: {
+                          color: '#666',
+                          font: { size: 11 },
+                          maxRotation: 45,
+                          minRotation: 45
+                        },
+                        grid: {
+                          display: false
+                        }
+                      }
+                    },
+                    layout: {
+                      padding: {
+                        bottom: 10
+                      }
+                    }
+                  }">
+                </app-bar-chart>
+              } @else {
+                <div class="text-center py-4 text-muted">
+                  <i class="bi bi-graph-up" style="font-size: 2rem;"></i>
+                  <p class="mt-2">Cargando tendencias...</p>
+                </div>
+              }
             </div>
-            <div class="col-md-4">
-              <label for="periodSelect" class="form-label fw-semibold">
-                <i class="bi bi-calendar me-2"></i>Período
-              </label>
-              <select
-                id="periodSelect"
-                class="form-select"
-                [(ngModel)]="selectedPeriodo"
-                (change)="onPeriodoChange()">
-                @for (periodo of periodos; track periodo.id) {
-                  <option [value]="periodo.id">{{ periodo.label }}</option>
-                }
-              </select>
+          </div>
+        </div>
+
+        <!-- Gráfico 2: Rendimiento por Indicador -->
+        <div class="chart-row">
+          <div class="card chart-card">
+            <div class="card-header">
+              <h5 class="card-title mb-0">
+                <i class="bi bi-bar-chart me-2"></i>
+                Rendimiento por Indicador
+              </h5>
             </div>
-            <div class="col-md-4 d-flex align-items-end">
-              <div class="d-flex gap-2 w-100">
-                <button 
-                  class="btn-toggle-maternal flex-fill"
-                  (click)="toggleMaternalKpis()"
-                  [class.active]="showMaternalKpis">
-                  <i class="bi bi-heart-pulse me-1"></i>
-                  {{ showMaternalKpis ? 'Ocultar' : 'KPIs' }} Maternidad
-                </button>
-                <button class="btn btn-outline-primary flex-fill" (click)="loadDashboardData()">
-                  <i class="bi bi-arrow-clockwise me-1"></i>
-                  Actualizar
-                </button>
+            <div class="card-body">
+              @if (performanceData) {
+                <app-bar-chart
+                  [chartData]="performanceData"
+                  [chartOptions]="{
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                      legend: {
+                        position: 'top',
+                        labels: {
+                          color: '#666',
+                          font: { size: 12 }
+                        }
+                      }
+                    },
+                    scales: {
+                      y: {
+                        beginAtZero: true,
+                        max: 100,
+                        ticks: {
+                          color: '#666',
+                          font: { size: 12 },
+                          callback: getYAxisCallback
+                        },
+                        grid: {
+                          color: '#f0f0f0'
+                        }
+                      },
+                      x: {
+                        ticks: {
+                          color: '#666',
+                          font: { size: 12 }
+                        },
+                        grid: {
+                          display: false
+                        }
+                      }
+                    }
+                  }">
+                </app-bar-chart>
+              } @else {
+                <div class="text-center py-4 text-muted">
+                  <i class="bi bi-bar-chart" style="font-size: 2rem;"></i>
+                  <p class="mt-2">Cargando rendimiento...</p>
               </div>
+              }
             </div>
           </div>
         </div>
@@ -56,138 +175,661 @@
     </div>
   </div>
 
-  <!-- Resumen Ejecutivo -->
-  <div class="row mb-4">
+  <!-- Sección de KPIs Principales -->
+  <div class="row mb-4 mt-5">
     <div class="col-12">
-      <h3 class="dashboard-section-title">
+      <h3 class="section-title mb-4">
         <i class="bi bi-graph-up me-2"></i>
-        Resumen Ejecutivo
+        Indicadores Clave
       </h3>
-      <app-executive-summary
-        [data]="executiveSummary"
-        [loading]="executiveLoading">
-      </app-executive-summary>
+      
+      <!-- Resumen de KPIs con métricas clave -->
+      <div class="row mb-4">
+        <div class="col-md-3">
+          <div class="kpi-summary-card">
+            <div class="summary-icon">
+              <i class="bi bi-graph-up text-success"></i>
+            </div>
+            <div class="summary-content">
+              <div class="summary-value">{{ getAveragePerformance() }}%</div>
+              <div class="summary-label">Rendimiento Promedio</div>
+            </div>
     </div>
   </div>
-
-  <!-- KPIs de Maternidad -->
-  @if (showMaternalKpis) {
-    <div class="row mb-5">
-      <div class="col-12">
-        <app-maternal-kpis></app-maternal-kpis>
+        <div class="col-md-3">
+          <div class="kpi-summary-card">
+            <div class="summary-icon">
+              <i class="bi bi-check-circle text-primary"></i>
+            </div>
+            <div class="summary-content">
+              <div class="summary-value">{{ getKpisOnTarget() }}</div>
+              <div class="summary-label">KPIs en Meta</div>
+            </div>
       </div>
     </div>
-  }
-
-  <!-- KPIs principales -->
-  <div class="row mb-4">
-    <div class="col-12">
-      <!-- Indicadores Clave -->
-      <div class="dashboard-section-title">
-        <i class="bi bi-graph-up"></i>
-        <span>Indicadores Clave</span>
+        <div class="col-md-3">
+          <div class="kpi-summary-card">
+            <div class="summary-icon">
+              <i class="bi bi-exclamation-triangle text-warning"></i>
+            </div>
+            <div class="summary-content">
+              <div class="summary-value">{{ getKpisBelowTarget() }}</div>
+              <div class="summary-label">KPIs Bajo Meta</div>
       </div>
-
-      @if (isLoading) {
-        <div class="text-center py-4">
-          <div class="spinner-border text-primary" role="status">
-            <span class="visually-hidden">Cargando indicadores...</span>
           </div>
         </div>
-      } @else if (kpis.length === 0) {
-        <div class="alert alert-info">
-          <i class="bi bi-info-circle me-2"></i>
-          No hay KPIs disponibles para el área seleccionada.
+        <div class="col-md-3">
+          <div class="kpi-summary-card">
+            <div class="summary-icon">
+              <i class="bi bi-arrow-up text-success"></i>
+            </div>
+            <div class="summary-content">
+              <div class="summary-value">{{ getPositiveTrends() }}</div>
+              <div class="summary-label">Tendencias Positivas</div>
+            </div>
+          </div>
         </div>
-      } @else {
-        <!-- Cards de KPIs -->
-        <div class="row g-3 mb-4">
+      </div>
+
+      <!-- Cards de KPIs individuales -->
+      @if (kpis.length > 0) {
+        <div class="row">
           @for (kpi of kpis; track kpi.id) {
-            <div class="col-md-6 col-lg-4">
-              <app-kpi-card
-                [kpi]="kpi"
-                (kpiHover)="onKpiHover($event)"
-                (kpiLeave)="onKpiLeave($event)">
-              </app-kpi-card>
+            <div class="col-md-4 mb-4">
+              <div class="kpi-card-enhanced">
+                <div class="kpi-header">
+                  <div class="kpi-icon-wrapper">
+                    <i [class]="getKpiStatusIcon(kpi)" [ngClass]="getKpiStatusClass(kpi)"></i>
+                  </div>
+                  <div class="kpi-status" [ngClass]="getKpiStatusClass(kpi)">
+                    {{ getKpiStatusText(kpi) }}
+                  </div>
+                </div>
+                <div class="kpi-body">
+                  <div class="kpi-name">{{ kpi.name }}</div>
+                  <div class="kpi-metrics">
+                    <div class="kpi-value-row">
+                      <span class="kpi-current">{{ kpi.value }}{{ kpi.unit }}</span>
+                      <span class="kpi-target">/ {{ kpi.goal }}{{ kpi.unit }}</span>
+                    </div>
+                    <div class="kpi-progress">
+                      <div class="progress">
+                        <div class="progress-bar" 
+                             [ngClass]="getProgressBarClass(kpi)"
+                             [style.width.%]="getProgressPercentage(kpi)">
+                        </div>
+                      </div>
+                    </div>
+                    <div class="kpi-trend">
+                      <span class="trend-indicator" [ngClass]="getTrendClass(kpi)">
+                        <i [class]="getTrendIcon(kpi)"></i>
+                        {{ kpi.trend }}%
+                      </span>
+                    </div>
+                  </div>
+                </div>
+                <div class="kpi-footer">
+                  <small class="text-muted">{{ kpi.areaName }}</small>
+                </div>
+              </div>
             </div>
           }
         </div>
+      } @else {
+        <div class="text-center py-5">
+          <i class="bi bi-graph-up text-muted" style="font-size: 4rem;"></i>
+          <h4 class="text-muted mt-3">No hay KPIs disponibles</h4>
+          <p class="text-muted">Los datos se están cargando...</p>
+        </div>
+      }
+    </div>
+        </div>
 
-        <!-- Gráficos de Indicadores -->
-        <div class="row g-4">
-          <!-- Gráfico de Barras - Tendencias -->
-          <div class="col-lg-8">
-            <div class="card">
+  <!-- Sección de Gráficos Avanzados -->
+  <div class="row mb-4">
+    <!-- Rendimiento por Área -->
+    <div class="col-lg-6 mb-4">
+      <div class="card performance-area-card">
               <div class="card-header">
-                <i class="bi bi-bar-chart me-2"></i>
-                <span>Tendencias de Indicadores</span>
+          <div class="chart-header-content">
+            <h5 class="chart-title">
+              <i class="bi bi-building me-2"></i>
+              Rendimiento por Área
+            </h5>
+            <div class="chart-legend">
+              <div class="legend-item">
+                <span class="legend-color" style="background-color: #28a745;"></span>
+                <span>Excelente (≥90%)</span>
               </div>
-              <div class="card-body">
-                @if (barChartData) {
-                  <app-bar-chart
-                    [chartData]="barChartData"
-                    [chartOptions]="barChartOptions">
-                  </app-bar-chart>
-                } @else {
-                  <div class="text-center py-4 text-muted">
-                    <i class="bi bi-graph-up" style="font-size: 3rem;"></i>
-                    <p class="mt-2">No hay datos de tendencias disponibles</p>
-                  </div>
-                }
+              <div class="legend-item">
+                <span class="legend-color" style="background-color: #ffc107;"></span>
+                <span>Bueno (80-89%)</span>
+              </div>
+              <div class="legend-item">
+                <span class="legend-color" style="background-color: #dc3545;"></span>
+                <span>Crítico (<80%)</span>
               </div>
             </div>
           </div>
-
-          <!-- Gráfico de Dona - Distribución -->
-          <div class="col-lg-4">
-            <div class="card">
-              <div class="card-header">
-                <i class="bi bi-pie-chart me-2"></i>
-                <span>Distribución por Áreas</span>
               </div>
               <div class="card-body">
-                @if (pieChartData) {
-                  <app-pie-chart
-                    [chartData]="pieChartData"
-                    [chartOptions]="pieChartOptions">
-                  </app-pie-chart>
+          <div class="performance-chart-container">
+            @if (performanceData) {
+                  <app-bar-chart
+                [chartData]="performanceData"
+                [chartOptions]="{
+                  responsive: true,
+                  maintainAspectRatio: false,
+                  plugins: {
+                    legend: {
+                      display: false
+                    },
+                    tooltip: {
+                      callbacks: {
+                        title: getPerformanceTooltipTitle,
+                        label: getPerformanceTooltipLabel
+                      }
+                    }
+                  },
+                  scales: {
+                    y: {
+                      beginAtZero: true,
+                      max: 100,
+                      ticks: {
+                        color: '#666',
+                        font: { size: 12 },
+                        callback: getYAxisCallback
+                      },
+                      grid: {
+                        color: '#f0f0f0'
+                      }
+                    },
+                    x: {
+                      ticks: {
+                        color: '#666',
+                        font: { size: 12 }
+                      },
+                      grid: {
+                        display: false
+                      }
+                    }
+                  },
+                  animation: {
+                    duration: 1000,
+                    easing: 'easeInOutQuart'
+                  }
+                }">
+                  </app-bar-chart>
                 } @else {
-                  <div class="text-center py-4 text-muted">
-                    <i class="bi bi-pie-chart" style="font-size: 3rem;"></i>
-                    <p class="mt-2">No hay datos de distribución disponibles</p>
+              <div class="text-center py-4">
+                <i class="bi bi-building" style="font-size: 2rem;"></i>
+                <p class="mt-2">Cargando datos...</p>
+              </div>
+            }
+          </div>
+          
+          <!-- Métricas de resumen debajo del gráfico -->
+          <div class="performance-summary">
+            <div class="row">
+              <div class="col-4">
+                <div class="summary-metric">
+                  <div class="metric-icon">
+                    <i class="bi bi-trophy text-warning"></i>
                   </div>
-                }
+                  <div class="metric-content">
+                    <div class="metric-value">{{ getTopPerformingArea() }}</div>
+                    <div class="metric-label">Mejor Área</div>
+                  </div>
+                </div>
+              </div>
+              <div class="col-4">
+                <div class="summary-metric">
+                  <div class="metric-icon">
+                    <i class="bi bi-graph-up text-primary"></i>
+                  </div>
+                  <div class="metric-content">
+                    <div class="metric-value">{{ getAverageAreaPerformance() }}%</div>
+                    <div class="metric-label">Promedio General</div>
+                  </div>
+                </div>
+              </div>
+              <div class="col-4">
+                <div class="summary-metric">
+                  <div class="metric-icon">
+                    <i class="bi bi-check-circle text-success"></i>
+                  </div>
+                  <div class="metric-content">
+                    <div class="metric-value">{{ getAreasOnTarget() }}</div>
+                    <div class="metric-label">Áreas en Meta</div>
+                  </div>
+                </div>
               </div>
             </div>
           </div>
         </div>
-      }
+      </div>
+    </div>
+
+    <!-- Distribución de Alertas -->
+    <div class="col-lg-6 mb-4">
+      <div class="card alerts-distribution-card">
+        <div class="card-header">
+          <div class="chart-header-content">
+            <h5 class="chart-title">
+              <i class="bi bi-exclamation-triangle me-2"></i>
+              Distribución de Alertas
+            </h5>
+            <div class="alert-status-indicator" [ngClass]="'status-' + getOverallAlertStatus()">
+              <i [class]="getOverallAlertIcon()"></i>
+              <span>{{ getTotalAlerts() }} Alertas</span>
+            </div>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="alerts-distribution-chart">
+            @if (alertsData) {
+              <app-bar-chart
+                [chartData]="alertsData"
+                [chartOptions]="{
+                  responsive: true,
+                  maintainAspectRatio: false,
+                  plugins: {
+                    legend: {
+                      display: false
+                    },
+                    tooltip: {
+                      callbacks: {
+                        title: getAlertsTooltipTitle,
+                        label: getAlertsTooltipLabel
+                      }
+                    }
+                  },
+                  scales: {
+                    y: {
+                      beginAtZero: true,
+                      ticks: {
+                        color: '#666',
+                        font: { size: 12 }
+                      },
+                      grid: {
+                        color: '#f0f0f0'
+                      }
+                    },
+                    x: {
+                      ticks: {
+                        color: '#666',
+                        font: { size: 12 }
+                      },
+                      grid: {
+                        display: false
+                      }
+                    }
+                  },
+                  animation: {
+                    duration: 1000,
+                    easing: 'easeInOutQuart'
+                  }
+                }">
+              </app-bar-chart>
+            } @else {
+              <div class="text-center py-4">
+                <i class="bi bi-exclamation-triangle" style="font-size: 2rem;"></i>
+                <p class="mt-2">Cargando alertas...</p>
+                  </div>
+                }
+          </div>
+          
+          <!-- Leyenda personalizada -->
+          <div class="alerts-legend">
+            <div class="legend-item-enhanced">
+              <span class="legend-color" style="background-color: #dc3545;"></span>
+              <div class="legend-content">
+                <div class="legend-label">Críticas</div>
+                <div class="legend-value">{{ getCriticalAlerts() }}</div>
+                <div class="legend-percentage">{{ getAlertPercentage('Critical').toFixed(1) }}%</div>
+              </div>
+            </div>
+            <div class="legend-item-enhanced">
+              <span class="legend-color" style="background-color: #ffc107;"></span>
+              <div class="legend-content">
+                <div class="legend-label">Advertencias</div>
+                <div class="legend-value">{{ getWarningAlerts() }}</div>
+                <div class="legend-percentage">{{ getAlertPercentage('Medium').toFixed(1) }}%</div>
+              </div>
+            </div>
+            <div class="legend-item-enhanced">
+              <span class="legend-color" style="background-color: #28a745;"></span>
+              <div class="legend-content">
+                <div class="legend-label">Informativas</div>
+                <div class="legend-value">{{ getInfoAlerts() }}</div>
+                <div class="legend-percentage">{{ getAlertPercentage('Low').toFixed(1) }}%</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Resumen de alertas -->
+          <div class="alerts-summary">
+            <div class="alert-summary-item">
+              <div class="summary-icon">
+                <i class="bi bi-exclamation-triangle-fill text-danger"></i>
+              </div>
+              <div class="summary-content">
+                <div class="summary-value">{{ getCriticalAlerts() }}</div>
+                <div class="summary-label">Alertas Críticas</div>
+              </div>
+            </div>
+            <div class="alert-summary-item">
+              <div class="summary-icon">
+                <i class="bi bi-exclamation-triangle text-warning"></i>
+              </div>
+              <div class="summary-content">
+                <div class="summary-value">{{ getWarningAlerts() }}</div>
+                <div class="summary-label">Advertencias</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 
-  <!-- Alertas e Indicadores Críticos -->
+  <!-- Sección de Eficiencia y Comparativas -->
   <div class="row mb-4">
-    <div class="col-lg-6">
-      <app-alerts-panel
-        [alerts]="alerts"
-        [loading]="alertsLoading">
-      </app-alerts-panel>
+    <!-- Eficiencia por Turno -->
+    <div class="col-lg-6 mb-4">
+      <div class="card shift-efficiency-card">
+              <div class="card-header">
+          <div class="chart-header-content">
+            <h5 class="chart-title">
+              <i class="bi bi-clock me-2"></i>
+              Eficiencia por Turno
+            </h5>
+            <div class="shift-time-indicator">
+              <i class="bi bi-clock-fill"></i>
+              <span>Turno Actual: {{ getCurrentShift() }}</span>
+            </div>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="shift-chart-container chart-container">
+            @if (shiftEfficiencyData) {
+              <app-bar-chart
+                [chartData]="shiftEfficiencyData"
+                [chartOptions]="{
+                  responsive: true,
+                  maintainAspectRatio: false,
+                  plugins: {
+                    legend: {
+                      position: 'top',
+                      labels: {
+                        color: '#666',
+                        font: { size: 12 }
+                      }
+                    },
+                    tooltip: {
+                      callbacks: {
+                        title: getShiftTooltipTitle,
+                        label: getShiftTooltipLabel
+                      }
+                    }
+                  },
+                  scales: {
+                    y: {
+                      beginAtZero: true,
+                      max: 100,
+                      ticks: {
+                        color: '#666',
+                        font: { size: 12 },
+                        callback: getYAxisCallback
+                      },
+                      grid: {
+                        color: '#f0f0f0'
+                      }
+                    },
+                    x: {
+                      ticks: {
+                        color: '#666',
+                        font: { size: 12 }
+                      },
+                      grid: {
+                        display: false
+                      }
+                    }
+                  },
+                  animation: {
+                    duration: 1000,
+                    easing: 'easeInOutQuart'
+                  }
+                }">
+              </app-bar-chart>
+            } @else {
+              <div class="text-center py-4">
+                <i class="bi bi-clock" style="font-size: 2rem;"></i>
+                <p class="mt-2">Cargando eficiencia...</p>
+              </div>
+            }
+          </div>
+          
+          <!-- Métricas de turnos -->
+          <div class="shift-metrics">
+            <div class="row">
+              <div class="col-4">
+                <div class="shift-metric-item shift-excellent">
+                  <div class="metric-icon">
+                    <i class="bi bi-sunrise"></i>
+                  </div>
+                  <div class="metric-content">
+                    <div class="metric-value">{{ getMorningShiftEfficiency() }}%</div>
+                    <div class="metric-label">Mañana</div>
+                  </div>
+                </div>
+              </div>
+              <div class="col-4">
+                <div class="shift-metric-item shift-good">
+                  <div class="metric-icon">
+                    <i class="bi bi-sun"></i>
+                  </div>
+                  <div class="metric-content">
+                    <div class="metric-value">{{ getAfternoonShiftEfficiency() }}%</div>
+                    <div class="metric-label">Tarde</div>
+                  </div>
+                </div>
+              </div>
+              <div class="col-4">
+                <div class="shift-metric-item shift-warning">
+                  <div class="metric-icon">
+                    <i class="bi bi-moon"></i>
+                  </div>
+                  <div class="metric-content">
+                    <div class="metric-value">{{ getNightShiftEfficiency() }}%</div>
+                    <div class="metric-label">Noche</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          <!-- Resumen de eficiencia -->
+          <div class="efficiency-summary">
+            <div class="summary-row">
+              <div class="summary-item">
+                <div class="summary-label">Eficiencia Promedio</div>
+                <div class="summary-value">{{ getAverageShiftEfficiency() }}%</div>
+              </div>
+              <div class="summary-item">
+                <div class="summary-label">Mejor Turno</div>
+                <div class="summary-value">{{ getBestShift() }}</div>
+              </div>
+            </div>
+            <div class="efficiency-bar">
+              <div class="efficiency-progress" [style.width.%]="parseFloat(getAverageShiftEfficiency())"></div>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
-    <div class="col-lg-6">
-      <app-critical-indicators
-        [indicators]="criticalIndicators"
-        [loading]="criticalLoading">
-      </app-critical-indicators>
+
+    <!-- Comparativa Mensual -->
+    <div class="col-lg-6 mb-4">
+      <div class="card monthly-comparison-card">
+        <div class="card-header">
+          <div class="chart-header-content">
+            <h5 class="chart-title">
+              <i class="bi bi-calendar3 me-2"></i>
+              Comparativa Mensual
+            </h5>
+            <div class="comparison-period-selector">
+              <select class="form-select form-select-sm" [(ngModel)]="selectedPeriod" (change)="onPeriodChange()">
+                <option value="mes">Último Mes</option>
+                <option value="trimestre">Último Trimestre</option>
+                <option value="año">Último Año</option>
+              </select>
+            </div>
+          </div>
+              </div>
+              <div class="card-body">
+          <div class="monthly-comparison-chart">
+            @if (monthlyComparisonData) {
+              <app-line-chart
+                [chartData]="monthlyComparisonData"
+                [chartOptions]="{
+                  responsive: true,
+                  maintainAspectRatio: false,
+                  plugins: {
+                    legend: {
+                      position: 'top',
+                      labels: {
+                        color: '#666',
+                        font: { size: 12 }
+                      }
+                    },
+                    tooltip: {
+                      callbacks: {
+                        title: getMonthlyTooltipTitle,
+                        label: getMonthlyTooltipLabel
+                      }
+                    }
+                  },
+                  scales: {
+                    y: {
+                      beginAtZero: true,
+                      max: 100,
+                      ticks: {
+                        color: '#666',
+                        font: { size: 12 },
+                        callback: getYAxisCallback
+                      },
+                      grid: {
+                        color: '#f0f0f0'
+                      }
+                    },
+                    x: {
+                      ticks: {
+                        color: '#666',
+                        font: { size: 12 }
+                      },
+                      grid: {
+                        display: false
+                      }
+                    }
+                  },
+                  interaction: {
+                    intersect: false,
+                    mode: 'index'
+                  },
+                  animation: {
+                    duration: 1000,
+                    easing: 'easeInOutQuart'
+                  }
+                }">
+              </app-line-chart>
+                } @else {
+              <div class="text-center py-4">
+                <i class="bi bi-calendar3" style="font-size: 2rem;"></i>
+                <p class="mt-2">Cargando comparativa...</p>
+              </div>
+            }
+          </div>
+          
+          <!-- Métricas de comparativa -->
+          <div class="comparison-metrics">
+            <div class="row">
+              <div class="col-6">
+                <div class="comparison-metric-item">
+                  <div class="metric-icon">
+                    <i class="bi bi-calendar-check text-primary"></i>
+                  </div>
+                  <div class="metric-content">
+                    <div class="metric-value">{{ getCurrentYearPerformance() }}%</div>
+                    <div class="metric-label">Año Actual</div>
+                  </div>
+                </div>
+              </div>
+              <div class="col-6">
+                <div class="comparison-metric-item">
+                  <div class="metric-icon">
+                    <i class="bi bi-calendar-minus text-secondary"></i>
+                  </div>
+                  <div class="metric-content">
+                    <div class="metric-value">{{ getPreviousYearPerformance() }}%</div>
+                    <div class="metric-label">Año Anterior</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          <!-- Análisis de tendencia -->
+          <div class="trend-analysis">
+            <div class="trend-header">
+              <h6 class="trend-title">Análisis de Tendencia</h6>
+            </div>
+            <div class="trend-content">
+              <div class="trend-item">
+                <div class="trend-label">Crecimiento</div>
+                <div class="trend-value" [ngClass]="getGrowthTrendClass()">
+                  <i [class]="getGrowthTrendIcon()"></i>
+                  {{ getGrowthPercentage() }}%
+                </div>
+              </div>
+              <div class="trend-item">
+                <div class="trend-label">Mejor Mes</div>
+                <div class="trend-value trend-stable">
+                  <i class="bi bi-calendar-star"></i>
+                  {{ getBestMonth() }}
+                </div>
+              </div>
+              <div class="trend-item">
+                <div class="trend-label">Tendencia General</div>
+                <div class="trend-value" [ngClass]="getOverallTrendClass()">
+                  <i class="bi bi-graph-up"></i>
+                  {{ getOverallTrend() }}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sección de Componentes Adicionales -->
+  <div class="row mb-4">
+    <!-- Panel de Alertas -->
+    <div class="col-lg-6 mb-4">
+      <app-alerts-panel [alerts]="alerts"></app-alerts-panel>
+    </div>
+
+    <!-- Indicadores Críticos -->
+    <div class="col-lg-6 mb-4">
+      <app-critical-indicators [indicators]="criticalIndicators"></app-critical-indicators>
     </div>
   </div>
 
   <!-- Actividad Reciente -->
-  <div class="row">
+  <div class="row mb-4">
     <div class="col-12">
-      <app-recent-activity
-        [activities]="recentActivities"
-        [loading]="activitiesLoading">
-      </app-recent-activity>
+      <app-recent-activity [activities]="recentActivity"></app-recent-activity>
     </div>
   </div>
 </div>

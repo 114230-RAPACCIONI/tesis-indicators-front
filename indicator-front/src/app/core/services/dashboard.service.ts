@@ -9,13 +9,14 @@ export interface KpiDashboardDto {
   name: string;
   value: number;
   unit: string;
-  target: number;
+  goal: number;
   percentage: number;
   icon: string;
   color: string;
-  trend: string;
+  trend: number | string;
   areaName: string;
   period: string;
+  areaId: number;
 }
 
 export interface IndicatorSummaryDto {
@@ -145,7 +146,9 @@ export class DashboardService {
     if (params.toString()) url += '?' + params.toString();
     
     // Usar HttpClient directamente para que pase por el interceptor
-    return this.http.get<KpiDashboardDto[]>(url);
+    return this.http.get<KpiDashboardDto[]>(url).pipe(
+      map(response => Array.isArray(response) ? response : response)
+    );
   }
 
   getDashboardData(): Observable<ApiResponse<KpiDashboardDto>> {
