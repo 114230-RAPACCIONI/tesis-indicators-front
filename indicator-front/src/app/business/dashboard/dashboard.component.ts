@@ -8,7 +8,8 @@ import { Router, NavigationEnd } from '@angular/router';
 import { filter } from 'rxjs/operators';
 import { AreaDto } from '../../core/models/area.model';
 import {DashboardService, KpiDashboardDto} from '../../core/services/dashboard.service';
-import { forkJoin } from 'rxjs';
+import { forkJoin, of } from 'rxjs';
+import { catchError } from 'rxjs/operators';
 import { BarChartComponent } from '../../shared/components/bar-chart/bar-chart.component';
 import { LineChartComponent } from '../../shared/components/line-chart/line-chart.component';
 import { AreaRankingComponent } from '../../shared/components/area-ranking/area-ranking.component';
@@ -47,6 +48,102 @@ export class DashboardComponent implements OnInit, OnDestroy {
   // Datos para gráficos
   trendData: any = null;
   performanceData: any = null;
+
+  performanceChartOptions: any = {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: {
+      legend: {
+        display: true,
+        position: 'top',
+        labels: {
+          color: '#495057',
+          font: { 
+            size: 12,
+            weight: '500'
+          },
+          usePointStyle: true,
+          pointStyle: 'rect'
+        }
+      },
+      tooltip: {
+        backgroundColor: 'rgba(0, 0, 0, 0.8)',
+        titleColor: '#fff',
+        bodyColor: '#fff',
+        borderColor: '#dee2e6',
+        borderWidth: 1,
+        cornerRadius: 8,
+        displayColors: true,
+        callbacks: {
+          title: (context: any) => {
+            return 'Área: ' + context[0].label;
+          },
+          label: (context: any) => {
+            const value = context.parsed.y;
+            const percentage = value.toFixed(1) + '%';
+            let status = '';
+            if (value >= 90) status = ' (Excelente)';
+            else if (value >= 80) status = ' (Bueno)';
+            else if (value >= 70) status = ' (Aceptable)';
+            else if (value >= 60) status = ' (Bajo)';
+            else status = ' (Crítico)';
+            return 'Rendimiento: ' + percentage + status;
+          }
+        }
+      }
+    },
+    scales: {
+      y: {
+        beginAtZero: true,
+        max: 100,
+        ticks: {
+          color: '#6c757d',
+          font: { 
+            size: 11,
+            weight: '500'
+          },
+          callback: (value: any) => value + '%',
+          stepSize: 20
+        },
+        grid: {
+          color: 'rgba(0, 0, 0, 0.1)',
+          drawBorder: false,
+          lineWidth: 1
+        },
+        title: {
+          display: true,
+          text: 'Rendimiento (%)',
+          color: '#495057',
+          font: {
+            size: 12,
+            weight: '600'
+          }
+        }
+      },
+      x: {
+        ticks: {
+          color: '#6c757d',
+          font: { 
+            size: 11,
+            weight: '500'
+          },
+          maxRotation: 45,
+          minRotation: 45
+        },
+        grid: {
+          display: false
+        }
+      }
+    },
+    animation: {
+      duration: 1500,
+      easing: 'easeInOutQuart'
+    },
+    interaction: {
+      intersect: false,
+      mode: 'index'
+    }
+  };
   alertsData: any = null;
   shiftEfficiencyData: any = null;
   monthlyComparisonData: any = null;
@@ -96,34 +193,80 @@ export class DashboardComponent implements OnInit, OnDestroy {
   private loadDashboardData(): void {
     this.loading = true;
 
-    // Cargar datos en paralelo
+    // Cargar datos en paralelo con manejo de errores mejorado
     forkJoin({
-      kpis: this.dashboardService.getKpis(),
-      areas: this.areaService.getAllAreas()
+      kpis: this.dashboardService.getKpis().pipe(
+        // Manejo de errores específico para KPIs
+        catchError(error => {
+          console.error('Error al cargar KPIs:', error);
+          return of([]); // Devolver array vacío en caso de error
+        })
+      ),
+      areas: this.areaService.getAllAreas().pipe(
+        // Manejo de errores específico para áreas
+        catchError(error => {
+          console.error('Error al cargar áreas:', error);
+          return of({ data: [] }); // Devolver estructura vacía
+        })
+      )
     }).subscribe({
       next: (data) => {
-        this.kpis = data.kpis;
-        this.areas = data.areas.data || [];
+        try {
+          // Validar datos recibidos
+          this.kpis = Array.isArray(data.kpis) ? data.kpis : [];
+          this.areas = Array.isArray(data.areas?.data) ? data.areas.data : [];
 
-        // Configurar métricas del header basadas en datos reales
-        this.totalIndicators = this.kpis.length;
-        this.activeAlerts = this.kpis.filter(kpi => kpi.value < kpi.goal).length;
-        this.monitoredAreas = this.areas.length;
-        this.averagePerformance = parseFloat(this.getAveragePerformance());
+          // Configurar métricas del header basadas en datos reales
+          this.totalIndicators = this.kpis.length;
+          this.activeAlerts = this.calculateActiveAlerts();
+          this.monitoredAreas = this.areas.length;
+          this.averagePerformance = parseFloat(this.getAveragePerformance());
 
-        // Cargar datos de gráficos dinámicos
-        this.loadChartData();
-        this.loadAlertsData();
-        this.loadCriticalIndicatorsData();
-        this.loadRecentActivityData();
+          // Validar que tenemos datos suficientes
+          if (this.kpis.length === 0) {
+            console.warn('No se encontraron KPIs para mostrar en el dashboard');
+          }
 
-        this.loading = false;
+          // Cargar datos de gráficos dinámicos
+          this.loadChartData();
+          this.loadAlertsData();
+          this.loadCriticalIndicatorsData();
+          this.loadRecentActivityData();
+
+          this.loading = false;
+        } catch (error) {
+          console.error('Error al procesar datos del dashboard:', error);
+          this.handleDashboardError(error);
+        }
       },
       error: (error) => {
-        console.error('Error al cargar datos del dashboard:', error);
-        this.loading = false;
+        console.error('Error crítico al cargar datos del dashboard:', error);
+        this.handleDashboardError(error);
       }
     });
+  }
+
+  private calculateActiveAlerts(): number {
+    if (!this.kpis || this.kpis.length === 0) return 0;
+    
+    return this.kpis.filter(kpi => {
+      // Validar que el KPI tenga datos válidos
+      if (!kpi || kpi.goal <= 0 || kpi.value < 0) return false;
+      
+      // Calcular si está por debajo del 80% del objetivo
+      const performance = (kpi.value / kpi.goal) * 100;
+      return performance < 80;
+    }).length;
+  }
+
+  private handleDashboardError(error: any): void {
+    this.loading = false;
+    
+    // Mostrar mensaje de error al usuario
+    console.error('Error en el dashboard:', error);
+    
+    // Opcional: Mostrar notificación de error al usuario
+    // this.notificationService.showError('Error al cargar el dashboard. Por favor, recarga la página.');
   }
 
   private loadChartData(): void {
@@ -134,6 +277,56 @@ export class DashboardComponent implements OnInit, OnDestroy {
     this.generateAlertsData();
     this.generateShiftEfficiencyData();
     this.generateMonthlyComparisonData();
+    
+    // Cargar datos reales del backend para gráficos específicos
+    this.loadPerformanceChartFromBackend();
+  }
+
+  private loadPerformanceChartFromBackend(): void {
+    // Obtener datos de rendimiento desde el backend
+    this.dashboardService.getPerformanceChartData().subscribe({
+      next: (response) => {
+        try {
+          // Validar respuesta del backend
+          if (response && response.success && response.data) {
+            const data = response.data;
+            
+            // Validar estructura de datos
+            if (Array.isArray(data.labels) && Array.isArray(data.data) && Array.isArray(data.backgroundColors)) {
+              // Usar datos reales del backend si están disponibles
+              this.performanceData = {
+                labels: data.labels,
+                datasets: [{
+                  label: 'Rendimiento (%)',
+                  data: data.data,
+                  backgroundColor: data.backgroundColors,
+                  borderColor: data.backgroundColors,
+                  borderWidth: 2,
+                  borderRadius: 8,
+                  borderSkipped: false,
+                  animation: {
+                    duration: 1000,
+                    easing: 'easeInOutQuart'
+                  }
+                }]
+              };
+              
+              console.log('Datos de rendimiento cargados desde el backend:', data.labels.length, 'áreas');
+            } else {
+              console.warn('Datos de rendimiento del backend tienen estructura inválida:', data);
+            }
+          } else {
+            console.warn('Respuesta del backend no exitosa o sin datos:', response);
+          }
+        } catch (error) {
+          console.error('Error al procesar datos de rendimiento del backend:', error);
+        }
+      },
+      error: (error) => {
+        console.warn('Error al cargar datos de rendimiento desde el backend, usando datos locales:', error);
+        // Los datos locales ya están cargados en generatePerformanceData()
+      }
+    });
   }
 
   private generateAreaRanking(): void {
@@ -246,28 +439,67 @@ export class DashboardComponent implements OnInit, OnDestroy {
 
   private generatePerformanceData(): void {
     // Generar datos de rendimiento basados en KPIs reales por área
-    const areaPerformance = new Map<string, { total: number, count: number, name: string }>();
+    const areaPerformance = new Map<string, { total: number, count: number, name: string, validKpis: number }>();
     
     this.kpis.forEach(kpi => {
       const areaName = kpi.areaName || 'Sin Área';
       if (!areaPerformance.has(areaName)) {
-        areaPerformance.set(areaName, { total: 0, count: 0, name: areaName });
+        areaPerformance.set(areaName, { total: 0, count: 0, name: areaName, validKpis: 0 });
       }
       const stats = areaPerformance.get(areaName)!;
-      if (kpi.goal > 0) {
-        const performance = (kpi.value / kpi.goal) * 100;
+      
+      // Validar que el KPI tenga valores válidos
+      if (kpi.goal > 0 && kpi.value >= 0) {
+        // Para indicadores donde "menor es mejor" (como tiempo de espera, tasas de error)
+        // el rendimiento se calcula como (objetivo / valor actual) * 100
+        // Para indicadores donde "mayor es mejor" (como satisfacción, eficiencia)
+        // el rendimiento se calcula como (valor actual / objetivo) * 100
+        
+        let performance: number;
+        const ratio = kpi.value / kpi.goal;
+        
+        // Determinar si es un indicador "menor es mejor" basado en el nombre
+        const isLowerBetter = this.isLowerBetterIndicator(kpi.name);
+        
+        if (isLowerBetter) {
+          // Para indicadores donde menor es mejor, invertir el cálculo
+          performance = ratio <= 1 ? 100 : Math.max(0, (2 - ratio) * 100);
+        } else {
+          // Para indicadores donde mayor es mejor
+          performance = Math.min(100, ratio * 100);
+        }
+        
         stats.total += performance;
         stats.count++;
+        stats.validKpis++;
       }
     });
 
     const performanceData = Array.from(areaPerformance.entries())
       .map(([areaName, stats]) => ({
         areaName: stats.name,
-        performance: stats.count > 0 ? Math.round((stats.total / stats.count) * 100) / 100 : 0
+        performance: stats.count > 0 ? Math.round((stats.total / stats.count) * 100) / 100 : 0,
+        validKpis: stats.validKpis
       }))
-      .filter(area => area.performance > 0)
+      .filter(area => area.validKpis > 0) // Solo áreas con KPIs válidos
       .sort((a, b) => b.performance - a.performance);
+
+    // Si no hay datos válidos, mostrar mensaje
+    if (performanceData.length === 0) {
+      this.performanceData = {
+        labels: ['Sin datos'],
+        datasets: [{
+          label: 'Rendimiento (%)',
+          data: [0],
+          backgroundColor: ['rgba(108, 117, 125, 0.5)'],
+          borderColor: ['#6c757d'],
+          borderWidth: 2,
+          borderRadius: 8,
+          borderSkipped: false
+        }]
+      };
+      return;
+    }
 
     this.performanceData = {
       labels: performanceData.map(area => area.areaName),
@@ -278,43 +510,57 @@ export class DashboardComponent implements OnInit, OnDestroy {
         borderColor: performanceData.map(area => this.getPerformanceBorderColor(area.performance)),
         borderWidth: 2,
         borderRadius: 8,
-        borderSkipped: false
+        borderSkipped: false,
+        // Agregar animación
+        animation: {
+          duration: 1000,
+          easing: 'easeInOutQuart'
+        }
       }]
     };
   }
 
+  private isLowerBetterIndicator(indicatorName: string): boolean {
+    const lowerBetterKeywords = [
+      'tiempo', 'espera', 'demora', 'duración', 'retraso',
+      'tasa de error', 'mortalidad', 'morbilidad', 'complicaciones',
+      'reingresos', 'readmisiones', 'costos', 'gasto'
+    ];
+    
+    const name = indicatorName.toLowerCase();
+    return lowerBetterKeywords.some(keyword => name.includes(keyword));
+  }
+
   private getPerformanceColor(performance: number): string {
-    // Para indicadores donde el objetivo es "menor es mejor" (como tiempo, tasas)
-    if (performance <= 100) {
-      // Dentro del objetivo o mejor
-      if (performance >= 95) return 'rgba(40, 167, 69, 0.8)'; // Verde - Excelente
-      if (performance >= 90) return 'rgba(23, 162, 184, 0.8)'; // Azul - Bueno
-      if (performance >= 85) return 'rgba(255, 193, 7, 0.8)'; // Amarillo - Aceptable
-      if (performance >= 80) return 'rgba(255, 152, 0, 0.8)'; // Naranja - Bajo
-      return 'rgba(220, 53, 69, 0.8)'; // Rojo - Crítico
+    // Sistema de colores más intuitivo basado en el rendimiento
+    if (performance >= 90) {
+      return 'rgba(40, 167, 69, 0.8)'; // Verde - Excelente (≥90%)
+    } else if (performance >= 80) {
+      return 'rgba(25, 135, 84, 0.8)'; // Verde claro - Bueno (80-89%)
+    } else if (performance >= 70) {
+      return 'rgba(255, 193, 7, 0.8)'; // Amarillo - Aceptable (70-79%)
+    } else if (performance >= 60) {
+      return 'rgba(255, 152, 0, 0.8)'; // Naranja - Bajo (60-69%)
+    } else if (performance >= 50) {
+      return 'rgba(255, 87, 34, 0.8)'; // Naranja oscuro - Muy bajo (50-59%)
     } else {
-      // Supera el objetivo (puede ser malo para algunos indicadores)
-      if (performance <= 105) return 'rgba(255, 193, 7, 0.8)'; // Amarillo - Ligeramente sobre objetivo
-      if (performance <= 110) return 'rgba(255, 152, 0, 0.8)'; // Naranja - Sobre objetivo
-      if (performance <= 120) return 'rgba(255, 87, 34, 0.8)'; // Naranja oscuro - Muy sobre objetivo
-      return 'rgba(220, 53, 69, 0.8)'; // Rojo - Crítico
+      return 'rgba(220, 53, 69, 0.8)'; // Rojo - Crítico (<50%)
     }
   }
 
   private getPerformanceBorderColor(performance: number): string {
-    // Para indicadores donde el objetivo es "menor es mejor" (como tiempo, tasas)
-    if (performance <= 100) {
-      // Dentro del objetivo o mejor
-      if (performance >= 95) return '#28a745'; // Verde - Excelente
-      if (performance >= 90) return '#17a2b8'; // Azul - Bueno
-      if (performance >= 85) return '#ffc107'; // Amarillo - Aceptable
-      if (performance >= 80) return '#ff9800'; // Naranja - Bajo
-      return '#dc3545'; // Rojo - Crítico
+    // Sistema de colores de borde consistente con el fondo
+    if (performance >= 90) {
+      return '#28a745'; // Verde - Excelente
+    } else if (performance >= 80) {
+      return '#198754'; // Verde claro - Bueno
+    } else if (performance >= 70) {
+      return '#ffc107'; // Amarillo - Aceptable
+    } else if (performance >= 60) {
+      return '#ff9800'; // Naranja - Bajo
+    } else if (performance >= 50) {
+      return '#ff5722'; // Naranja oscuro - Muy bajo
     } else {
-      // Supera el objetivo (puede ser malo para algunos indicadores)
-      if (performance <= 105) return '#ffc107'; // Amarillo - Ligeramente sobre objetivo
-      if (performance <= 110) return '#ff9800'; // Naranja - Sobre objetivo
-      if (performance <= 120) return '#ff5722'; // Naranja oscuro - Muy sobre objetivo
       return '#dc3545'; // Rojo - Crítico
     }
   }
@@ -482,10 +728,25 @@ export class DashboardComponent implements OnInit, OnDestroy {
 
   // Métodos para KPIs mejorados
   getAveragePerformance(): string {
-    if (this.kpis.length === 0) return '0';
-    const validKpis = this.kpis.filter(kpi => kpi.goal > 0);
+    if (!this.kpis || this.kpis.length === 0) return '0';
+    
+    const validKpis = this.kpis.filter(kpi => {
+      // Validar que el KPI tenga datos válidos
+      return kpi && 
+             kpi.goal > 0 && 
+             kpi.value >= 0 && 
+             !isNaN(kpi.goal) && 
+             !isNaN(kpi.value);
+    });
+    
     if (validKpis.length === 0) return '0';
-    const average = validKpis.reduce((sum, kpi) => sum + (kpi.value / kpi.goal * 100), 0) / validKpis.length;
+    
+    const totalPerformance = validKpis.reduce((sum, kpi) => {
+      const performance = (kpi.value / kpi.goal) * 100;
+      return sum + Math.min(100, Math.max(0, performance)); // Limitar entre 0 y 100
+    }, 0);
+    
+    const average = totalPerformance / validKpis.length;
     return isNaN(average) ? '0' : average.toFixed(1);
   }
 

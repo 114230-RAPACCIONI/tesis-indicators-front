@@ -233,4 +233,49 @@ export class DashboardService {
   getAdvancedStats(request: AdvancedStatsRequest): Observable<ApiResponse<AdvancedStatsDto>> {
     return this.http.post<ApiResponse<AdvancedStatsDto>>(`${this.baseUrl}/dashboard/advanced-stats`, request);
   }
+
+  /**
+   * Obtiene datos para el gráfico de rendimiento por área
+   */
+  getPerformanceChartData(period?: string): Observable<ApiResponse<PerformanceChartDataDto>> {
+    const params = new URLSearchParams();
+    if (period) params.append('period', period);
+    const url = `${this.baseUrl}/dashboard/performance-chart-data${params.toString() ? '?' + params.toString() : ''}`;
+    return this.http.get<ApiResponse<PerformanceChartDataDto>>(url);
+  }
+
+  /**
+   * Obtiene datos para el gráfico de alertas
+   */
+  getAlertsChartData(): Observable<ApiResponse<AlertsChartDataDto>> {
+    return this.http.get<ApiResponse<AlertsChartDataDto>>(`${this.baseUrl}/dashboard/alerts-chart-data`);
+  }
+
+  /**
+   * Obtiene datos de eficiencia por turno
+   */
+  getShiftEfficiencyData(): Observable<ApiResponse<any>> {
+    return this.http.get<ApiResponse<any>>(`${this.baseUrl}/dashboard/shift-efficiency`);
+  }
+
+  /**
+   * Obtiene datos de comparativa mensual
+   */
+  getMonthlyComparisonData(): Observable<ApiResponse<any>> {
+    return this.http.get<ApiResponse<any>>(`${this.baseUrl}/dashboard/monthly-comparison`);
+  }
+}
+
+// Interfaces adicionales para los datos de gráficos
+export interface PerformanceChartDataDto {
+  labels: string[];
+  data: number[];
+  targetData: number[];
+  backgroundColors: string[];
+}
+
+export interface AlertsChartDataDto {
+  labels: string[];
+  data: number[];
+  backgroundColors: string[];
 } 

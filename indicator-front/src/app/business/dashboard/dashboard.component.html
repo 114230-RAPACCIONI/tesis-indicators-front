@@ -116,51 +116,18 @@
         <div class="chart-row">
           <div class="card chart-card">
             <div class="card-header">
-              <h5 class="card-title mb-0">
-                <i class="bi bi-bar-chart me-2"></i>
-                Rendimiento por Indicador
-              </h5>
+              <div class="d-flex justify-content-between align-items-center">
+                <h5 class="card-title mb-0">
+                  <i class="bi bi-bar-chart me-2"></i>
+                  Rendimiento por Indicador
+                </h5>
+              </div>
             </div>
             <div class="card-body">
               @if (performanceData) {
                 <app-bar-chart
                   [chartData]="performanceData"
-                  [chartOptions]="{
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    plugins: {
-                      legend: {
-                        position: 'top',
-                        labels: {
-                          color: '#666',
-                          font: { size: 12 }
-                        }
-                      }
-                    },
-                    scales: {
-                      y: {
-                        beginAtZero: true,
-                        max: 100,
-                        ticks: {
-                          color: '#666',
-                          font: { size: 12 },
-                          callback: getYAxisCallback
-                        },
-                        grid: {
-                          color: '#f0f0f0'
-                        }
-                      },
-                      x: {
-                        ticks: {
-                          color: '#666',
-                          font: { size: 12 }
-                        },
-                        grid: {
-                          display: false
-                        }
-                      }
-                    }
-                  }">
+                  [chartOptions]="performanceChartOptions">
                 </app-bar-chart>
               } @else {
                 <div class="text-center py-4 text-muted">
@@ -182,7 +149,7 @@
         <i class="bi bi-graph-up me-2"></i>
         Indicadores Clave
       </h3>
-      
+
       <!-- Resumen de KPIs con métricas clave -->
       <div class="row mb-4">
         <div class="col-md-3">
@@ -254,7 +221,7 @@
                     </div>
                     <div class="kpi-progress">
                       <div class="progress">
-                        <div class="progress-bar" 
+                        <div class="progress-bar"
                              [ngClass]="getProgressBarClass(kpi)"
                              [style.width.%]="getProgressPercentage(kpi)">
                         </div>
@@ -367,7 +334,7 @@
               </div>
             }
           </div>
-          
+
           <!-- Métricas de resumen debajo del gráfico -->
           <div class="performance-summary">
             <div class="row">
@@ -478,7 +445,7 @@
                   </div>
                 }
           </div>
-          
+
           <!-- Leyenda personalizada -->
           <div class="alerts-legend">
             <div class="legend-item-enhanced">
@@ -609,7 +576,7 @@
               </div>
             }
           </div>
-          
+
           <!-- Métricas de turnos -->
           <div class="shift-metrics">
             <div class="row">
@@ -648,7 +615,7 @@
               </div>
             </div>
           </div>
-          
+
           <!-- Resumen de eficiencia -->
           <div class="efficiency-summary">
             <div class="summary-row">
@@ -750,7 +717,7 @@
               </div>
             }
           </div>
-          
+
           <!-- Métricas de comparativa -->
           <div class="comparison-metrics">
             <div class="row">
@@ -778,7 +745,7 @@
               </div>
             </div>
           </div>
-          
+
           <!-- Análisis de tendencia -->
           <div class="trend-analysis">
             <div class="trend-header">
