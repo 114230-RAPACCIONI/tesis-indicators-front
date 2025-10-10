@@ -1,40 +1,45 @@
-<aside class="sidebar-main" [class.collapsed]="!isSidebarOpen" role="complementary" aria-label="Menú principal">
+<aside class="sidebar-main bg-white border-end" [class.collapsed]="!isSidebarOpen" role="complementary" aria-label="Menú principal">
   <!-- Navegación principal -->
   <nav class="sidebar-nav" aria-label="Navegación principal">
-    <ul class="sidebar-menu list-unstyled">
-      <li class="sidebar-menu-label">Menu</li>
+    <ul class="list-unstyled mb-0">
       @for (menuItem of menuItems; track menuItem.id) {
         @if (menuItem.visible) {
           <li>
             @if (menuItem.isSectionTitle) {
-              <div class="sidebar-section-title">
-                <span>{{ menuItem.label }}</span>
+              <!-- Título de Sección -->
+              <div class="sidebar-section-title px-3 py-2 mt-3">
+                <small class="text-muted fw-bold text-uppercase">{{ menuItem.label }}</small>
               </div>
             } @else if (menuItem.hasSubmenu) {
-              <div class="sidebar-submenu-container">
-                <a class="sidebar-link sidebar-submenu-toggle"
+              <!-- Item con Submenú -->
+              <div>
+                <a class="sidebar-link d-flex align-items-center justify-content-between px-3 py-2"
                    (click)="onMenuItemClick(menuItem)"
-                   [class.expanded]="menuItem.expanded"
-                   aria-haspopup="true"
-                   [attr.aria-expanded]="menuItem.expanded"
-                   [title]="isSidebarOpen ? '' : menuItem.label"
-                   [attr.data-tooltip]="getTooltipText(menuItem)">
-                  <i [class]="menuItem.icon + ' sidebar-icon'"></i>
-                  <span>{{ menuItem.label }}</span>
-                  <i class="bi bi-chevron-down sidebar-submenu-arrow"></i>
-                  <!-- Indicador de submenú para estado colapsado -->
-                  <div class="submenu-indicator" *ngIf="!isSidebarOpen"></div>
+                   [class.active]="menuItem.expanded"
+                   [attr.data-bs-toggle]="isSidebarOpen ? 'collapse' : null"
+                   [attr.data-tooltip]="getTooltipText(menuItem)"
+                   style="cursor: pointer;">
+                  <div class="d-flex align-items-center gap-3">
+                    <i [class]="menuItem.icon" class="fs-5"></i>
+                    @if (isSidebarOpen) {
+                      <span class="sidebar-text">{{ menuItem.label }}</span>
+                    }
+                  </div>
+                  @if (isSidebarOpen) {
+                    <i class="bi bi-chevron-down small transition-all" [class.rotate-180]="menuItem.expanded"></i>
+                  }
                 </a>
-                @if (menuItem.expanded && menuItem.submenu) {
-                  <ul class="sidebar-submenu list-unstyled">
+                
+                @if (menuItem.expanded && menuItem.submenu && isSidebarOpen) {
+                  <ul class="list-unstyled ps-4 mt-1 mb-2">
                     @for (subItem of menuItem.submenu; track subItem.id) {
                       @if (subItem.visible) {
                         <li>
-                          <a class="sidebar-submenu-link"
+                          <a class="sidebar-submenu-link d-flex align-items-center gap-2 px-3 py-2 rounded"
                              [routerLink]="subItem.route"
                              routerLinkActive="active">
-                            <i [class]="subItem.icon + ' sidebar-submenu-icon'"></i>
-                            <span>{{ subItem.label }}</span>
+                            <i [class]="subItem.icon" class="small"></i>
+                            <span class="small">{{ subItem.label }}</span>
                           </a>
                         </li>
                       }
@@ -43,14 +48,16 @@
                 }
               </div>
             } @else {
-              <a class="sidebar-link"
+              <!-- Item Simple -->
+              <a class="sidebar-link d-flex align-items-center gap-3 px-3 py-2"
                  [routerLink]="menuItem.route"
                  routerLinkActive="active"
                  [attr.aria-label]="menuItem.label"
-                 [title]="isSidebarOpen ? '' : menuItem.label"
                  [attr.data-tooltip]="menuItem.label">
-                <i [class]="menuItem.icon + ' sidebar-icon'"></i>
-                <span>{{ menuItem.label }}</span>
+                <i [class]="menuItem.icon" class="fs-5"></i>
+                @if (isSidebarOpen) {
+                  <span class="sidebar-text">{{ menuItem.label }}</span>
+                }
               </a>
             }
           </li>

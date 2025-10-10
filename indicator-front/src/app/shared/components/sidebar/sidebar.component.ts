@@ -3,9 +3,7 @@ import {Router, RouterLink, RouterLinkActive} from '@angular/router';
 import { AuthService } from '../../../core/services/auth.service';
 import { AreaService } from '../../../core/services/area.service';
 import { AreaDto } from '../../../core/models/area.model';
-import {NgSelectComponent} from '@ng-select/ng-select';
 import {FormsModule} from '@angular/forms';
-import {NgIf} from '@angular/common';
 
 interface MenuItem {
   id: string;
@@ -34,8 +32,7 @@ interface SubMenuItem {
   imports: [
     FormsModule,
     RouterLink,
-    RouterLinkActive,
-    NgIf
+    RouterLinkActive
   ],
   styleUrls: ['./sidebar.component.css']
 })

@@ -1,15 +1,19 @@
-/* Sidebar simplificado */
+/* ============================================
+   SIDEBAR PROFESIONAL - Bootstrap 5
+   Diseño limpio y moderno
+   ============================================ */
+
+/* Sidebar Principal */
 .sidebar-main {
-  width: 100%;
+  width: 260px;
   height: 100%;
   display: flex;
   flex-direction: column;
-  background: #ffffff;
+  transition: width 0.3s ease;
   overflow: hidden;
-  transition: all 0.3s ease;
 }
 
-/* Estado colapsado del sidebar */
+/* Estado colapsado */
 .sidebar-main.collapsed {
   width: 70px;
 }
@@ -19,311 +23,10 @@
   flex-grow: 1;
   padding: 1rem 0;
   overflow-y: auto;
-  display: flex;
-  flex-direction: column;
-  scrollbar-width: none; /* Firefox */
-  -ms-overflow-style: none; /* IE and Edge */
+  overflow-x: hidden;
 }
 
-/* Ocultar scrollbar para Chrome, Safari y Opera */
-.sidebar-nav::-webkit-scrollbar {
-  display: none;
-}
-
-.sidebar-menu {
-  margin-bottom: 1.5rem;
-}
-
-/* Títulos de sección */
-.sidebar-section-title {
-  padding: 0.75rem 1.5rem 0.5rem 0.5rem;
-  margin-top: 1rem;
-  transition: all 0.3s ease;
-}
-
-.sidebar-section-title span {
-  font-size: 0.75rem;
-  color: #6c757d;
-  font-weight: 600;
-  letter-spacing: 1.2px;
-  text-transform: uppercase;
-  position: relative;
-  display: block;
-  transition: all 0.3s ease;
-}
-
-.sidebar-section-title span::after {
-  content: '';
-  position: absolute;
-  bottom: -4px;
-  left: 0;
-  width: 20px;
-  height: 2px;
-  background: #A8DAEE;
-  border-radius: 1px;
-  transition: all 0.3s ease;
-}
-
-/* Ocultar títulos de sección cuando está colapsado */
-.sidebar-main.collapsed .sidebar-section-title {
-  display: none;
-}
-
-.sidebar-menu-label {
-  font-size: 0.75rem;
-  color: #6c757d;
-  font-weight: 600;
-  margin: 0 1.5rem 0.75rem 0.5rem;
-  letter-spacing: 1.2px;
-  text-transform: uppercase;
-  position: relative;
-  transition: all 0.3s ease;
-}
-
-.sidebar-menu-label::after {
-  content: '';
-  position: absolute;
-  bottom: -4px;
-  left: 0;
-  width: 20px;
-  height: 2px;
-  background: #A8DAEE;
-  border-radius: 1px;
-  transition: all 0.3s ease;
-}
-
-/* Ocultar label del menú cuando está colapsado */
-.sidebar-main.collapsed .sidebar-menu-label {
-  display: none;
-}
-
-.sidebar-link {
-  display: flex;
-  align-items: center;
-  gap: 0.875rem;
-  padding: 0.75rem 1.5rem 0.75rem 1rem;
-  color: #495057;
-  font-size: 0.9rem;
-  font-weight: 500;
-  text-decoration: none;
-  transition: all 0.3s ease;
-  margin: 0;
-  border-radius: 0.5rem;
-  margin-bottom: 0.5rem;
-  position: relative;
-}
-
-/* Estilo para sidebar colapsado */
-.sidebar-main.collapsed .sidebar-link {
-  padding: 0.75rem 0.5rem;
-  justify-content: center;
-  gap: 0;
-}
-
-/* Ocultar texto cuando está colapsado */
-.sidebar-main.collapsed .sidebar-link span {
-  display: none;
-}
-
-.sidebar-link .sidebar-icon {
-  font-size: 1.25rem;
-  color: #A8DAEE;
-  transition: all 0.3s ease;
-  min-width: 20px;
-  text-align: center;
-}
-
-/* Centrar iconos cuando está colapsado */
-.sidebar-main.collapsed .sidebar-link .sidebar-icon {
-  font-size: 1.5rem;
-  min-width: auto;
-}
-
-.sidebar-link span {
-  transition: color 0.2s ease;
-}
-
-.sidebar-link.active, .sidebar-link:hover {
-  background: #f8f9fa;
-  color: #1976d2;
-}
-
-.sidebar-link.active .sidebar-icon, .sidebar-link:hover .sidebar-icon {
-  color: #1976d2;
-}
-
-.sidebar-link.active span, .sidebar-link:hover span {
-  color: #1976d2;
-}
-
-/* Footer */
-.sidebar-footer {
-  border-top: 1px solid #e9ecef;
-  padding: 0.5rem 0;
-  background: #ffffff;
-  flex-shrink: 0;
-  margin-top: auto;
-}
-
-.sidebar-footer .sidebar-link.logout {
-  color: #495057;
-  font-weight: 500;
-  background: none;
-  transition: all 0.2s ease;
-  display: flex;
-  align-items: center;
-  gap: 0.875rem;
-  padding: 0.875rem 1.5rem;
-  text-decoration: none;
-  margin: 0;
-}
-
-.sidebar-footer .sidebar-link.logout:hover {
-  background: #f8f9fa;
-  color: #1976d2;
-}
-
-.sidebar-footer .sidebar-link.logout .sidebar-icon {
-  font-size: 1.25rem;
-  color: #A8DAEE;
-  transition: color 0.2s ease;
-  min-width: 20px;
-  text-align: center;
-}
-
-.sidebar-footer .sidebar-link.logout:hover .sidebar-icon {
-  color: #1976d2;
-}
-
-/* Submenús */
-.sidebar-submenu-container {
-  position: relative;
-}
-
-.sidebar-submenu-toggle {
-  cursor: pointer;
-  position: relative;
-}
-
-.sidebar-submenu-toggle .sidebar-submenu-arrow {
-  position: absolute;
-  right: 12px;
-  top: 50%;
-  transform: translateY(-50%);
-  font-size: 0.875rem;
-  color: #A8DAEE;
-  transition: all 0.3s ease;
-}
-
-.sidebar-submenu-toggle.expanded .sidebar-submenu-arrow {
-  transform: translateY(-50%) rotate(180deg);
-  color: #1976d2;
-}
-
-/* Ocultar flecha cuando está colapsado */
-.sidebar-main.collapsed .sidebar-submenu-arrow {
-  display: none;
-}
-
-/* Indicador de submenú para estado colapsado */
-.submenu-indicator {
-  position: absolute;
-  top: 8px;
-  right: 8px;
-  width: 6px;
-  height: 6px;
-  background: #667eea;
-  border-radius: 50%;
-  opacity: 0.8;
-  animation: pulse-indicator 2s infinite;
-}
-
-@keyframes pulse-indicator {
-  0%, 100% {
-    opacity: 0.8;
-    transform: scale(1);
-  }
-  50% {
-    opacity: 1;
-    transform: scale(1.2);
-  }
-}
-
-.sidebar-submenu {
-  margin-left: 0;
-  margin-top: 0.25rem;
-  padding-left: 0;
-  position: relative;
-  transition: all 0.3s ease;
-}
-
-/* Ocultar submenús cuando está colapsado */
-.sidebar-main.collapsed .sidebar-submenu {
-  display: none;
-}
-
-.sidebar-submenu-link {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  padding: 0.625rem 1rem 0.625rem 0.5rem;
-  color: #6c757d;
-  font-size: 0.875rem;
-  font-weight: 500;
-  text-decoration: none;
-  border-left: 1px solid #A8DAEE;
-  transition: all 0.2s ease;
-  margin: 0;
-  margin-left: 2rem;
-}
-
-.sidebar-submenu-link .sidebar-submenu-icon {
-  font-size: 1rem;
-  color: #A8DAEE;
-  transition: color 0.2s ease;
-  min-width: 20px;
-  text-align: center;
-}
-
-.sidebar-submenu-link span {
-  transition: color 0.2s ease;
-}
-
-.sidebar-submenu-link.active,
-.sidebar-submenu-link:hover {
-  background: #f8f9fa;
-  color: #1976d2;
-}
-
-.sidebar-submenu-link.active .sidebar-submenu-icon,
-.sidebar-submenu-link:hover .sidebar-submenu-icon {
-  color: #1976d2;
-}
-
-.sidebar-submenu-link.active span,
-.sidebar-submenu-link:hover span {
-  color: #1976d2;
-}
-
-.sidebar-separator {
-  border: none;
-  border-top: 1px solid #e9ecef;
-  margin: 1.5rem 1.5rem 1rem 1.5rem;
-  position: relative;
-}
-
-.sidebar-separator::after {
-  content: '';
-  position: absolute;
-  top: -1px;
-  left: 0;
-  width: 30px;
-  height: 2px;
-  background: #A8DAEE;
-  border-radius: 1px;
-}
-
-/* Scrollbar */
+/* Scrollbar personalizado */
 .sidebar-nav::-webkit-scrollbar {
   width: 6px;
 }
@@ -333,17 +36,137 @@
 }
 
 .sidebar-nav::-webkit-scrollbar-thumb {
-  background: #A8DAEE;
+  background: #cbd5e1;
   border-radius: 3px;
 }
 
 .sidebar-nav::-webkit-scrollbar-thumb:hover {
-  background: #1976d2;
+  background: #94a3b8;
 }
 
-/* =================== ESTILOS PARA SIDEBAR COLAPSADO =================== */
+/* Títulos de Sección */
+.sidebar-section-title {
+  transition: all 0.3s ease;
+}
 
-/* Tooltip para iconos cuando está colapsado */
+.sidebar-section-title small {
+  font-size: 0.7rem;
+  letter-spacing: 1px;
+  position: relative;
+  display: block;
+}
+
+.sidebar-section-title small::after {
+  content: '';
+  position: absolute;
+  bottom: -4px;
+  left: 0;
+  width: 30px;
+  height: 2px;
+  background: linear-gradient(90deg, #1976d2, #42a5f5);
+  border-radius: 2px;
+}
+
+/* Ocultar títulos en modo colapsado */
+.sidebar-main.collapsed .sidebar-section-title {
+  display: none;
+}
+
+/* Links del Sidebar */
+.sidebar-link {
+  color: #475569;
+  text-decoration: none;
+  border-radius: 8px;
+  margin: 0 0.5rem 0.25rem 0.5rem;
+  transition: all 0.2s ease;
+  font-size: 0.9rem;
+  font-weight: 500;
+  position: relative;
+}
+
+.sidebar-link:hover {
+  background: #f8f9fa;
+  color: #1976d2;
+  transform: translateX(4px);
+}
+
+.sidebar-link.active {
+  background: linear-gradient(90deg, rgba(25, 118, 210, 0.1), rgba(25, 118, 210, 0.05));
+  color: #1976d2;
+  border-left: 3px solid #1976d2;
+  padding-left: calc(0.75rem - 3px);
+}
+
+.sidebar-link i {
+  color: #94a3b8;
+  transition: color 0.2s ease;
+  min-width: 24px;
+  text-align: center;
+}
+
+.sidebar-link:hover i,
+.sidebar-link.active i {
+  color: #1976d2;
+}
+
+/* Texto del sidebar */
+.sidebar-text {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Ocultar texto en modo colapsado */
+.sidebar-main.collapsed .sidebar-text {
+  display: none;
+}
+
+/* Centrar iconos en modo colapsado */
+.sidebar-main.collapsed .sidebar-link {
+  justify-content: center;
+  padding: 0.75rem;
+}
+
+/* Submenu Links */
+.sidebar-submenu-link {
+  color: #64748b;
+  text-decoration: none;
+  transition: all 0.2s ease;
+  font-size: 0.85rem;
+}
+
+.sidebar-submenu-link:hover {
+  background: #f8f9fa;
+  color: #1976d2;
+  transform: translateX(4px);
+}
+
+.sidebar-submenu-link.active {
+  background: #e7f2fc;
+  color: #1976d2;
+  font-weight: 600;
+}
+
+.sidebar-submenu-link i {
+  color: #cbd5e1;
+  transition: color 0.2s ease;
+}
+
+.sidebar-submenu-link:hover i,
+.sidebar-submenu-link.active i {
+  color: #1976d2;
+}
+
+/* Rotación del chevron */
+.transition-all {
+  transition: all 0.3s ease;
+}
+
+.rotate-180 {
+  transform: rotate(180deg);
+}
+
+/* Tooltip para modo colapsado */
 .sidebar-main.collapsed .sidebar-link {
   position: relative;
 }
@@ -354,23 +177,21 @@
   left: 100%;
   top: 50%;
   transform: translateY(-50%);
-  background: #2d3748;
+  background: #1e293b;
   color: white;
   padding: 0.75rem 1rem;
   border-radius: 8px;
   font-size: 0.8rem;
   white-space: pre-line;
-  max-width: 280px;
-  word-wrap: break-word;
+  max-width: 250px;
   opacity: 0;
   visibility: hidden;
   transition: all 0.3s ease;
   z-index: 1000;
   margin-left: 0.75rem;
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
   pointer-events: none;
   line-height: 1.4;
-  text-align: left;
 }
 
 .sidebar-main.collapsed .sidebar-link::before {
@@ -380,7 +201,7 @@
   top: 50%;
   transform: translateY(-50%);
   border: 6px solid transparent;
-  border-right-color: #2d3748;
+  border-right-color: #1e293b;
   opacity: 0;
   visibility: hidden;
   transition: all 0.3s ease;
@@ -395,21 +216,54 @@
   visibility: visible;
 }
 
-/* Mejorar hover en estado colapsado */
+/* Hover mejorado en modo colapsado */
 .sidebar-main.collapsed .sidebar-link:hover {
-  background: #f8f9fa;
-  border-radius: 8px;
+  background: #f1f5f9;
   transform: scale(1.05);
 }
 
-/* Ajustar padding del nav cuando está colapsado */
-.sidebar-main.collapsed .sidebar-nav {
-  padding: 1rem 0.5rem;
+/* Responsive */
+@media (max-width: 768px) {
+  .sidebar-main {
+    position: fixed;
+    top: 70px;
+    left: 0;
+    bottom: 0;
+    z-index: 1050;
+    transform: translateX(-100%);
+    transition: transform 0.3s ease;
+    box-shadow: 2px 0 8px rgba(0, 0, 0, 0.1);
+  }
+
+  .sidebar-main:not(.collapsed) {
+    transform: translateX(0);
+  }
 }
 
-/* Ajustar margen del menú cuando está colapsado */
-.sidebar-main.collapsed .sidebar-menu {
-  margin-bottom: 1rem;
+@media (max-width: 576px) {
+  .sidebar-main {
+    width: 280px;
+  }
+
+  .sidebar-main.collapsed {
+    width: 280px;
+    transform: translateX(-100%);
+  }
 }
 
+/* Animaciones */
+@keyframes slideIn {
+  from {
+    transform: translateX(-20px);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
 
+.sidebar-link,
+.sidebar-submenu-link {
+  animation: slideIn 0.3s ease forwards;
+}
