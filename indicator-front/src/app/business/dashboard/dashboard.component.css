@@ -18,7 +18,7 @@
    CONTENEDOR PRINCIPAL
    ================================================ */
 .dashboard-container {
-  background: linear-gradient(135deg, #f5f7fa 0%, #e9ecef 100%);
+  background: rgba(243, 241, 241, 0.8);
   min-height: 100vh;
   padding: 2rem 1.5rem;
 }

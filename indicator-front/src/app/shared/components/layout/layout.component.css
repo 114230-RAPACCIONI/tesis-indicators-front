@@ -22,7 +22,7 @@
   position: fixed;
   top: 56px;
   left: 0;
-  width: 260px;
+  width: 280px;
   height: calc(100vh - 56px);
   background: white;
   box-shadow: 0 4px 6px rgba(0, 0, 0, 0.07);
@@ -38,7 +38,7 @@
 
 /* Contenido principal */
 .main-content {
-  margin-left: 260px;
+  margin-left: 280px;
   margin-top: 56px;
   flex: 1;
   transition: margin-left 0.3s ease;
@@ -57,7 +57,7 @@
 /* 🎯 BOTÓN TOGGLE DEL SIDEBAR EN LAYOUT */
 .layout-toggle-container {
   position: fixed;
-  left: 238px; /* 260px (sidebar width) - 22px (mitad del botón) */
+  left: 258px; /* 280px (sidebar width) - 22px (mitad del botón) */
   top: 78px; /* 56px (header height) + 22px */
   z-index: 1001; /* Mayor que el sidebar (999) y header (1000) */
   pointer-events: auto;
