@@ -1,802 +1,761 @@
-<!-- dashboard.component.html -->
-<div class="dashboard-wrapper">
-  <!-- Header del Dashboard -->
-  <div class="dashboard-header mb-4">
-    <div class="row align-items-center">
-    <div class="col-12">
-        <h1 class="dashboard-title">
-          <i class="bi bi-speedometer2 me-3"></i>
-          Dashboard de Indicadores Hospitalarios
-        </h1>
-        <p class="dashboard-subtitle">
-          Monitoreo integral de calidad asistencial y eficiencia operativa en tiempo real
-        </p>
-        <div class="dashboard-info">
-          <span class="info-item">
-            <i class="bi bi-calendar3 me-1"></i>
-            <strong>{{ getCurrentMonth() }} {{ getCurrentYear() }}</strong>
-          </span>
-          <span class="info-item">
-            <i class="bi bi-building me-1"></i>
-            <strong>{{ getTotalAreas() }} Áreas Monitoreadas</strong>
-          </span>
-          <span class="info-item">
-            <i class="bi bi-exclamation-triangle me-1"></i>
-            <strong class="text-warning">{{ getActiveAlerts() }} Alertas Activas</strong>
-          </span>
-          <span class="info-item">
-            <i class="bi bi-graph-up me-1"></i>
-            <strong class="text-success">{{ getComplianceRate() }}% Cumplimiento Global</strong>
-          </span>
+<!-- ============================================
+     DASHBOARD DE INDICADORES HOSPITALARIOS
+     Diseño Profesional con Bootstrap 5
+     ============================================ -->
+
+<div class="container-fluid dashboard-container">
+
+  <!-- ============================================
+       NAVBAR SUPERIOR CON TÍTULO Y FILTROS
+       ============================================ -->
+  <nav class="navbar navbar-expand-lg bg-white shadow-sm sticky-top mb-4 rounded-3">
+    <div class="container-fluid px-4 py-2">
+      <div class="navbar-brand d-flex align-items-center gap-3 mb-0">
+        <div class="logo-icon">
+          <i class="bi bi-hospital-fill text-primary fs-1"></i>
+        </div>
+        <div>
+          <h1 class="mb-0 fs-4 fw-bold text-primary">Dashboard de Indicadores Hospitalarios</h1>
+          <p class="mb-0 text-secondary small">Monitoreo integral de calidad asistencial y eficiencia operativa</p>
+        </div>
+      </div>
+      
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#dashboardFilters">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+
+      <div class="collapse navbar-collapse" id="dashboardFilters">
+        <div class="ms-auto d-flex gap-2 align-items-center flex-wrap mt-3 mt-lg-0">
+          <select class="form-select form-select-sm" style="width: auto;">
+            <option selected>Mes Actual</option>
+            <option>Trimestre</option>
+            <option>Año</option>
+          </select>
+          
+          <select class="form-select form-select-sm" style="width: auto;">
+            <option selected>Todas las Áreas</option>
+            @for (area of areas; track area.id) {
+              <option [value]="area.id">{{ area.name }}</option>
+            }
+          </select>
+          
+          <select class="form-select form-select-sm" style="width: auto;">
+            <option selected>Todos los Turnos</option>
+            <option>Mañana</option>
+            <option>Tarde</option>
+            <option>Noche</option>
+          </select>
+          
+          <button class="btn btn-primary btn-sm">
+            <i class="bi bi-arrow-clockwise"></i> Actualizar
+          </button>
         </div>
       </div>
     </div>
-  </div>
+  </nav>
 
-  <!-- Sección Principal: Ranking y Gráficos -->
-  <div class="row mb-4 dashboard-main-section">
-    <!-- Columna Izquierda: Ranking de Áreas -->
-    <div class="col-lg-6">
-      <div class="ranking-container">
-        <app-area-ranking [ranking]="areaRanking"></app-area-ranking>
-      </div>
-    </div>
-
-    <!-- Columna Derecha: Gráficos -->
-    <div class="col-lg-6">
-      <div class="charts-container">
-        <!-- Gráfico 1: Tendencias Anuales -->
-        <div class="chart-row">
-          <div class="card chart-card">
-            <div class="card-header">
-              <h5 class="card-title mb-0">
-                <i class="bi bi-graph-up-arrow me-2"></i>
-                Tendencias Anuales
-              </h5>
+  <!-- ============================================
+       SECCIÓN: KPIs RÁPIDOS (STATS CARDS)
+       ============================================ -->
+  <section class="mb-4">
+    <div class="row g-3">
+      <!-- Card 1: Cumplimiento Global -->
+      <div class="col-xl-3 col-md-6">
+        <div class="card border-0 shadow-sm h-100 card-hover">
+          <div class="card-body text-center p-4">
+            <div class="stats-icon bg-success-subtle text-success mb-3 mx-auto">
+              <i class="bi bi-graph-up-arrow fs-2"></i>
             </div>
-        <div class="card-body">
-              @if (trendData) {
-                <app-line-chart
-                  [chartData]="trendData"
-                  [chartOptions]="{
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    plugins: {
-                      legend: {
-                        position: 'top',
-                        labels: {
-                          color: '#666',
-                          font: { size: 12 }
-                        }
-                      }
-                    },
-                    scales: {
-                      y: {
-                        beginAtZero: true,
-                        max: 100,
-                        ticks: {
-                          color: '#666',
-                          font: { size: 12 },
-                          callback: getYAxisCallback
-                        },
-                        grid: {
-                          color: '#f0f0f0'
-                        }
-                      },
-                      x: {
-                        ticks: {
-                          color: '#666',
-                          font: { size: 11 },
-                          maxRotation: 45,
-                          minRotation: 45
-                        },
-                        grid: {
-                          display: false
-                        }
-                      }
-                    },
-                    layout: {
-                      padding: {
-                        bottom: 10
-                      }
-                    }
-                  }">
-                </app-line-chart>
-              } @else {
-                <div class="text-center py-4 text-muted">
-                  <i class="bi bi-graph-up" style="font-size: 2rem;"></i>
-                  <p class="mt-2">Cargando tendencias...</p>
-                </div>
-              }
+            <h3 class="display-6 fw-bold text-success mb-1">{{ getComplianceRate() }}%</h3>
+            <p class="text-muted small mb-0 text-uppercase fw-semibold">Cumplimiento Global</p>
+            <div class="progress mt-2" style="height: 4px;">
+              <div class="progress-bar bg-success" [style.width.%]="getComplianceRate()"></div>
             </div>
           </div>
         </div>
+      </div>
 
-        <!-- Gráfico 2: Rendimiento por Indicador -->
-        <div class="chart-row">
-          <div class="card chart-card">
-            <div class="card-header">
-              <div class="d-flex justify-content-between align-items-center">
-                <h5 class="card-title mb-0">
-                  <i class="bi bi-bar-chart me-2"></i>
-                  Rendimiento por Indicador
-                </h5>
+      <!-- Card 2: Áreas Monitoreadas -->
+      <div class="col-xl-3 col-md-6">
+        <div class="card border-0 shadow-sm h-100 card-hover">
+          <div class="card-body text-center p-4">
+            <div class="stats-icon bg-primary-subtle text-primary mb-3 mx-auto">
+              <i class="bi bi-building fs-2"></i>
+            </div>
+            <h3 class="display-6 fw-bold text-primary mb-1">{{ getTotalAreas() }}</h3>
+            <p class="text-muted small mb-0 text-uppercase fw-semibold">Áreas Monitoreadas</p>
+            <div class="progress mt-2" style="height: 4px;">
+              <div class="progress-bar bg-primary" style="width: 100%"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 3: Alertas Activas -->
+      <div class="col-xl-3 col-md-6">
+        <div class="card border-0 shadow-sm h-100 card-hover">
+          <div class="card-body text-center p-4">
+            <div class="stats-icon bg-warning-subtle text-warning mb-3 mx-auto">
+              <i class="bi bi-exclamation-triangle-fill fs-2"></i>
+            </div>
+            <h3 class="display-6 fw-bold text-warning mb-1">{{ getActiveAlerts() }}</h3>
+            <p class="text-muted small mb-0 text-uppercase fw-semibold">Alertas Activas</p>
+            <div class="progress mt-2" style="height: 4px;">
+              <div class="progress-bar bg-warning" style="width: 60%"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 4: KPIs en Meta -->
+      <div class="col-xl-3 col-md-6">
+        <div class="card border-0 shadow-sm h-100 card-hover">
+          <div class="card-body text-center p-4">
+            <div class="stats-icon bg-info-subtle text-info mb-3 mx-auto">
+              <i class="bi bi-check-circle-fill fs-2"></i>
+            </div>
+            <h3 class="display-6 fw-bold text-info mb-1">{{ getKpisOnTarget() }}</h3>
+            <p class="text-muted small mb-0 text-uppercase fw-semibold">KPIs en Meta</p>
+            <div class="progress mt-2" style="height: 4px;">
+              <div class="progress-bar bg-info" style="width: 85%"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================
+       SECCIÓN: RESUMEN ADICIONAL
+       ============================================ -->
+  <section class="mb-4">
+    <div class="row g-3">
+      <!-- Rendimiento Promedio -->
+      <div class="col-xl-3 col-md-6">
+        <div class="card border-0 shadow-sm card-stat">
+          <div class="card-body d-flex align-items-center gap-3 p-3">
+            <div class="icon-wrapper bg-success">
+              <i class="bi bi-graph-up-arrow"></i>
+            </div>
+            <div>
+              <h4 class="mb-0 fw-bold fs-5">{{ getAveragePerformance() }}%</h4>
+              <p class="mb-0 text-muted small">Rendimiento Promedio</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- KPIs en Meta -->
+      <div class="col-xl-3 col-md-6">
+        <div class="card border-0 shadow-sm card-stat">
+          <div class="card-body d-flex align-items-center gap-3 p-3">
+            <div class="icon-wrapper bg-primary">
+              <i class="bi bi-check-circle-fill"></i>
+            </div>
+            <div>
+              <h4 class="mb-0 fw-bold fs-5">{{ getKpisOnTarget() }}</h4>
+              <p class="mb-0 text-muted small">KPIs en Meta</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- KPIs Bajo Meta -->
+      <div class="col-xl-3 col-md-6">
+        <div class="card border-0 shadow-sm card-stat">
+          <div class="card-body d-flex align-items-center gap-3 p-3">
+            <div class="icon-wrapper bg-warning">
+              <i class="bi bi-exclamation-triangle-fill"></i>
+            </div>
+            <div>
+              <h4 class="mb-0 fw-bold fs-5">{{ getKpisBelowTarget() }}</h4>
+              <p class="mb-0 text-muted small">KPIs Bajo Meta</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tendencias Positivas -->
+      <div class="col-xl-3 col-md-6">
+        <div class="card border-0 shadow-sm card-stat">
+          <div class="card-body d-flex align-items-center gap-3 p-3">
+            <div class="icon-wrapper bg-info">
+              <i class="bi bi-arrow-up-circle-fill"></i>
+            </div>
+            <div>
+              <h4 class="mb-0 fw-bold fs-5">{{ getPositiveTrends() }}</h4>
+              <p class="mb-0 text-muted small">Tendencias Positivas</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================
+       SECCIÓN: RANKING Y GRÁFICOS PRINCIPALES
+       ============================================ -->
+  <section class="mb-4">
+    <div class="row g-4">
+      <!-- Columna Izquierda: Ranking de Áreas -->
+      <div class="col-lg-5">
+        <div class="card border-0 shadow-sm h-100">
+          <div class="card-header bg-gradient-primary text-white border-0 py-3">
+            <h5 class="mb-0 d-flex align-items-center gap-2">
+              <i class="bi bi-trophy-fill"></i>
+              Ranking de Áreas
+            </h5>
+          </div>
+          <div class="card-body p-0">
+            <app-area-ranking [ranking]="areaRanking"></app-area-ranking>
+          </div>
+        </div>
+      </div>
+
+      <!-- Columna Derecha: Gráficos -->
+      <div class="col-lg-7">
+        <!-- Gráfico: Tendencias Anuales -->
+        <div class="card border-0 shadow-sm mb-4">
+          <div class="card-header bg-gradient-primary text-white border-0 py-3">
+            <h5 class="mb-0 d-flex align-items-center gap-2">
+              <i class="bi bi-graph-up-arrow"></i>
+              Tendencias Anuales
+            </h5>
+          </div>
+          <div class="card-body" style="min-height: 300px;">
+            @if (trendData) {
+              <div class="chart-container" style="height: 280px;">
+                <app-line-chart [chartData]="trendData" [chartOptions]="{
+                  responsive: true,
+                  maintainAspectRatio: false,
+                  plugins: { legend: { position: 'top', labels: { color: '#666', font: { size: 12 } } } },
+                  scales: {
+                    y: { beginAtZero: true, max: 100, ticks: { color: '#666', font: { size: 12 }, callback: getYAxisCallback }, grid: { color: '#f0f0f0' } },
+                    x: { ticks: { color: '#666', font: { size: 11 }, maxRotation: 45, minRotation: 45 }, grid: { display: false } }
+                  }
+                }"></app-line-chart>
               </div>
-            </div>
-            <div class="card-body">
-              @if (performanceData) {
-                <app-bar-chart
-                  [chartData]="performanceData"
-                  [chartOptions]="performanceChartOptions">
-                </app-bar-chart>
-              } @else {
-                <div class="text-center py-4 text-muted">
-                  <i class="bi bi-bar-chart" style="font-size: 2rem;"></i>
-                  <p class="mt-2">Cargando rendimiento...</p>
+            } @else {
+              <div class="text-center py-5">
+                <div class="spinner-border text-primary" role="status">
+                  <span class="visually-hidden">Cargando...</span>
+                </div>
+                <p class="mt-3 text-muted">Cargando tendencias...</p>
               </div>
-              }
-            </div>
+            }
           </div>
         </div>
-      </div>
-    </div>
-  </div>
 
-  <!-- Sección de KPIs Principales -->
-  <div class="row mb-4 mt-5">
-    <div class="col-12">
-      <h3 class="section-title mb-4">
-        <i class="bi bi-graph-up me-2"></i>
-        Indicadores Clave
-      </h3>
-
-      <!-- Resumen de KPIs con métricas clave -->
-      <div class="row mb-4">
-        <div class="col-md-3">
-          <div class="kpi-summary-card">
-            <div class="summary-icon">
-              <i class="bi bi-graph-up text-success"></i>
-            </div>
-            <div class="summary-content">
-              <div class="summary-value">{{ getAveragePerformance() }}%</div>
-              <div class="summary-label">Rendimiento Promedio</div>
-            </div>
-    </div>
-  </div>
-        <div class="col-md-3">
-          <div class="kpi-summary-card">
-            <div class="summary-icon">
-              <i class="bi bi-check-circle text-primary"></i>
-            </div>
-            <div class="summary-content">
-              <div class="summary-value">{{ getKpisOnTarget() }}</div>
-              <div class="summary-label">KPIs en Meta</div>
-            </div>
-      </div>
-    </div>
-        <div class="col-md-3">
-          <div class="kpi-summary-card">
-            <div class="summary-icon">
-              <i class="bi bi-exclamation-triangle text-warning"></i>
-            </div>
-            <div class="summary-content">
-              <div class="summary-value">{{ getKpisBelowTarget() }}</div>
-              <div class="summary-label">KPIs Bajo Meta</div>
-      </div>
-          </div>
-        </div>
-        <div class="col-md-3">
-          <div class="kpi-summary-card">
-            <div class="summary-icon">
-              <i class="bi bi-arrow-up text-success"></i>
-            </div>
-            <div class="summary-content">
-              <div class="summary-value">{{ getPositiveTrends() }}</div>
-              <div class="summary-label">Tendencias Positivas</div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Cards de KPIs individuales -->
-      @if (kpis.length > 0) {
-        <div class="row">
-          @for (kpi of kpis; track kpi.id) {
-            <div class="col-md-4 mb-4">
-              <div class="kpi-card-enhanced">
-                <div class="kpi-header">
-                  <div class="kpi-icon-wrapper">
-                    <i [class]="getKpiStatusIcon(kpi)" [ngClass]="getKpiStatusClass(kpi)"></i>
-                  </div>
-                  <div class="kpi-status" [ngClass]="getKpiStatusClass(kpi)">
-                    {{ getKpiStatusText(kpi) }}
-                  </div>
-                </div>
-                <div class="kpi-body">
-                  <div class="kpi-name">{{ kpi.name }}</div>
-                  <div class="kpi-metrics">
-                    <div class="kpi-value-row">
-                      <span class="kpi-current">{{ kpi.value }}{{ kpi.unit }}</span>
-                      <span class="kpi-target">/ {{ kpi.goal }}{{ kpi.unit }}</span>
-                    </div>
-                    <div class="kpi-progress">
-                      <div class="progress">
-                        <div class="progress-bar"
-                             [ngClass]="getProgressBarClass(kpi)"
-                             [style.width.%]="getProgressPercentage(kpi)">
-                        </div>
-                      </div>
-                    </div>
-                    <div class="kpi-trend">
-                      <span class="trend-indicator" [ngClass]="getTrendClass(kpi)">
-                        <i [class]="getTrendIcon(kpi)"></i>
-                        {{ kpi.trend }}%
-                      </span>
-                    </div>
-                  </div>
-                </div>
-                <div class="kpi-footer">
-                  <small class="text-muted">{{ kpi.areaName }}</small>
-                </div>
-              </div>
-            </div>
-          }
-        </div>
-      } @else {
-        <div class="text-center py-5">
-          <i class="bi bi-graph-up text-muted" style="font-size: 4rem;"></i>
-          <h4 class="text-muted mt-3">No hay KPIs disponibles</h4>
-          <p class="text-muted">Los datos se están cargando...</p>
-        </div>
-      }
-    </div>
-        </div>
-
-  <!-- Sección de Gráficos Avanzados -->
-  <div class="row mb-4">
-    <!-- Rendimiento por Área -->
-    <div class="col-lg-6 mb-4">
-      <div class="card performance-area-card">
-              <div class="card-header">
-          <div class="chart-header-content">
-            <h5 class="chart-title">
-              <i class="bi bi-building me-2"></i>
+        <!-- Gráfico: Rendimiento por Área -->
+        <div class="card border-0 shadow-sm">
+          <div class="card-header bg-gradient-primary text-white border-0 py-3">
+            <h5 class="mb-0 d-flex align-items-center gap-2">
+              <i class="bi bi-bar-chart-fill"></i>
               Rendimiento por Área
             </h5>
-            <div class="chart-legend">
-              <div class="legend-item">
-                <span class="legend-color" style="background-color: #28a745;"></span>
-                <span>Excelente (≥90%)</span>
-              </div>
-              <div class="legend-item">
-                <span class="legend-color" style="background-color: #ffc107;"></span>
-                <span>Bueno (80-89%)</span>
-              </div>
-              <div class="legend-item">
-                <span class="legend-color" style="background-color: #dc3545;"></span>
-                <span>Crítico (<80%)</span>
-              </div>
-            </div>
           </div>
-              </div>
-              <div class="card-body">
-          <div class="performance-chart-container">
+          <div class="card-body" style="min-height: 300px;">
             @if (performanceData) {
-                  <app-bar-chart
-                [chartData]="performanceData"
-                [chartOptions]="{
-                  responsive: true,
-                  maintainAspectRatio: false,
-                  plugins: {
-                    legend: {
-                      display: false
-                    },
-                    tooltip: {
-                      callbacks: {
-                        title: getPerformanceTooltipTitle,
-                        label: getPerformanceTooltipLabel
-                      }
-                    }
-                  },
-                  scales: {
-                    y: {
-                      beginAtZero: true,
-                      max: 100,
-                      ticks: {
-                        color: '#666',
-                        font: { size: 12 },
-                        callback: getYAxisCallback
-                      },
-                      grid: {
-                        color: '#f0f0f0'
-                      }
-                    },
-                    x: {
-                      ticks: {
-                        color: '#666',
-                        font: { size: 12 }
-                      },
-                      grid: {
-                        display: false
-                      }
-                    }
-                  },
-                  animation: {
-                    duration: 1000,
-                    easing: 'easeInOutQuart'
-                  }
-                }">
-                  </app-bar-chart>
-                } @else {
-              <div class="text-center py-4">
-                <i class="bi bi-building" style="font-size: 2rem;"></i>
-                <p class="mt-2">Cargando datos...</p>
+              <div class="chart-container" style="height: 280px;">
+                <app-bar-chart [chartData]="performanceData" [chartOptions]="performanceChartOptions"></app-bar-chart>
+              </div>
+            } @else {
+              <div class="text-center py-5">
+                <div class="spinner-border text-primary" role="status">
+                  <span class="visually-hidden">Cargando...</span>
+                </div>
+                <p class="mt-3 text-muted">Cargando datos...</p>
               </div>
             }
-          </div>
-
-          <!-- Métricas de resumen debajo del gráfico -->
-          <div class="performance-summary">
-            <div class="row">
-              <div class="col-4">
-                <div class="summary-metric">
-                  <div class="metric-icon">
-                    <i class="bi bi-trophy text-warning"></i>
-                  </div>
-                  <div class="metric-content">
-                    <div class="metric-value">{{ getTopPerformingArea() }}</div>
-                    <div class="metric-label">Mejor Área</div>
-                  </div>
-                </div>
-              </div>
-              <div class="col-4">
-                <div class="summary-metric">
-                  <div class="metric-icon">
-                    <i class="bi bi-graph-up text-primary"></i>
-                  </div>
-                  <div class="metric-content">
-                    <div class="metric-value">{{ getAverageAreaPerformance() }}%</div>
-                    <div class="metric-label">Promedio General</div>
-                  </div>
-                </div>
-              </div>
-              <div class="col-4">
-                <div class="summary-metric">
-                  <div class="metric-icon">
-                    <i class="bi bi-check-circle text-success"></i>
-                  </div>
-                  <div class="metric-content">
-                    <div class="metric-value">{{ getAreasOnTarget() }}</div>
-                    <div class="metric-label">Áreas en Meta</div>
-                  </div>
-                </div>
-              </div>
-            </div>
           </div>
         </div>
       </div>
     </div>
+  </section>
 
-    <!-- Distribución de Alertas -->
-    <div class="col-lg-6 mb-4">
-      <div class="card alerts-distribution-card">
-        <div class="card-header">
-          <div class="chart-header-content">
-            <h5 class="chart-title">
-              <i class="bi bi-exclamation-triangle me-2"></i>
-              Distribución de Alertas
-            </h5>
-            <div class="alert-status-indicator" [ngClass]="'status-' + getOverallAlertStatus()">
-              <i [class]="getOverallAlertIcon()"></i>
-              <span>{{ getTotalAlerts() }} Alertas</span>
+  <!-- ============================================
+       SECCIÓN: INDICADORES CLAVE DETALLADOS
+       ============================================ -->
+  <section class="mb-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h2 class="section-heading mb-0">
+        <i class="bi bi-speedometer2 me-2 text-primary"></i>
+        Indicadores Clave Detallados
+      </h2>
+    </div>
+    
+    @if (kpis.length > 0) {
+      <div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-4">
+        @for (kpi of kpis; track kpi.id) {
+          <div class="col">
+            <div class="card border-0 shadow-sm h-100 kpi-detail-card">
+              <!-- Header con Badge de Estado -->
+              <div class="card-header bg-white border-0 d-flex justify-content-between align-items-center py-3">
+                <span class="badge rounded-pill" [ngClass]="{
+                  'bg-success': getKpiStatusClass(kpi) === 'status-excellent',
+                  'bg-primary': getKpiStatusClass(kpi) === 'status-good',
+                  'bg-warning': getKpiStatusClass(kpi) === 'status-warning',
+                  'bg-danger': getKpiStatusClass(kpi) === 'status-critical'
+                }">
+                  <i [class]="getKpiStatusIcon(kpi)" class="me-1"></i>
+                  {{ getKpiStatusText(kpi) }}
+                </span>
+                <span class="badge bg-light text-dark">
+                  <i class="bi bi-building"></i> {{ kpi.areaName }}
+                </span>
+              </div>
+              
+              <!-- Body -->
+              <div class="card-body">
+                <h5 class="card-title fw-bold text-dark mb-3">{{ kpi.name }}</h5>
+                
+                <!-- Valores -->
+                <div class="d-flex align-items-baseline gap-2 mb-2">
+                  <span class="fs-3 fw-bold text-primary">{{ kpi.value }}{{ kpi.unit }}</span>
+                  <span class="text-muted">/ {{ kpi.goal }}{{ kpi.unit }}</span>
+                </div>
+                
+                <!-- Barra de Progreso Bootstrap -->
+                <div class="progress mb-3" style="height: 10px;">
+                  <div 
+                    class="progress-bar progress-bar-striped progress-bar-animated" 
+                    [ngClass]="getProgressBarClass(kpi)" 
+                    [style.width.%]="getProgressPercentage(kpi)"
+                    role="progressbar"
+                    [attr.aria-valuenow]="getProgressPercentage(kpi)"
+                    aria-valuemin="0"
+                    aria-valuemax="100">
+                  </div>
+                </div>
+                
+                <!-- Tendencia -->
+                <div class="d-flex justify-content-between align-items-center">
+                  <small class="text-muted">Progreso: {{ getProgressPercentage(kpi).toFixed(1) }}%</small>
+                  <span class="badge" [ngClass]="{
+                    'bg-success-subtle text-success': getTrendClass(kpi) === 'trend-positive',
+                    'bg-danger-subtle text-danger': getTrendClass(kpi) === 'trend-negative',
+                    'bg-secondary-subtle text-secondary': getTrendClass(kpi) === 'trend-neutral'
+                  }">
+                    <i [class]="getTrendIcon(kpi)"></i> {{ kpi.trend }}%
+                  </span>
+                </div>
+              </div>
             </div>
           </div>
+        }
+      </div>
+    } @else {
+      <div class="card border-0 shadow-sm">
+        <div class="card-body text-center py-5">
+          <i class="bi bi-graph-up text-muted" style="font-size: 4rem;"></i>
+          <h4 class="mt-3">No hay KPIs disponibles</h4>
+          <p class="text-muted">Los datos se están cargando...</p>
         </div>
-        <div class="card-body">
-          <div class="alerts-distribution-chart">
+      </div>
+    }
+  </section>
+
+  <!-- ============================================
+       SECCIÓN: ANÁLISIS POR ÁREA
+       ============================================ -->
+  <section class="mb-4">
+    <h2 class="section-heading mb-3">
+      <i class="bi bi-building me-2 text-primary"></i>
+      Análisis por Área
+    </h2>
+    
+    <div class="row g-4">
+      <!-- Rendimiento por Área -->
+      <div class="col-lg-6">
+        <div class="card border-0 shadow-sm h-100">
+          <div class="card-header bg-white border-bottom py-3">
+            <div class="d-flex justify-content-between align-items-center">
+              <h5 class="mb-0 d-flex align-items-center gap-2">
+                <i class="bi bi-bar-chart-fill text-primary"></i>
+                Rendimiento por Área
+              </h5>
+            </div>
+            <!-- Leyenda -->
+            <div class="d-flex gap-3 mt-2 flex-wrap">
+              <small class="d-flex align-items-center gap-1">
+                <span class="badge bg-success-subtle border border-success" style="width: 20px; height: 10px;"></span>
+                <span class="text-muted">Excelente (≥90%)</span>
+              </small>
+              <small class="d-flex align-items-center gap-1">
+                <span class="badge bg-warning-subtle border border-warning" style="width: 20px; height: 10px;"></span>
+                <span class="text-muted">Bueno (80-89%)</span>
+              </small>
+              <small class="d-flex align-items-center gap-1">
+                <span class="badge bg-danger-subtle border border-danger" style="width: 20px; height: 10px;"></span>
+                <span class="text-muted">Crítico (<80%)</span>
+              </small>
+            </div>
+          </div>
+          <div class="card-body" style="min-height: 300px;">
+            @if (performanceData) {
+              <div class="chart-container" style="height: 250px;">
+                <app-bar-chart [chartData]="performanceData" [chartOptions]="{
+                  responsive: true,
+                  maintainAspectRatio: false,
+                  plugins: { legend: { display: false } },
+                  scales: {
+                    y: { beginAtZero: true, max: 100, ticks: { color: '#666', callback: getYAxisCallback } },
+                    x: { ticks: { color: '#666' } }
+                  }
+                }"></app-bar-chart>
+              </div>
+              
+              <!-- Métricas Resumen Bootstrap -->
+              <div class="row g-2 mt-3">
+                <div class="col-4">
+                  <div class="text-center p-2 bg-light rounded">
+                    <i class="bi bi-trophy text-warning fs-4"></i>
+                    <div class="fw-bold small text-truncate">{{ getTopPerformingArea() }}</div>
+                    <small class="text-muted">Mejor Área</small>
+                  </div>
+                </div>
+                <div class="col-4">
+                  <div class="text-center p-2 bg-light rounded">
+                    <i class="bi bi-graph-up text-primary fs-4"></i>
+                    <div class="fw-bold small">{{ getAverageAreaPerformance() }}%</div>
+                    <small class="text-muted">Promedio</small>
+                  </div>
+                </div>
+                <div class="col-4">
+                  <div class="text-center p-2 bg-light rounded">
+                    <i class="bi bi-check-circle text-success fs-4"></i>
+                    <div class="fw-bold small">{{ getAreasOnTarget() }}</div>
+                    <small class="text-muted">En Meta</small>
+                  </div>
+                </div>
+              </div>
+            } @else {
+              <div class="text-center py-5">
+                <div class="spinner-border text-primary" role="status">
+                  <span class="visually-hidden">Cargando...</span>
+                </div>
+                <p class="mt-3 text-muted">Cargando datos...</p>
+              </div>
+            }
+          </div>
+        </div>
+      </div>
+
+      <!-- Distribución de Alertas -->
+      <div class="col-lg-6">
+        <div class="card border-0 shadow-sm h-100">
+          <div class="card-header bg-white border-bottom py-3">
+            <div class="d-flex justify-content-between align-items-center">
+              <h5 class="mb-0 d-flex align-items-center gap-2">
+                <i class="bi bi-exclamation-triangle-fill text-warning"></i>
+                Distribución de Alertas
+              </h5>
+              <span class="badge" [ngClass]="{
+                'bg-danger': getOverallAlertStatus() === 'high',
+                'bg-warning': getOverallAlertStatus() === 'medium',
+                'bg-success': getOverallAlertStatus() === 'low'
+              }">
+                <i [class]="getOverallAlertIcon()"></i> {{ getTotalAlerts() }} Alertas
+              </span>
+            </div>
+          </div>
+          <div class="card-body" style="min-height: 300px;">
             @if (alertsData) {
-              <app-bar-chart
-                [chartData]="alertsData"
-                [chartOptions]="{
+              <div class="chart-container" style="height: 200px;">
+                <app-bar-chart [chartData]="alertsData" [chartOptions]="{
                   responsive: true,
                   maintainAspectRatio: false,
-                  plugins: {
-                    legend: {
-                      display: false
-                    },
-                    tooltip: {
-                      callbacks: {
-                        title: getAlertsTooltipTitle,
-                        label: getAlertsTooltipLabel
-                      }
-                    }
-                  },
-                  scales: {
-                    y: {
-                      beginAtZero: true,
-                      ticks: {
-                        color: '#666',
-                        font: { size: 12 }
-                      },
-                      grid: {
-                        color: '#f0f0f0'
-                      }
-                    },
-                    x: {
-                      ticks: {
-                        color: '#666',
-                        font: { size: 12 }
-                      },
-                      grid: {
-                        display: false
-                      }
-                    }
-                  },
-                  animation: {
-                    duration: 1000,
-                    easing: 'easeInOutQuart'
-                  }
-                }">
-              </app-bar-chart>
-            } @else {
-              <div class="text-center py-4">
-                <i class="bi bi-exclamation-triangle" style="font-size: 2rem;"></i>
-                <p class="mt-2">Cargando alertas...</p>
+                  plugins: { legend: { display: false } }
+                }"></app-bar-chart>
+              </div>
+              
+              <!-- Lista de Alertas Bootstrap -->
+              <div class="list-group list-group-flush mt-3">
+                <div class="list-group-item d-flex justify-content-between align-items-center px-0">
+                  <div class="d-flex align-items-center gap-2">
+                    <span class="badge bg-danger rounded-circle" style="width: 10px; height: 10px;"></span>
+                    <span>Críticas</span>
                   </div>
-                }
-          </div>
-
-          <!-- Leyenda personalizada -->
-          <div class="alerts-legend">
-            <div class="legend-item-enhanced">
-              <span class="legend-color" style="background-color: #dc3545;"></span>
-              <div class="legend-content">
-                <div class="legend-label">Críticas</div>
-                <div class="legend-value">{{ getCriticalAlerts() }}</div>
-                <div class="legend-percentage">{{ getAlertPercentage('Critical').toFixed(1) }}%</div>
+                  <div>
+                    <span class="badge bg-danger">{{ getCriticalAlerts() }}</span>
+                    <small class="text-muted ms-2">({{ getAlertPercentage('Critical').toFixed(1) }}%)</small>
+                  </div>
+                </div>
+                <div class="list-group-item d-flex justify-content-between align-items-center px-0">
+                  <div class="d-flex align-items-center gap-2">
+                    <span class="badge bg-warning rounded-circle" style="width: 10px; height: 10px;"></span>
+                    <span>Advertencias</span>
+                  </div>
+                  <div>
+                    <span class="badge bg-warning">{{ getWarningAlerts() }}</span>
+                    <small class="text-muted ms-2">({{ getAlertPercentage('Medium').toFixed(1) }}%)</small>
+                  </div>
+                </div>
+                <div class="list-group-item d-flex justify-content-between align-items-center px-0 border-0">
+                  <div class="d-flex align-items-center gap-2">
+                    <span class="badge bg-success rounded-circle" style="width: 10px; height: 10px;"></span>
+                    <span>Informativas</span>
+                  </div>
+                  <div>
+                    <span class="badge bg-success">{{ getInfoAlerts() }}</span>
+                    <small class="text-muted ms-2">({{ getAlertPercentage('Low').toFixed(1) }}%)</small>
+                  </div>
+                </div>
               </div>
-            </div>
-            <div class="legend-item-enhanced">
-              <span class="legend-color" style="background-color: #ffc107;"></span>
-              <div class="legend-content">
-                <div class="legend-label">Advertencias</div>
-                <div class="legend-value">{{ getWarningAlerts() }}</div>
-                <div class="legend-percentage">{{ getAlertPercentage('Medium').toFixed(1) }}%</div>
-              </div>
-            </div>
-            <div class="legend-item-enhanced">
-              <span class="legend-color" style="background-color: #28a745;"></span>
-              <div class="legend-content">
-                <div class="legend-label">Informativas</div>
-                <div class="legend-value">{{ getInfoAlerts() }}</div>
-                <div class="legend-percentage">{{ getAlertPercentage('Low').toFixed(1) }}%</div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Resumen de alertas -->
-          <div class="alerts-summary">
-            <div class="alert-summary-item">
-              <div class="summary-icon">
-                <i class="bi bi-exclamation-triangle-fill text-danger"></i>
-              </div>
-              <div class="summary-content">
-                <div class="summary-value">{{ getCriticalAlerts() }}</div>
-                <div class="summary-label">Alertas Críticas</div>
-              </div>
-            </div>
-            <div class="alert-summary-item">
-              <div class="summary-icon">
-                <i class="bi bi-exclamation-triangle text-warning"></i>
-              </div>
-              <div class="summary-content">
-                <div class="summary-value">{{ getWarningAlerts() }}</div>
-                <div class="summary-label">Advertencias</div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Sección de Eficiencia y Comparativas -->
-  <div class="row mb-4">
-    <!-- Eficiencia por Turno -->
-    <div class="col-lg-6 mb-4">
-      <div class="card shift-efficiency-card">
-              <div class="card-header">
-          <div class="chart-header-content">
-            <h5 class="chart-title">
-              <i class="bi bi-clock me-2"></i>
-              Eficiencia por Turno
-            </h5>
-            <div class="shift-time-indicator">
-              <i class="bi bi-clock-fill"></i>
-              <span>Turno Actual: {{ getCurrentShift() }}</span>
-            </div>
-          </div>
-        </div>
-        <div class="card-body">
-          <div class="shift-chart-container chart-container">
-            @if (shiftEfficiencyData) {
-              <app-bar-chart
-                [chartData]="shiftEfficiencyData"
-                [chartOptions]="{
-                  responsive: true,
-                  maintainAspectRatio: false,
-                  plugins: {
-                    legend: {
-                      position: 'top',
-                      labels: {
-                        color: '#666',
-                        font: { size: 12 }
-                      }
-                    },
-                    tooltip: {
-                      callbacks: {
-                        title: getShiftTooltipTitle,
-                        label: getShiftTooltipLabel
-                      }
-                    }
-                  },
-                  scales: {
-                    y: {
-                      beginAtZero: true,
-                      max: 100,
-                      ticks: {
-                        color: '#666',
-                        font: { size: 12 },
-                        callback: getYAxisCallback
-                      },
-                      grid: {
-                        color: '#f0f0f0'
-                      }
-                    },
-                    x: {
-                      ticks: {
-                        color: '#666',
-                        font: { size: 12 }
-                      },
-                      grid: {
-                        display: false
-                      }
-                    }
-                  },
-                  animation: {
-                    duration: 1000,
-                    easing: 'easeInOutQuart'
-                  }
-                }">
-              </app-bar-chart>
             } @else {
-              <div class="text-center py-4">
-                <i class="bi bi-clock" style="font-size: 2rem;"></i>
-                <p class="mt-2">Cargando eficiencia...</p>
+              <div class="text-center py-5">
+                <div class="spinner-border text-primary" role="status">
+                  <span class="visually-hidden">Cargando...</span>
+                </div>
+                <p class="mt-3 text-muted">Cargando alertas...</p>
               </div>
             }
           </div>
-
-          <!-- Métricas de turnos -->
-          <div class="shift-metrics">
-            <div class="row">
-              <div class="col-4">
-                <div class="shift-metric-item shift-excellent">
-                  <div class="metric-icon">
-                    <i class="bi bi-sunrise"></i>
-                  </div>
-                  <div class="metric-content">
-                    <div class="metric-value">{{ getMorningShiftEfficiency() }}%</div>
-                    <div class="metric-label">Mañana</div>
-                  </div>
-                </div>
-              </div>
-              <div class="col-4">
-                <div class="shift-metric-item shift-good">
-                  <div class="metric-icon">
-                    <i class="bi bi-sun"></i>
-                  </div>
-                  <div class="metric-content">
-                    <div class="metric-value">{{ getAfternoonShiftEfficiency() }}%</div>
-                    <div class="metric-label">Tarde</div>
-                  </div>
-                </div>
-              </div>
-              <div class="col-4">
-                <div class="shift-metric-item shift-warning">
-                  <div class="metric-icon">
-                    <i class="bi bi-moon"></i>
-                  </div>
-                  <div class="metric-content">
-                    <div class="metric-value">{{ getNightShiftEfficiency() }}%</div>
-                    <div class="metric-label">Noche</div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Resumen de eficiencia -->
-          <div class="efficiency-summary">
-            <div class="summary-row">
-              <div class="summary-item">
-                <div class="summary-label">Eficiencia Promedio</div>
-                <div class="summary-value">{{ getAverageShiftEfficiency() }}%</div>
-              </div>
-              <div class="summary-item">
-                <div class="summary-label">Mejor Turno</div>
-                <div class="summary-value">{{ getBestShift() }}</div>
-              </div>
-            </div>
-            <div class="efficiency-bar">
-              <div class="efficiency-progress" [style.width.%]="parseFloat(getAverageShiftEfficiency())"></div>
-            </div>
-          </div>
         </div>
       </div>
     </div>
+  </section>
 
-    <!-- Comparativa Mensual -->
-    <div class="col-lg-6 mb-4">
-      <div class="card monthly-comparison-card">
-        <div class="card-header">
-          <div class="chart-header-content">
-            <h5 class="chart-title">
-              <i class="bi bi-calendar3 me-2"></i>
-              Comparativa Mensual
-            </h5>
-            <div class="comparison-period-selector">
-              <select class="form-select form-select-sm" [(ngModel)]="selectedPeriod" (change)="onPeriodChange()">
+  <!-- ============================================
+       SECCIÓN: EFICIENCIA Y COMPARATIVAS
+       ============================================ -->
+  <section class="mb-4">
+    <h2 class="section-heading mb-3">
+      <i class="bi bi-clock-history me-2 text-primary"></i>
+      Eficiencia y Comparativas
+    </h2>
+    
+    <div class="row g-4">
+      <!-- Eficiencia por Turno -->
+      <div class="col-lg-6">
+        <div class="card border-0 shadow-sm h-100">
+          <div class="card-header bg-white border-bottom py-3">
+            <div class="d-flex justify-content-between align-items-center">
+              <h5 class="mb-0 d-flex align-items-center gap-2">
+                <i class="bi bi-clock text-primary"></i>
+                Eficiencia por Turno
+              </h5>
+              <span class="badge bg-primary">
+                <i class="bi bi-clock-fill"></i> Turno: {{ getCurrentShift() }}
+              </span>
+            </div>
+          </div>
+          <div class="card-body" style="min-height: 300px;">
+            @if (shiftEfficiencyData) {
+              <div class="chart-container" style="height: 200px;">
+                <app-bar-chart [chartData]="shiftEfficiencyData" [chartOptions]="{
+                  responsive: true,
+                  maintainAspectRatio: false,
+                  scales: { y: { beginAtZero: true, max: 100, ticks: { callback: getYAxisCallback } } }
+                }"></app-bar-chart>
+              </div>
+              
+              <!-- Mini Cards de Turnos Bootstrap -->
+              <div class="row g-2 mt-3">
+                <div class="col-4">
+                  <div class="card bg-warning-subtle border-0 text-center">
+                    <div class="card-body p-2">
+                      <i class="bi bi-sunrise text-warning fs-3"></i>
+                      <div class="fw-bold mt-1">{{ getMorningShiftEfficiency() }}%</div>
+                      <small class="text-muted">Mañana</small>
+                    </div>
+                  </div>
+                </div>
+                <div class="col-4">
+                  <div class="card bg-info-subtle border-0 text-center">
+                    <div class="card-body p-2">
+                      <i class="bi bi-sun text-info fs-3"></i>
+                      <div class="fw-bold mt-1">{{ getAfternoonShiftEfficiency() }}%</div>
+                      <small class="text-muted">Tarde</small>
+                    </div>
+                  </div>
+                </div>
+                <div class="col-4">
+                  <div class="card bg-primary-subtle border-0 text-center">
+                    <div class="card-body p-2">
+                      <i class="bi bi-moon text-primary fs-3"></i>
+                      <div class="fw-bold mt-1">{{ getNightShiftEfficiency() }}%</div>
+                      <small class="text-muted">Noche</small>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              
+              <!-- Resumen -->
+              <div class="mt-3 p-3 bg-light rounded">
+                <div class="d-flex justify-content-between mb-2">
+                  <small class="text-muted">Eficiencia Promedio:</small>
+                  <strong>{{ getAverageShiftEfficiency() }}%</strong>
+                </div>
+                <div class="d-flex justify-content-between">
+                  <small class="text-muted">Mejor Turno:</small>
+                  <strong class="text-success">{{ getBestShift() }}</strong>
+                </div>
+                <div class="progress mt-2" style="height: 6px;">
+                  <div class="progress-bar bg-success" [style.width.%]="parseFloat(getAverageShiftEfficiency())"></div>
+                </div>
+              </div>
+            } @else {
+              <div class="text-center py-5">
+                <div class="spinner-border text-primary" role="status">
+                  <span class="visually-hidden">Cargando...</span>
+                </div>
+                <p class="mt-3 text-muted">Cargando eficiencia...</p>
+              </div>
+            }
+          </div>
+        </div>
+      </div>
+
+      <!-- Comparativa Mensual -->
+      <div class="col-lg-6">
+        <div class="card border-0 shadow-sm h-100">
+          <div class="card-header bg-white border-bottom py-3">
+            <div class="d-flex justify-content-between align-items-center">
+              <h5 class="mb-0 d-flex align-items-center gap-2">
+                <i class="bi bi-calendar3 text-primary"></i>
+                Comparativa Mensual
+              </h5>
+              <select class="form-select form-select-sm" style="width: auto;" [(ngModel)]="selectedPeriod" (change)="onPeriodChange()">
                 <option value="mes">Último Mes</option>
                 <option value="trimestre">Último Trimestre</option>
                 <option value="año">Último Año</option>
               </select>
             </div>
           </div>
-              </div>
-              <div class="card-body">
-          <div class="monthly-comparison-chart">
+          <div class="card-body" style="min-height: 300px;">
             @if (monthlyComparisonData) {
-              <app-line-chart
-                [chartData]="monthlyComparisonData"
-                [chartOptions]="{
+              <div class="chart-container" style="height: 200px;">
+                <app-line-chart [chartData]="monthlyComparisonData" [chartOptions]="{
                   responsive: true,
                   maintainAspectRatio: false,
-                  plugins: {
-                    legend: {
-                      position: 'top',
-                      labels: {
-                        color: '#666',
-                        font: { size: 12 }
-                      }
-                    },
-                    tooltip: {
-                      callbacks: {
-                        title: getMonthlyTooltipTitle,
-                        label: getMonthlyTooltipLabel
-                      }
-                    }
-                  },
-                  scales: {
-                    y: {
-                      beginAtZero: true,
-                      max: 100,
-                      ticks: {
-                        color: '#666',
-                        font: { size: 12 },
-                        callback: getYAxisCallback
-                      },
-                      grid: {
-                        color: '#f0f0f0'
-                      }
-                    },
-                    x: {
-                      ticks: {
-                        color: '#666',
-                        font: { size: 12 }
-                      },
-                      grid: {
-                        display: false
-                      }
-                    }
-                  },
-                  interaction: {
-                    intersect: false,
-                    mode: 'index'
-                  },
-                  animation: {
-                    duration: 1000,
-                    easing: 'easeInOutQuart'
-                  }
-                }">
-              </app-line-chart>
-                } @else {
-              <div class="text-center py-4">
-                <i class="bi bi-calendar3" style="font-size: 2rem;"></i>
-                <p class="mt-2">Cargando comparativa...</p>
+                  scales: { y: { beginAtZero: true, max: 100, ticks: { callback: getYAxisCallback } } }
+                }"></app-line-chart>
+              </div>
+              
+              <!-- Comparación Año Actual vs Anterior -->
+              <div class="row g-2 mt-3">
+                <div class="col-6">
+                  <div class="card bg-primary-subtle border-0">
+                    <div class="card-body p-3 text-center">
+                      <i class="bi bi-calendar-check text-primary fs-4"></i>
+                      <div class="fw-bold fs-5 mt-1">{{ getCurrentYearPerformance() }}%</div>
+                      <small class="text-muted">Año Actual</small>
+                    </div>
+                  </div>
+                </div>
+                <div class="col-6">
+                  <div class="card bg-secondary-subtle border-0">
+                    <div class="card-body p-3 text-center">
+                      <i class="bi bi-calendar-minus text-secondary fs-4"></i>
+                      <div class="fw-bold fs-5 mt-1">{{ getPreviousYearPerformance() }}%</div>
+                      <small class="text-muted">Año Anterior</small>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              
+              <!-- Análisis de Tendencia Bootstrap List -->
+              <div class="mt-3">
+                <h6 class="fw-bold text-secondary mb-2">Análisis de Tendencia</h6>
+                <ul class="list-group list-group-flush">
+                  <li class="list-group-item d-flex justify-content-between align-items-center px-0 py-2">
+                    <span class="text-muted">Crecimiento:</span>
+                    <span class="badge" [ngClass]="{
+                      'bg-success': getGrowthTrendClass() === 'trend-positive' || getGrowthTrendClass() === 'trend-very-positive',
+                      'bg-danger': getGrowthTrendClass() === 'trend-negative',
+                      'bg-secondary': getGrowthTrendClass() === 'trend-stable'
+                    }">
+                      <i [class]="getGrowthTrendIcon()"></i> {{ getGrowthPercentage() }}%
+                    </span>
+                  </li>
+                  <li class="list-group-item d-flex justify-content-between align-items-center px-0 py-2">
+                    <span class="text-muted">Mejor Mes:</span>
+                    <strong>{{ getBestMonth() }}</strong>
+                  </li>
+                  <li class="list-group-item d-flex justify-content-between align-items-center px-0 py-2 border-0">
+                    <span class="text-muted">Tendencia General:</span>
+                    <span class="badge" [ngClass]="{
+                      'bg-success': getOverallTrendClass() === 'trend-positive' || getOverallTrendClass() === 'trend-very-positive',
+                      'bg-danger': getOverallTrendClass() === 'trend-negative',
+                      'bg-secondary': getOverallTrendClass() === 'trend-stable'
+                    }">
+                      {{ getOverallTrend() }}
+                    </span>
+                  </li>
+                </ul>
+              </div>
+            } @else {
+              <div class="text-center py-5">
+                <div class="spinner-border text-primary" role="status">
+                  <span class="visually-hidden">Cargando...</span>
+                </div>
+                <p class="mt-3 text-muted">Cargando comparativa...</p>
               </div>
             }
-          </div>
-
-          <!-- Métricas de comparativa -->
-          <div class="comparison-metrics">
-            <div class="row">
-              <div class="col-6">
-                <div class="comparison-metric-item">
-                  <div class="metric-icon">
-                    <i class="bi bi-calendar-check text-primary"></i>
-                  </div>
-                  <div class="metric-content">
-                    <div class="metric-value">{{ getCurrentYearPerformance() }}%</div>
-                    <div class="metric-label">Año Actual</div>
-                  </div>
-                </div>
-              </div>
-              <div class="col-6">
-                <div class="comparison-metric-item">
-                  <div class="metric-icon">
-                    <i class="bi bi-calendar-minus text-secondary"></i>
-                  </div>
-                  <div class="metric-content">
-                    <div class="metric-value">{{ getPreviousYearPerformance() }}%</div>
-                    <div class="metric-label">Año Anterior</div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Análisis de tendencia -->
-          <div class="trend-analysis">
-            <div class="trend-header">
-              <h6 class="trend-title">Análisis de Tendencia</h6>
-            </div>
-            <div class="trend-content">
-              <div class="trend-item">
-                <div class="trend-label">Crecimiento</div>
-                <div class="trend-value" [ngClass]="getGrowthTrendClass()">
-                  <i [class]="getGrowthTrendIcon()"></i>
-                  {{ getGrowthPercentage() }}%
-                </div>
-              </div>
-              <div class="trend-item">
-                <div class="trend-label">Mejor Mes</div>
-                <div class="trend-value trend-stable">
-                  <i class="bi bi-calendar-star"></i>
-                  {{ getBestMonth() }}
-                </div>
-              </div>
-              <div class="trend-item">
-                <div class="trend-label">Tendencia General</div>
-                <div class="trend-value" [ngClass]="getOverallTrendClass()">
-                  <i class="bi bi-graph-up"></i>
-                  {{ getOverallTrend() }}
-                </div>
-              </div>
-            </div>
           </div>
         </div>
       </div>
     </div>
-  </div>
+  </section>
 
-  <!-- Sección de Componentes Adicionales -->
-  <div class="row mb-4">
-    <!-- Panel de Alertas -->
-    <div class="col-lg-6 mb-4">
-      <app-alerts-panel [alerts]="alerts"></app-alerts-panel>
-    </div>
+  <!-- ============================================
+       SECCIÓN: ALERTAS E INDICADORES CRÍTICOS
+       ============================================ -->
+  <section class="mb-4">
+    <h2 class="section-heading mb-3">
+      <i class="bi bi-bell-fill me-2 text-primary"></i>
+      Alertas e Indicadores Críticos
+    </h2>
+    
+    <div class="row g-4">
+      <!-- Panel de Alertas -->
+      <div class="col-lg-6">
+        <div class="card border-0 shadow-sm h-100">
+          <div class="card-header bg-danger-subtle text-danger border-0 py-3">
+            <h5 class="mb-0 d-flex align-items-center gap-2">
+              <i class="bi bi-bell-fill"></i>
+              Panel de Alertas
+            </h5>
+          </div>
+          <div class="card-body p-0">
+            <app-alerts-panel [alerts]="alerts"></app-alerts-panel>
+          </div>
+        </div>
+      </div>
 
-    <!-- Indicadores Críticos -->
-    <div class="col-lg-6 mb-4">
-      <app-critical-indicators [indicators]="criticalIndicators"></app-critical-indicators>
+      <!-- Indicadores Críticos -->
+      <div class="col-lg-6">
+        <div class="card border-0 shadow-sm h-100">
+          <div class="card-header bg-warning-subtle text-warning border-0 py-3">
+            <h5 class="mb-0 d-flex align-items-center gap-2">
+              <i class="bi bi-exclamation-triangle-fill"></i>
+              Indicadores Críticos
+            </h5>
+          </div>
+          <div class="card-body p-0">
+            <app-critical-indicators [indicators]="criticalIndicators"></app-critical-indicators>
+          </div>
+        </div>
+      </div>
     </div>
-  </div>
+  </section>
 
-  <!-- Actividad Reciente -->
-  <div class="row mb-4">
-    <div class="col-12">
-      <app-recent-activity [activities]="recentActivity"></app-recent-activity>
+  <!-- ============================================
+       SECCIÓN: ACTIVIDAD RECIENTE
+       ============================================ -->
+  <section class="mb-4">
+    <div class="card border-0 shadow-sm">
+      <div class="card-header bg-info-subtle text-info border-0 py-3">
+        <h5 class="mb-0 d-flex align-items-center gap-2">
+          <i class="bi bi-clock-history"></i>
+          Actividad Reciente
+        </h5>
+      </div>
+      <div class="card-body p-0">
+        <app-recent-activity [activities]="recentActivity"></app-recent-activity>
+      </div>
     </div>
-  </div>
+  </section>
+
 </div>
