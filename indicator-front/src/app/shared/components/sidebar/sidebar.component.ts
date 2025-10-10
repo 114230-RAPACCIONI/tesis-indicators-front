@@ -202,7 +202,7 @@ export class SidebarComponent implements OnInit {
             id: 'tendencias-temporales',
             label: 'Tendencias Temporales',
             route: '/analisis/tendencias',
-            icon: 'bi-calendar-trend',
+            icon: 'bi-graph-up-arrow',
             visible: true
           },
           {

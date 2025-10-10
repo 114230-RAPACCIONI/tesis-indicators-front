@@ -26,22 +26,43 @@
   overflow-x: hidden;
 }
 
-/* Scrollbar personalizado */
+/* Scrollbar oculto */
 .sidebar-nav::-webkit-scrollbar {
-  width: 6px;
+  display: none;
 }
 
-.sidebar-nav::-webkit-scrollbar-track {
-  background: transparent;
+.sidebar-nav {
+  -ms-overflow-style: none;  /* IE and Edge */
+  scrollbar-width: none;  /* Firefox */
 }
 
-.sidebar-nav::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
-  border-radius: 3px;
+/* Título Menu Principal */
+.sidebar-menu-title {
+  transition: all 0.3s ease;
+  margin-top: 1rem;
 }
 
-.sidebar-nav::-webkit-scrollbar-thumb:hover {
-  background: #94a3b8;
+.sidebar-menu-title small {
+  font-size: 0.7rem;
+  letter-spacing: 1px;
+  position: relative;
+  display: block;
+}
+
+.sidebar-menu-title small::after {
+  content: '';
+  position: absolute;
+  bottom: -4px;
+  left: 0;
+  width: 30px;
+  height: 2px;
+  background: linear-gradient(90deg, #1976d2, #42a5f5);
+  border-radius: 2px;
+}
+
+/* Ocultar título Menu en modo colapsado */
+.sidebar-main.collapsed .sidebar-menu-title {
+  display: none;
 }
 
 /* Títulos de Sección */
@@ -182,8 +203,9 @@
   padding: 0.75rem 1rem;
   border-radius: 8px;
   font-size: 0.8rem;
-  white-space: pre-line;
-  max-width: 250px;
+  white-space: nowrap;
+  max-width: 300px;
+  width: max-content;
   opacity: 0;
   visibility: hidden;
   transition: all 0.3s ease;
@@ -192,6 +214,8 @@
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
   pointer-events: none;
   line-height: 1.4;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
 }
 
 .sidebar-main.collapsed .sidebar-link::before {

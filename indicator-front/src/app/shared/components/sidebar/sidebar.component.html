@@ -1,6 +1,11 @@
 <aside class="sidebar-main bg-white border-end" [class.collapsed]="!isSidebarOpen" role="complementary" aria-label="Menú principal">
   <!-- Navegación principal -->
   <nav class="sidebar-nav" aria-label="Navegación principal">
+    <!-- Título Menu -->
+    <div class="sidebar-menu-title px-3 py-2">
+      <small class="text-muted fw-bold text-uppercase">Menu</small>
+    </div>
+    
     <ul class="list-unstyled mb-0">
       @for (menuItem of menuItems; track menuItem.id) {
         @if (menuItem.visible) {
