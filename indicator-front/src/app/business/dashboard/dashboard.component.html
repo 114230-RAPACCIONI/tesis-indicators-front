@@ -238,9 +238,9 @@
               Tendencias Anuales
             </h5>
           </div>
-          <div class="card-body" style="min-height: 300px;">
+          <div class="card-body" style="min-height: 320px; padding-bottom: 2rem;">
             @if (trendData) {
-              <div class="chart-container" style="height: 280px;">
+              <div class="chart-container" style="height: 260px;">
                 <app-line-chart [chartData]="trendData" [chartOptions]="{
                   responsive: true,
                   maintainAspectRatio: false,
@@ -270,9 +270,9 @@
               Rendimiento por Área
             </h5>
           </div>
-          <div class="card-body" style="min-height: 300px;">
+          <div class="card-body" style="min-height: 320px; padding-bottom: 2rem;">
             @if (performanceData) {
-              <div class="chart-container" style="height: 280px;">
+              <div class="chart-container" style="height: 260px;">
                 <app-bar-chart [chartData]="performanceData" [chartOptions]="performanceChartOptions"></app-bar-chart>
               </div>
             } @else {

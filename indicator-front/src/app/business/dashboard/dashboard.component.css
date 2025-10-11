@@ -133,6 +133,17 @@
    ================================================ */
 .chart-container {
   position: relative;
+  margin-bottom: 1rem;
+}
+
+/* Asegurar espacio suficiente para labels rotados */
+.card-body:has(.chart-container) {
+  overflow: visible;
+}
+
+/* Espacio adicional para labels del eje X rotados */
+.chart-container canvas {
+  margin-bottom: 1rem;
 }
 
 /* ================================================

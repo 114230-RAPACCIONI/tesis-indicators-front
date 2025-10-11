@@ -46,7 +46,7 @@ export class AreaRankingComponent {
       'UCI Neonatal': 'bi bi-building',
       'Sala de Partos': 'bi bi-heart-pulse',
       'Maternidad': 'bi bi-people',
-      'Emergencias Obstétricas': 'bi bi-lightning',
+      'Obstétricas': 'bi bi-lightning',
       'Quirófanos': 'bi bi-scissors',
       'Laboratorio': 'bi bi-flask'
     };
