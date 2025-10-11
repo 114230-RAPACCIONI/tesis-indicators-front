@@ -44,6 +44,10 @@ export class DashboardComponent implements OnInit, OnDestroy {
   areas: AreaDto[] = [];
   selectedArea: number | null = null;
   selectedPeriod: string = 'mes';
+  selectedShift: string = 'todos';
+  
+  // Datos filtrados
+  filteredKpis: KpiDashboardDto[] = [];
 
   // Datos para gráficos
   trendData: any = null;
@@ -172,6 +176,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
   ) {}
 
   ngOnInit(): void {
+    this.initializeFilters();
     this.loadDashboardData();
     this.setupNavigationListener();
   }
@@ -216,8 +221,11 @@ export class DashboardComponent implements OnInit, OnDestroy {
           this.kpis = Array.isArray(data.kpis) ? data.kpis : [];
           this.areas = Array.isArray(data.areas?.data) ? data.areas.data : [];
 
-          // Configurar métricas del header basadas en datos reales
-          this.totalIndicators = this.kpis.length;
+          // Aplicar filtros a los datos cargados
+          this.applyFilters();
+
+          // Configurar métricas del header basadas en datos filtrados
+          this.totalIndicators = this.filteredKpis.length;
           this.activeAlerts = this.calculateActiveAlerts();
           this.monitoredAreas = this.areas.length;
           this.averagePerformance = parseFloat(this.getAveragePerformance());
@@ -247,9 +255,10 @@ export class DashboardComponent implements OnInit, OnDestroy {
   }
 
   private calculateActiveAlerts(): number {
-    if (!this.kpis || this.kpis.length === 0) return 0;
+    const kpisToCheck = this.filteredKpis.length > 0 ? this.filteredKpis : this.kpis;
+    if (!kpisToCheck || kpisToCheck.length === 0) return 0;
     
-    return this.kpis.filter(kpi => {
+    return kpisToCheck.filter(kpi => {
       // Validar que el KPI tenga datos válidos
       if (!kpi || kpi.goal <= 0 || kpi.value < 0) return false;
       
@@ -332,8 +341,9 @@ export class DashboardComponent implements OnInit, OnDestroy {
   private generateAreaRanking(): void {
     // Agrupar KPIs por área y calcular scores reales
     const areaStats = new Map<string, { total: number, count: number, name: string, alerts: number }>();
+    const kpisToProcess = this.filteredKpis.length > 0 ? this.filteredKpis : this.kpis;
 
-    this.kpis.forEach(kpi => {
+    kpisToProcess.forEach(kpi => {
       const areaName = kpi.areaName || 'Sin Área';
       if (!areaStats.has(areaName)) {
         areaStats.set(areaName, { total: 0, count: 0, name: areaName, alerts: 0 });
@@ -440,8 +450,9 @@ export class DashboardComponent implements OnInit, OnDestroy {
   private generatePerformanceData(): void {
     // Generar datos de rendimiento basados en KPIs reales por área
     const areaPerformance = new Map<string, { total: number, count: number, name: string, validKpis: number }>();
+    const kpisToProcess = this.filteredKpis.length > 0 ? this.filteredKpis : this.kpis;
     
-    this.kpis.forEach(kpi => {
+    kpisToProcess.forEach(kpi => {
       const areaName = kpi.areaName || 'Sin Área';
       if (!areaPerformance.has(areaName)) {
         areaPerformance.set(areaName, { total: 0, count: 0, name: areaName, validKpis: 0 });
@@ -566,13 +577,14 @@ export class DashboardComponent implements OnInit, OnDestroy {
   }
 
   private generateAlertsData(): void {
-    const criticalCount = this.kpis.filter(kpi => kpi.goal > 0 && (kpi.value / kpi.goal) < 0.8).length;
-    const warningCount = this.kpis.filter(kpi => {
+    const kpisToProcess = this.filteredKpis.length > 0 ? this.filteredKpis : this.kpis;
+    const criticalCount = kpisToProcess.filter(kpi => kpi.goal > 0 && (kpi.value / kpi.goal) < 0.8).length;
+    const warningCount = kpisToProcess.filter(kpi => {
       if (kpi.goal <= 0) return false;
       const ratio = kpi.value / kpi.goal;
       return ratio >= 0.8 && ratio < 0.9;
     }).length;
-    const goodCount = this.kpis.filter(kpi => kpi.goal > 0 && (kpi.value / kpi.goal) >= 0.9).length;
+    const goodCount = kpisToProcess.filter(kpi => kpi.goal > 0 && (kpi.value / kpi.goal) >= 0.9).length;
 
     this.alertsData = {
       labels: ['Críticas', 'Advertencias', 'Buenas'],
@@ -629,7 +641,8 @@ export class DashboardComponent implements OnInit, OnDestroy {
 
   private loadAlertsData(): void {
     // Generar alertas basadas en KPIs reales
-    this.alerts = this.kpis
+    const kpisToProcess = this.filteredKpis.length > 0 ? this.filteredKpis : this.kpis;
+    this.alerts = kpisToProcess
       .filter(kpi => kpi.goal > 0 && (kpi.value / kpi.goal) < 0.9)
       .map((kpi, index) => {
         const ratio = kpi.value / kpi.goal;
@@ -653,7 +666,8 @@ export class DashboardComponent implements OnInit, OnDestroy {
 
   private loadCriticalIndicatorsData(): void {
     // Generar indicadores críticos basados en KPIs reales
-    this.criticalIndicators = this.kpis
+    const kpisToProcess = this.filteredKpis.length > 0 ? this.filteredKpis : this.kpis;
+    this.criticalIndicators = kpisToProcess
       .filter(kpi => kpi.goal > 0 && (kpi.value / kpi.goal) < 0.9)
       .map((kpi) => {
         const ratio = kpi.value / kpi.goal;
@@ -688,7 +702,8 @@ export class DashboardComponent implements OnInit, OnDestroy {
 
   private loadRecentActivityData(): void {
     // Generar actividad reciente basada en KPIs reales
-    this.recentActivity = this.kpis
+    const kpisToProcess = this.filteredKpis.length > 0 ? this.filteredKpis : this.kpis;
+    this.recentActivity = kpisToProcess
       .slice(0, 5)
       .map((kpi, index) => ({
         id: kpi.id,
@@ -728,9 +743,10 @@ export class DashboardComponent implements OnInit, OnDestroy {
 
   // Métodos para KPIs mejorados
   getAveragePerformance(): string {
-    if (!this.kpis || this.kpis.length === 0) return '0';
+    const kpisToCheck = this.filteredKpis.length > 0 ? this.filteredKpis : this.kpis;
+    if (!kpisToCheck || kpisToCheck.length === 0) return '0';
     
-    const validKpis = this.kpis.filter(kpi => {
+    const validKpis = kpisToCheck.filter(kpi => {
       // Validar que el KPI tenga datos válidos
       return kpi && 
              kpi.goal > 0 && 
@@ -751,15 +767,18 @@ export class DashboardComponent implements OnInit, OnDestroy {
   }
 
   getKpisOnTarget(): number {
-    return this.kpis.filter(kpi => kpi.goal > 0 && kpi.value >= kpi.goal).length;
+    const kpisToCheck = this.filteredKpis.length > 0 ? this.filteredKpis : this.kpis;
+    return kpisToCheck.filter(kpi => kpi.goal > 0 && kpi.value >= kpi.goal).length;
   }
 
   getKpisBelowTarget(): number {
-    return this.kpis.filter(kpi => kpi.goal > 0 && kpi.value < kpi.goal).length;
+    const kpisToCheck = this.filteredKpis.length > 0 ? this.filteredKpis : this.kpis;
+    return kpisToCheck.filter(kpi => kpi.goal > 0 && kpi.value < kpi.goal).length;
   }
 
   getPositiveTrends(): number {
-    return this.kpis.filter(kpi => kpi.trend && !isNaN(parseFloat(kpi.trend.toString())) && parseFloat(kpi.trend.toString()) > 0).length;
+    const kpisToCheck = this.filteredKpis.length > 0 ? this.filteredKpis : this.kpis;
+    return kpisToCheck.filter(kpi => kpi.trend && !isNaN(parseFloat(kpi.trend.toString())) && parseFloat(kpi.trend.toString()) > 0).length;
   }
 
   getKpiStatusClass(kpi: any): string {
@@ -1034,5 +1053,187 @@ export class DashboardComponent implements OnInit, OnDestroy {
 
   parseFloat(value: string): number {
     return parseFloat(value) || 0;
+  }
+
+  // ================================================
+  // MÉTODOS PARA FILTROS
+  // ================================================
+  
+  /**
+   * Maneja el cambio de filtros
+   */
+  onFilterChange(): void {
+    console.log('Filtros cambiados:', {
+      period: this.selectedPeriod,
+      area: this.selectedArea,
+      shift: this.selectedShift
+    });
+    
+    // Recargar datos desde el backend con los filtros aplicados
+    this.loadDashboardDataWithFilters();
+  }
+
+  /**
+   * Carga datos del dashboard aplicando los filtros actuales
+   */
+  private loadDashboardDataWithFilters(): void {
+    this.loading = true;
+
+    // Cargar KPIs con filtros
+    const kpisObservable = this.dashboardService.getKpis(this.selectedArea || undefined, this.selectedPeriod);
+    
+    // Cargar áreas (sin filtros)
+    const areasObservable = this.areaService.getAllAreas().pipe(
+      catchError(error => {
+        console.error('Error al cargar áreas:', error);
+        return of({ data: [] });
+      })
+    );
+
+    forkJoin({
+      kpis: kpisObservable.pipe(
+        catchError(error => {
+          console.error('Error al cargar KPIs:', error);
+          return of([]);
+        })
+      ),
+      areas: areasObservable
+    }).subscribe({
+      next: (data) => {
+        try {
+          // Validar datos recibidos
+          this.kpis = Array.isArray(data.kpis) ? data.kpis : [];
+          this.areas = Array.isArray(data.areas?.data) ? data.areas.data : [];
+
+          // Aplicar filtros locales adicionales
+          this.applyFilters();
+
+          // Configurar métricas del header basadas en datos filtrados
+          this.totalIndicators = this.filteredKpis.length;
+          this.activeAlerts = this.calculateActiveAlerts();
+          this.monitoredAreas = this.areas.length;
+          this.averagePerformance = parseFloat(this.getAveragePerformance());
+
+          // Cargar datos de gráficos dinámicos
+          this.loadChartData();
+          this.loadAlertsData();
+          this.loadCriticalIndicatorsData();
+          this.loadRecentActivityData();
+
+          this.loading = false;
+        } catch (error) {
+          console.error('Error al procesar datos del dashboard:', error);
+          this.handleDashboardError(error);
+        }
+      },
+      error: (error) => {
+        console.error('Error crítico al cargar datos del dashboard:', error);
+        this.handleDashboardError(error);
+      }
+    });
+  }
+
+  /**
+   * Aplica los filtros seleccionados a los datos
+   */
+  private applyFilters(): void {
+    this.filteredKpis = this.kpis.filter(kpi => {
+      // Filtro por área
+      if (this.selectedArea && kpi.areaId !== this.selectedArea) {
+        return false;
+      }
+      
+      // Filtro por período usando la propiedad period disponible
+      if (this.selectedPeriod !== 'mes' && kpi.period) {
+        // Convertir el período seleccionado a formato esperado
+        const currentPeriod = this.getCurrentPeriod();
+        if (kpi.period !== currentPeriod) {
+          return false;
+        }
+      }
+      
+      // Para el filtro de turno, por ahora no aplicamos filtrado ya que no está en la interfaz
+      // En el futuro se podría agregar esta funcionalidad al backend
+      
+      return true;
+    });
+    
+    console.log(`Filtros aplicados: ${this.filteredKpis.length} de ${this.kpis.length} KPIs`);
+  }
+
+  /**
+   * Obtiene el período actual basado en la selección
+   */
+  private getCurrentPeriod(): string {
+    const now = new Date();
+    const year = now.getFullYear();
+    const month = now.getMonth() + 1;
+    
+    switch (this.selectedPeriod) {
+      case 'trimestre':
+        const quarter = Math.floor((month - 1) / 3) + 1;
+        return `Q${quarter}-${year}`;
+      case 'año':
+        return year.toString();
+      default:
+        return `${month}-${year}`;
+    }
+  }
+
+  /**
+   * Maneja la actualización de datos
+   */
+  onRefreshData(): void {
+    console.log('Actualizando datos del dashboard...');
+    this.loadDashboardData();
+  }
+
+  /**
+   * Inicializa los filtros por defecto
+   */
+  private initializeFilters(): void {
+    this.selectedPeriod = 'mes';
+    this.selectedArea = null;
+    this.selectedShift = 'todos';
+  }
+
+  /**
+   * Maneja la exportación de datos
+   */
+  onExportData(): void {
+    console.log('Exportando datos del dashboard...');
+    // Aquí implementarías la lógica de exportación
+    // Por ejemplo: generar PDF, Excel, etc.
+    
+    // Ejemplo de implementación básica
+    const dataToExport = {
+      period: this.selectedPeriod,
+      area: this.selectedArea,
+      shift: this.selectedShift,
+      kpis: this.filteredKpis,
+      timestamp: new Date().toISOString()
+    };
+    
+    // Simular descarga de archivo
+    const dataStr = JSON.stringify(dataToExport, null, 2);
+    const dataBlob = new Blob([dataStr], { type: 'application/json' });
+    const url = URL.createObjectURL(dataBlob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `indicadores-hospitalarios-${new Date().toISOString().split('T')[0]}.json`;
+    link.click();
+    URL.revokeObjectURL(url);
+  }
+
+  /**
+   * Maneja la apertura del asistente IA
+   */
+  onOpenAI(): void {
+    console.log('Abriendo asistente IA...');
+    // Aquí implementarías la navegación al asistente IA
+    // Por ejemplo: this.router.navigate(['/assistant']);
+    
+    // Por ahora, mostrar un mensaje
+    alert('Funcionalidad del Asistente IA próximamente disponible');
   }
 }

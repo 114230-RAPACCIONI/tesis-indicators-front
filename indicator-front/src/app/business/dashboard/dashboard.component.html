@@ -6,53 +6,72 @@
 <div class="container-fluid dashboard-container">
 
   <!-- ============================================
-       NAVBAR SUPERIOR CON TÍTULO Y FILTROS
+       HERO HEADER INSTITUCIONAL MODERNO
        ============================================ -->
-  <nav class="navbar navbar-expand-lg bg-white shadow-sm sticky-top mb-4 rounded-3">
-    <div class="container-fluid px-4 py-2">
-      <div class="navbar-brand d-flex align-items-center gap-3 mb-0">
-        <div class="logo-icon">
-          <i class="bi bi-hospital-fill text-primary fs-1"></i>
+  <div class="dashboard-hero">
+    <div class="container-fluid">
+      <div class="hero-content">
+        <!-- Bloque izquierdo: Logo, título y subtítulo -->
+        <div class="hero-left">
+          <div class="hero-logo">
+            <i class="bi bi-hospital"></i>
+          </div>
+          <div class="hero-text">
+            <h1 class="hero-title">Indicadores Hospitalarios</h1>
+            <p class="hero-subtitle">Monitoreo integral de calidad asistencial y eficiencia operativa</p>
+          </div>
         </div>
-        <div>
-          <h1 class="mb-0 fs-4 fw-bold text-primary">Dashboard de Indicadores Hospitalarios</h1>
-          <p class="mb-0 text-secondary small">Monitoreo integral de calidad asistencial y eficiencia operativa</p>
-        </div>
-      </div>
-      
-      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#dashboardFilters">
-        <span class="navbar-toggler-icon"></span>
-      </button>
 
-      <div class="collapse navbar-collapse" id="dashboardFilters">
-        <div class="ms-auto d-flex gap-2 align-items-center flex-wrap mt-3 mt-lg-0">
-          <select class="form-select form-select-sm" style="width: auto;">
-            <option selected>Mes Actual</option>
-            <option>Trimestre</option>
-            <option>Año</option>
-          </select>
-          
-          <select class="form-select form-select-sm" style="width: auto;">
-            <option selected>Todas las Áreas</option>
-            @for (area of areas; track area.id) {
-              <option [value]="area.id">{{ area.name }}</option>
-            }
-          </select>
-          
-          <select class="form-select form-select-sm" style="width: auto;">
-            <option selected>Todos los Turnos</option>
-            <option>Mañana</option>
-            <option>Tarde</option>
-            <option>Noche</option>
-          </select>
-          
-          <button class="btn btn-primary btn-sm">
-            <i class="bi bi-arrow-clockwise"></i> Actualizar
-          </button>
+        <!-- Bloque derecho: Filtros y botones -->
+        <div class="hero-right">
+          <!-- Filtros -->
+          <div class="filters-group">
+            <select class="filter-select" 
+                    [(ngModel)]="selectedPeriod" 
+                    (change)="onFilterChange()">
+              <option value="mes">Mes Actual</option>
+              <option value="trimestre">Trimestre</option>
+              <option value="año">Año</option>
+            </select>
+
+            <select class="filter-select" 
+                    [(ngModel)]="selectedArea" 
+                    (change)="onFilterChange()">
+              <option [value]="null">Todas las Áreas</option>
+              @for (area of areas; track area.id) {
+                <option [value]="area.id">{{ area.name }}</option>
+              }
+            </select>
+
+            <select class="filter-select" 
+                    [(ngModel)]="selectedShift" 
+                    (change)="onFilterChange()">
+              <option value="todos">Todos los Turnos</option>
+              <option value="mañana">Mañana</option>
+              <option value="tarde">Tarde</option>
+              <option value="noche">Noche</option>
+            </select>
+          </div>
+
+          <!-- Botones de acción -->
+          <div class="actions-group">
+            <button class="btn-action btn-refresh" (click)="onRefreshData()">
+              <i class="bi bi-arrow-clockwise"></i>
+              <span>Actualizar</span>
+            </button>
+            <button class="btn-action btn-export" (click)="onExportData()">
+              <i class="bi bi-download"></i>
+              <span>Exportar</span>
+            </button>
+            <button class="btn-action btn-ai" (click)="onOpenAI()">
+              <i class="bi bi-robot"></i>
+              <span>Asistente IA</span>
+            </button>
+          </div>
         </div>
       </div>
     </div>
-  </nav>
+  </div>
 
   <!-- ============================================
        SECCIÓN: KPIs RÁPIDOS (STATS CARDS)
