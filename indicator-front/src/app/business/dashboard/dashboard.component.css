@@ -21,6 +21,8 @@
   background: rgba(243, 241, 241, 0.8);
   min-height: 100vh;
   padding: 2rem 1.5rem;
+  overflow-x: hidden; /* Eliminar scroll horizontal */
+  max-width: 100%; /* Asegurar que no exceda el ancho de la ventana */
 }
 
 /* ================================================
@@ -175,9 +177,9 @@
   left: 0;
   right: 0;
   bottom: 0;
-  background: linear-gradient(135deg, 
-    rgba(255, 255, 255, 0.1) 0%, 
-    transparent 50%, 
+  background: linear-gradient(135deg,
+    rgba(255, 255, 255, 0.1) 0%,
+    transparent 50%,
     rgba(255, 255, 255, 0.05) 100%);
   pointer-events: none;
 }
@@ -300,74 +302,106 @@
 }
 
 /* ================================================
-   BOTONES DE ACCIÓN
+   BOTONES DE ACCIÓN MEJORADOS
    ================================================ */
 .actions-group {
   display: flex;
-  gap: 0.5rem;
+  gap: 0.75rem;
   flex-wrap: wrap;
   justify-content: flex-end;
+  align-items: center;
 }
 
 .btn-action {
-  display: flex;
+  display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 0.5rem;
-  padding: 0.5rem 1rem;
-  border-radius: 12px;
+  padding: 0.6rem 1.2rem;
+  border-radius: 10px;
   font-size: 0.875rem;
   font-weight: 600;
-  border: 2px solid rgba(255, 255, 255, 0.3);
+  border: none;
   transition: all 0.2s ease;
   text-decoration: none;
   cursor: pointer;
-  backdrop-filter: blur(10px);
+  white-space: nowrap;
+  min-height: 40px;
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-action::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+  transition: left 0.5s;
+}
+
+.btn-action:hover::before {
+  left: 100%;
 }
 
 .btn-refresh {
-  background: rgba(255, 255, 255, 0.95);
+  background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
   color: #3baeff;
+  box-shadow: 0 2px 8px rgba(59, 174, 255, 0.2);
 }
 
 .btn-refresh:hover {
-  background: white;
+  background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
   color: #2a8ce6;
-  transform: translateY(-1px);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 16px rgba(59, 174, 255, 0.3);
 }
 
 .btn-export {
-  background: rgba(255, 255, 255, 0.9);
+  background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
   color: #28a745;
-  border-color: rgba(255, 255, 255, 0.4);
+  box-shadow: 0 2px 8px rgba(40, 167, 69, 0.2);
 }
 
 .btn-export:hover {
-  background: white;
+  background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
   color: #1e7e34;
-  transform: translateY(-1px);
-  box-shadow: 0 4px 12px rgba(40, 167, 69, 0.3);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 16px rgba(40, 167, 69, 0.3);
 }
 
 .btn-ai {
-  background: rgba(255, 255, 255, 0.9);
+  background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
   color: #6f42c1;
-  border-color: rgba(255, 255, 255, 0.4);
+  box-shadow: 0 2px 8px rgba(111, 66, 193, 0.2);
 }
 
 .btn-ai:hover {
-  background: white;
+  background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
   color: #5a32a3;
-  transform: translateY(-1px);
-  box-shadow: 0 4px 12px rgba(111, 66, 193, 0.3);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 16px rgba(111, 66, 193, 0.3);
 }
 
 .btn-action i {
   font-size: 1rem;
+  transition: transform 0.2s ease;
+}
+
+.btn-action:hover i {
+  transform: scale(1.1);
 }
 
 .btn-action:active {
-  transform: translateY(0);
+  transform: translateY(-1px);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+}
+
+.btn-action:focus {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.3);
 }
 
 /* ================================================
@@ -538,12 +572,23 @@
   .actions-group {
     justify-content: center;
     width: 100%;
+    gap: 0.5rem;
   }
 
   .btn-action {
     flex: 1;
     justify-content: center;
     min-width: 100px;
+    padding: 0.5rem 0.8rem;
+    font-size: 0.8rem;
+  }
+
+  .btn-action span {
+    display: none;
+  }
+
+  .btn-action i {
+    font-size: 1.1rem;
   }
 }
 
@@ -603,13 +648,25 @@
   }
 
   .actions-group {
-    flex-direction: column;
-    gap: 0.5rem;
+    flex-direction: row;
+    gap: 0.4rem;
+    justify-content: center;
   }
 
   .btn-action {
-    width: 100%;
+    flex: 1;
     justify-content: center;
+    padding: 0.5rem 0.6rem;
+    font-size: 0.75rem;
+    min-width: 80px;
+  }
+
+  .btn-action span {
+    display: none;
+  }
+
+  .btn-action i {
+    font-size: 1rem;
   }
 }
 
@@ -633,10 +690,32 @@
 .card:nth-child(4) { animation-delay: 0.3s; }
 
 /* ================================================
-   SCROLL BEHAVIOR SMOOTH
+   SCROLL BEHAVIOR SMOOTH Y PREVENCIÓN DE SCROLL HORIZONTAL
    ================================================ */
 html {
   scroll-behavior: smooth;
+  overflow-x: hidden;
+}
+
+body {
+  overflow-x: hidden;
+  max-width: 100vw;
+}
+
+/* Asegurar que todas las secciones del dashboard no causen overflow */
+.dashboard-container * {
+  box-sizing: border-box;
+}
+
+.dashboard-container .row {
+  margin-left: 0;
+  margin-right: 0;
+}
+
+.dashboard-container .container-fluid {
+  padding-left: 0;
+  padding-right: 0;
+  max-width: 100%;
 }
 
 /* ================================================
