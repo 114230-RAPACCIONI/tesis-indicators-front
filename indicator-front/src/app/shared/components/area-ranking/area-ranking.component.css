@@ -1,36 +1,5 @@
 .area-ranking-container {
   height: 100%;
-}
-
-.area-ranking-container .card {
-  height: 100%;
-  border: none;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-  border-radius: 12px;
-}
-
-.area-ranking-container .card-header {
-  background: white;
-  border-bottom: 1px solid #e9ecef;
-  padding: 1.25rem 1.5rem;
-  border-radius: 12px 12px 0 0;
-}
-
-.area-ranking-container .card-header h5 {
-  font-size: 1.1rem;
-  font-weight: 600;
-  color: #2c3e50;
-  margin: 0;
-  display: flex;
-  align-items: center;
-}
-
-.area-ranking-container .card-header i {
-  color: #1976d2;
-  font-size: 1.2rem;
-}
-
-.card-body {
   padding: 1.5rem;
   overflow-y: auto;
   max-height: calc(750px - 80px);
