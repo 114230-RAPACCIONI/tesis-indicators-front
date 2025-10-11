@@ -45,7 +45,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
   selectedArea: number | null = null;
   selectedPeriod: string = 'mes';
   selectedShift: string = 'todos';
-  
+
   // Datos filtrados
   filteredKpis: KpiDashboardDto[] = [];
 
@@ -62,7 +62,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
         position: 'top',
         labels: {
           color: '#495057',
-          font: { 
+          font: {
             size: 12,
             weight: '500'
           },
@@ -102,7 +102,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
         max: 100,
         ticks: {
           color: '#6c757d',
-          font: { 
+          font: {
             size: 11,
             weight: '500'
           },
@@ -127,7 +127,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
       x: {
         ticks: {
           color: '#6c757d',
-          font: { 
+          font: {
             size: 11,
             weight: '500'
           },
@@ -257,11 +257,11 @@ export class DashboardComponent implements OnInit, OnDestroy {
   private calculateActiveAlerts(): number {
     const kpisToCheck = this.filteredKpis.length > 0 ? this.filteredKpis : this.kpis;
     if (!kpisToCheck || kpisToCheck.length === 0) return 0;
-    
+
     return kpisToCheck.filter(kpi => {
       // Validar que el KPI tenga datos válidos
       if (!kpi || kpi.goal <= 0 || kpi.value < 0) return false;
-      
+
       // Calcular si está por debajo del 80% del objetivo
       const performance = (kpi.value / kpi.goal) * 100;
       return performance < 80;
@@ -270,25 +270,22 @@ export class DashboardComponent implements OnInit, OnDestroy {
 
   private handleDashboardError(error: any): void {
     this.loading = false;
-    
+
     // Mostrar mensaje de error al usuario
     console.error('Error en el dashboard:', error);
-    
+
     // Opcional: Mostrar notificación de error al usuario
     // this.notificationService.showError('Error al cargar el dashboard. Por favor, recarga la página.');
   }
 
   private loadChartData(): void {
-    // Generar datos de gráficos basados en KPIs reales
-    this.generateAreaRanking();
-    this.generateTrendData();
-    this.generatePerformanceData();
-    this.generateAlertsData();
-    this.generateShiftEfficiencyData();
-    this.generateMonthlyComparisonData();
-    
-    // Cargar datos reales del backend para gráficos específicos
+    // Cargar TODOS los datos desde el backend (sin hardcodear nada)
+    this.loadAreaRankingFromBackend();
+    this.loadTrendDataFromBackend();
     this.loadPerformanceChartFromBackend();
+    this.generateAlertsData(); // Este usa datos locales calculados, OK
+    this.loadShiftEfficiencyFromBackend();
+    this.loadMonthlyComparisonFromBackend();
   }
 
   private loadPerformanceChartFromBackend(): void {
@@ -299,7 +296,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
           // Validar respuesta del backend
           if (response && response.success && response.data) {
             const data = response.data;
-            
+
             // Validar estructura de datos
             if (Array.isArray(data.labels) && Array.isArray(data.data) && Array.isArray(data.backgroundColors)) {
               // Usar datos reales del backend si están disponibles
@@ -319,7 +316,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
                   }
                 }]
               };
-              
+
               console.log('Datos de rendimiento cargados desde el backend:', data.labels.length, 'áreas');
             } else {
               console.warn('Datos de rendimiento del backend tienen estructura inválida:', data);
@@ -338,8 +335,33 @@ export class DashboardComponent implements OnInit, OnDestroy {
     });
   }
 
-  private generateAreaRanking(): void {
-    // Agrupar KPIs por área y calcular scores reales
+  private loadAreaRankingFromBackend(): void {
+    // Cargar ranking desde el backend (TODO dinámico)
+    this.dashboardService.getAreaRanking(this.selectedPeriod).subscribe({
+      next: (response) => {
+        if (response && response.success && response.data) {
+          this.areaRanking = response.data.map((area: any) => ({
+            areaId: area.areaId,
+            areaName: area.areaName,
+            score: area.score || 0,
+            change: area.change || 0,
+            totalIndicators: area.totalIndicators || 0,
+            activeAlerts: area.activeAlerts || 0,
+            color: area.color || this.getAreaColor(area.score)
+          }));
+          console.log('Ranking de áreas cargado desde el backend:', this.areaRanking.length);
+        }
+      },
+      error: (error) => {
+        console.warn('Error al cargar ranking desde el backend, generando localmente:', error);
+        // Fallback solo si falla el backend
+        this.generateAreaRankingFallback();
+      }
+    });
+  }
+
+  private generateAreaRankingFallback(): void {
+    // Fallback SOLO si el backend falla (sin Math.random)
     const areaStats = new Map<string, { total: number, count: number, name: string, alerts: number }>();
     const kpisToProcess = this.filteredKpis.length > 0 ? this.filteredKpis : this.kpis;
 
@@ -353,8 +375,6 @@ export class DashboardComponent implements OnInit, OnDestroy {
         const performance = (kpi.value / kpi.goal) * 100;
         stats.total += performance;
         stats.count++;
-        
-        // Contar alertas reales (rendimiento < 90%)
         if (performance < 90) {
           stats.alerts++;
         }
@@ -364,13 +384,11 @@ export class DashboardComponent implements OnInit, OnDestroy {
     this.areaRanking = Array.from(areaStats.entries())
       .map(([areaName, stats], index) => {
         const avgScore = stats.count > 0 ? stats.total / stats.count : 0;
-        const change = (Math.random() * 6 - 3).toFixed(2); // Cambio más realista entre -3% y +3%
-        
         return {
           areaId: index + 1,
           areaName: stats.name,
-          score: Math.round(avgScore * 100) / 100,
-          change: parseFloat(change),
+          score: Math.round(avgScore * 10) / 10, // Redondear a 1 decimal
+          change: 0, // Sin cambio si no hay datos históricos
           totalIndicators: stats.count,
           activeAlerts: stats.alerts,
           color: this.getAreaColor(avgScore)
@@ -397,81 +415,67 @@ export class DashboardComponent implements OnInit, OnDestroy {
     }
   }
 
-  private generateTrendData(): void {
-    const months = ['Nov 2024', 'Dic 2024', 'Ene 2025', 'Feb 2025', 'Mar 2025', 'Abr 2025', 'May 2025', 'Jun 2025', 'Jul 2025', 'Ago 2025', 'Sep 2025', 'Oct 2025'];
-    
-    // Generar datos para múltiples indicadores como en la imagen original
-    this.trendData = {
-      labels: months,
-      datasets: [
-        {
-          label: 'Indicador 1 - Sala de Partos',
-          data: [30, 35, 55, 58, 45, 40, 35, 30, 45, 58, 50, 45],
-          backgroundColor: 'rgba(25, 118, 210, 0.2)',
-          borderColor: '#1976d2',
-          borderWidth: 3,
-          fill: true,
-          tension: 0.4,
-          pointBackgroundColor: '#1976d2',
-          pointBorderColor: '#ffffff',
-          pointBorderWidth: 2,
-          pointRadius: 5
-        },
-        {
-          label: 'Indicador 2 - UCI Neonatal',
-          data: [45, 48, 50, 49, 60, 61, 62, 48, 55, 68, 65, 55],
-          backgroundColor: 'rgba(76, 175, 80, 0.2)',
-          borderColor: '#4caf50',
-          borderWidth: 3,
-          fill: true,
-          tension: 0.4,
-          pointBackgroundColor: '#4caf50',
-          pointBorderColor: '#ffffff',
-          pointBorderWidth: 2,
-          pointRadius: 5
-        },
-        {
-          label: 'Indicador 3 - Maternidad',
-          data: [78, 45, 73, 70, 45, 68, 65, 43, 50, 78, 75, 45],
-          backgroundColor: 'rgba(255, 152, 0, 0.2)',
-          borderColor: '#ff9800',
-          borderWidth: 3,
-          fill: true,
-          tension: 0.4,
-          pointBackgroundColor: '#ff9800',
-          pointBorderColor: '#ffffff',
-          pointBorderWidth: 2,
-          pointRadius: 5
+  private loadTrendDataFromBackend(): void {
+    // Cargar datos de tendencias desde el backend
+    this.dashboardService.getTrendChartData().subscribe({
+      next: (response) => {
+        if (response && response.success && response.data) {
+          const data = response.data;
+          this.trendData = {
+            labels: data.labels || [],
+            datasets: (data.datasets || []).map((dataset: any) => ({
+              label: dataset.label,
+              data: dataset.data,
+              backgroundColor: dataset.backgroundColor || 'rgba(25, 118, 210, 0.2)',
+              borderColor: dataset.borderColor || '#1976d2',
+              borderWidth: 3,
+              fill: dataset.fill !== undefined ? dataset.fill : true,
+              tension: 0.4,
+              pointBackgroundColor: dataset.borderColor || '#1976d2',
+              pointBorderColor: '#ffffff',
+              pointBorderWidth: 2,
+              pointRadius: 5
+            }))
+          };
+          console.log('Datos de tendencias cargados desde el backend');
         }
-      ]
-    };
+      },
+      error: (error) => {
+        console.warn('Error al cargar tendencias desde el backend:', error);
+        // Sin datos si el backend falla
+        this.trendData = {
+          labels: [],
+          datasets: []
+        };
+      }
+    });
   }
 
   private generatePerformanceData(): void {
     // Generar datos de rendimiento basados en KPIs reales por área
     const areaPerformance = new Map<string, { total: number, count: number, name: string, validKpis: number }>();
     const kpisToProcess = this.filteredKpis.length > 0 ? this.filteredKpis : this.kpis;
-    
+
     kpisToProcess.forEach(kpi => {
       const areaName = kpi.areaName || 'Sin Área';
       if (!areaPerformance.has(areaName)) {
         areaPerformance.set(areaName, { total: 0, count: 0, name: areaName, validKpis: 0 });
       }
       const stats = areaPerformance.get(areaName)!;
-      
+
       // Validar que el KPI tenga valores válidos
       if (kpi.goal > 0 && kpi.value >= 0) {
         // Para indicadores donde "menor es mejor" (como tiempo de espera, tasas de error)
         // el rendimiento se calcula como (objetivo / valor actual) * 100
         // Para indicadores donde "mayor es mejor" (como satisfacción, eficiencia)
         // el rendimiento se calcula como (valor actual / objetivo) * 100
-        
+
         let performance: number;
         const ratio = kpi.value / kpi.goal;
-        
+
         // Determinar si es un indicador "menor es mejor" basado en el nombre
         const isLowerBetter = this.isLowerBetterIndicator(kpi.name);
-        
+
         if (isLowerBetter) {
           // Para indicadores donde menor es mejor, invertir el cálculo
           performance = ratio <= 1 ? 100 : Math.max(0, (2 - ratio) * 100);
@@ -479,7 +483,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
           // Para indicadores donde mayor es mejor
           performance = Math.min(100, ratio * 100);
         }
-        
+
         stats.total += performance;
         stats.count++;
         stats.validKpis++;
@@ -537,7 +541,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
       'tasa de error', 'mortalidad', 'morbilidad', 'complicaciones',
       'reingresos', 'readmisiones', 'costos', 'gasto'
     ];
-    
+
     const name = indicatorName.toLowerCase();
     return lowerBetterKeywords.some(keyword => name.includes(keyword));
   }
@@ -596,51 +600,53 @@ export class DashboardComponent implements OnInit, OnDestroy {
     };
   }
 
-  private generateShiftEfficiencyData(): void {
-    const avgPerformance = parseFloat(this.getAveragePerformance());
-
-    this.shiftEfficiencyData = {
-      labels: ['Mañana', 'Tarde', 'Noche'],
-      datasets: [{
-        label: 'Eficiencia (%)',
-        data: [
-          Math.min(100, Math.max(80, avgPerformance + Math.random() * 10)),
-          Math.min(100, Math.max(75, avgPerformance - Math.random() * 5)),
-          Math.min(100, Math.max(70, avgPerformance - Math.random() * 10))
-        ],
-        backgroundColor: ['#28a745', '#ffc107', '#dc3545'],
-        borderWidth: 0
-      }]
-    };
+  private loadShiftEfficiencyFromBackend(): void {
+    // Cargar eficiencia por turno desde el backend
+    this.dashboardService.getShiftEfficiencyData().subscribe({
+      next: (response) => {
+        if (response && response.success && response.data) {
+          this.shiftEfficiencyData = response.data;
+          console.log('Eficiencia por turno cargada desde el backend');
+        }
+      },
+      error: (error) => {
+        console.warn('Error al cargar eficiencia por turno desde el backend:', error);
+        // Sin datos si el backend falla
+        this.shiftEfficiencyData = {
+          labels: ['Mañana', 'Tarde', 'Noche'],
+          datasets: [{
+            label: 'Eficiencia (%)',
+            data: [0, 0, 0],
+            backgroundColor: ['#28a745', '#ffc107', '#dc3545'],
+            borderWidth: 0
+          }]
+        };
+      }
+    });
   }
 
-  private generateMonthlyComparisonData(): void {
-    const months = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct'];
-    const currentYear = parseFloat(this.getAveragePerformance());
-    const previousYear = currentYear - (Math.random() * 5 + 3);
-
-    this.monthlyComparisonData = {
-      labels: months,
-      datasets: [{
-        label: '2025',
-        data: months.map(() => Math.max(0, Math.min(100, currentYear + (Math.random() - 0.5) * 10))),
-        borderColor: '#1976d2',
-        backgroundColor: 'rgba(25, 118, 210, 0.1)',
-        borderWidth: 2,
-        fill: false
-      }, {
-        label: '2024',
-        data: months.map(() => Math.max(0, Math.min(100, previousYear + (Math.random() - 0.5) * 10))),
-        borderColor: '#6c757d',
-        backgroundColor: 'rgba(108, 117, 125, 0.1)',
-        borderWidth: 2,
-        fill: false
-      }]
-    };
+  private loadMonthlyComparisonFromBackend(): void {
+    // Cargar comparación mensual desde el backend
+    this.dashboardService.getMonthlyComparisonData().subscribe({
+      next: (response) => {
+        if (response && response.success && response.data) {
+          this.monthlyComparisonData = response.data;
+          console.log('Comparación mensual cargada desde el backend');
+        }
+      },
+      error: (error) => {
+        console.warn('Error al cargar comparación mensual desde el backend:', error);
+        // Sin datos si el backend falla
+        this.monthlyComparisonData = {
+          labels: [],
+          datasets: []
+        };
+      }
+    });
   }
 
   private loadAlertsData(): void {
-    // Generar alertas basadas en KPIs reales
+    // Generar alertas basadas en KPIs reales (SIN datos aleatorios)
     const kpisToProcess = this.filteredKpis.length > 0 ? this.filteredKpis : this.kpis;
     this.alerts = kpisToProcess
       .filter(kpi => kpi.goal > 0 && (kpi.value / kpi.goal) < 0.9)
@@ -653,11 +659,11 @@ export class DashboardComponent implements OnInit, OnDestroy {
         else if (ratio < 0.9) severity = 'Medium';
 
         return {
-          id: index + 1,
+          id: kpi.id,
           indicatorName: kpi.name,
           message: `${kpi.name} está en ${(ratio * 100).toFixed(1)}% del objetivo`,
           severity: severity,
-          date: new Date(Date.now() - Math.random() * 86400000).toISOString(),
+          date: new Date().toISOString(), // Fecha actual, no aleatoria
           areaName: kpi.areaName || 'Sin Área'
         };
       })
@@ -701,20 +707,20 @@ export class DashboardComponent implements OnInit, OnDestroy {
   }
 
   private loadRecentActivityData(): void {
-    // Generar actividad reciente basada en KPIs reales
+    // Generar actividad reciente basada en KPIs reales (SIN datos hardcodeados)
     const kpisToProcess = this.filteredKpis.length > 0 ? this.filteredKpis : this.kpis;
     this.recentActivity = kpisToProcess
       .slice(0, 5)
-      .map((kpi, index) => ({
+      .map((kpi) => ({
         id: kpi.id,
         indicatorName: kpi.name,
         areaName: kpi.areaName || 'Sin Área',
         value: kpi.value,
         unit: kpi.unit || '%',
-        recordDate: new Date(Date.now() - Math.random() * 86400000).toISOString(),
-        userName: ['Dr. García', 'Enf. Martínez', 'Admin', 'Dr. López', 'Enf. Rodríguez'][index % 5]
-          }));
-        }
+        recordDate: new Date().toISOString(), // Fecha actual
+        userName: 'Sistema' // Usuario genérico, debería venir del backend
+      }));
+  }
 
   // Métodos para el header dinámico
   getCurrentMonth(): string {
@@ -745,23 +751,23 @@ export class DashboardComponent implements OnInit, OnDestroy {
   getAveragePerformance(): string {
     const kpisToCheck = this.filteredKpis.length > 0 ? this.filteredKpis : this.kpis;
     if (!kpisToCheck || kpisToCheck.length === 0) return '0';
-    
+
     const validKpis = kpisToCheck.filter(kpi => {
       // Validar que el KPI tenga datos válidos
-      return kpi && 
-             kpi.goal > 0 && 
-             kpi.value >= 0 && 
-             !isNaN(kpi.goal) && 
+      return kpi &&
+             kpi.goal > 0 &&
+             kpi.value >= 0 &&
+             !isNaN(kpi.goal) &&
              !isNaN(kpi.value);
     });
-    
+
     if (validKpis.length === 0) return '0';
-    
+
     const totalPerformance = validKpis.reduce((sum, kpi) => {
       const performance = (kpi.value / kpi.goal) * 100;
       return sum + Math.min(100, Math.max(0, performance)); // Limitar entre 0 y 100
     }, 0);
-    
+
     const average = totalPerformance / validKpis.length;
     return isNaN(average) ? '0' : average.toFixed(1);
   }
@@ -944,7 +950,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
 
   // Métodos para Comparativa Mensual
   onPeriodChange(): void {
-    this.generateMonthlyComparisonData();
+    this.loadMonthlyComparisonFromBackend();
   }
 
   getCurrentYearPerformance(): string {
@@ -1058,7 +1064,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
   // ================================================
   // MÉTODOS PARA FILTROS
   // ================================================
-  
+
   /**
    * Maneja el cambio de filtros
    */
@@ -1068,7 +1074,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
       area: this.selectedArea,
       shift: this.selectedShift
     });
-    
+
     // Recargar datos desde el backend con los filtros aplicados
     this.loadDashboardDataWithFilters();
   }
@@ -1081,7 +1087,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
 
     // Cargar KPIs con filtros
     const kpisObservable = this.dashboardService.getKpis(this.selectedArea || undefined, this.selectedPeriod);
-    
+
     // Cargar áreas (sin filtros)
     const areasObservable = this.areaService.getAllAreas().pipe(
       catchError(error => {
@@ -1142,7 +1148,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
       if (this.selectedArea && kpi.areaId !== this.selectedArea) {
         return false;
       }
-      
+
       // Filtro por período usando la propiedad period disponible
       if (this.selectedPeriod !== 'mes' && kpi.period) {
         // Convertir el período seleccionado a formato esperado
@@ -1151,13 +1157,13 @@ export class DashboardComponent implements OnInit, OnDestroy {
           return false;
         }
       }
-      
+
       // Para el filtro de turno, por ahora no aplicamos filtrado ya que no está en la interfaz
       // En el futuro se podría agregar esta funcionalidad al backend
-      
+
       return true;
     });
-    
+
     console.log(`Filtros aplicados: ${this.filteredKpis.length} de ${this.kpis.length} KPIs`);
   }
 
@@ -1168,7 +1174,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
     const now = new Date();
     const year = now.getFullYear();
     const month = now.getMonth() + 1;
-    
+
     switch (this.selectedPeriod) {
       case 'trimestre':
         const quarter = Math.floor((month - 1) / 3) + 1;
@@ -1204,7 +1210,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
     console.log('Exportando datos del dashboard...');
     // Aquí implementarías la lógica de exportación
     // Por ejemplo: generar PDF, Excel, etc.
-    
+
     // Ejemplo de implementación básica
     const dataToExport = {
       period: this.selectedPeriod,
@@ -1213,7 +1219,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
       kpis: this.filteredKpis,
       timestamp: new Date().toISOString()
     };
-    
+
     // Simular descarga de archivo
     const dataStr = JSON.stringify(dataToExport, null, 2);
     const dataBlob = new Blob([dataStr], { type: 'application/json' });
@@ -1229,11 +1235,6 @@ export class DashboardComponent implements OnInit, OnDestroy {
    * Maneja la apertura del asistente IA
    */
   onOpenAI(): void {
-    console.log('Abriendo asistente IA...');
-    // Aquí implementarías la navegación al asistente IA
-    // Por ejemplo: this.router.navigate(['/assistant']);
-    
-    // Por ahora, mostrar un mensaje
-    alert('Funcionalidad del Asistente IA próximamente disponible');
+    this.router.navigate(['//asistente']);
   }
 }

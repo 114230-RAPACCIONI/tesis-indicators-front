@@ -264,6 +264,27 @@ export class DashboardService {
   getMonthlyComparisonData(): Observable<ApiResponse<any>> {
     return this.http.get<ApiResponse<any>>(`${this.baseUrl}/dashboard/monthly-comparison`);
   }
+
+  /**
+   * Obtiene ranking de áreas
+   */
+  getAreaRanking(period?: string): Observable<ApiResponse<AreaRankingDto[]>> {
+    const params = new URLSearchParams();
+    if (period) params.append('period', period);
+    const url = `${this.baseUrl}/dashboard/area-ranking${params.toString() ? '?' + params.toString() : ''}`;
+    return this.http.get<ApiResponse<AreaRankingDto[]>>(url);
+  }
+
+  /**
+   * Obtiene datos para gráfico de tendencias
+   */
+  getTrendChartData(areaId?: number, period?: string): Observable<ApiResponse<TrendChartDataDto>> {
+    const params = new URLSearchParams();
+    if (areaId) params.append('areaId', areaId.toString());
+    if (period) params.append('period', period);
+    const url = `${this.baseUrl}/dashboard/trend-chart-data${params.toString() ? '?' + params.toString() : ''}`;
+    return this.http.get<ApiResponse<TrendChartDataDto>>(url);
+  }
 }
 
 // Interfaces adicionales para los datos de gráficos
@@ -278,4 +299,28 @@ export interface AlertsChartDataDto {
   labels: string[];
   data: number[];
   backgroundColors: string[];
+}
+
+export interface AreaRankingDto {
+  areaId: number;
+  areaName: string;
+  score: number;
+  change: number;
+  totalIndicators: number;
+  activeAlerts: number;
+  performance: string;
+  color: string;
+}
+
+export interface TrendChartDataDto {
+  labels: string[];
+  datasets: TrendDatasetDto[];
+}
+
+export interface TrendDatasetDto {
+  label: string;
+  data: number[];
+  borderColor: string;
+  backgroundColor: string;
+  fill: boolean;
 } 
