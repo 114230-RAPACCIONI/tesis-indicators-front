@@ -273,7 +273,7 @@
           <div class="card-body" style="min-height: 320px; padding-bottom: 2rem;">
             @if (performanceData) {
               <div class="chart-container" style="height: 260px;">
-                <app-bar-chart [chartData]="performanceData" [chartOptions]="performanceChartOptions"></app-bar-chart>
+                <app-horizontal-bar-chart [chartData]="performanceData" [chartOptions]="performanceChartOptions"></app-horizontal-bar-chart>
               </div>
             } @else {
               <div class="text-center py-5">
@@ -287,88 +287,6 @@
         </div>
       </div>
     </div>
-  </section>
-
-  <!-- ============================================
-       SECCIÓN: INDICADORES CLAVE DETALLADOS
-       ============================================ -->
-  <section class="mb-4">
-    <div class="d-flex justify-content-between align-items-center mb-3">
-      <h2 class="section-heading mb-0">
-        <i class="bi bi-speedometer2 me-2 text-primary"></i>
-        Indicadores Clave Detallados
-      </h2>
-    </div>
-
-    @if (kpis.length > 0) {
-      <div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-4">
-        @for (kpi of kpis; track kpi.id) {
-          <div class="col">
-            <div class="card border-0 shadow-sm h-100 kpi-detail-card">
-              <!-- Header con Badge de Estado -->
-              <div class="card-header bg-white border-0 d-flex justify-content-between align-items-center py-3">
-                <span class="badge rounded-pill" [ngClass]="{
-                  'bg-success': getKpiStatusClass(kpi) === 'status-excellent',
-                  'bg-primary': getKpiStatusClass(kpi) === 'status-good',
-                  'bg-warning': getKpiStatusClass(kpi) === 'status-warning',
-                  'bg-danger': getKpiStatusClass(kpi) === 'status-critical'
-                }">
-                  <i [class]="getKpiStatusIcon(kpi)" class="me-1"></i>
-                  {{ getKpiStatusText(kpi) }}
-                </span>
-                <span class="badge bg-light text-dark">
-                  <i class="bi bi-building"></i> {{ kpi.areaName }}
-                </span>
-              </div>
-
-              <!-- Body -->
-              <div class="card-body">
-                <h5 class="card-title fw-bold text-dark mb-3">{{ kpi.name }}</h5>
-
-                <!-- Valores -->
-                <div class="d-flex align-items-baseline gap-2 mb-2">
-                  <span class="fs-3 fw-bold text-primary">{{ kpi.value }}{{ kpi.unit }}</span>
-                  <span class="text-muted">/ {{ kpi.goal }}{{ kpi.unit }}</span>
-                </div>
-
-                <!-- Barra de Progreso Bootstrap -->
-                <div class="progress mb-3" style="height: 10px;">
-                  <div
-                    class="progress-bar progress-bar-striped progress-bar-animated"
-                    [ngClass]="getProgressBarClass(kpi)"
-                    [style.width.%]="getProgressPercentage(kpi)"
-                    role="progressbar"
-                    [attr.aria-valuenow]="getProgressPercentage(kpi)"
-                    aria-valuemin="0"
-                    aria-valuemax="100">
-                  </div>
-                </div>
-
-                <!-- Tendencia -->
-                <div class="d-flex justify-content-between align-items-center">
-                  <small class="text-muted">Progreso: {{ getProgressPercentage(kpi).toFixed(1) }}%</small>
-                  <span class="badge" [ngClass]="{
-                    'bg-success-subtle text-success': getTrendClass(kpi) === 'trend-positive',
-                    'bg-danger-subtle text-danger': getTrendClass(kpi) === 'trend-negative',
-                    'bg-secondary-subtle text-secondary': getTrendClass(kpi) === 'trend-neutral'
-                  }">
-                    <i [class]="getTrendIcon(kpi)"></i> {{ kpi.trend }}%
-                  </span>
-                </div>
-              </div>
-            </div>
-          </div>
-        }
-      </div>
-    } @else {
-      <div class="card border-0 shadow-sm">
-        <div class="card-body text-center py-5">
-          <i class="bi bi-graph-up text-muted" style="font-size: 4rem;"></i>
-          <h4 class="mt-3">No hay KPIs disponibles</h4>
-          <p class="text-muted">Los datos se están cargando...</p>
-        </div>
-      </div>
-    }
   </section>
 
   <!-- ============================================

@@ -18,6 +18,7 @@ import { CriticalIndicatorsComponent, CriticalIndicatorData } from '../../shared
 import { RecentActivityComponent, RecentActivityData } from '../../shared/components/recent-activity/recent-activity.component';
 import { AreaService } from '../../core/services/area.service';
 import { IndicatorRecordsService } from '../../core/services/indicator-records.service';
+import {HorizontalBarChartComponent} from '../../shared/components/horizontal-bar-chart/horizontal-bar-chart.component';
 
 Chart.register(...registerables);
 
@@ -35,6 +36,7 @@ Chart.register(...registerables);
     AlertsPanelComponent,
     CriticalIndicatorsComponent,
     RecentActivityComponent,
+    HorizontalBarChartComponent,
   ],
   styleUrls: ['./dashboard.component.css']
 })
