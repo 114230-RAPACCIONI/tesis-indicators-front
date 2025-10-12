@@ -273,7 +273,7 @@
           <div class="card-body" style="min-height: 320px; padding-bottom: 2rem;">
             @if (performanceData) {
               <div class="chart-container" style="height: 260px;">
-                <app-horizontal-bar-chart [chartData]="performanceData" [chartOptions]="performanceChartOptions"></app-horizontal-bar-chart>
+                <app-horizontal-bar-chart [chartData]="performanceData" [chartOptions]="performanceBarChartOptions"></app-horizontal-bar-chart>
               </div>
             } @else {
               <div class="text-center py-5">
@@ -326,17 +326,9 @@
             </div>
           </div>
           <div class="card-body" style="min-height: 300px;">
-            @if (performanceData) {
+            @if (performancePieData) {
               <div class="chart-container" style="height: 250px;">
-                <app-bar-chart [chartData]="performanceData" [chartOptions]="{
-                  responsive: true,
-                  maintainAspectRatio: false,
-                  plugins: { legend: { display: false } },
-                  scales: {
-                    y: { beginAtZero: true, max: 100, ticks: { color: '#666', callback: getYAxisCallback } },
-                    x: { ticks: { color: '#666' } }
-                  }
-                }"></app-bar-chart>
+                <app-pie-chart [chartData]="performancePieData" [chartOptions]="performancePieChartOptions"></app-pie-chart>
               </div>
 
               <!-- Métricas Resumen Bootstrap -->
@@ -394,13 +386,9 @@
             </div>
           </div>
           <div class="card-body" style="min-height: 300px;">
-            @if (alertsData) {
+            @if (alertsPieData) {
               <div class="chart-container" style="height: 200px;">
-                <app-bar-chart [chartData]="alertsData" [chartOptions]="{
-                  responsive: true,
-                  maintainAspectRatio: false,
-                  plugins: { legend: { display: false } }
-                }"></app-bar-chart>
+                <app-pie-chart [chartData]="alertsPieData" [chartOptions]="alertsPieChartOptions"></app-pie-chart>
               </div>
 
               <!-- Lista de Alertas Bootstrap -->

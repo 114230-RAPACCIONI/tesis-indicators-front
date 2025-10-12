@@ -12,6 +12,7 @@ import { forkJoin, of } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 import { BarChartComponent } from '../../shared/components/bar-chart/bar-chart.component';
 import { LineChartComponent } from '../../shared/components/line-chart/line-chart.component';
+import { PieChartComponent } from '../../shared/components/pie-chart/pie-chart.component';
 import { AreaRankingComponent } from '../../shared/components/area-ranking/area-ranking.component';
 import { AlertsPanelComponent, AlertData } from '../../shared/components/alerts-panel/alerts-panel.component';
 import { CriticalIndicatorsComponent, CriticalIndicatorData } from '../../shared/components/critical-indicators/critical-indicators.component';
@@ -32,6 +33,7 @@ Chart.register(...registerables);
     NgClass,
     BarChartComponent,
     LineChartComponent,
+    PieChartComponent,
     AreaRankingComponent,
     AlertsPanelComponent,
     CriticalIndicatorsComponent,
@@ -54,8 +56,11 @@ export class DashboardComponent implements OnInit, OnDestroy {
   // Datos para gráficos
   trendData: any = null;
   performanceData: any = null;
+  performancePieData: any = null;
+  alertsPieData: any = null;
 
-  performanceChartOptions: any = {
+  // Opciones para el gráfico de barras (mantener para otros usos)
+  performanceBarChartOptions: any = {
     responsive: true,
     maintainAspectRatio: false,
     plugins: {
@@ -150,9 +155,150 @@ export class DashboardComponent implements OnInit, OnDestroy {
       mode: 'index'
     }
   };
+
+  // Opciones para el gráfico circular de rendimiento
+  performancePieChartOptions: any = {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: {
+      legend: {
+        display: true,
+        position: 'bottom',
+        labels: {
+          color: '#495057',
+          font: {
+            size: 11,
+            weight: '500'
+          },
+          usePointStyle: true,
+          pointStyle: 'circle',
+          padding: 15,
+          generateLabels: (chart: any) => {
+            const data = chart.data;
+            if (data.labels.length && data.datasets.length) {
+              return data.labels.map((label: string, index: number) => {
+                const value = data.datasets[0].data[index];
+                const percentage = ((value / data.datasets[0].data.reduce((a: number, b: number) => a + b, 0)) * 100).toFixed(1);
+                return {
+                  text: `${label}: ${value.toFixed(1)}% (${percentage}%)`,
+                  fillStyle: data.datasets[0].backgroundColor[index],
+                  strokeStyle: data.datasets[0].borderColor[index],
+                  lineWidth: 2,
+                  hidden: false,
+                  index: index
+                };
+              });
+            }
+            return [];
+          }
+        }
+      },
+      tooltip: {
+        backgroundColor: 'rgba(0, 0, 0, 0.8)',
+        titleColor: '#fff',
+        bodyColor: '#fff',
+        borderColor: '#dee2e6',
+        borderWidth: 1,
+        cornerRadius: 8,
+        displayColors: true,
+        callbacks: {
+          title: (context: any) => {
+            return 'Área: ' + context[0].label;
+          },
+          label: (context: any) => {
+            const value = context.parsed;
+            const total = context.dataset.data.reduce((a: number, b: number) => a + b, 0);
+            const percentage = ((value / total) * 100).toFixed(1);
+            let status = '';
+            if (value >= 90) status = ' (Excelente)';
+            else if (value >= 80) status = ' (Bueno)';
+            else if (value >= 70) status = ' (Aceptable)';
+            else if (value >= 60) status = ' (Bajo)';
+            else status = ' (Crítico)';
+            return `Rendimiento: ${value.toFixed(1)}%${status}\nProporción: ${percentage}% del total`;
+          }
+        }
+      }
+    },
+    animation: {
+      duration: 1500,
+      easing: 'easeInOutQuart'
+    },
+    interaction: {
+      intersect: false
+    }
+  };
   alertsData: any = null;
   shiftEfficiencyData: any = null;
   monthlyComparisonData: any = null;
+
+  // Opciones para el pie chart de alertas
+  alertsPieChartOptions: any = {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: {
+      legend: {
+        display: true,
+        position: 'bottom',
+        labels: {
+          color: '#495057',
+          font: {
+            size: 11,
+            weight: '500'
+          },
+          usePointStyle: true,
+          pointStyle: 'circle',
+          padding: 15,
+          generateLabels: (chart: any) => {
+            const data = chart.data;
+            if (data.labels.length && data.datasets.length) {
+              return data.labels.map((label: string, index: number) => {
+                const value = data.datasets[0].data[index];
+                const total = data.datasets[0].data.reduce((a: number, b: number) => a + b, 0);
+                const percentage = total > 0 ? ((value / total) * 100).toFixed(1) : '0';
+                return {
+                  text: `${label}: ${value} alertas (${percentage}%)`,
+                  fillStyle: data.datasets[0].backgroundColor[index],
+                  strokeStyle: data.datasets[0].borderColor[index],
+                  lineWidth: 2,
+                  hidden: false,
+                  index: index
+                };
+              });
+            }
+            return [];
+          }
+        }
+      },
+      tooltip: {
+        backgroundColor: 'rgba(0, 0, 0, 0.8)',
+        titleColor: '#fff',
+        bodyColor: '#fff',
+        borderColor: '#dee2e6',
+        borderWidth: 1,
+        cornerRadius: 8,
+        displayColors: true,
+        callbacks: {
+          title: (context: any) => {
+            return 'Tipo: ' + context[0].label;
+          },
+          label: (context: any) => {
+            const value = context.parsed;
+            const total = context.dataset.data.reduce((a: number, b: number) => a + b, 0);
+            const percentage = total > 0 ? ((value / total) * 100).toFixed(1) : '0';
+            return `${value} alertas (${percentage}% del total)`;
+          }
+        }
+      }
+    },
+    animation: {
+      duration: 1500,
+      easing: 'easeInOutQuart'
+    },
+    interaction: {
+      intersect: false
+    }
+  };
 
   // Datos para componentes
   areaRanking: any[] = [];
@@ -242,6 +388,14 @@ export class DashboardComponent implements OnInit, OnDestroy {
           this.loadAlertsData();
           this.loadCriticalIndicatorsData();
           this.loadRecentActivityData();
+          
+          // Asegurar que los datos locales se generen si no hay datos del backend
+          if (!this.performanceData) {
+            this.generatePerformanceData();
+          }
+          if (!this.alertsData) {
+            this.generateAlertsData();
+          }
 
           this.loading = false;
         } catch (error) {
@@ -319,6 +473,19 @@ export class DashboardComponent implements OnInit, OnDestroy {
                 }]
               };
 
+              // Generar datos para el pie chart desde el backend
+              this.performancePieData = {
+                labels: data.labels,
+                datasets: [{
+                  label: 'Rendimiento (%)',
+                  data: data.data,
+                  backgroundColor: data.backgroundColors,
+                  borderColor: data.backgroundColors,
+                  borderWidth: 2,
+                  hoverOffset: 4
+                }]
+              };
+
               console.log('Datos de rendimiento cargados desde el backend:', data.labels.length, 'áreas');
             } else {
               console.warn('Datos de rendimiento del backend tienen estructura inválida:', data);
@@ -332,7 +499,8 @@ export class DashboardComponent implements OnInit, OnDestroy {
       },
       error: (error) => {
         console.warn('Error al cargar datos de rendimiento desde el backend, usando datos locales:', error);
-        // Los datos locales ya están cargados en generatePerformanceData()
+        // Generar datos locales como fallback
+        this.generatePerformanceData();
       }
     });
   }
@@ -515,6 +683,17 @@ export class DashboardComponent implements OnInit, OnDestroy {
           borderSkipped: false
         }]
       };
+      this.performancePieData = {
+        labels: ['Sin datos'],
+        datasets: [{
+          label: 'Rendimiento (%)',
+          data: [0],
+          backgroundColor: ['rgba(108, 117, 125, 0.5)'],
+          borderColor: ['#6c757d'],
+          borderWidth: 2,
+          hoverOffset: 4
+        }]
+      };
       return;
     }
 
@@ -533,6 +712,19 @@ export class DashboardComponent implements OnInit, OnDestroy {
           duration: 1000,
           easing: 'easeInOutQuart'
         }
+      }]
+    };
+
+    // Generar datos para el pie chart (mismo formato, pero optimizado para visualización circular)
+    this.performancePieData = {
+      labels: performanceData.map(area => area.areaName),
+      datasets: [{
+        label: 'Rendimiento (%)',
+        data: performanceData.map(area => area.performance),
+        backgroundColor: performanceData.map(area => this.getPerformanceColor(area.performance)),
+        borderColor: performanceData.map(area => this.getPerformanceBorderColor(area.performance)),
+        borderWidth: 2,
+        hoverOffset: 4 // Efecto hover para el pie chart
       }]
     };
   }
@@ -592,12 +784,26 @@ export class DashboardComponent implements OnInit, OnDestroy {
     }).length;
     const goodCount = kpisToProcess.filter(kpi => kpi.goal > 0 && (kpi.value / kpi.goal) >= 0.9).length;
 
+    // Crear datos para gráfico de barras (mantener compatibilidad)
     this.alertsData = {
       labels: ['Críticas', 'Advertencias', 'Buenas'],
       datasets: [{
         data: [criticalCount, warningCount, goodCount],
         backgroundColor: ['#dc3545', '#ffc107', '#28a745'],
         borderWidth: 0
+      }]
+    };
+
+    // Crear datos para pie chart de alertas
+    this.alertsPieData = {
+      labels: ['Críticas', 'Advertencias', 'Informativas'],
+      datasets: [{
+        label: 'Distribución de Alertas',
+        data: [criticalCount, warningCount, goodCount],
+        backgroundColor: ['#dc3545', '#ffc107', '#28a745'],
+        borderColor: ['#dc3545', '#ffc107', '#28a745'],
+        borderWidth: 2,
+        hoverOffset: 4
       }]
     };
   }
@@ -1127,6 +1333,14 @@ export class DashboardComponent implements OnInit, OnDestroy {
           this.loadAlertsData();
           this.loadCriticalIndicatorsData();
           this.loadRecentActivityData();
+          
+          // Asegurar que los datos locales se generen si no hay datos del backend
+          if (!this.performanceData) {
+            this.generatePerformanceData();
+          }
+          if (!this.alertsData) {
+            this.generateAlertsData();
+          }
 
           this.loading = false;
         } catch (error) {
