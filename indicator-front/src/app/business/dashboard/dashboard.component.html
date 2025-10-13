@@ -665,22 +665,23 @@
        SECCIÓN: ALERTAS E INDICADORES CRÍTICOS
        ============================================ -->
   <section class="mb-4">
-    <h2 class="section-heading mb-3">
-      <i class="bi bi-bell-fill me-2 text-primary"></i>
-      Alertas e Indicadores Críticos
-    </h2>
 
     <div class="row g-4">
       <!-- Panel de Alertas -->
       <div class="col-lg-6">
         <div class="card border-0 shadow-sm h-100">
-          <div class="card-header bg-danger-subtle text-danger border-0 py-3">
-            <h5 class="mb-0 d-flex align-items-center gap-2">
-              <i class="bi bi-bell-fill"></i>
-              Panel de Alertas
-            </h5>
+          <div class="card-header bg-gradient-primary text-white border-0 py-3">
+            <div class="d-flex align-items-center justify-content-between">
+              <h5 class="mb-0 d-flex align-items-center gap-2">
+                <i class="bi bi-bell-fill"></i>
+                Panel de Alertas
+              </h5>
+              @if (alerts.length > 0) {
+                <span class="badge bg-light text-dark">{{ alerts.length }}</span>
+              }
+            </div>
           </div>
-          <div class="card-body p-0">
+          <div class="card-body p-0" style="min-height: 400px;">
             <app-alerts-panel [alerts]="alerts"></app-alerts-panel>
           </div>
         </div>
@@ -689,13 +690,18 @@
       <!-- Indicadores Críticos -->
       <div class="col-lg-6">
         <div class="card border-0 shadow-sm h-100">
-          <div class="card-header bg-warning-subtle text-warning border-0 py-3">
-            <h5 class="mb-0 d-flex align-items-center gap-2">
-              <i class="bi bi-exclamation-triangle-fill"></i>
-              Indicadores Críticos
-            </h5>
+          <div class="card-header bg-gradient-primary text-white border-0 py-3">
+            <div class="d-flex align-items-center justify-content-between">
+              <h5 class="mb-0 d-flex align-items-center gap-2">
+                <i class="bi bi-exclamation-triangle-fill"></i>
+                Indicadores Críticos
+              </h5>
+              @if (criticalIndicators.length > 0) {
+                <span class="badge bg-light text-dark">{{ criticalIndicators.length }}</span>
+              }
+            </div>
           </div>
-          <div class="card-body p-0">
+          <div class="card-body p-0" style="min-height: 400px;">
             <app-critical-indicators [indicators]="criticalIndicators"></app-critical-indicators>
           </div>
         </div>
@@ -708,13 +714,18 @@
        ============================================ -->
   <section class="mb-4">
     <div class="card border-0 shadow-sm">
-      <div class="card-header bg-info-subtle text-info border-0 py-3">
-        <h5 class="mb-0 d-flex align-items-center gap-2">
-          <i class="bi bi-clock-history"></i>
-          Actividad Reciente
-        </h5>
+      <div class="card-header bg-gradient-primary text-white border-0 py-3">
+        <div class="d-flex align-items-center justify-content-between">
+          <h5 class="mb-0 d-flex align-items-center gap-2">
+            <i class="bi bi-clock-history"></i>
+            Actividad Reciente
+          </h5>
+          @if (recentActivity.length > 0) {
+            <span class="badge bg-light text-dark">{{ recentActivity.length }}</span>
+          }
+        </div>
       </div>
-      <div class="card-body p-0">
+      <div class="card-body p-0" style="min-height: 400px;">
         <app-recent-activity [activities]="recentActivity"></app-recent-activity>
       </div>
     </div>

@@ -1,12 +1,4 @@
 <div class="recent-activity-panel">
-  <div class="activity-header">
-    <div class="d-flex align-items-center">
-      <i class="bi bi-graph-up me-2"></i>
-      <span>Actividad Reciente</span>
-    </div>
-    <div class="activity-count">{{ displayedActivities.length }}</div>
-  </div>
-  
   <div class="activity-body">
     @if (loading) {
       <div class="text-center py-4">
@@ -22,30 +14,34 @@
       </div>
     } @else {
       <div class="table-responsive">
-        <table class="table table-hover">
-          <thead>
+        <table class="table table-hover mb-0">
+          <thead class="table-light">
             <tr>
-              <th>Indicador</th>
-              <th>Área</th>
-              <th>Valor</th>
-              <th>Usuario</th>
-              <th>Fecha</th>
+              <th class="fw-bold text-uppercase small">Indicador</th>
+              <th class="fw-bold text-uppercase small">Área</th>
+              <th class="fw-bold text-uppercase small">Valor</th>
+              <th class="fw-bold text-uppercase small">Usuario</th>
+              <th class="fw-bold text-uppercase small">Fecha</th>
             </tr>
           </thead>
           <tbody>
             @for (activity of displayedActivities; track activity.id) {
-              <tr>
+              <tr class="activity-row">
                 <td>
                   <div class="d-flex align-items-center">
-                    <i [class]="getActivityIcon(activity)" class="me-2"></i>
-                    <span class="fw-medium">{{ activity.indicatorName }}</span>
+                    <i [class]="getActivityIcon(activity)" class="activity-icon me-2"></i>
+                    <span class="fw-medium text-dark">{{ activity.indicatorName }}</span>
                   </div>
                 </td>
-                <td>{{ activity.areaName }}</td>
+                <td>
+                  <span class="text-muted">{{ activity.areaName }}</span>
+                </td>
                 <td>
                   <span class="fw-bold text-primary">{{ activity.value }} {{ activity.unit }}</span>
                 </td>
-                <td>{{ activity.userName || 'Sistema' }}</td>
+                <td>
+                  <span class="text-muted">{{ activity.userName || 'Sistema' }}</span>
+                </td>
                 <td>
                   <small class="text-muted">{{ getTimeAgo(activity.recordDate) }}</small>
                 </td>

@@ -1,45 +1,39 @@
-.critical-indicators-panel {
+.critical-indicators {
   background: white;
-  border-radius: 16px;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
-  border: 1px solid #E9ECEF;
-  overflow: hidden;
+  height: 100%;
 }
 
-.critical-header {
-  background: linear-gradient(135deg, #FFD970 0%, #FFC107 100%);
-  color: white;
-  padding: 1rem 1.5rem;
-  font-weight: 600;
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-}
-
-.critical-body {
-  padding: 1.5rem;
-  background: white;
+.indicators-list {
+  padding: 1rem;
+  max-height: 350px;
+  overflow-y: auto;
 }
 
 .indicator-item {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-  padding: 1rem;
-  border-radius: 12px;
-  margin-bottom: 1rem;
   background: #F8F9FA;
-  border-left: 4px solid #FFD970;
+  border-radius: 12px;
+  padding: 1rem;
+  margin-bottom: 0.75rem;
+  border-left: 4px solid #007bff;
   transition: all 0.3s ease;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
 }
 
 .indicator-item:hover {
-  background: #FFF3E0;
-  transform: translateX(4px);
+  background: #E8F4FD;
+  transform: translateX(2px);
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
 }
 
 .indicator-item:last-child {
   margin-bottom: 0;
+}
+
+.indicator-header {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 0.75rem;
 }
 
 .indicator-icon {
@@ -54,33 +48,22 @@
   flex-shrink: 0;
 }
 
-.indicator-icon.critical {
-  background: linear-gradient(135deg, #FFD6E0 0%, #FFB3C1 100%);
-}
-
-.indicator-icon.warning {
-  background: linear-gradient(135deg, #FFD970 0%, #FFC107 100%);
-}
-
-.indicator-icon.good {
-  background: linear-gradient(135deg, #B6E0FE 0%, #8FD3F4 100%);
-}
-
-.indicator-content {
+.indicator-info {
   flex: 1;
-}
-
-.indicator-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  margin-bottom: 0.5rem;
 }
 
 .indicator-name {
   font-weight: 600;
   color: #495057;
   font-size: 0.95rem;
+  margin-bottom: 0.25rem;
+}
+
+.indicator-area {
+  font-size: 0.75rem;
+  color: #ADB5BD;
+  display: flex;
+  align-items: center;
 }
 
 .indicator-priority {
@@ -90,92 +73,62 @@
   font-size: 0.75rem;
 }
 
-.indicator-priority.high {
-  background: #FFE5E5;
-  color: #dc3545;
-}
-
-.indicator-priority.medium {
-  background: #FFF3E0;
-  color: #fd7e14;
-}
-
-.indicator-priority.low {
-  background: #E8F5E8;
-  color: #28a745;
-}
-
 .indicator-values {
   display: flex;
-  align-items: center;
-  gap: 1rem;
+  justify-content: space-between;
   margin-bottom: 0.75rem;
 }
 
-.indicator-current {
-  font-size: 1.25rem;
-  font-weight: 700;
+.value-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.value-label {
+  font-size: 0.75rem;
+  color: #6C757D;
+  font-weight: 500;
+}
+
+.value-number {
+  font-weight: 600;
   color: #495057;
 }
 
-.indicator-target {
-  font-size: 0.875rem;
-  color: #6C757D;
-}
-
-.indicator-unit {
+.value-unit {
   font-size: 0.75rem;
   color: #ADB5BD;
 }
 
 .indicator-progress {
-  background: #E9ECEF;
-  border-radius: 8px;
-  height: 8px;
-  overflow: hidden;
   margin-bottom: 0.5rem;
 }
 
-.indicator-progress-bar {
-  height: 100%;
-  border-radius: 8px;
-  transition: all 0.3s ease;
-}
-
-.indicator-progress-bar.good {
-  background: linear-gradient(90deg, #B6E0FE 0%, #8FD3F4 100%);
-}
-
-.indicator-progress-bar.warning {
-  background: linear-gradient(90deg, #FFD970 0%, #FFC107 100%);
-}
-
-.indicator-progress-bar.critical {
-  background: linear-gradient(90deg, #FFD6E0 0%, #FFB3C1 100%);
-}
-
-.indicator-area {
+.progress-label {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.25rem;
   font-size: 0.75rem;
-  color: #ADB5BD;
+  color: #6C757D;
 }
 
-.view-more-btn {
-  background: linear-gradient(135deg, #FFD970 0%, #FFC107 100%);
-  color: white;
-  border: none;
-  border-radius: 8px;
-  padding: 0.5rem 1rem;
-  font-size: 0.875rem;
-  font-weight: 500;
+.progress {
+  height: 6px;
+  background-color: #E9ECEF;
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.progress-bar {
+  height: 100%;
+  border-radius: 3px;
   transition: all 0.3s ease;
-  margin-top: 1rem;
-  width: 100%;
 }
 
-.view-more-btn:hover {
-  background: linear-gradient(135deg, #FFC107 0%, #E0A800 100%);
-  transform: translateY(-1px);
-  box-shadow: 0 4px 15px rgba(255, 193, 7, 0.3);
+.more-indicators {
+  padding: 0 1rem 1rem 1rem;
 }
 
 .no-indicators {
@@ -186,11 +139,11 @@
 
 .no-indicators i {
   font-size: 3rem;
-  color: #E8F5E8;
+  color: #28a745;
   margin-bottom: 1rem;
 }
 
-.no-indicators h5 {
+.no-indicators h6 {
   color: #495057;
   margin-bottom: 0.5rem;
 }
@@ -202,8 +155,8 @@
 
 /* Responsive */
 @media (max-width: 768px) {
-  .critical-body {
-    padding: 1rem;
+  .indicators-list {
+    padding: 0.75rem;
   }
   
   .indicator-item {
@@ -216,7 +169,7 @@
     font-size: 1rem;
   }
   
-  .indicator-current {
-    font-size: 1rem;
+  .value-number {
+    font-size: 0.9rem;
   }
 }
