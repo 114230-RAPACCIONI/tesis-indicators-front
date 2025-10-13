@@ -501,8 +501,8 @@
           <div class="card-body" style="min-height: 400px;">
             @if (shiftEfficiencyData) {
               <!-- Gráfico Principal -->
-              <div class="text-center mb-3">
-                <div class="chart-container mx-auto" style="height: 200px;">
+              <div class="text-center mb-4" style="padding-bottom: 2rem;">
+                <div class="chart-container efficiency-chart-container mx-auto" style="height: 220px; margin-bottom: 3rem;">
                   <app-bar-chart [chartData]="getShiftEfficiencyChartData()" [chartOptions]="getShiftEfficiencyChartOptions()"></app-bar-chart>
                 </div>
               </div>
@@ -587,8 +587,8 @@
           <div class="card-body" style="min-height: 400px;">
             @if (monthlyComparisonData) {
               <!-- Gráfico Principal -->
-              <div class="text-center mb-3">
-                <div class="chart-container mx-auto" style="height: 200px;">
+              <div class="text-center mb-4" style="padding-bottom: 2rem;">
+                <div class="chart-container comparison-chart-container mx-auto" style="height: 220px; margin-bottom: 3rem;">
                   <app-line-chart [chartData]="monthlyComparisonData" [chartOptions]="getMonthlyComparisonChartOptions()"></app-line-chart>
                 </div>
               </div>

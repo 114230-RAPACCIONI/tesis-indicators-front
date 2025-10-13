@@ -134,6 +134,8 @@
 .chart-container {
   position: relative;
   margin-bottom: 1rem;
+  padding: 0.5rem;
+  z-index: 1;
 }
 
 /* Asegurar espacio suficiente para labels rotados */
@@ -143,7 +145,95 @@
 
 /* Espacio adicional para labels del eje X rotados */
 .chart-container canvas {
-  margin-bottom: 1rem;
+  margin-bottom: 2rem !important; /* Más espacio para evitar superposición */
+  position: relative;
+  z-index: 2;
+}
+
+/* Asegurar que los gráficos no se oculten detrás de otros elementos */
+.chart-container {
+  background: transparent;
+  border-radius: 8px;
+}
+
+/* Mejoras específicas para gráficos de eficiencia y comparativa */
+.chart-container canvas {
+  border-radius: 8px;
+  background: transparent !important; /* Canvas completamente transparente */
+}
+
+/* Contenedor específico para gráficos de turno */
+.efficiency-chart-container {
+  background: transparent !important; /* Eliminar fondo que causa superposición */
+  border-radius: 12px;
+  padding: 0.5rem;
+  border: none !important; /* Eliminar borde */
+  position: relative;
+  z-index: 3;
+  min-height: 250px;
+}
+
+.efficiency-chart-container canvas {
+  position: relative !important;
+  z-index: 4 !important;
+  margin-bottom: 3rem !important;
+  background: transparent !important; /* Canvas transparente */
+}
+
+/* Contenedor específico para gráficos de comparativa */
+.comparison-chart-container {
+  background: transparent !important; /* Eliminar fondo que causa superposición */
+  border-radius: 12px;
+  padding: 0.5rem;
+  border: none !important; /* Eliminar borde */
+  position: relative;
+  z-index: 3;
+  min-height: 250px;
+}
+
+.comparison-chart-container canvas {
+  position: relative !important;
+  z-index: 4 !important;
+  margin-bottom: 3rem !important;
+  background: transparent !important; /* Canvas transparente */
+}
+
+/* Mejorar la legibilidad de los tooltips */
+.chartjs-tooltip {
+  background: rgba(0, 0, 0, 0.9) !important;
+  border: 2px solid rgba(255, 255, 255, 0.2) !important;
+  border-radius: 12px !important;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3) !important;
+}
+
+/* Animaciones suaves para los gráficos */
+.chart-container {
+  transition: all 0.3s ease;
+}
+
+.chart-container:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+}
+
+/* Asegurar que los gráficos siempre estén visibles */
+.efficiency-chart-container,
+.comparison-chart-container {
+  overflow: visible !important;
+}
+
+.efficiency-chart-container canvas,
+.comparison-chart-container canvas {
+  display: block !important;
+  max-width: 100% !important;
+  height: auto !important;
+}
+
+/* Asegurar que las métricas de turnos no interfieran con los gráficos */
+.row.g-3.mb-4 {
+  margin-top: 2rem !important;
+  position: relative;
+  z-index: 1;
 }
 
 /* ================================================
