@@ -2,13 +2,13 @@
 
 <!-- Asistente Virtual - Layout Mejorado -->
 <div class="assistant-main-container">
-  
+
   <!-- Header Mejorado -->
   <div class="assistant-header-new">
     <div class="header-content">
       <div class="assistant-info">
         <div class="assistant-avatar-large">
-          <img src="images/ai-assistant-avatar.svg" alt="Asistente IA" class="avatar-image-large" 
+          <img src="images/ai-assistant-avatar.svg" alt="Asistente IA" class="avatar-image-large"
                onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
           <i class="bi bi-robot-fill fs-1 fallback-icon"></i>
         </div>
@@ -24,7 +24,7 @@
       <div class="header-actions">
         <button class="btn btn-outline-light btn-sm" (click)="toggleHistory()">
           <i class="bi bi-clock-history"></i>
-          {{ showHistory ? 'Ocultar' : 'Mostrar' }} Chat
+          {{ showHistory ? 'Mostrar' : 'Ocultar' }} Chat
         </button>
         <button class="btn btn-outline-danger btn-sm" (click)="clearChatHistory()" [disabled]="chatHistory.length === 0">
           <i class="bi bi-trash3"></i>
@@ -36,11 +36,11 @@
 
   <!-- Contenido Principal - Layout de 3 Columnas -->
   <div class="assistant-content-grid">
-    
+
     <!-- Columna 1: Chat Principal -->
     <div class="chat-main-section">
       <div class="chat-container-new">
-        
+
         <!-- Área de Chat Mejorada -->
         <div class="chat-messages-area" #chatArea>
           @if (currentResponse) {
@@ -113,7 +113,7 @@
                     <p>{{ chat.question }}</p>
                   </div>
                 </div>
-                
+
                 <div class="message-bubble assistant-bubble">
                   <div class="message-header-new">
                     <div class="message-avatar-small">
@@ -172,7 +172,7 @@
                 </div>
                 <h3 class="welcome-title">¡Hola! Soy tu asistente virtual</h3>
                 <p class="welcome-description">
-                  Estoy aquí para ayudarte con todo lo relacionado a indicadores hospitalarios. 
+                  Estoy aquí para ayudarte con todo lo relacionado a indicadores hospitalarios.
                   Puedes preguntarme sobre cálculos, interpretaciones, reportes y mucho más.
                 </p>
                 <div class="welcome-features">
@@ -212,14 +212,14 @@
         <div class="input-section-new">
           <div class="input-container">
             <div class="input-wrapper">
-              <input 
-                type="text" 
+              <input
+                type="text"
                 class="chat-input-new"
                 placeholder="Escribe tu pregunta aquí..."
                 [(ngModel)]="question"
                 (keyup.enter)="askQuestion()"
                 [disabled]="loading">
-              <button 
+              <button
                 class="send-button-new"
                 (click)="askQuestion()"
                 [disabled]="loading || !question.trim()">
@@ -246,14 +246,14 @@
           <i class="bi" [ngClass]="showSuggestions ? 'bi-chevron-up' : 'bi-chevron-down'"></i>
         </button>
       </div>
-      
+
       @if (showSuggestions) {
         <div class="suggestions-content">
           @for (suggestion of suggestions; track suggestion.id) {
             <div class="suggestion-card" (click)="useSuggestion(suggestion)">
               <div class="suggestion-header-card">
                 <h5 class="suggestion-title-card">{{ suggestion.title }}</h5>
-                <span class="suggestion-badge" [ngClass]="suggestion.category === 'Indicadores' ? 'badge-indicators' : 
+                <span class="suggestion-badge" [ngClass]="suggestion.category === 'Indicadores' ? 'badge-indicators' :
                                                            suggestion.category === 'Reportes' ? 'badge-reports' : 'badge-general'">
                   {{ suggestion.category }}
                 </span>
@@ -279,7 +279,7 @@
           Preguntas Frecuentes
         </h4>
       </div>
-      
+
       <div class="popular-content">
         @for (question of popularQuestions; track question) {
           <div class="popular-question-card" (click)="usePopularQuestion(question)">
