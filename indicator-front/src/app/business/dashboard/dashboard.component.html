@@ -303,9 +303,10 @@
                 <i class="bi bi-building"></i>
                 Análisis por Área
               </h5>
-              <span class="badge bg-white bg-opacity-20 text-white">
-                {{ getAverageAreaPerformance() }}% Promedio
-              </span>
+              <div class="d-flex align-items-center gap-2">
+                <i class="bi bi-graph-up-arrow fs-6"></i>
+                <span class="fw-bold">{{ getAverageAreaPerformance() }}%</span>
+              </div>
             </div>
           </div>
           <div class="card-body" style="min-height: 400px;">
@@ -344,7 +345,11 @@
               
               <!-- Leyenda de Rendimiento -->
               <div class="bg-light rounded p-3">
-                <h6 class="fw-bold text-muted mb-3">Niveles de Rendimiento</h6>
+                <h6 class="fw-bold text-muted mb-2">Evaluación de Rendimiento</h6>
+                <p class="small text-muted mb-3">
+                  <i class="bi bi-info-circle me-1"></i>
+                  Los colores del gráfico representan las áreas. Esta leyenda evalúa su rendimiento:
+                </p>
                 <div class="row g-2">
                   <div class="col-4">
                     <div class="d-flex align-items-center gap-2">
@@ -400,9 +405,10 @@
                 <i class="bi bi-exclamation-triangle-fill"></i>
                 Distribución de Alertas
               </h5>
-              <span class="badge bg-white bg-opacity-20 text-white">
-                {{ getTotalAlerts() }} Alertas
-              </span>
+              <div class="d-flex align-items-center gap-2">
+                <i [class]="getOverallAlertIcon()" class="fs-6"></i>
+                <span class="fw-bold">{{ getTotalAlerts() }} Alertas</span>
+              </div>
             </div>
           </div>
           <div class="card-body" style="min-height: 400px;">
@@ -476,78 +482,74 @@
        SECCIÓN: EFICIENCIA Y COMPARATIVAS
        ============================================ -->
   <section class="mb-4">
-    <h2 class="section-heading mb-3">
-      <i class="bi bi-clock-history me-2 text-primary"></i>
-      Eficiencia y Comparativas
-    </h2>
-
     <div class="row g-4">
       <!-- Eficiencia por Turno -->
       <div class="col-lg-6">
         <div class="card border-0 shadow-sm h-100">
-          <div class="card-header bg-white border-bottom py-3">
+          <div class="card-header bg-gradient-primary text-white border-0 py-3">
             <div class="d-flex justify-content-between align-items-center">
               <h5 class="mb-0 d-flex align-items-center gap-2">
-                <i class="bi bi-clock text-primary"></i>
+                <i class="bi bi-clock"></i>
                 Eficiencia por Turno
               </h5>
-              <span class="badge bg-primary">
-                <i class="bi bi-clock-fill"></i> Turno: {{ getCurrentShift() }}
-              </span>
+              <div class="d-flex align-items-center gap-2">
+                <i class="bi bi-clock-fill fs-6"></i>
+                <span class="fw-bold">{{ getCurrentShift() }}</span>
+              </div>
             </div>
           </div>
-          <div class="card-body" style="min-height: 300px;">
+          <div class="card-body" style="min-height: 400px;">
             @if (shiftEfficiencyData) {
-              <div class="chart-container" style="height: 200px;">
-                <app-bar-chart [chartData]="shiftEfficiencyData" [chartOptions]="{
-                  responsive: true,
-                  maintainAspectRatio: false,
-                  scales: { y: { beginAtZero: true, max: 100, ticks: { callback: getYAxisCallback } } }
-                }"></app-bar-chart>
+              <!-- Gráfico Principal -->
+              <div class="text-center mb-3">
+                <div class="chart-container mx-auto" style="height: 200px;">
+                  <app-bar-chart [chartData]="getShiftEfficiencyChartData()" [chartOptions]="getShiftEfficiencyChartOptions()"></app-bar-chart>
+                </div>
               </div>
-
-              <!-- Mini Cards de Turnos Bootstrap -->
-              <div class="row g-2 mt-3">
+              
+              <!-- Métricas de Turnos -->
+              <div class="row g-3 mb-4">
                 <div class="col-4">
-                  <div class="card bg-warning-subtle border-0 text-center">
-                    <div class="card-body p-2">
-                      <i class="bi bi-sunrise text-warning fs-3"></i>
-                      <div class="fw-bold mt-1">{{ getMorningShiftEfficiency() }}%</div>
-                      <small class="text-muted">Mañana</small>
-                    </div>
+                  <div class="text-center p-3 bg-light rounded">
+                    <i class="bi bi-sunrise text-warning fs-4"></i>
+                    <div class="fw-bold fs-5 text-warning mt-2">{{ getMorningShiftEfficiency() }}%</div>
+                    <small class="text-muted">Mañana</small>
                   </div>
                 </div>
                 <div class="col-4">
-                  <div class="card bg-info-subtle border-0 text-center">
-                    <div class="card-body p-2">
-                      <i class="bi bi-sun text-info fs-3"></i>
-                      <div class="fw-bold mt-1">{{ getAfternoonShiftEfficiency() }}%</div>
-                      <small class="text-muted">Tarde</small>
-                    </div>
+                  <div class="text-center p-3 bg-light rounded">
+                    <i class="bi bi-sun text-info fs-4"></i>
+                    <div class="fw-bold fs-5 text-info mt-2">{{ getAfternoonShiftEfficiency() }}%</div>
+                    <small class="text-muted">Tarde</small>
                   </div>
                 </div>
                 <div class="col-4">
-                  <div class="card bg-primary-subtle border-0 text-center">
-                    <div class="card-body p-2">
-                      <i class="bi bi-moon text-primary fs-3"></i>
-                      <div class="fw-bold mt-1">{{ getNightShiftEfficiency() }}%</div>
-                      <small class="text-muted">Noche</small>
-                    </div>
+                  <div class="text-center p-3 bg-light rounded">
+                    <i class="bi bi-moon text-primary fs-4"></i>
+                    <div class="fw-bold fs-5 text-primary mt-2">{{ getNightShiftEfficiency() }}%</div>
+                    <small class="text-muted">Noche</small>
                   </div>
                 </div>
               </div>
-
-              <!-- Resumen -->
-              <div class="mt-3 p-3 bg-light rounded">
-                <div class="d-flex justify-content-between mb-2">
-                  <small class="text-muted">Eficiencia Promedio:</small>
-                  <strong>{{ getAverageShiftEfficiency() }}%</strong>
+              
+              <!-- Resumen de Eficiencia -->
+              <div class="bg-light rounded p-3">
+                <h6 class="fw-bold text-muted mb-3">Resumen de Eficiencia</h6>
+                <div class="row g-2">
+                  <div class="col-6">
+                    <div class="d-flex justify-content-between align-items-center">
+                      <span class="text-muted small">Promedio General:</span>
+                      <span class="fw-bold text-primary">{{ getAverageShiftEfficiency() }}%</span>
+                    </div>
+                  </div>
+                  <div class="col-6">
+                    <div class="d-flex justify-content-between align-items-center">
+                      <span class="text-muted small">Mejor Turno:</span>
+                      <span class="fw-bold text-success">{{ getBestShift() }}</span>
+                    </div>
+                  </div>
                 </div>
-                <div class="d-flex justify-content-between">
-                  <small class="text-muted">Mejor Turno:</small>
-                  <strong class="text-success">{{ getBestShift() }}</strong>
-                </div>
-                <div class="progress mt-2" style="height: 6px;">
+                <div class="progress mt-3" style="height: 8px;">
                   <div class="progress-bar bg-success" [style.width.%]="parseFloat(getAverageShiftEfficiency())"></div>
                 </div>
               </div>
@@ -566,80 +568,84 @@
       <!-- Comparativa Mensual -->
       <div class="col-lg-6">
         <div class="card border-0 shadow-sm h-100">
-          <div class="card-header bg-white border-bottom py-3">
+          <div class="card-header bg-gradient-primary text-white border-0 py-3">
             <div class="d-flex justify-content-between align-items-center">
               <h5 class="mb-0 d-flex align-items-center gap-2">
-                <i class="bi bi-calendar3 text-primary"></i>
+                <i class="bi bi-calendar3"></i>
                 Comparativa Mensual
               </h5>
-              <select class="form-select form-select-sm" style="width: auto;" [(ngModel)]="selectedPeriod" (change)="onPeriodChange()">
-                <option value="mes">Último Mes</option>
-                <option value="trimestre">Último Trimestre</option>
-                <option value="año">Último Año</option>
-              </select>
+              <div class="d-flex align-items-center gap-2">
+                <i class="bi bi-funnel fs-6"></i>
+                <select class="form-select form-select-sm bg-white bg-opacity-25 text-dark border-0" style="width: auto; min-width: 120px;" [(ngModel)]="selectedPeriod" (change)="onPeriodChange()">
+                  <option value="mes">Último Mes</option>
+                  <option value="trimestre">Último Trimestre</option>
+                  <option value="año">Último Año</option>
+                </select>
+              </div>
             </div>
           </div>
-          <div class="card-body" style="min-height: 300px;">
+          <div class="card-body" style="min-height: 400px;">
             @if (monthlyComparisonData) {
-              <div class="chart-container" style="height: 200px;">
-                <app-line-chart [chartData]="monthlyComparisonData" [chartOptions]="{
-                  responsive: true,
-                  maintainAspectRatio: false,
-                  scales: { y: { beginAtZero: true, max: 100, ticks: { callback: getYAxisCallback } } }
-                }"></app-line-chart>
+              <!-- Gráfico Principal -->
+              <div class="text-center mb-3">
+                <div class="chart-container mx-auto" style="height: 200px;">
+                  <app-line-chart [chartData]="monthlyComparisonData" [chartOptions]="getMonthlyComparisonChartOptions()"></app-line-chart>
+                </div>
               </div>
-
-              <!-- Comparación Año Actual vs Anterior -->
-              <div class="row g-2 mt-3">
+              
+              <!-- Comparación de Años -->
+              <div class="row g-3 mb-4">
                 <div class="col-6">
-                  <div class="card bg-primary-subtle border-0">
-                    <div class="card-body p-3 text-center">
-                      <i class="bi bi-calendar-check text-primary fs-4"></i>
-                      <div class="fw-bold fs-5 mt-1">{{ getCurrentYearPerformance() }}%</div>
-                      <small class="text-muted">Año Actual</small>
-                    </div>
+                  <div class="text-center p-3 bg-light rounded">
+                    <i class="bi bi-calendar-check text-primary fs-4"></i>
+                    <div class="fw-bold fs-5 text-primary mt-2">{{ getCurrentYearPerformance() }}%</div>
+                    <small class="text-muted">Año Actual</small>
                   </div>
                 </div>
                 <div class="col-6">
-                  <div class="card bg-secondary-subtle border-0">
-                    <div class="card-body p-3 text-center">
-                      <i class="bi bi-calendar-minus text-secondary fs-4"></i>
-                      <div class="fw-bold fs-5 mt-1">{{ getPreviousYearPerformance() }}%</div>
-                      <small class="text-muted">Año Anterior</small>
-                    </div>
+                  <div class="text-center p-3 bg-light rounded">
+                    <i class="bi bi-calendar-minus text-secondary fs-4"></i>
+                    <div class="fw-bold fs-5 text-secondary mt-2">{{ getPreviousYearPerformance() }}%</div>
+                    <small class="text-muted">Año Anterior</small>
                   </div>
                 </div>
               </div>
-
-              <!-- Análisis de Tendencia Bootstrap List -->
-              <div class="mt-3">
-                <h6 class="fw-bold text-secondary mb-2">Análisis de Tendencia</h6>
-                <ul class="list-group list-group-flush">
-                  <li class="list-group-item d-flex justify-content-between align-items-center px-0 py-2">
-                    <span class="text-muted">Crecimiento:</span>
-                    <span class="badge" [ngClass]="{
-                      'bg-success': getGrowthTrendClass() === 'trend-positive' || getGrowthTrendClass() === 'trend-very-positive',
-                      'bg-danger': getGrowthTrendClass() === 'trend-negative',
-                      'bg-secondary': getGrowthTrendClass() === 'trend-stable'
-                    }">
-                      <i [class]="getGrowthTrendIcon()"></i> {{ getGrowthPercentage() }}%
-                    </span>
-                  </li>
-                  <li class="list-group-item d-flex justify-content-between align-items-center px-0 py-2">
-                    <span class="text-muted">Mejor Mes:</span>
-                    <strong>{{ getBestMonth() }}</strong>
-                  </li>
-                  <li class="list-group-item d-flex justify-content-between align-items-center px-0 py-2 border-0">
-                    <span class="text-muted">Tendencia General:</span>
-                    <span class="badge" [ngClass]="{
-                      'bg-success': getOverallTrendClass() === 'trend-positive' || getOverallTrendClass() === 'trend-very-positive',
-                      'bg-danger': getOverallTrendClass() === 'trend-negative',
-                      'bg-secondary': getOverallTrendClass() === 'trend-stable'
-                    }">
-                      {{ getOverallTrend() }}
-                    </span>
-                  </li>
-                </ul>
+              
+              <!-- Análisis de Tendencia -->
+              <div class="bg-light rounded p-3">
+                <h6 class="fw-bold text-muted mb-3">Análisis de Tendencia</h6>
+                <div class="row g-2">
+                  <div class="col-4">
+                    <div class="text-center">
+                      <div class="fw-bold small">Crecimiento</div>
+                      <span class="badge" [ngClass]="{
+                        'bg-success': getGrowthTrendClass() === 'trend-positive' || getGrowthTrendClass() === 'trend-very-positive',
+                        'bg-danger': getGrowthTrendClass() === 'trend-negative',
+                        'bg-secondary': getGrowthTrendClass() === 'trend-stable'
+                      }" class="small">
+                        <i [class]="getGrowthTrendIcon()"></i> {{ getGrowthPercentage() }}%
+                      </span>
+                    </div>
+                  </div>
+                  <div class="col-4">
+                    <div class="text-center">
+                      <div class="fw-bold small">Mejor Mes</div>
+                      <div class="fw-bold text-success">{{ getBestMonth() }}</div>
+                    </div>
+                  </div>
+                  <div class="col-4">
+                    <div class="text-center">
+                      <div class="fw-bold small">Tendencia</div>
+                      <span class="badge" [ngClass]="{
+                        'bg-success': getOverallTrendClass() === 'trend-positive' || getOverallTrendClass() === 'trend-very-positive',
+                        'bg-danger': getOverallTrendClass() === 'trend-negative',
+                        'bg-secondary': getOverallTrendClass() === 'trend-stable'
+                      }" class="small">
+                        {{ getOverallTrend() }}
+                      </span>
+                    </div>
+                  </div>
+                </div>
               </div>
             } @else {
               <div class="text-center py-5">

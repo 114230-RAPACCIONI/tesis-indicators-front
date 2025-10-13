@@ -819,8 +819,16 @@ export class DashboardComponent implements OnInit, OnDestroy {
     this.dashboardService.getShiftEfficiencyData().subscribe({
       next: (response) => {
         if (response && response.success && response.data) {
-          this.shiftEfficiencyData = response.data;
-          console.log('Eficiencia por turno cargada desde el backend');
+          // El backend devuelve labels con "Turno " prefix, necesitamos limpiarlos
+          const cleanLabels = response.data.labels.map((label: string) => 
+            label.replace('Turno ', '')
+          );
+          
+          this.shiftEfficiencyData = {
+            labels: cleanLabels,
+            datasets: response.data.datasets
+          };
+          console.log('Eficiencia por turno cargada desde el backend:', this.shiftEfficiencyData);
         }
       },
       error: (error) => {
@@ -844,8 +852,24 @@ export class DashboardComponent implements OnInit, OnDestroy {
     this.dashboardService.getMonthlyComparisonData().subscribe({
       next: (response) => {
         if (response && response.success && response.data) {
-          this.monthlyComparisonData = response.data;
-          console.log('Comparación mensual cargada desde el backend');
+          // El backend devuelve datasets en orden: [año_anterior, año_actual]
+          // Necesitamos reorganizar para que sea más claro
+          const backendData = response.data;
+          
+          // Crear datasets con nombres más claros
+          const reorganizedDatasets = backendData.datasets.map((dataset: any, index: number) => {
+            const year = index === 0 ? (new Date().getFullYear() - 1).toString() : new Date().getFullYear().toString();
+            return {
+              ...dataset,
+              label: year
+            };
+          });
+          
+          this.monthlyComparisonData = {
+            labels: backendData.labels,
+            datasets: reorganizedDatasets
+          };
+          console.log('Comparación mensual cargada desde el backend:', this.monthlyComparisonData);
         }
       },
       error: (error) => {
@@ -1143,32 +1167,29 @@ export class DashboardComponent implements OnInit, OnDestroy {
   }
 
   // Métodos para Eficiencia por Turno
-  getCurrentShift(): string {
-    const hour = new Date().getHours();
-    if (hour >= 6 && hour < 14) return 'Mañana';
-    if (hour >= 14 && hour < 22) return 'Tarde';
-    return 'Noche';
-  }
-
+  // Métodos para obtener eficiencia individual de cada turno
   getMorningShiftEfficiency(): string {
     if (!this.shiftEfficiencyData || !this.shiftEfficiencyData.datasets || !this.shiftEfficiencyData.datasets[0]) {
-      return '0';
+      return '0.0';
     }
-    return this.shiftEfficiencyData.datasets[0].data[0].toFixed(1);
+    const data = this.shiftEfficiencyData.datasets[0].data;
+    return data[0] ? data[0].toFixed(1) : '0.0';
   }
 
   getAfternoonShiftEfficiency(): string {
     if (!this.shiftEfficiencyData || !this.shiftEfficiencyData.datasets || !this.shiftEfficiencyData.datasets[0]) {
-      return '0';
+      return '0.0';
     }
-    return this.shiftEfficiencyData.datasets[0].data[1].toFixed(1);
+    const data = this.shiftEfficiencyData.datasets[0].data;
+    return data[1] ? data[1].toFixed(1) : '0.0';
   }
 
   getNightShiftEfficiency(): string {
     if (!this.shiftEfficiencyData || !this.shiftEfficiencyData.datasets || !this.shiftEfficiencyData.datasets[0]) {
-      return '0';
+      return '0.0';
     }
-    return this.shiftEfficiencyData.datasets[0].data[2].toFixed(1);
+    const data = this.shiftEfficiencyData.datasets[0].data;
+    return data[2] ? data[2].toFixed(1) : '0.0';
   }
 
   getAverageShiftEfficiency(): string {
@@ -1189,25 +1210,169 @@ export class DashboardComponent implements OnInit, OnDestroy {
     return ['Mañana', 'Tarde', 'Noche'][maxIndex];
   }
 
+  getCurrentShift(): string {
+    const hour = new Date().getHours();
+    if (hour >= 6 && hour < 14) return 'Mañana';
+    if (hour >= 14 && hour < 22) return 'Tarde';
+    return 'Noche';
+  }
+
+  // Método para obtener solo los datos de eficiencia actual (sin objetivo)
+  getShiftEfficiencyChartData(): any {
+    if (!this.shiftEfficiencyData || !this.shiftEfficiencyData.datasets || !this.shiftEfficiencyData.datasets[0]) {
+      return {
+        labels: ['Mañana', 'Tarde', 'Noche'],
+        datasets: [{
+          label: 'Eficiencia Actual',
+          data: [0, 0, 0],
+          backgroundColor: ['#28a745', '#ffc107', '#dc3545'],
+          borderWidth: 0
+        }]
+      };
+    }
+
+    // Solo devolver el primer dataset (eficiencia actual)
+    return {
+      labels: this.shiftEfficiencyData.labels,
+      datasets: [this.shiftEfficiencyData.datasets[0]]
+    };
+  }
+
+  // Opciones del gráfico de eficiencia por turno
+  getShiftEfficiencyChartOptions(): any {
+    return {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: {
+          display: true,
+          position: 'top',
+          labels: { 
+            color: '#666',
+            font: { size: 12, weight: '500' },
+            usePointStyle: true,
+            padding: 15
+          }
+        },
+        tooltip: {
+          backgroundColor: 'rgba(0, 0, 0, 0.9)',
+          titleColor: '#fff',
+          bodyColor: '#fff',
+          borderColor: '#dee2e6',
+          borderWidth: 2,
+          cornerRadius: 15,
+          padding: 12,
+          titleFont: { size: 14, weight: 'bold' },
+          bodyFont: { size: 13 },
+          callbacks: {
+            title: (context: any) => context[0].label,
+            label: (context: any) => {
+              const value = context.parsed.y;
+              const target = 90; // Objetivo estándar
+              let status = '';
+              if (value >= 90) status = ' (Excelente)';
+              else if (value >= 80) status = ' (Bueno)';
+              else if (value >= 70) status = ' (Aceptable)';
+              else if (value >= 60) status = ' (Bajo)';
+              else status = ' (Crítico)';
+              return `Eficiencia: ${value.toFixed(1)}%${status}`;
+            }
+          }
+        }
+      },
+      scales: { 
+        y: { 
+          beginAtZero: true, 
+          max: 100, 
+          ticks: { 
+            callback: this.getYAxisCallback,
+            color: '#666',
+            font: { size: 12 }
+          },
+          grid: { color: '#f0f0f0' }
+        },
+        x: {
+          ticks: { 
+            color: '#666',
+            font: { size: 12 }
+          },
+          grid: { display: false }
+        }
+      }
+    };
+  }
+
+  // Opciones del gráfico de comparativa mensual
+  getMonthlyComparisonChartOptions(): any {
+    return {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: {
+          display: true,
+          position: 'top',
+          labels: { 
+            color: '#666',
+            font: { size: 12, weight: '500' },
+            usePointStyle: true,
+            padding: 15
+          }
+        },
+        tooltip: {
+          backgroundColor: 'rgba(0, 0, 0, 0.9)',
+          titleColor: '#fff',
+          bodyColor: '#fff',
+          borderColor: '#dee2e6',
+          borderWidth: 2,
+          cornerRadius: 15,
+          padding: 12,
+          titleFont: { size: 14, weight: 'bold' },
+          bodyFont: { size: 13 }
+        }
+      },
+      scales: { 
+        y: { 
+          beginAtZero: true, 
+          max: 100, 
+          ticks: { 
+            callback: this.getYAxisCallback,
+            color: '#666',
+            font: { size: 12 }
+          },
+          grid: { color: '#f0f0f0' }
+        },
+        x: {
+          ticks: { 
+            color: '#666',
+            font: { size: 12 }
+          },
+          grid: { display: false }
+        }
+      }
+    };
+  }
+
   // Métodos para Comparativa Mensual
   onPeriodChange(): void {
     this.loadMonthlyComparisonFromBackend();
   }
 
   getCurrentYearPerformance(): string {
-    if (!this.monthlyComparisonData || !this.monthlyComparisonData.datasets || !this.monthlyComparisonData.datasets[0]) {
+    if (!this.monthlyComparisonData || !this.monthlyComparisonData.datasets || this.monthlyComparisonData.datasets.length < 2) {
       return '0';
     }
-    const data = this.monthlyComparisonData.datasets[0].data;
+    // El año actual es el segundo dataset (index 1) después de la reorganización
+    const data = this.monthlyComparisonData.datasets[1].data;
     const average = data.reduce((sum: number, val: number) => sum + val, 0) / data.length;
     return average.toFixed(1);
   }
 
   getPreviousYearPerformance(): string {
-    if (!this.monthlyComparisonData || !this.monthlyComparisonData.datasets || !this.monthlyComparisonData.datasets[1]) {
+    if (!this.monthlyComparisonData || !this.monthlyComparisonData.datasets || !this.monthlyComparisonData.datasets[0]) {
       return '0';
     }
-    const data = this.monthlyComparisonData.datasets[1].data;
+    // El año anterior es el primer dataset (index 0)
+    const data = this.monthlyComparisonData.datasets[0].data;
     const average = data.reduce((sum: number, val: number) => sum + val, 0) / data.length;
     return average.toFixed(1);
   }
@@ -1231,10 +1396,11 @@ export class DashboardComponent implements OnInit, OnDestroy {
   }
 
   getBestMonth(): string {
-    if (!this.monthlyComparisonData || !this.monthlyComparisonData.datasets || !this.monthlyComparisonData.datasets[0]) {
+    if (!this.monthlyComparisonData || !this.monthlyComparisonData.datasets || this.monthlyComparisonData.datasets.length < 2) {
       return 'N/A';
     }
-    const data = this.monthlyComparisonData.datasets[0].data;
+    // Usar el dataset del año actual (index 1) para encontrar el mejor mes
+    const data = this.monthlyComparisonData.datasets[1].data;
     const maxIndex = data.indexOf(Math.max(...data));
     return this.monthlyComparisonData.labels[maxIndex];
   }
