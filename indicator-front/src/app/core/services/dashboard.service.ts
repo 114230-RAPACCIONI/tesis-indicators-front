@@ -66,12 +66,17 @@ export interface ShiftEfficiencyDto {
 }
 
 export interface CriticalIndicatorDto {
-  id: number;
-  name: string;
-  value: number;
-  target: number;
+  indicatorId: number;
+  indicatorName: string;
+  areaName: string;
+  currentValue: number;
+  targetValue: number;
+  minLimit: number;
+  maxLimit: number;
   status: string;
-  priority: string;
+  trend: string;
+  lastUpdated: string;
+  alertLevel: string;
 }
 
 export interface PredictionDataDto {
@@ -285,6 +290,26 @@ export class DashboardService {
     const url = `${this.baseUrl}/dashboard/trend-chart-data${params.toString() ? '?' + params.toString() : ''}`;
     return this.http.get<ApiResponse<TrendChartDataDto>>(url);
   }
+
+  /**
+   * Obtiene actividad reciente de registros de indicadores
+   */
+  getRecentActivity(limit: number = 10): Observable<ApiResponse<RecentActivityDto[]>> {
+    return this.http.get<ApiResponse<RecentActivityDto[]>>(`${this.baseUrl}/dashboard/recent-activity?limit=${limit}`);
+  }
+}
+
+// Interface para actividad reciente
+export interface RecentActivityDto {
+  id: number;
+  indicatorId: number;
+  indicatorName: string;
+  areaName: string;
+  value: number;
+  unit: string;
+  recordDate: string;
+  userName: string;
+  userId: number;
 }
 
 // Interfaces adicionales para los datos de gráficos

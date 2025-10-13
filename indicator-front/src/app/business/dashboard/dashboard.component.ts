@@ -393,9 +393,6 @@ export class DashboardComponent implements OnInit, OnDestroy {
           if (!this.performanceData) {
             this.generatePerformanceData();
           }
-          if (!this.alertsData) {
-            this.generateAlertsData();
-          }
 
           this.loading = false;
         } catch (error) {
@@ -439,7 +436,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
     this.loadAreaRankingFromBackend();
     this.loadTrendDataFromBackend();
     this.loadPerformanceChartFromBackend();
-    this.generateAlertsData(); // Este usa datos locales calculados, OK
+    this.loadAlertsDataFromBackend(); // Ahora usa datos del backend
     this.loadShiftEfficiencyFromBackend();
     this.loadMonthlyComparisonFromBackend();
   }
@@ -731,9 +728,10 @@ export class DashboardComponent implements OnInit, OnDestroy {
 
   private isLowerBetterIndicator(indicatorName: string): boolean {
     const lowerBetterKeywords = [
-      'tiempo', 'espera', 'demora', 'duración', 'retraso',
-      'tasa de error', 'mortalidad', 'morbilidad', 'complicaciones',
-      'reingresos', 'readmisiones', 'costos', 'gasto'
+      'tiempo', 'espera', 'demora', 'duración', 'retraso', 'estancia',
+      'tasa de error', 'error', 'mortalidad', 'morbilidad', 'complicaciones',
+      'reingresos', 'readmisiones', 'reingreso', 'infección', 'infecciones',
+      'suspensión', 'suspendidas', 'costos', 'gasto', 'gastos'
     ];
 
     const name = indicatorName.toLowerCase();
@@ -774,38 +772,57 @@ export class DashboardComponent implements OnInit, OnDestroy {
     }
   }
 
-  private generateAlertsData(): void {
-    const kpisToProcess = this.filteredKpis.length > 0 ? this.filteredKpis : this.kpis;
-    const criticalCount = kpisToProcess.filter(kpi => kpi.goal > 0 && (kpi.value / kpi.goal) < 0.8).length;
-    const warningCount = kpisToProcess.filter(kpi => {
-      if (kpi.goal <= 0) return false;
-      const ratio = kpi.value / kpi.goal;
-      return ratio >= 0.8 && ratio < 0.9;
-    }).length;
-    const goodCount = kpisToProcess.filter(kpi => kpi.goal > 0 && (kpi.value / kpi.goal) >= 0.9).length;
+  private loadAlertsDataFromBackend(): void {
+    // Cargar datos de alertas desde el backend
+    this.dashboardService.getAlertsChartData().subscribe({
+      next: (response) => {
+        if (response && response.success && response.data) {
+          const data = response.data;
+          
+          // Crear datos para gráfico de barras (mantener compatibilidad)
+          this.alertsData = {
+            labels: data.labels,
+            datasets: [{
+              data: data.data,
+              backgroundColor: data.backgroundColors,
+              borderWidth: 0
+            }]
+          };
 
-    // Crear datos para gráfico de barras (mantener compatibilidad)
-    this.alertsData = {
-      labels: ['Críticas', 'Advertencias', 'Buenas'],
-      datasets: [{
-        data: [criticalCount, warningCount, goodCount],
-        backgroundColor: ['#dc3545', '#ffc107', '#28a745'],
-        borderWidth: 0
-      }]
-    };
-
-    // Crear datos para pie chart de alertas
-    this.alertsPieData = {
-      labels: ['Críticas', 'Advertencias', 'Informativas'],
-      datasets: [{
-        label: 'Distribución de Alertas',
-        data: [criticalCount, warningCount, goodCount],
-        backgroundColor: ['#dc3545', '#ffc107', '#28a745'],
-        borderColor: ['#dc3545', '#ffc107', '#28a745'],
-        borderWidth: 2,
-        hoverOffset: 4
-      }]
-    };
+          // Crear datos para pie chart de alertas
+          this.alertsPieData = {
+            labels: data.labels,
+            datasets: [{
+              label: 'Distribución de Alertas',
+              data: data.data,
+              backgroundColor: data.backgroundColors,
+              borderColor: data.backgroundColors,
+              borderWidth: 2,
+              hoverOffset: 4
+            }]
+          };
+          
+          console.log('Datos de alertas cargados desde el backend:', data);
+        } else {
+          console.warn('Respuesta de alertas del backend no exitosa o sin datos:', response);
+        }
+      },
+      error: (error) => {
+        console.warn('Error al cargar datos de alertas desde el backend:', error);
+        // Fallback con datos vacíos
+        this.alertsPieData = {
+          labels: ['Sin datos'],
+          datasets: [{
+            label: 'Distribución de Alertas',
+            data: [0],
+            backgroundColor: ['rgba(108, 117, 125, 0.5)'],
+            borderColor: ['#6c757d'],
+            borderWidth: 2,
+            hoverOffset: 4
+          }]
+        };
+      }
+    });
   }
 
   private loadShiftEfficiencyFromBackend(): void {
@@ -879,55 +896,82 @@ export class DashboardComponent implements OnInit, OnDestroy {
   }
 
   private loadCriticalIndicatorsData(): void {
-    // Generar indicadores críticos basados en KPIs reales
-    const kpisToProcess = this.filteredKpis.length > 0 ? this.filteredKpis : this.kpis;
-    this.criticalIndicators = kpisToProcess
-      .filter(kpi => kpi.goal > 0 && (kpi.value / kpi.goal) < 0.9)
-      .map((kpi) => {
-        const ratio = kpi.value / kpi.goal;
-        let status: 'Critical' | 'Warning' | 'Good' = 'Good';
-        let priority: 'High' | 'Medium' | 'Low' = 'Low';
-
-        if (ratio < 0.7) {
-          status = 'Critical';
-          priority = 'High';
-        } else if (ratio < 0.9) {
-          status = 'Warning';
-          priority = 'Medium';
+    // Cargar indicadores críticos desde el backend con datos reales
+    this.dashboardService.getCriticalIndicators().subscribe({
+      next: (response) => {
+        if (response && response.success && response.data) {
+          this.criticalIndicators = response.data.slice(0, 5).map(indicator => ({
+            id: indicator.indicatorId,
+            name: indicator.indicatorName,
+            value: Math.round(indicator.currentValue * 100) / 100, // Redondeo a 2 decimales
+            target: Math.round(indicator.targetValue * 100) / 100, // Redondeo a 2 decimales
+            unit: '%', // Asignar unidad por defecto
+            status: this.mapStatusToCriticalIndicator(indicator.status),
+            priority: this.mapAlertLevelToPriority(indicator.alertLevel),
+            areaName: indicator.areaName
+          }));
+          console.log('Indicadores críticos cargados desde el backend:', this.criticalIndicators.length, 'indicadores');
+        } else {
+          console.warn('Respuesta de indicadores críticos del backend no exitosa o sin datos:', response);
+          this.criticalIndicators = [];
         }
+      },
+      error: (error) => {
+        console.error('Error al cargar indicadores críticos desde el backend:', error);
+        this.criticalIndicators = [];
+      }
+    });
+  }
 
-        return {
-          id: kpi.id,
-          name: kpi.name,
-          value: kpi.value,
-          target: kpi.goal,
-          unit: kpi.unit || '%',
-          status: status,
-          priority: priority,
-          areaName: kpi.areaName || 'Sin Área'
-        };
-      })
-      .sort((a, b) => {
-        const statusOrder = { 'Critical': 3, 'Warning': 2, 'Good': 1 };
-        return statusOrder[b.status] - statusOrder[a.status];
-      })
-      .slice(0, 5);
+  private mapStatusToCriticalIndicator(status: string): 'Critical' | 'Warning' | 'Good' {
+    const statusMap: {[key: string]: 'Critical' | 'Warning' | 'Good'} = {
+      'Critical': 'Critical',
+      'Warning': 'Warning',
+      'Good': 'Good',
+      'Crítico': 'Critical',
+      'Advertencia': 'Warning',
+      'Bueno': 'Good'
+    };
+    return statusMap[status] || 'Warning';
+  }
+
+  private mapAlertLevelToPriority(alertLevel: string): 'High' | 'Medium' | 'Low' {
+    const priorityMap: {[key: string]: 'High' | 'Medium' | 'Low'} = {
+      'High': 'High',
+      'Medium': 'Medium',
+      'Low': 'Low',
+      'Alto': 'High',
+      'Medio': 'Medium',
+      'Bajo': 'Low'
+    };
+    return priorityMap[alertLevel] || 'Medium';
   }
 
   private loadRecentActivityData(): void {
-    // Generar actividad reciente basada en KPIs reales (SIN datos hardcodeados)
-    const kpisToProcess = this.filteredKpis.length > 0 ? this.filteredKpis : this.kpis;
-    this.recentActivity = kpisToProcess
-      .slice(0, 5)
-      .map((kpi) => ({
-        id: kpi.id,
-        indicatorName: kpi.name,
-        areaName: kpi.areaName || 'Sin Área',
-        value: kpi.value,
-        unit: kpi.unit || '%',
-        recordDate: new Date().toISOString(), // Fecha actual
-        userName: 'Sistema' // Usuario genérico, debería venir del backend
-      }));
+    // Cargar actividad reciente desde el backend con datos reales
+    this.dashboardService.getRecentActivity(10).subscribe({
+      next: (response) => {
+        if (response && response.success && response.data) {
+          this.recentActivity = response.data.map(activity => ({
+            id: activity.id,
+            indicatorName: activity.indicatorName,
+            areaName: activity.areaName,
+            value: Math.round(activity.value * 100) / 100, // Redondeo a 2 decimales
+            unit: activity.unit,
+            recordDate: activity.recordDate,
+            userName: activity.userName
+          }));
+          console.log('Actividad reciente cargada desde el backend:', this.recentActivity.length, 'registros');
+        } else {
+          console.warn('Respuesta de actividad reciente del backend no exitosa o sin datos:', response);
+          this.recentActivity = [];
+        }
+      },
+      error: (error) => {
+        console.error('Error al cargar actividad reciente desde el backend:', error);
+        this.recentActivity = [];
+      }
+    });
   }
 
   // Métodos para el header dinámico
@@ -1337,9 +1381,6 @@ export class DashboardComponent implements OnInit, OnDestroy {
           // Asegurar que los datos locales se generen si no hay datos del backend
           if (!this.performanceData) {
             this.generatePerformanceData();
-          }
-          if (!this.alertsData) {
-            this.generateAlertsData();
           }
 
           this.loading = false;
