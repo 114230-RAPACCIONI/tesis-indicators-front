@@ -1,6 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import { HubConnection, HubConnectionBuilder } from '@microsoft/signalr';
-import { BehaviorSubject, Observable } from 'rxjs';
+import { BehaviorSubject } from 'rxjs';
 import { environment } from '../../../environmets/environment';
 import { AuthService } from './auth.service';
 
@@ -25,7 +25,7 @@ export interface NotificationDto {
 export class SignalRService {
   private hubConnection?: HubConnection;
   private readonly authService = inject(AuthService);
-  
+
   private notificationsSubject = new BehaviorSubject<NotificationDto[]>([]);
   private unreadCountSubject = new BehaviorSubject<number>(0);
 
@@ -46,7 +46,7 @@ export class SignalRService {
         .build();
 
       this.setupEventHandlers();
-      
+
       await this.hubConnection.start();
 
       // Suscribirse al grupo de usuario
@@ -64,11 +64,11 @@ export class SignalRService {
 
     // Escuchar nuevas notificaciones
     this.hubConnection.on('ReceiveNotification', (notification: NotificationDto) => {
-      
+
       // Verificar si la notificación ya existe para evitar duplicados
       const currentNotifications = this.notificationsSubject.value;
       const existingNotification = currentNotifications.find(n => n.id === notification.id);
-      
+
       if (!existingNotification) {
         this.notificationsSubject.next([notification, ...currentNotifications]);
       }
@@ -111,4 +111,4 @@ export class SignalRService {
     this.notificationsSubject.next([]);
     this.unreadCountSubject.next(0);
   }
-} 
+}
