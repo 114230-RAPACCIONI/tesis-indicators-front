@@ -238,37 +238,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
     maintainAspectRatio: false,
     plugins: {
       legend: {
-        display: true,
-        position: 'bottom',
-        labels: {
-          color: '#495057',
-          font: {
-            size: 11,
-            weight: '500'
-          },
-          usePointStyle: true,
-          pointStyle: 'circle',
-          padding: 15,
-          generateLabels: (chart: any) => {
-            const data = chart.data;
-            if (data.labels.length && data.datasets.length) {
-              return data.labels.map((label: string, index: number) => {
-                const value = data.datasets[0].data[index];
-                const total = data.datasets[0].data.reduce((a: number, b: number) => a + b, 0);
-                const percentage = total > 0 ? ((value / total) * 100).toFixed(1) : '0';
-                return {
-                  text: `${label}: ${value} alertas (${percentage}%)`,
-                  fillStyle: data.datasets[0].backgroundColor[index],
-                  strokeStyle: data.datasets[0].borderColor[index],
-                  lineWidth: 2,
-                  hidden: false,
-                  index: index
-                };
-              });
-            }
-            return [];
-          }
-        }
+        display: false // Ocultamos la leyenda porque la mostramos abajo
       },
       tooltip: {
         backgroundColor: 'rgba(0, 0, 0, 0.8)',
@@ -790,17 +760,30 @@ export class DashboardComponent implements OnInit, OnDestroy {
           };
 
           // Crear datos para pie chart de alertas
-          this.alertsPieData = {
-            labels: data.labels,
-            datasets: [{
-              label: 'Distribución de Alertas',
-              data: data.data,
-              backgroundColor: data.backgroundColors,
-              borderColor: data.backgroundColors,
-              borderWidth: 2,
-              hoverOffset: 4
-            }]
-          };
+        // Filtrar datos para mostrar solo alertas con valor > 0
+        const filteredLabels: string[] = [];
+        const filteredData: number[] = [];
+        const filteredColors: string[] = [];
+        
+        data.labels.forEach((label: string, index: number) => {
+          if (data.data[index] > 0) {
+            filteredLabels.push(label);
+            filteredData.push(data.data[index]);
+            filteredColors.push(data.backgroundColors[index]);
+          }
+        });
+
+        this.alertsPieData = {
+          labels: filteredLabels,
+          datasets: [{
+            label: 'Distribución de Alertas',
+            data: filteredData,
+            backgroundColor: filteredColors,
+            borderColor: filteredColors,
+            borderWidth: 2,
+            hoverOffset: 4
+          }]
+        };
           
           console.log('Datos de alertas cargados desde el backend:', data);
         } else {

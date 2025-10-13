@@ -290,48 +290,27 @@
   </section>
 
   <!-- ============================================
-       SECCIÓN: ANÁLISIS POR ÁREA
+       SECCIÓN: ANÁLISIS POR ÁREA Y ALERTAS
        ============================================ -->
   <section class="mb-4">
-    <h2 class="section-heading mb-3">
-      <i class="bi bi-building me-2 text-primary"></i>
-      Análisis por Área
-    </h2>
-
     <div class="row g-4">
-      <!-- Rendimiento por Área -->
+      <!-- Análisis por Área -->
       <div class="col-lg-6">
         <div class="card border-0 shadow-sm h-100">
-          <div class="card-header bg-white border-bottom py-3">
-            <div class="d-flex justify-content-between align-items-center">
-              <h5 class="mb-0 d-flex align-items-center gap-2">
-                <i class="bi bi-bar-chart-fill text-primary"></i>
-                Rendimiento por Área
-              </h5>
-            </div>
-            <!-- Leyenda -->
-            <div class="d-flex gap-3 mt-2 flex-wrap">
-              <small class="d-flex align-items-center gap-1">
-                <span class="badge bg-success-subtle border border-success" style="width: 20px; height: 10px;"></span>
-                <span class="text-muted">Excelente (≥90%)</span>
-              </small>
-              <small class="d-flex align-items-center gap-1">
-                <span class="badge bg-warning-subtle border border-warning" style="width: 20px; height: 10px;"></span>
-                <span class="text-muted">Bueno (80-89%)</span>
-              </small>
-              <small class="d-flex align-items-center gap-1">
-                <span class="badge bg-danger-subtle border border-danger" style="width: 20px; height: 10px;"></span>
-                <span class="text-muted">Crítico (<80%)</span>
-              </small>
-            </div>
+          <div class="card-header bg-gradient-primary text-white border-0 py-3">
+            <h5 class="mb-0 d-flex align-items-center gap-2">
+              <i class="bi bi-building"></i>
+              Análisis por Área
+            </h5>
           </div>
-          <div class="card-body" style="min-height: 300px;">
+          <div class="card-body" style="min-height: 400px; padding-bottom: 2rem;">
             @if (performancePieData) {
-              <div class="chart-container" style="height: 250px;">
+              <!-- Gráfico Pie Chart -->
+              <div class="chart-container" style="height: 220px;">
                 <app-pie-chart [chartData]="performancePieData" [chartOptions]="performancePieChartOptions"></app-pie-chart>
               </div>
 
-              <!-- Métricas Resumen Bootstrap -->
+              <!-- Métricas Resumen -->
               <div class="row g-2 mt-3">
                 <div class="col-4">
                   <div class="text-center p-2 bg-light rounded">
@@ -355,12 +334,28 @@
                   </div>
                 </div>
               </div>
+
+              <!-- Leyenda de Rendimiento -->
+              <div class="d-flex gap-3 mt-3 flex-wrap justify-content-center">
+                <small class="d-flex align-items-center gap-1">
+                  <span class="badge bg-success-subtle border border-success" style="width: 16px; height: 8px;"></span>
+                  <span class="text-muted">Excelente (≥90%)</span>
+                </small>
+                <small class="d-flex align-items-center gap-1">
+                  <span class="badge bg-warning-subtle border border-warning" style="width: 16px; height: 8px;"></span>
+                  <span class="text-muted">Bueno (80-89%)</span>
+                </small>
+                <small class="d-flex align-items-center gap-1">
+                  <span class="badge bg-danger-subtle border border-danger" style="width: 16px; height: 8px;"></span>
+                  <span class="text-muted">Crítico (<80%)</span>
+                </small>
+              </div>
             } @else {
               <div class="text-center py-5">
                 <div class="spinner-border text-primary" role="status">
                   <span class="visually-hidden">Cargando...</span>
                 </div>
-                <p class="mt-3 text-muted">Cargando datos...</p>
+                <p class="mt-3 text-muted">Cargando análisis...</p>
               </div>
             }
           </div>
@@ -370,10 +365,10 @@
       <!-- Distribución de Alertas -->
       <div class="col-lg-6">
         <div class="card border-0 shadow-sm h-100">
-          <div class="card-header bg-white border-bottom py-3">
+          <div class="card-header bg-gradient-primary text-white border-0 py-3">
             <div class="d-flex justify-content-between align-items-center">
               <h5 class="mb-0 d-flex align-items-center gap-2">
-                <i class="bi bi-exclamation-triangle-fill text-warning"></i>
+                <i class="bi bi-exclamation-triangle-fill"></i>
                 Distribución de Alertas
               </h5>
               <span class="badge" [ngClass]="{
@@ -381,32 +376,33 @@
                 'bg-warning': getOverallAlertStatus() === 'medium',
                 'bg-success': getOverallAlertStatus() === 'low'
               }">
-                <i [class]="getOverallAlertIcon()"></i> {{ getTotalAlerts() }} Alertas
+                {{ getTotalAlerts() }} Alertas
               </span>
             </div>
           </div>
-          <div class="card-body" style="min-height: 300px;">
+          <div class="card-body" style="min-height: 400px; padding-bottom: 2rem;">
             @if (alertsPieData) {
-              <div class="chart-container" style="height: 200px;">
+              <!-- Gráfico Pie Chart -->
+              <div class="chart-container" style="height: 220px;">
                 <app-pie-chart [chartData]="alertsPieData" [chartOptions]="alertsPieChartOptions"></app-pie-chart>
               </div>
 
-              <!-- Lista de Alertas Bootstrap -->
+              <!-- Lista de Alertas -->
               <div class="list-group list-group-flush mt-3">
-                <div class="list-group-item d-flex justify-content-between align-items-center px-0">
+                <div class="list-group-item d-flex justify-content-between align-items-center px-0 border-0">
                   <div class="d-flex align-items-center gap-2">
-                    <span class="badge bg-danger rounded-circle" style="width: 10px; height: 10px;"></span>
-                    <span>Críticas</span>
+                    <span class="badge bg-danger rounded-circle" style="width: 12px; height: 12px;"></span>
+                    <span class="fw-medium">Críticas</span>
                   </div>
                   <div>
                     <span class="badge bg-danger">{{ getCriticalAlerts() }}</span>
                     <small class="text-muted ms-2">({{ getAlertPercentage('Critical').toFixed(1) }}%)</small>
                   </div>
                 </div>
-                <div class="list-group-item d-flex justify-content-between align-items-center px-0">
+                <div class="list-group-item d-flex justify-content-between align-items-center px-0 border-0">
                   <div class="d-flex align-items-center gap-2">
-                    <span class="badge bg-warning rounded-circle" style="width: 10px; height: 10px;"></span>
-                    <span>Advertencias</span>
+                    <span class="badge bg-warning rounded-circle" style="width: 12px; height: 12px;"></span>
+                    <span class="fw-medium">Advertencias</span>
                   </div>
                   <div>
                     <span class="badge bg-warning">{{ getWarningAlerts() }}</span>
@@ -415,12 +411,35 @@
                 </div>
                 <div class="list-group-item d-flex justify-content-between align-items-center px-0 border-0">
                   <div class="d-flex align-items-center gap-2">
-                    <span class="badge bg-success rounded-circle" style="width: 10px; height: 10px;"></span>
-                    <span>Informativas</span>
+                    <span class="badge bg-success rounded-circle" style="width: 12px; height: 12px;"></span>
+                    <span class="fw-medium">Informativas</span>
                   </div>
                   <div>
                     <span class="badge bg-success">{{ getInfoAlerts() }}</span>
                     <small class="text-muted ms-2">({{ getAlertPercentage('Low').toFixed(1) }}%)</small>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Estado General -->
+              <div class="mt-3 p-3 rounded" [ngClass]="{
+                'bg-danger-subtle border border-danger': getOverallAlertStatus() === 'high',
+                'bg-warning-subtle border border-warning': getOverallAlertStatus() === 'medium',
+                'bg-success-subtle border border-success': getOverallAlertStatus() === 'low'
+              }">
+                <div class="text-center">
+                  <i [class]="getOverallAlertIcon()" [ngClass]="{
+                    'text-danger': getOverallAlertStatus() === 'high',
+                    'text-warning': getOverallAlertStatus() === 'medium',
+                    'text-success': getOverallAlertStatus() === 'low'
+                  }" class="fs-4"></i>
+                  <div class="fw-bold small mt-1" [ngClass]="{
+                    'text-danger': getOverallAlertStatus() === 'high',
+                    'text-warning': getOverallAlertStatus() === 'medium',
+                    'text-success': getOverallAlertStatus() === 'low'
+                  }">
+                    {{ getOverallAlertStatus() === 'high' ? 'Estado Crítico' : 
+                       getOverallAlertStatus() === 'medium' ? 'Requiere Atención' : 'Estado Normal' }}
                   </div>
                 </div>
               </div>
