@@ -1,0 +1,65 @@
+.comparativa-nacional-container {
+  padding: 2rem;
+  background-color: #f8f9fa;
+  min-height: 100vh;
+}
+
+.page-header {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  margin-bottom: 2rem;
+}
+
+.page-header h2 {
+  color: #2c3e50;
+  margin: 0;
+  font-weight: 600;
+}
+
+.page-header h2 i {
+  color: #28a745;
+}
+
+.filters-card {
+  margin-bottom: 2rem;
+}
+
+.data-card {
+  margin-bottom: 2rem;
+}
+
+.chart-container {
+  height: 400px;
+  position: relative;
+}
+
+.promedio-card {
+  background-color: #f8f9fa;
+  padding: 1.5rem;
+  border-radius: 8px;
+  border-left: 4px solid #ffc107;
+}
+
+.loading-state {
+  background-color: white;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .comparativa-nacional-container {
+    padding: 1rem;
+  }
+
+  .chart-container {
+    height: 300px;
+  }
+
+  .page-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+

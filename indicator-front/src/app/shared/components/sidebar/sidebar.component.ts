@@ -214,6 +214,39 @@ export class SidebarComponent implements OnInit {
           }
         ]
       },
+      {
+        id: 'benchmarking',
+        label: 'Benchmarking Externo',
+        route: '/benchmarking',
+        icon: 'bi-globe-americas',
+        visible: true,
+        hasSubmenu: true,
+        expanded: false,
+        description: 'Comparar indicadores con datos nacionales e internacionales',
+        submenu: [
+          {
+            id: 'benchmarking-principal',
+            label: 'Comparador Principal',
+            route: '/benchmarking',
+            icon: 'bi-graph-up-arrow',
+            visible: true
+          },
+          {
+            id: 'benchmarking-nacional',
+            label: 'Datos Nacionales',
+            route: '/benchmarking/nacional',
+            icon: 'bi-flag',
+            visible: true
+          },
+          {
+            id: 'benchmarking-internacional',
+            label: 'Datos Internacionales',
+            route: '/benchmarking/internacional',
+            icon: 'bi-globe',
+            visible: true
+          }
+        ]
+      },
 
       // SECCIÓN ALERTAS
       {

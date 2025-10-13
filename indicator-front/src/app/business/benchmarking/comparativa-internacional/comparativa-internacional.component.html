@@ -1,0 +1,203 @@
+<div class="comparativa-internacional-container">
+  <!-- Header -->
+  <div class="page-header">
+    <button class="btn btn-outline-secondary" (click)="goBack()">
+      <i class="bi bi-arrow-left"></i> Volver
+    </button>
+    <div>
+      <h2><i class="bi bi-globe"></i> Comparativa Internacional</h2>
+      <p class="text-muted">Datos de Salud Global - Fuente: OMS (WHO)</p>
+    </div>
+  </div>
+
+  <!-- Filtros -->
+  <div class="filters-card">
+    <div class="card border-0 shadow-sm">
+      <div class="card-body">
+        <div class="row g-3 align-items-end">
+          <div class="col-md-6">
+            <label class="form-label fw-bold">Año Inicial</label>
+            <input 
+              type="number" 
+              class="form-control" 
+              [(ngModel)]="startYear"
+              (change)="loadWhoData()"
+              [min]="2000"
+              [max]="2024">
+            <small class="text-muted">Datos desde este año hasta el presente</small>
+          </div>
+
+          <div class="col-md-6">
+            <button class="btn btn-primary" (click)="loadWhoData()" [disabled]="loading">
+              @if (loading) {
+                <span class="spinner-border spinner-border-sm me-2"></span>
+                Cargando...
+              } @else {
+                <i class="bi bi-arrow-clockwise me-2"></i>
+                Actualizar Datos
+              }
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Loading -->
+  @if (loading) {
+    <div class="loading-state">
+      <div class="text-center py-5">
+        <div class="spinner-border text-info" style="width: 3rem; height: 3rem;"></div>
+        <p class="mt-3 text-muted">Cargando datos de la OMS...</p>
+      </div>
+    </div>
+  }
+
+  <!-- Error -->
+  @if (error && !loading) {
+    <div class="alert alert-danger">
+      <i class="bi bi-exclamation-triangle-fill me-2"></i>{{ error }}
+    </div>
+  }
+
+  <!-- Contenido -->
+  @if (!loading && !error && indicatorKeys.length > 0) {
+    <div class="row">
+      <!-- Selector de Indicadores -->
+      <div class="col-lg-3">
+        <div class="card border-0 shadow-sm">
+          <div class="card-header bg-info text-white">
+            <h6 class="mb-0"><i class="bi bi-list-ul"></i> Indicadores</h6>
+          </div>
+          <div class="list-group list-group-flush">
+            @for (indicator of indicatorKeys; track indicator) {
+              <button 
+                type="button"
+                class="list-group-item list-group-item-action"
+                [class.active]="selectedIndicator === indicator"
+                (click)="selectIndicator(indicator)">
+                {{ indicator }}
+              </button>
+            }
+          </div>
+        </div>
+      </div>
+
+      <!-- Visualización -->
+      <div class="col-lg-9">
+        @if (selectedIndicator) {
+          <!-- Estadísticas -->
+          @if (getIndicatorStats(); as stats) {
+            <div class="stats-grid mb-4">
+              <div class="stat-card">
+                <div class="stat-icon bg-primary">
+                  <i class="bi bi-graph-up"></i>
+                </div>
+                <div>
+                  <small class="text-muted">Último Registro</small>
+                  <h5 class="mb-0">{{ stats.latest.value }}</h5>
+                  <small class="text-muted">{{ stats.latest.year }}</small>
+                </div>
+              </div>
+
+              <div class="stat-card">
+                <div class="stat-icon bg-success">
+                  <i class="bi bi-arrow-up-circle"></i>
+                </div>
+                <div>
+                  <small class="text-muted">Máximo</small>
+                  <h5 class="mb-0">{{ stats.max | number:'1.2-2' }}</h5>
+                </div>
+              </div>
+
+              <div class="stat-card">
+                <div class="stat-icon bg-danger">
+                  <i class="bi bi-arrow-down-circle"></i>
+                </div>
+                <div>
+                  <small class="text-muted">Mínimo</small>
+                  <h5 class="mb-0">{{ stats.min | number:'1.2-2' }}</h5>
+                </div>
+              </div>
+
+              <div class="stat-card">
+                <div class="stat-icon bg-warning">
+                  <i class="bi bi-bar-chart"></i>
+                </div>
+                <div>
+                  <small class="text-muted">Promedio</small>
+                  <h5 class="mb-0">{{ stats.avg | number:'1.2-2' }}</h5>
+                </div>
+              </div>
+            </div>
+          }
+
+          <!-- Gráfico -->
+          <div class="card border-0 shadow-sm mb-4">
+            <div class="card-header bg-light">
+              <h5 class="mb-0">{{ selectedIndicator }} - Tendencia Histórica</h5>
+            </div>
+            <div class="card-body">
+              <div class="chart-container">
+                <canvas #chartCanvas></canvas>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tabla de Datos -->
+          <div class="card border-0 shadow-sm">
+            <div class="card-header bg-light">
+              <h5 class="mb-0"><i class="bi bi-table"></i> Datos Detallados</h5>
+            </div>
+            <div class="card-body">
+              <div class="table-responsive">
+                <table class="table table-hover">
+                  <thead>
+                    <tr>
+                      <th>Año</th>
+                      <th>País</th>
+                      <th class="text-end">Valor</th>
+                      <th>Unidad</th>
+                      <th>Fuente</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    @for (item of getSelectedIndicatorData(); track $index) {
+                      <tr>
+                        <td class="fw-bold">{{ item.year }}</td>
+                        <td>{{ item.country }}</td>
+                        <td class="text-end">{{ item.value | number:'1.2-2' }}</td>
+                        <td><span class="badge bg-secondary">{{ item.unit }}</span></td>
+                        <td><small class="text-muted">{{ item.source }}</small></td>
+                      </tr>
+                    }
+                  </tbody>                </table>
+              </div>
+
+              @if (getSelectedIndicatorData().length === 0) {
+                <div class="alert alert-info mb-0">
+                  <i class="bi bi-info-circle me-2"></i>
+                  No hay datos disponibles para este indicador.
+                </div>
+              }
+            </div>
+          </div>
+        } @else {
+          <div class="alert alert-info">
+            <i class="bi bi-info-circle me-2"></i>
+            Selecciona un indicador de la lista para ver los datos.
+          </div>
+        }
+      </div>
+    </div>
+  }
+
+  <!-- Sin Datos -->
+  @if (!loading && !error && indicatorKeys.length === 0) {
+    <div class="alert alert-warning">
+      <i class="bi bi-exclamation-triangle me-2"></i>
+      No se encontraron datos de la OMS para el período seleccionado.
+    </div>
+  }
+</div>
+

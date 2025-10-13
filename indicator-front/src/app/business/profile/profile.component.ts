@@ -106,21 +106,40 @@ export class ProfileComponent  implements OnInit {
     
     this.userService.getOwnProfile().subscribe({
       next: (response: any) => {
+        console.log('Perfil cargado:', response.data);
         this.userProfile = response.data;
         this.initialProfile = { ...response.data };
         
+        // Actualizar el formulario con los datos del perfil
+        if (this.userProfile) {
+          this.patchFormWithUser(this.userProfile);
+        }
       },
       error: (error: any) => {
-        
+        console.error('Error al cargar perfil:', error);
         this.toastService.error('Error al cargar el perfil');
       }
     });
   }
 
   private patchFormWithUser(user: UserDto): void {
+    console.log('Actualizando formulario con datos del usuario:', user);
+    
     const birthDateFormatted = user.birthDate ? new Date(user.birthDate).toISOString().split('T')[0] : '';
+    const hireDateFormatted = user.hireDate ? new Date(user.hireDate).toISOString().split('T')[0] : '';
+    const terminationDateFormatted = user.terminationDate ? new Date(user.terminationDate).toISOString().split('T')[0] : '';
 
     const userAreas = user.userAreas ?? [];
+    
+    console.log('Datos formateados:', {
+      birthDateFormatted,
+      hireDateFormatted,
+      terminationDateFormatted,
+      userAreas,
+      shift: user.shift,
+      entryTime: user.entryTime,
+      exitTime: user.exitTime
+    });
 
     this.form.patchValue({
       id: user.id,
@@ -135,12 +154,12 @@ export class ProfileComponent  implements OnInit {
       birthDate: birthDateFormatted,
       documentType: user.documentType ?? null,
       cuil: user.cuil ?? '',
-      hireDate: user.hireDate ?? '',
-      terminationDate: user.terminationDate ?? '',
+      hireDate: hireDateFormatted,
+      terminationDate: terminationDateFormatted,
       professionalLicense: user.professionalLicense ?? '',
       shift: user.shift ?? null,
-      entryTime: user.entryTime?.substring(0, 5) ?? '',
-      exitTime: user.exitTime?.substring(0, 5) ?? '',
+      entryTime: user.entryTime ? user.entryTime.substring(0, 5) : '',
+      exitTime: user.exitTime ? user.exitTime.substring(0, 5) : '',
       address: user.address ?? '',
       profilePicturePath: user.profilePicturePath ?? '',
       roleId: user.role?.id ?? '',

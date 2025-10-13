@@ -1,0 +1,223 @@
+<div class="benchmarking-container">
+  <!-- Header -->
+  <div class="page-header">
+    <div class="header-content">
+      <div>
+        <h2><i class="bi bi-graph-up-arrow"></i> Benchmarking de Indicadores</h2>
+        <p class="text-muted">Compara tus indicadores con promedios nacionales e internacionales</p>
+      </div>
+      <div class="header-actions">
+        <button class="btn btn-outline-primary" (click)="goToNacional()">
+          <i class="bi bi-flag"></i> Comparativa Nacional
+        </button>
+        <button class="btn btn-outline-info" (click)="goToInternacional()">
+          <i class="bi bi-globe"></i> Comparativa Internacional
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Formulario de Búsqueda -->
+  <div class="search-card">
+    <div class="card border-0 shadow-sm">
+      <div class="card-header bg-primary text-white">
+        <h5 class="mb-0"><i class="bi bi-search"></i> Buscar Benchmark</h5>
+      </div>
+      <div class="card-body">
+        <div class="row g-3">
+          <!-- Selector de Indicador -->
+          <div class="col-md-4">
+            <label class="form-label fw-bold">Indicador</label>
+            <select class="form-select" [(ngModel)]="selectedIndicator">
+              @for (indicator of indicators; track indicator.value) {
+                <option [value]="indicator.value">{{ indicator.label }}</option>
+              }
+            </select>
+            @if (getSelectedIndicatorInfo()) {
+              <small class="text-muted">{{ getSelectedIndicatorInfo()?.description }}</small>
+            }
+          </div>
+
+          <!-- Valor Interno -->
+          <div class="col-md-4">
+            <label class="form-label fw-bold">Valor Interno</label>
+            <input 
+              type="number" 
+              class="form-control" 
+              [(ngModel)]="internalValue"
+              [placeholder]="'Ingrese ' + (getSelectedIndicatorInfo()?.unit || 'valor')"
+              min="0">
+            <small class="text-muted">Valor de tu hospital/área</small>
+          </div>
+
+          <!-- Provincia -->
+          <div class="col-md-4">
+            <label class="form-label fw-bold">Provincia</label>
+            <select class="form-select" [(ngModel)]="selectedProvincia">
+              @for (provincia of provincias; track provincia) {
+                <option [value]="provincia">{{ provincia }}</option>
+              }
+            </select>
+            <small class="text-muted">Para comparación regional</small>
+          </div>
+        </div>
+
+        <!-- Botones de Acción -->
+        <div class="action-buttons mt-4">
+          <button 
+            class="btn btn-primary btn-lg" 
+            (click)="searchBenchmark()"
+            [disabled]="loading || !internalValue">
+            @if (loading) {
+              <span class="spinner-border spinner-border-sm me-2"></span>
+              Buscando...
+            } @else {
+              <i class="bi bi-search me-2"></i>
+              Buscar Comparativa
+            }
+          </button>
+          <button 
+            class="btn btn-outline-secondary btn-lg" 
+            (click)="reset()"
+            [disabled]="loading">
+            <i class="bi bi-arrow-counterclockwise"></i> Resetear
+          </button>
+        </div>
+
+        <!-- Error -->
+        @if (error) {
+          <div class="alert alert-danger mt-3 mb-0">
+            <i class="bi bi-exclamation-triangle-fill me-2"></i>{{ error }}
+          </div>
+        }
+      </div>
+    </div>
+  </div>
+
+  <!-- Resultado de Benchmarking -->
+  @if (hasSearched && !loading) {
+    @if (benchmarkData) {
+      <div class="results-section">
+        <!-- Card de Valor Interno -->
+        <div class="internal-value-card">
+          <div class="card border-0 shadow">
+            <div class="card-body text-center">
+              <h6 class="text-muted mb-2">Tu Valor</h6>
+              <h2 class="display-4 mb-2">{{ benchmarkData.internalValue }}</h2>
+              <span class="indicator-label">{{ getSelectedIndicatorInfo()?.label }}</span>
+              <div class="mt-3">
+                <span [ngClass]="['status-badge', getStatusClass(benchmarkData.status)]">
+                  <i [class]="getStatusIcon(benchmarkData.status)"></i>
+                  {{ benchmarkData.status }}
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Comparativas -->
+        <div class="comparisons-grid">
+          <!-- Internacional -->
+          @if (benchmarkData.internationalAverage > 0) {
+            <div class="comparison-card">
+              <div class="card border-0 shadow-sm h-100">
+                <div class="card-header bg-info text-white">
+                  <i class="bi bi-globe me-2"></i>Internacional
+                </div>
+                <div class="card-body">
+                  <div class="comparison-value">
+                    {{ benchmarkData.internationalAverage }}
+                  </div>
+                  <div class="comparison-info">
+                    <small class="text-muted">{{ benchmarkData.internationalSource }}</small>
+                    <small class="text-muted">({{ benchmarkData.internationalYear }})</small>
+                  </div>
+                  @if (benchmarkData.variationVsInternational !== null && benchmarkData.variationVsInternational !== undefined) {
+                    <div class="variation-badge mt-2" [ngClass]="getVariationClass(benchmarkData.variationVsInternational)">
+                      {{ formatVariation(benchmarkData.variationVsInternational) }}
+                    </div>
+                  }
+                </div>
+              </div>
+            </div>
+          }
+
+          <!-- Nacional -->
+          @if (benchmarkData.nationalAverage > 0) {
+            <div class="comparison-card">
+              <div class="card border-0 shadow-sm h-100">
+                <div class="card-header bg-success text-white">
+                  <i class="bi bi-flag me-2"></i>Nacional
+                </div>
+                <div class="card-body">
+                  <div class="comparison-value">
+                    {{ benchmarkData.nationalAverage }}
+                  </div>
+                  <div class="comparison-info">
+                    <small class="text-muted">{{ benchmarkData.nationalSource }}</small>
+                  </div>
+                  @if (benchmarkData.variationVsNational !== null && benchmarkData.variationVsNational !== undefined) {
+                    <div class="variation-badge mt-2" [ngClass]="getVariationClass(benchmarkData.variationVsNational)">
+                      {{ formatVariation(benchmarkData.variationVsNational) }}
+                    </div>
+                  }
+                </div>
+              </div>
+            </div>
+          }
+
+          <!-- Regional -->
+          @if (benchmarkData.regionalAverage > 0) {
+            <div class="comparison-card">
+              <div class="card border-0 shadow-sm h-100">
+                <div class="card-header bg-warning text-dark">
+                  <i class="bi bi-geo-alt me-2"></i>Regional
+                </div>
+                <div class="card-body">
+                  <div class="comparison-value">
+                    {{ benchmarkData.regionalAverage }}
+                  </div>
+                  <div class="comparison-info">
+                    <small class="text-muted">{{ benchmarkData.regionalScope }}</small>
+                  </div>
+                  @if (benchmarkData.variationVsRegional !== null && benchmarkData.variationVsRegional !== undefined) {
+                    <div class="variation-badge mt-2" [ngClass]="getVariationClass(benchmarkData.variationVsRegional)">
+                      {{ formatVariation(benchmarkData.variationVsRegional) }}
+                    </div>
+                  }
+                </div>
+              </div>
+            </div>
+          }
+        </div>
+
+        <!-- Footer Info -->
+        <div class="results-footer">
+          <small class="text-muted">
+            <i class="bi bi-clock me-1"></i>
+            Última actualización: {{ benchmarkData.lastUpdated | date:'dd/MM/yyyy HH:mm' }}
+          </small>
+        </div>
+      </div>
+    } @else {
+      <div class="no-results">
+        <div class="alert alert-warning">
+          <i class="bi bi-info-circle me-2"></i>
+          No se encontraron datos para la comparación solicitada.
+        </div>
+      </div>
+    }
+  }
+
+  <!-- Estado Inicial -->
+  @if (!hasSearched && !loading) {
+    <div class="initial-state">
+      <div class="text-center py-5">
+        <i class="bi bi-bar-chart-line display-1 text-muted"></i>
+        <h4 class="mt-3 text-muted">Selecciona un indicador y busca para comparar</h4>
+        <p class="text-muted">Compara tus datos con promedios nacionales e internacionales</p>
+      </div>
+    </div>
+  }
+</div>
+

@@ -280,6 +280,26 @@ export const routes: Routes = [
         data: { requiredPermission: 'manageAlerts' }
       },
 
+      // Benchmarking - Comparativas con APIs Externas (Solo Admin y Gestor)
+      {
+        path: 'benchmarking', loadComponent: () =>
+          import('./business/benchmarking/benchmarking.component').then(m => m.BenchmarkingComponent),
+        canActivate: [requireGestor],
+        data: { requiredPermission: 'viewAnalytics' }
+      },
+      {
+        path: 'benchmarking/nacional', loadComponent: () =>
+          import('./business/benchmarking/comparativa-nacional/comparativa-nacional.component').then(m => m.ComparativaNacionalComponent),
+        canActivate: [requireGestor],
+        data: { requiredPermission: 'viewAnalytics' }
+      },
+      {
+        path: 'benchmarking/internacional', loadComponent: () =>
+          import('./business/benchmarking/comparativa-internacional/comparativa-internacional.component').then(m => m.ComparativaInternacionalComponent),
+        canActivate: [requireGestor],
+        data: { requiredPermission: 'viewAnalytics' }
+      },
+
       // Configuración del Sistema - Solo Admin
       {
         path: 'configuracion', loadComponent: () =>
