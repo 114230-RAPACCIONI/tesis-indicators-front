@@ -29,7 +29,8 @@ export class KpisMaternidadComponent implements OnInit {
 
   advancedStatsForm = new FormGroup({
     dataPoints: new FormControl<string>('', [Validators.required]),
-    windowSize: new FormControl<number>(3, [Validators.required, Validators.min(2), Validators.max(10)])
+    windowSize: new FormControl<number>(3, [Validators.required, Validators.min(2), Validators.max(10)]),
+    tipoAnalisis: new FormControl<string>('completo', [Validators.required])
   });
 
   maternalKpiCards: any[] = [];
@@ -52,13 +53,7 @@ export class KpisMaternidadComponent implements OnInit {
   };
 
   ngOnInit(): void {
-    // Inicializar con datos de ejemplo
-    this.maternalForm.patchValue({
-      cesareans: 45,
-      totalDeliveries: 150,
-      maternalDeaths: 2,
-      totalBirths: 1000
-    });
+    // Inicializar formulario sin datos hardcodeados
   }
 
   calculateMaternalKpis(): void {
@@ -134,7 +129,10 @@ export class KpisMaternidadComponent implements OnInit {
 
   resetAdvancedStatsForm(): void {
     this.advancedStatsForm.reset();
-    this.advancedStatsForm.patchValue({ windowSize: 3 });
+    this.advancedStatsForm.patchValue({ 
+      windowSize: 3,
+      tipoAnalisis: 'completo'
+    });
     this.advancedStats = null;
     this.movingAverageChartData = null;
   }
@@ -183,5 +181,26 @@ export class KpisMaternidadComponent implements OnInit {
         }
       ]
     };
+  }
+
+  // Métodos auxiliares para el formulario
+  getDataCount(): number {
+    const datos = this.advancedStatsForm.get('dataPoints')?.value;
+    if (!datos) return 0;
+    
+    const valores = datos.split(',').map(s => parseFloat(s.trim())).filter(n => !isNaN(n));
+    return valores.length;
+  }
+
+  getDataRange(): string {
+    const datos = this.advancedStatsForm.get('dataPoints')?.value;
+    if (!datos) return '';
+    
+    const valores = datos.split(',').map(s => parseFloat(s.trim())).filter(n => !isNaN(n));
+    if (valores.length === 0) return '';
+    
+    const min = Math.min(...valores);
+    const max = Math.max(...valores);
+    return `${min.toFixed(2)} - ${max.toFixed(2)}`;
   }
 }

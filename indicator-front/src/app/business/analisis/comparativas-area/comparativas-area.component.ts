@@ -82,17 +82,7 @@ export class ComparativasAreaComponent implements OnInit {
   };
 
   ngOnInit(): void {
-    // Inicializar con configuración por defecto
-    this.configForm.patchValue({
-      indicador: 'tasa-cesareas',
-      periodo: '6',
-      tipoComparacion: 'completa',
-      maternidad: true,
-      neonatologia: true,
-      uci: true,
-      quirurgico: true,
-      ambulatorio: true
-    });
+    // Inicializar formulario sin datos hardcodeados
   }
 
   generarComparativa(): void {
@@ -142,18 +132,8 @@ export class ComparativasAreaComponent implements OnInit {
 
   limpiarConfiguracion(): void {
     this.configForm.reset();
-    this.configForm.patchValue({
-      periodo: '6',
-      tipoComparacion: 'completa',
-      maternidad: true,
-      neonatologia: true,
-      uci: true,
-      quirurgico: true,
-      ambulatorio: true
-    });
     this.resultados = null;
     this.chartData = null;
-    this.toastService.showSuccess('Configuración limpiada');
   }
 
   private obtenerAreasSeleccionadas(): string[] {

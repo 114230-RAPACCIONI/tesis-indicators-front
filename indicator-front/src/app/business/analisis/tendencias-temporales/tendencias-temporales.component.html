@@ -1,220 +1,392 @@
-<div class="tendencias-container">
-  <div class="tendencias-header">
-    <h1 class="tendencias-title">
-      <i class="bi bi-calendar-trend me-3"></i>
-      Tendencias Temporales
-    </h1>
-    <p class="tendencias-subtitle">
-      Análisis de tendencias y patrones a lo largo del tiempo con predicciones y estacionalidad
-    </p>
+<!-- Tendencias Temporales - Diseño Moderno Renovado -->
+<div class="tendencias-main-container">
+
+  <!-- Header Principal Moderno -->
+  <div class="tendencias-header-modern">
+    <div class="header-content-modern">
+      <div class="title-section-modern">
+        <div class="title-icon-modern">
+          <i class="bi bi-calendar"></i>
+        </div>
+        <div class="title-text-modern">
+          <h1 class="main-title-modern">Tendencias Temporales</h1>
+          <p class="subtitle-modern">Análisis de tendencias y patrones a lo largo del tiempo con predicciones y estacionalidad</p>
+        </div>
+      </div>
+      <div class="header-stats-modern">
+        <div class="stat-item-modern">
+          <div class="stat-icon-modern">
+            <i class="bi bi-clock-history"></i>
+          </div>
+          <div class="stat-info-modern">
+            <span class="stat-value-modern">Histórico</span>
+            <span class="stat-label-modern">Análisis</span>
+          </div>
+        </div>
+        <div class="stat-item-modern">
+          <div class="stat-icon-modern">
+            <i class="bi bi-graph-up-arrow"></i>
+          </div>
+          <div class="stat-info-modern">
+            <span class="stat-value-modern">Predicción</span>
+            <span class="stat-label-modern">Futura</span>
+          </div>
+        </div>
+      </div>
+    </div>
   </div>
 
-  <div class="tendencias-content">
-    <!-- Configuración del Análisis -->
-    <div class="tendencias-section">
-      <h3 class="section-title">
-        <i class="bi bi-gear me-2"></i>
-        Configuración del Análisis
-      </h3>
-      
-      <form [formGroup]="configForm" (ngSubmit)="analizarTendencias()" class="config-form">
-        <div class="form-grid">
-          <div class="form-group">
-            <label for="indicador">Indicador</label>
-            <select 
-              id="indicador"
-              formControlName="indicador"
-              class="form-control">
-              <option value="">Selecciona un indicador</option>
-              <option value="tasa-cesareas">Tasa de Cesáreas</option>
-              <option value="mortalidad-materna">Mortalidad Materna</option>
-              <option value="ocupacion-uci">Ocupación UCI Neonatal</option>
-              <option value="tasa-infeccion">Tasa de Infección</option>
-              <option value="tiempo-estancia">Tiempo de Estancia</option>
-            </select>
+  <!-- Layout Principal Vertical -->
+  <div class="tendencias-content-vertical">
+
+    <!-- Sección: Configuración del Análisis -->
+    <div class="config-input-section-vertical">
+      <div class="input-card-modern">
+        <div class="card-header-modern">
+          <div class="header-left-modern">
+            <h3 class="card-title-modern">
+              <i class="bi bi-gear"></i>
+              Configuración del Análisis
+            </h3>
+            <p class="card-subtitle-modern">Configura los parámetros para el análisis de tendencias</p>
           </div>
-          
-          <div class="form-group">
-            <label for="periodo">Período de Análisis</label>
-            <select 
-              id="periodo"
-              formControlName="periodo"
-              class="form-control">
-              <option value="3">Últimos 3 meses</option>
-              <option value="6">Últimos 6 meses</option>
-              <option value="12">Último año</option>
-              <option value="24">Últimos 2 años</option>
-            </select>
-          </div>
-          
-          <div class="form-group">
-            <label for="area">Área (Opcional)</label>
-            <select 
-              id="area"
-              formControlName="area"
-              class="form-control">
-              <option value="">Todas las áreas</option>
-              <option value="maternidad">Maternidad</option>
-              <option value="neonatologia">Neonatología</option>
-              <option value="uci">UCI Neonatal</option>
-              <option value="quirurgico">Quirúrgico</option>
-            </select>
-          </div>
-          
-          <div class="form-group">
-            <label for="tipoTendencia">Tipo de Análisis</label>
-            <select 
-              id="tipoTendencia"
-              formControlName="tipoTendencia"
-              class="form-control">
-              <option value="lineal">Tendencia Lineal</option>
-              <option value="estacional">Análisis Estacional</option>
-              <option value="prediccion">Predicción</option>
-              <option value="completo">Análisis Completo</option>
-            </select>
+          <div class="header-right-modern">
+            <div class="status-indicator-modern">
+              <span class="status-dot-modern"></span>
+              <span class="status-text-modern">Listo para analizar</span>
+            </div>
           </div>
         </div>
-        
-        <div class="form-actions">
-          <button type="submit" class="btn btn-primary" [disabled]="configForm.invalid">
-            <i class="bi bi-graph-up me-2"></i>
-            Analizar Tendencias
-          </button>
-          <button type="button" class="btn btn-secondary" (click)="limpiarConfiguracion()">
-            <i class="bi bi-arrow-clockwise me-2"></i>
-            Limpiar
-          </button>
+
+        <div class="card-body-modern">
+          <form [formGroup]="configForm" (ngSubmit)="analizarTendencias()" class="data-form-modern">
+
+            <!-- Grid de Configuración -->
+            <div class="config-grid-modern">
+
+              <!-- Indicador -->
+              <div class="input-group-modern">
+                <div class="input-label-modern">
+                  <i class="bi bi-graph-up"></i>
+                  <span>Indicador</span>
+                  <div class="input-hint-modern">Selecciona el indicador a analizar</div>
+                </div>
+                <div class="select-wrapper-modern">
+                  <select formControlName="indicador" class="config-select-modern">
+                    <option value="">Selecciona un indicador</option>
+                    <option value="tasa-cesareas">Tasa de Cesáreas</option>
+                    <option value="mortalidad-materna">Mortalidad Materna</option>
+                    <option value="ocupacion-uci">Ocupación UCI Neonatal</option>
+                    <option value="tasa-infeccion">Tasa de Infección</option>
+                    <option value="tiempo-estancia">Tiempo de Estancia</option>
+                  </select>
+                  <div class="select-icon-modern">
+                    <i class="bi bi-chevron-down"></i>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Período -->
+              <div class="input-group-modern">
+                <div class="input-label-modern">
+                  <i class="bi bi-calendar-range"></i>
+                  <span>Período de Análisis</span>
+                  <div class="input-hint-modern">Rango temporal</div>
+                </div>
+                <div class="select-wrapper-modern">
+                  <select formControlName="periodo" class="config-select-modern">
+                    <option value="3">Últimos 3 meses</option>
+                    <option value="6">Últimos 6 meses</option>
+                    <option value="12">Último año</option>
+                    <option value="24">Últimos 2 años</option>
+                  </select>
+                  <div class="select-icon-modern">
+                    <i class="bi bi-chevron-down"></i>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Área -->
+              <div class="input-group-modern">
+                <div class="input-label-modern">
+                  <i class="bi bi-hospital"></i>
+                  <span>Área (Opcional)</span>
+                  <div class="input-hint-modern">Filtrar por área específica</div>
+                </div>
+                <div class="select-wrapper-modern">
+                  <select formControlName="area" class="config-select-modern">
+                    <option value="">Todas las áreas</option>
+                    <option value="maternidad">Maternidad</option>
+                    <option value="neonatologia">Neonatología</option>
+                    <option value="uci">UCI Neonatal</option>
+                    <option value="quirurgico">Quirúrgico</option>
+                  </select>
+                  <div class="select-icon-modern">
+                    <i class="bi bi-chevron-down"></i>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Tipo de Análisis -->
+              <div class="input-group-modern">
+                <div class="input-label-modern">
+                  <i class="bi bi-bar-chart"></i>
+                  <span>Tipo de Análisis</span>
+                  <div class="input-hint-modern">Selecciona el enfoque</div>
+                </div>
+                <div class="select-wrapper-modern">
+                  <select formControlName="tipoTendencia" class="config-select-modern">
+                    <option value="lineal">Tendencia Lineal</option>
+                    <option value="estacional">Análisis Estacional</option>
+                    <option value="prediccion">Predicción</option>
+                    <option value="completo">Análisis Completo</option>
+                  </select>
+                  <div class="select-icon-modern">
+                    <i class="bi bi-chevron-down"></i>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Botones de Acción -->
+            <div class="form-actions-modern">
+              <div class="action-buttons-modern">
+                <button type="submit" class="btn-calculate-modern" [disabled]="configForm.invalid">
+                  <i class="bi bi-graph-up"></i>
+                  <span>Analizar Tendencias</span>
+                </button>
+                <button type="button" class="btn-reset-modern" (click)="limpiarConfiguracion()">
+                  <i class="bi bi-arrow-clockwise"></i>
+                  <span>Limpiar Datos</span>
+                </button>
+              </div>
+              <div class="form-status-modern">
+                @if (configForm.valid) {
+                  <div class="status-valid-modern">
+                    <i class="bi bi-check-circle"></i>
+                    <span>Configuración válida</span>
+                  </div>
+                } @else {
+                  <div class="status-invalid-modern">
+                    <i class="bi bi-exclamation-circle"></i>
+                    <span>Completa la configuración</span>
+                  </div>
+                }
+              </div>
+            </div>
+          </form>
         </div>
-      </form>
+      </div>
     </div>
 
     <!-- Resultados del Análisis -->
     @if (resultados) {
-      <div class="tendencias-section">
-        <h3 class="section-title">
-          <i class="bi bi-bar-chart me-2"></i>
-          Resultados del Análisis
-        </h3>
-        
+      <div class="results-section-vertical">
+
         <!-- Resumen de Tendencias -->
-        <div class="resumen-tendencias">
-          <div class="resumen-card">
-            <div class="resumen-icon" [class]="resultados.tendenciaGeneral">
-              <i [class]="resultados.tendenciaGeneral === 'ascendente' ? 'bi-arrow-up' : resultados.tendenciaGeneral === 'descendente' ? 'bi-arrow-down' : 'bi-arrow-right'"></i>
-            </div>
-            <div class="resumen-content">
-              <h4>Tendencia General</h4>
-              <p class="resumen-value">{{ resultados.tendenciaGeneral | titlecase }}</p>
-              <p class="resumen-description">{{ resultados.descripcionTendencia }}</p>
-            </div>
-          </div>
-          
-          <div class="resumen-card">
-            <div class="resumen-icon">
-              <i class="bi bi-speedometer2"></i>
-            </div>
-            <div class="resumen-content">
-              <h4>Velocidad de Cambio</h4>
-              <p class="resumen-value">{{ resultados.velocidadCambio | number:'1.2-2' }}%</p>
-              <p class="resumen-description">por período</p>
+        <div class="resumen-section-modern">
+          <div class="section-header-modern">
+            <h3 class="section-title-modern">
+              <i class="bi bi-bar-chart"></i>
+              Resumen de Tendencias
+            </h3>
+            <div class="section-badge-modern">
+              <i class="bi bi-check-circle"></i>
+              <span>Análisis Completo</span>
             </div>
           </div>
-          
-          <div class="resumen-card">
-            <div class="resumen-icon">
-              <i class="bi bi-graph-up-arrow"></i>
+
+          <div class="resumen-cards-grid">
+            <div class="resumen-card-modern">
+              <div class="resumen-icon-modern" [ngClass]="resultados.tendenciaGeneral">
+                <i [ngClass]="resultados.tendenciaGeneral === 'ascendente' ? 'bi-arrow-up' : resultados.tendenciaGeneral === 'descendente' ? 'bi-arrow-down' : 'bi-arrow-right'"></i>
+              </div>
+              <div class="resumen-content-modern">
+                <h4>Tendencia General</h4>
+                <p class="resumen-value-modern">{{ resultados.tendenciaGeneral | titlecase }}</p>
+                <p class="resumen-description-modern">{{ resultados.descripcionTendencia }}</p>
+              </div>
             </div>
-            <div class="resumen-content">
-              <h4>Confianza</h4>
-              <p class="resumen-value">{{ resultados.confianza | number:'1.0-0' }}%</p>
-              <p class="resumen-description">del análisis</p>
+
+            <div class="resumen-card-modern">
+              <div class="resumen-icon-modern info">
+                <i class="bi bi-speedometer2"></i>
+              </div>
+              <div class="resumen-content-modern">
+                <h4>Velocidad de Cambio</h4>
+                <p class="resumen-value-modern">{{ resultados.velocidadCambio | number:'1.1-1' }}%</p>
+                <p class="resumen-description-modern">Tasa de cambio en el período</p>
+              </div>
+            </div>
+
+            <div class="resumen-card-modern">
+              <div class="resumen-icon-modern success">
+                <i class="bi bi-shield-check"></i>
+              </div>
+              <div class="resumen-content-modern">
+                <h4>Confianza del Análisis</h4>
+                <p class="resumen-value-modern">{{ resultados.confianza | number:'1.1-1' }}%</p>
+                <p class="resumen-description-modern">Nivel de confianza estadística</p>
+              </div>
             </div>
           </div>
         </div>
 
-        <!-- Gráfico Principal -->
+        <!-- Gráfico de Tendencias -->
         @if (chartData) {
-          <div class="chart-section">
-            <h4 class="chart-title">
-              <i class="bi bi-graph-up me-2"></i>
-              Evolución Temporal
-            </h4>
-            <div class="chart-container">
-              <app-bar-chart 
-                [chartData]="chartData"
-                [chartOptions]="chartOptions">
-              </app-bar-chart>
+          <div class="charts-section-modern">
+            <div class="charts-card-modern">
+              <div class="chart-card-header-modern">
+                <h3 class="chart-card-title-modern">
+                  <i class="bi bi-graph-up-arrow"></i>
+                  Evolución Temporal
+                </h3>
+                <p class="chart-card-subtitle-modern">Visualización de la tendencia a lo largo del tiempo</p>
+              </div>
+
+              <div class="chart-card-body-modern">
+                <div class="chart-container-modern">
+                  <div class="chart-wrapper-modern">
+                    <app-bar-chart
+                      [chartData]="chartData"
+                      [chartOptions]="chartOptions">
+                    </app-bar-chart>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
         }
 
-        <!-- Análisis Detallado -->
-        <div class="analisis-detallado">
-          <h4 class="analisis-title">
-            <i class="bi bi-list-check me-2"></i>
-            Análisis Detallado
-          </h4>
-          
-          <div class="analisis-grid">
-            <div class="analisis-card">
-              <h5>Puntos de Inflexión</h5>
-              <ul class="puntos-lista">
-                @for (punto of resultados.puntosInflexion; track $index) {
-                  <li>
-                    <span class="punto-fecha">{{ punto.fecha }}</span>
-                    <span class="punto-valor">{{ punto.valor | number:'1.2-2' }}</span>
-                    <span class="punto-descripcion">{{ punto.descripcion }}</span>
-                  </li>
-                }
-              </ul>
+        <!-- Puntos de Inflexión -->
+        @if (resultados.puntosInflexion.length > 0) {
+          <div class="inflexion-section-modern">
+            <div class="section-header-modern">
+              <h3 class="section-title-modern">
+                <i class="bi bi-diagram-3"></i>
+                Puntos de Inflexión
+              </h3>
             </div>
-            
-            <div class="analisis-card">
-              <h5>Estacionalidad</h5>
-              @if (resultados.estacionalidad) {
-                <div class="estacionalidad-info">
-                  <p><strong>Patrón:</strong> {{ resultados.estacionalidad.patron }}</p>
-                  <p><strong>Fuerza:</strong> {{ resultados.estacionalidad.fuerza }}</p>
-                  <p><strong>Período:</strong> {{ resultados.estacionalidad.periodo }}</p>
+
+            <div class="inflexion-grid-modern">
+              @for (punto of resultados.puntosInflexion; track $index) {
+                <div class="inflexion-card-modern">
+                  <div class="inflexion-icon-modern">
+                    <i class="bi bi-geo-alt"></i>
+                  </div>
+                  <div class="inflexion-content-modern">
+                    <h5>{{ punto.descripcion }}</h5>
+                    <p class="inflexion-fecha">{{ punto.fecha }}</p>
+                    <p class="inflexion-valor">Valor: {{ punto.valor | number:'1.2-2' }}</p>
+                  </div>
                 </div>
-              } @else {
-                <p>No se detectó estacionalidad significativa</p>
-              }
-            </div>
-            
-            <div class="analisis-card">
-              <h5>Predicción</h5>
-              @if (resultados.prediccion) {
-                <div class="prediccion-info">
-                  <p><strong>Próximo valor:</strong> {{ resultados.prediccion.proximoValor | number:'1.2-2' }}</p>
-                  <p><strong>Intervalo de confianza:</strong> {{ resultados.prediccion.intervaloConfianza }}</p>
-                  <p><strong>Fecha estimada:</strong> {{ resultados.prediccion.fechaEstimada }}</p>
-                </div>
-              } @else {
-                <p>Predicción no disponible</p>
               }
             </div>
           </div>
-        </div>
+        }
+
+        <!-- Estacionalidad -->
+        @if (resultados.estacionalidad) {
+          <div class="estacionalidad-section-modern">
+            <div class="section-header-modern">
+              <h3 class="section-title-modern">
+                <i class="bi bi-calendar3"></i>
+                Análisis de Estacionalidad
+              </h3>
+            </div>
+
+            <div class="estacionalidad-content-modern">
+              <div class="estacionalidad-card-modern">
+                <div class="estacionalidad-item-modern">
+                  <div class="estacionalidad-icon-modern">
+                    <i class="bi bi-repeat"></i>
+                  </div>
+                  <div class="estacionalidad-data-modern">
+                    <h5>Patrón Detectado</h5>
+                    <p>{{ resultados.estacionalidad.patron }}</p>
+                  </div>
+                </div>
+                <div class="estacionalidad-item-modern">
+                  <div class="estacionalidad-icon-modern">
+                    <i class="bi bi-lightning"></i>
+                  </div>
+                  <div class="estacionalidad-data-modern">
+                    <h5>Fuerza del Patrón</h5>
+                    <p>{{ resultados.estacionalidad.fuerza }}</p>
+                  </div>
+                </div>
+                <div class="estacionalidad-item-modern">
+                  <div class="estacionalidad-icon-modern">
+                    <i class="bi bi-calendar2-range"></i>
+                  </div>
+                  <div class="estacionalidad-data-modern">
+                    <h5>Período</h5>
+                    <p>{{ resultados.estacionalidad.periodo }}</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        }
+
+        <!-- Predicción -->
+        @if (resultados.prediccion) {
+          <div class="prediccion-section-modern">
+            <div class="section-header-modern">
+              <h3 class="section-title-modern">
+                <i class="bi bi-lightning-charge"></i>
+                Predicción Futura
+              </h3>
+            </div>
+
+            <div class="prediccion-content-modern">
+              <div class="prediccion-card-modern">
+                <div class="prediccion-header-modern">
+                  <div class="prediccion-icon-modern">
+                    <i class="bi bi-graph-up-arrow"></i>
+                  </div>
+                  <div class="prediccion-title-modern">
+                    <h5>Próximo Valor Estimado</h5>
+                    <p>{{ resultados.prediccion.fechaEstimada }}</p>
+                  </div>
+                </div>
+                <div class="prediccion-body-modern">
+                  <div class="prediccion-valor-modern">
+                    <span class="prediccion-numero">{{ resultados.prediccion.proximoValor | number:'1.2-2' }}</span>
+                  </div>
+                  <div class="prediccion-intervalo-modern">
+                    <i class="bi bi-info-circle"></i>
+                    <span>Intervalo de confianza: {{ resultados.prediccion.intervaloConfianza }}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        }
 
         <!-- Recomendaciones -->
         @if (resultados.recomendaciones.length > 0) {
-          <div class="recomendaciones-section">
-            <h4 class="recomendaciones-title">
-              <i class="bi bi-lightbulb me-2"></i>
-              Recomendaciones
-            </h4>
-            
-            <div class="recomendaciones-grid">
+          <div class="recomendaciones-section-modern">
+            <div class="section-header-modern">
+              <h3 class="section-title-modern">
+                <i class="bi bi-lightbulb"></i>
+                Recomendaciones
+              </h3>
+            </div>
+
+            <div class="recomendaciones-grid-modern">
               @for (recomendacion of resultados.recomendaciones; track $index) {
-                <div class="recomendacion-card" [class]="recomendacion.prioridad">
-                  <div class="recomendacion-icon">
-                    <i [class]="recomendacion.prioridad === 'alta' ? 'bi-exclamation-triangle' : recomendacion.prioridad === 'media' ? 'bi-info-circle' : 'bi-check-circle'"></i>
+                <div class="recomendacion-card-modern" [ngClass]="recomendacion.prioridad">
+                  <div class="recomendacion-header-modern">
+                    <div class="recomendacion-icon-modern">
+                      <i [ngClass]="recomendacion.prioridad === 'alta' ? 'bi-exclamation-triangle' : recomendacion.prioridad === 'media' ? 'bi-info-circle' : 'bi-check-circle'"></i>
+                    </div>
+                    <div class="recomendacion-title-modern">
+                      <h5>{{ recomendacion.titulo }}</h5>
+                      <span class="recomendacion-prioridad-modern">{{ recomendacion.prioridad | titlecase }}</span>
+                    </div>
                   </div>
-                  <div class="recomendacion-content">
-                    <h5>{{ recomendacion.titulo }}</h5>
-                    <p>{{ recomendacion.descripcion }}</p>
-                  </div>
+                  <p class="recomendacion-descripcion-modern">{{ recomendacion.descripcion }}</p>
                 </div>
               }
             </div>
@@ -223,27 +395,49 @@
       </div>
     }
 
-    <!-- Información Adicional -->
-    <div class="tendencias-section">
-      <h3 class="section-title">
-        <i class="bi bi-info-circle me-2"></i>
-        Información del Análisis
-      </h3>
-      
-      <div class="info-grid">
-        <div class="info-card">
-          <h4>¿Qué es el Análisis de Tendencias?</h4>
-          <p>Permite identificar patrones y direcciones en los datos a lo largo del tiempo, ayudando a prever comportamientos futuros y tomar decisiones informadas.</p>
+    <!-- Sección de Información -->
+    <div class="info-section-modern">
+      <div class="info-card-modern">
+        <div class="card-header-modern">
+          <h3 class="card-title-modern">
+            <i class="bi bi-info-circle"></i>
+            Información sobre Tendencias Temporales
+          </h3>
+          <p class="card-subtitle-modern">Conceptos clave del análisis de tendencias</p>
         </div>
-        
-        <div class="info-card">
-          <h4>¿Qué es la Estacionalidad?</h4>
-          <p>Son patrones que se repiten en intervalos regulares (diarios, semanales, mensuales, anuales). Su identificación ayuda a separar la tendencia real de las variaciones cíclicas.</p>
-        </div>
-        
-        <div class="info-card">
-          <h4>¿Qué son los Puntos de Inflexión?</h4>
-          <p>Son momentos donde la tendencia cambia significativamente. Su identificación es crucial para entender qué eventos o decisiones causaron cambios importantes en los indicadores.</p>
+
+        <div class="card-body-modern">
+          <div class="info-grid-modern">
+            <div class="info-item-modern">
+              <div class="info-icon-modern">
+                <i class="bi bi-graph-up-arrow"></i>
+              </div>
+              <div class="info-content-modern">
+                <h4 class="info-title-modern">Análisis de Tendencias</h4>
+                <p class="info-description-modern">Permite identificar patrones de comportamiento a lo largo del tiempo, detectar cambios significativos y predecir valores futuros basándose en datos históricos.</p>
+              </div>
+            </div>
+
+            <div class="info-item-modern">
+              <div class="info-icon-modern">
+                <i class="bi bi-calendar3"></i>
+              </div>
+              <div class="info-content-modern">
+                <h4 class="info-title-modern">Estacionalidad</h4>
+                <p class="info-description-modern">Se refiere a patrones que se repiten con regularidad en períodos específicos. La detección de estacionalidad ayuda a planificar recursos y anticipar variaciones predecibles.</p>
+              </div>
+            </div>
+
+            <div class="info-item-modern">
+              <div class="info-icon-modern">
+                <i class="bi bi-lightning-charge"></i>
+              </div>
+              <div class="info-content-modern">
+                <h4 class="info-title-modern">Predicción</h4>
+                <p class="info-description-modern">Utiliza modelos estadísticos para estimar valores futuros basándose en la tendencia histórica. Incluye intervalos de confianza para cuantificar la incertidumbre de la predicción.</p>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </div>

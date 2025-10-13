@@ -1,190 +1,508 @@
-<div class="kpis-maternidad-container">
-  <div class="kpis-header">
-    <h1 class="kpis-title">
-      <i class="bi bi-heart-pulse me-3"></i>
-      KPIs de Maternidad
-    </h1>
-    <p class="kpis-subtitle">
-      Indicadores específicos para hospital de maternidad según estándares de la OMS
-    </p>
+<!-- KPIs de Maternidad - Diseño Moderno Renovado -->
+<div class="kpis-main-container">
+  
+  <!-- Header Principal Moderno -->
+  <div class="kpis-header-modern">
+    <div class="header-content-modern">
+      <div class="title-section-modern">
+        <div class="title-icon-modern">
+          <i class="bi bi-heart-pulse"></i>
+        </div>
+        <div class="title-text-modern">
+          <h1 class="main-title-modern">KPIs de Maternidad</h1>
+          <p class="subtitle-modern">Indicadores específicos para hospital de maternidad según estándares de la OMS</p>
+        </div>
+      </div>
+      <div class="header-stats-modern">
+        <div class="stat-item-modern">
+          <div class="stat-icon-modern">
+            <i class="bi bi-hospital"></i>
+          </div>
+          <div class="stat-info-modern">
+            <span class="stat-value-modern">OMS</span>
+            <span class="stat-label-modern">Estándares</span>
+          </div>
+        </div>
+        <div class="stat-item-modern">
+          <div class="stat-icon-modern">
+            <i class="bi bi-shield-check"></i>
+          </div>
+          <div class="stat-info-modern">
+            <span class="stat-value-modern">Real-time</span>
+            <span class="stat-label-modern">Cálculo</span>
+          </div>
+        </div>
+      </div>
+    </div>
   </div>
 
-  <!-- Formulario de KPIs de Maternidad -->
-  <div class="kpis-form-section">
-    <h3 class="section-title">
-      <i class="bi bi-calculator me-2"></i>
-      Calcular KPIs de Maternidad
-    </h3>
-
-    <form [formGroup]="maternalForm" (ngSubmit)="calculateMaternalKpis()" class="maternal-form">
-      <div class="form-row">
-        <div class="form-group">
-          <label for="cesareans">Cesáreas Realizadas</label>
-          <input
-            type="number"
-            id="cesareans"
-            formControlName="cesareans"
-            class="form-control"
-            placeholder="Ej: 45"
-            min="0">
+  <!-- Layout Principal Vertical -->
+  <div class="kpis-content-vertical">
+    
+    <!-- Sección 1: KPIs de Maternidad -->
+    <div class="maternal-input-section-vertical">
+      <div class="input-card-modern">
+        <div class="card-header-modern">
+          <div class="header-left-modern">
+            <h3 class="card-title-modern">
+              <i class="bi bi-calculator"></i>
+              Calcular KPIs de Maternidad
+            </h3>
+            <p class="card-subtitle-modern">Ingresa los datos para calcular indicadores maternales</p>
+          </div>
+          <div class="header-right-modern">
+            <div class="status-indicator-modern">
+              <span class="status-dot-modern"></span>
+              <span class="status-text-modern">Listo para calcular</span>
+            </div>
+          </div>
         </div>
-
-        <div class="form-group">
-          <label for="totalDeliveries">Total de Partos</label>
-          <input
-            type="number"
-            id="totalDeliveries"
-            formControlName="totalDeliveries"
-            class="form-control"
-            placeholder="Ej: 150"
-            min="0">
+        
+        <div class="card-body-modern">
+          <form [formGroup]="maternalForm" (ngSubmit)="calculateMaternalKpis()" class="data-form-modern">
+            
+            <!-- Grid de Inputs -->
+            <div class="inputs-grid-modern">
+              
+              <!-- Cesáreas Realizadas -->
+              <div class="input-group-modern">
+                <div class="input-label-modern">
+                  <i class="bi bi-heart-pulse"></i>
+                  <span>Cesáreas Realizadas</span>
+                  <div class="input-hint-modern">Número total de cesáreas</div>
+                </div>
+                <div class="input-wrapper-modern">
+                  <input 
+                    type="number" 
+                    formControlName="cesareans"
+                    class="input-modern"
+                    placeholder="Ej: 45"
+                    min="0">
+                  <div class="input-icon-modern">
+                    <i class="bi bi-hash"></i>
+                  </div>
+                </div>
+                @if (maternalForm.get('cesareans')?.invalid && maternalForm.get('cesareans')?.touched) {
+                  <div class="error-message-modern">
+                    <i class="bi bi-exclamation-triangle"></i>
+                    <span>Campo requerido (valor mínimo: 0)</span>
+                  </div>
+                }
+              </div>
+              
+              <!-- Total de Partos -->
+              <div class="input-group-modern">
+                <div class="input-label-modern">
+                  <i class="bi bi-clipboard-pulse"></i>
+                  <span>Total de Partos</span>
+                  <div class="input-hint-modern">Número total de partos</div>
+                </div>
+                <div class="input-wrapper-modern">
+                  <input 
+                    type="number" 
+                    formControlName="totalDeliveries"
+                    class="input-modern"
+                    placeholder="Ej: 150"
+                    min="0">
+                  <div class="input-icon-modern">
+                    <i class="bi bi-hash"></i>
+                  </div>
+                </div>
+                @if (maternalForm.get('totalDeliveries')?.invalid && maternalForm.get('totalDeliveries')?.touched) {
+                  <div class="error-message-modern">
+                    <i class="bi bi-exclamation-triangle"></i>
+                    <span>Campo requerido (valor mínimo: 0)</span>
+                  </div>
+                }
+              </div>
+              
+              <!-- Muertes Maternas -->
+              <div class="input-group-modern">
+                <div class="input-label-modern">
+                  <i class="bi bi-exclamation-triangle"></i>
+                  <span>Muertes Maternas</span>
+                  <div class="input-hint-modern">Número de muertes maternas</div>
+                </div>
+                <div class="input-wrapper-modern">
+                  <input 
+                    type="number" 
+                    formControlName="maternalDeaths"
+                    class="input-modern"
+                    placeholder="Ej: 2"
+                    min="0">
+                  <div class="input-icon-modern">
+                    <i class="bi bi-hash"></i>
+                  </div>
+                </div>
+                @if (maternalForm.get('maternalDeaths')?.invalid && maternalForm.get('maternalDeaths')?.touched) {
+                  <div class="error-message-modern">
+                    <i class="bi bi-exclamation-triangle"></i>
+                    <span>Campo requerido (valor mínimo: 0)</span>
+                  </div>
+                }
+              </div>
+              
+              <!-- Total de Nacimientos -->
+              <div class="input-group-modern">
+                <div class="input-label-modern">
+                  <i class="bi bi-people"></i>
+                  <span>Total de Nacimientos</span>
+                  <div class="input-hint-modern">Número total de nacimientos</div>
+                </div>
+                <div class="input-wrapper-modern">
+                  <input 
+                    type="number" 
+                    formControlName="totalBirths"
+                    class="input-modern"
+                    placeholder="Ej: 1000"
+                    min="0">
+                  <div class="input-icon-modern">
+                    <i class="bi bi-hash"></i>
+                  </div>
+                </div>
+                @if (maternalForm.get('totalBirths')?.invalid && maternalForm.get('totalBirths')?.touched) {
+                  <div class="error-message-modern">
+                    <i class="bi bi-exclamation-triangle"></i>
+                    <span>Campo requerido (valor mínimo: 0)</span>
+                  </div>
+                }
+              </div>
+            </div>
+            
+            <!-- Botones de Acción -->
+            <div class="form-actions-modern">
+              <div class="action-buttons-modern">
+                <button type="submit" class="btn-calculate-modern" [disabled]="maternalForm.invalid">
+                  <i class="bi bi-calculator"></i>
+                  <span>Calcular KPIs</span>
+                </button>
+                <button type="button" class="btn-reset-modern" (click)="resetMaternalForm()">
+                  <i class="bi bi-arrow-clockwise"></i>
+                  <span>Limpiar Datos</span>
+                </button>
+              </div>
+              <div class="form-status-modern">
+                @if (maternalForm.valid) {
+                  <div class="status-valid-modern">
+                    <i class="bi bi-check-circle"></i>
+                    <span>Datos válidos</span>
+                  </div>
+                } @else {
+                  <div class="status-invalid-modern">
+                    <i class="bi bi-exclamation-circle"></i>
+                    <span>Completa los campos requeridos</span>
+                  </div>
+                }
+              </div>
+            </div>
+          </form>
         </div>
       </div>
+    </div>
 
-      <div class="form-row">
-        <div class="form-group">
-          <label for="maternalDeaths">Muertes Maternas</label>
-          <input
-            type="number"
-            id="maternalDeaths"
-            formControlName="maternalDeaths"
-            class="form-control"
-            placeholder="Ej: 2"
-            min="0">
-        </div>
-
-        <div class="form-group">
-          <label for="totalBirths">Total de Nacimientos</label>
-          <input
-            type="number"
-            id="totalBirths"
-            formControlName="totalBirths"
-            class="form-control"
-            placeholder="Ej: 1000"
-            min="0">
+    <!-- Resultados: KPI Cards -->
+    @if (maternalKpiCards.length > 0) {
+      <div class="results-section-vertical">
+        <div class="results-card-modern">
+          <div class="card-header-modern">
+            <div class="header-left-modern">
+              <h3 class="card-title-modern">
+                <i class="bi bi-graph-up"></i>
+                Resultados de KPIs
+              </h3>
+              <p class="card-subtitle-modern">Indicadores calculados según estándares OMS</p>
+            </div>
+            <div class="header-right-modern">
+              <div class="section-badge-modern">
+                <i class="bi bi-check-circle"></i>
+                <span>Análisis Completo</span>
+              </div>
+            </div>
+          </div>
+          
+          <div class="card-body-modern">
+            <div class="kpi-cards-grid">
+              @for (kpiCard of maternalKpiCards; track $index) {
+                <div class="kpi-card-wrapper">
+                  <app-kpi-card [kpi]="kpiCard"></app-kpi-card>
+                </div>
+              }
+            </div>
+          </div>
         </div>
       </div>
+    }
 
-      <div class="form-actions">
-        <button type="submit" class="btn btn-primary" [disabled]="maternalForm.invalid">
-          <i class="bi bi-calculator me-2"></i>
-          Calcular KPIs
-        </button>
-        <button type="button" class="btn btn-secondary" (click)="resetMaternalForm()">
-          <i class="bi bi-arrow-clockwise me-2"></i>
-          Limpiar
-        </button>
+    <!-- Sección 2: Estadísticas Avanzadas -->
+    <div class="advanced-input-section-vertical">
+      <div class="input-card-modern">
+        <div class="card-header-modern">
+          <div class="header-left-modern">
+            <h3 class="card-title-modern">
+              <i class="bi bi-graph-up"></i>
+              Estadísticas Avanzadas
+            </h3>
+            <p class="card-subtitle-modern">Análisis estadístico avanzado con promedio móvil</p>
+          </div>
+          <div class="header-right-modern">
+            <div class="status-indicator-modern">
+              <span class="status-dot-modern"></span>
+              <span class="status-text-modern">Listo para analizar</span>
+            </div>
+          </div>
+        </div>
+        
+        <div class="card-body-modern">
+          <form [formGroup]="advancedStatsForm" (ngSubmit)="calculateAdvancedStats()" class="data-form-modern">
+            
+            <!-- Input Principal de Datos -->
+            <div class="input-group-modern">
+              <div class="input-label-modern">
+                <i class="bi bi-list-ol"></i>
+                <span>Datos Históricos</span>
+                <div class="input-hint-modern">Valores numéricos separados por comas</div>
+              </div>
+              <div class="textarea-wrapper-modern">
+                <textarea 
+                  formControlName="dataPoints"
+                  class="data-textarea-modern"
+                  rows="4"
+                  placeholder="Ej: 15.2, 14.8, 16.1, 15.9, 14.5, 16.3, 15.7, 14.9, 16.0, 15.4">
+                </textarea>
+                <div class="textarea-icon-modern">
+                  <i class="bi bi-graph-up"></i>
+                </div>
+              </div>
+              @if (advancedStatsForm.get('dataPoints')?.invalid && advancedStatsForm.get('dataPoints')?.touched) {
+                <div class="error-message-modern">
+                  <i class="bi bi-exclamation-triangle"></i>
+                  <span>Ingresa al menos 5 valores numéricos</span>
+                </div>
+              }
+              <div class="data-preview-modern">
+                <span class="preview-label">Vista previa:</span>
+                <span class="preview-count">{{ getDataCount() }} valores</span>
+                @if (getDataRange()) {
+                  <span class="preview-range">
+                    Rango: {{ getDataRange() }}
+                  </span>
+                }
+              </div>
+            </div>
+            
+            <!-- Configuración Avanzada -->
+            <div class="config-grid-modern">
+              
+              <!-- Tamaño de Ventana -->
+              <div class="config-item-modern">
+                <div class="config-label-modern">
+                  <i class="bi bi-window"></i>
+                  <span>Tamaño de Ventana</span>
+                  <div class="config-hint-modern">Para promedio móvil</div>
+                </div>
+                <div class="input-wrapper-modern">
+                  <input 
+                    type="number" 
+                    formControlName="windowSize"
+                    class="config-input-modern"
+                    placeholder="3"
+                    min="2"
+                    max="10">
+                  <div class="input-icon-modern">
+                    <i class="bi bi-sliders"></i>
+                  </div>
+                </div>
+              </div>
+              
+              <!-- Tipo de Análisis -->
+              <div class="config-item-modern">
+                <div class="config-label-modern">
+                  <i class="bi bi-gear"></i>
+                  <span>Tipo de Análisis</span>
+                  <div class="config-hint-modern">Selecciona el enfoque</div>
+                </div>
+                <div class="select-wrapper-modern">
+                  <select formControlName="tipoAnalisis" class="config-select-modern">
+                    <option value="completo">Análisis Completo</option>
+                    <option value="tendencia">Análisis de Tendencia</option>
+                    <option value="variabilidad">Análisis de Variabilidad</option>
+                  </select>
+                  <div class="select-icon-modern">
+                    <i class="bi bi-chevron-down"></i>
+                  </div>
+                </div>
+              </div>
+            </div>
+            
+            <!-- Botones de Acción -->
+            <div class="form-actions-modern">
+              <div class="action-buttons-modern">
+                <button type="submit" class="btn-calculate-modern" [disabled]="advancedStatsForm.invalid">
+                  <i class="bi bi-graph-up"></i>
+                  <span>Calcular Estadísticas</span>
+                </button>
+                <button type="button" class="btn-reset-modern" (click)="resetAdvancedStatsForm()">
+                  <i class="bi bi-arrow-clockwise"></i>
+                  <span>Limpiar Datos</span>
+                </button>
+              </div>
+              <div class="form-status-modern">
+                @if (advancedStatsForm.valid) {
+                  <div class="status-valid-modern">
+                    <i class="bi bi-check-circle"></i>
+                    <span>Datos válidos</span>
+                  </div>
+                } @else {
+                  <div class="status-invalid-modern">
+                    <i class="bi bi-exclamation-circle"></i>
+                    <span>Completa los campos requeridos</span>
+                  </div>
+                }
+              </div>
+            </div>
+          </form>
+        </div>
       </div>
-    </form>
-  </div>
+    </div>
 
-  <!-- Resultados: KPI Cards -->
-  @if (maternalKpiCards.length > 0) {
-    <div class="results-section">
-      <h3 class="section-title">
-        <i class="bi bi-graph-up me-2"></i>
-        Resultados de KPIs
-      </h3>
+    <!-- Resultados de Estadísticas Avanzadas -->
+    @if (advancedStats && advancedStats.standardDeviation !== undefined) {
+      <div class="advanced-results-section-vertical">
+        
+        <!-- Tarjetas de Estadísticas -->
+        <div class="stats-cards-section">
+          <div class="section-header-modern">
+            <h3 class="section-title-modern">
+              <i class="bi bi-bar-chart"></i>
+              Resultados Estadísticos
+            </h3>
+            <div class="section-badge-modern">
+              <i class="bi bi-check-circle"></i>
+              <span>Análisis Completo</span>
+            </div>
+          </div>
+          
+          <div class="stats-cards-grid">
+            
+            <!-- Desviación Estándar -->
+            <div class="stat-card-modern">
+              <div class="stat-card-header-modern">
+                <div class="card-icon-modern">
+                  <i class="bi bi-graph-up"></i>
+                </div>
+                <div class="card-title-modern">
+                  <h4>Desviación Estándar</h4>
+                  <span class="card-subtitle-modern">Medida de dispersión</span>
+                </div>
+              </div>
+              <div class="stat-card-body-modern">
+                <div class="value-display-modern">
+                  <span class="main-value-modern">{{ advancedStats.standardDeviation | number:'1.2-2' }}</span>
+                  <span class="unit-modern">σ</span>
+                </div>
+                <div class="value-info-modern">
+                  <span class="info-label-modern">Variabilidad de los datos</span>
+                </div>
+              </div>
+            </div>
+            
+            <!-- Promedio Móvil -->
+            <div class="stat-card-modern">
+              <div class="stat-card-header-modern">
+                <div class="card-icon-modern">
+                  <i class="bi bi-calendar-trend"></i>
+                </div>
+                <div class="card-title-modern">
+                  <h4>Promedio Móvil</h4>
+                  <span class="card-subtitle-modern">Tendencia suavizada</span>
+                </div>
+              </div>
+              <div class="stat-card-body-modern">
+                <div class="value-display-modern">
+                  <span class="main-value-modern">{{ advancedStats.movingAverage.length }}</span>
+                  <span class="unit-modern">valores</span>
+                </div>
+                <div class="value-info-modern">
+                  <span class="info-label-modern">Ventana: {{ advancedStatsForm.get('windowSize')?.value || 3 }}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
 
-      <div class="kpi-cards-grid">
-        @for (kpiCard of maternalKpiCards; track $index) {
-          <div class="kpi-card-wrapper">
-            <app-kpi-card [kpi]="kpiCard"></app-kpi-card>
+        <!-- Gráfico de Promedio Móvil -->
+        @if (advancedStats.movingAverage.length > 0) {
+          <div class="charts-section-modern">
+            <div class="charts-card-modern">
+              <div class="chart-card-header-modern">
+                <h3 class="chart-card-title-modern">
+                  <i class="bi bi-graph-up-arrow"></i>
+                  Gráfico de Promedio Móvil
+                </h3>
+                <p class="chart-card-subtitle-modern">Visualización de la tendencia suavizada</p>
+              </div>
+              
+              <div class="chart-card-body-modern">
+                <div class="chart-container-modern">
+                  <div class="chart-wrapper-modern">
+                    <app-bar-chart
+                      [chartData]="movingAverageChartData"
+                      [chartOptions]="movingAverageChartOptions">
+                    </app-bar-chart>
+                  </div>
+                </div>
+              </div>
+            </div>
           </div>
         }
       </div>
-    </div>
-  }
+    }
 
-  <!-- Formulario de Estadísticas Avanzadas -->
-  <div class="advanced-stats-section">
-    <h3 class="section-title">
-      <i class="bi bi-graph-up me-2"></i>
-      Estadísticas Avanzadas
-    </h3>
-
-    <form [formGroup]="advancedStatsForm" (ngSubmit)="calculateAdvancedStats()" class="advanced-form">
-      <div class="form-group">
-        <label for="dataPoints">Datos Históricos (separados por comas)</label>
-        <textarea
-          id="dataPoints"
-          formControlName="dataPoints"
-          class="form-control"
-          rows="3"
-          placeholder="Ej: 15.2, 14.8, 16.1, 15.9, 14.5, 16.3, 15.7, 14.9, 16.0, 15.4"></textarea>
-        <small class="form-text">Ingresa valores numéricos separados por comas para análisis estadístico</small>
-      </div>
-
-      <div class="form-row">
-        <div class="form-group">
-          <label for="windowSize">Tamaño de Ventana (Promedio Móvil)</label>
-          <input
-            type="number"
-            id="windowSize"
-            formControlName="windowSize"
-            class="form-control"
-            placeholder="Ej: 3"
-            min="2"
-            max="10">
+    <!-- Sección 3: Información Educativa -->
+    <div class="info-section-modern">
+      <div class="info-card-modern">
+        <div class="card-header-modern">
+          <h3 class="card-title-modern">
+            <i class="bi bi-info-circle"></i>
+            Información sobre los Indicadores
+          </h3>
+          <p class="card-subtitle-modern">Explicaciones detalladas de los KPIs de maternidad</p>
+        </div>
+        
+        <div class="card-body-modern">
+          <div class="info-grid-modern">
+            <div class="info-item-modern">
+              <div class="info-icon-modern">
+                <i class="bi bi-heart-pulse"></i>
+              </div>
+              <div class="info-content-modern">
+                <h4 class="info-title-modern">Tasa de Cesáreas</h4>
+                <p class="info-description-modern">Indica el porcentaje de cesáreas sobre el total de partos. Según la OMS, la tasa ideal debe estar entre 10% y 15%. Una tasa superior puede indicar exceso de intervenciones quirúrgicas.</p>
+              </div>
+            </div>
+            
+            <div class="info-item-modern">
+              <div class="info-icon-modern">
+                <i class="bi bi-exclamation-triangle"></i>
+              </div>
+              <div class="info-content-modern">
+                <h4 class="info-title-modern">Mortalidad Materna</h4>
+                <p class="info-description-modern">Mide la tasa de mortalidad materna por cada 100,000 nacimientos. Es un indicador crítico de la calidad de la atención obstétrica y los servicios de salud materna.</p>
+              </div>
+            </div>
+            
+            <div class="info-item-modern">
+              <div class="info-icon-modern">
+                <i class="bi bi-graph-up"></i>
+              </div>
+              <div class="info-content-modern">
+                <h4 class="info-title-modern">Análisis Estadístico</h4>
+                <p class="info-description-modern">El análisis avanzado incluye desviación estándar y promedio móvil, herramientas que permiten identificar tendencias y patrones en los datos históricos para mejor toma de decisiones.</p>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
-
-      <div class="form-actions">
-        <button type="submit" class="btn btn-primary" [disabled]="advancedStatsForm.invalid">
-          <i class="bi bi-graph-up me-2"></i>
-          Calcular Estadísticas
-        </button>
-        <button type="button" class="btn btn-secondary" (click)="resetAdvancedStatsForm()">
-          <i class="bi bi-arrow-clockwise me-2"></i>
-          Limpiar
-        </button>
-      </div>
-    </form>
+    </div>
   </div>
-
-  <!-- Resultados de Estadísticas Avanzadas -->
-  @if (advancedStats && advancedStats.standardDeviation !== undefined) {
-    <div class="advanced-results-section">
-      <h3 class="section-title">
-        <i class="bi bi-bar-chart me-2"></i>
-        Resultados Estadísticos
-      </h3>
-
-      <div class="stats-grid">
-        <div class="stat-card">
-          <div class="stat-icon">
-            <i class="bi bi-graph-up"></i>
-          </div>
-          <div class="stat-content">
-            <h4>Desviación Estándar</h4>
-            <p class="stat-value">{{ advancedStats.standardDeviation | number:'1.2-2' }}</p>
-            <p class="stat-description">Medida de variabilidad de los datos</p>
-          </div>
-        </div>
-
-        <div class="stat-card">
-          <div class="stat-icon">
-            <i class="bi bi-calendar-trend"></i>
-          </div>
-          <div class="stat-content">
-            <h4>Promedio Móvil</h4>
-            <p class="stat-value">{{ advancedStats.movingAverage.length }} valores</p>
-            <p class="stat-description">Tendencia suavizada de los datos</p>
-          </div>
-        </div>
-      </div>
-
-      @if (advancedStats.movingAverage.length > 0) {
-        <div class="chart-section">
-          <h4>Gráfico de Promedio Móvil</h4>
-          <div class="chart-container">
-            <app-bar-chart
-              [chartData]="movingAverageChartData"
-              [chartOptions]="movingAverageChartOptions">
-            </app-bar-chart>
-          </div>
-        </div>
-      }
-    </div>
-  }
 </div>

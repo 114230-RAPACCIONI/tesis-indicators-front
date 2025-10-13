@@ -80,13 +80,7 @@ export class TendenciasTemporalesComponent implements OnInit {
   };
 
   ngOnInit(): void {
-    // Inicializar con configuración por defecto
-    this.configForm.patchValue({
-      indicador: 'tasa-cesareas',
-      periodo: '12',
-      area: '',
-      tipoTendencia: 'completo'
-    });
+    // Inicializar formulario sin datos hardcodeados
   }
 
   analizarTendencias(): void {
@@ -129,13 +123,8 @@ export class TendenciasTemporalesComponent implements OnInit {
 
   limpiarConfiguracion(): void {
     this.configForm.reset();
-    this.configForm.patchValue({
-      periodo: '12',
-      tipoTendencia: 'completo'
-    });
     this.resultados = null;
     this.chartData = null;
-    this.toastService.showSuccess('Configuración limpiada');
   }
 
   private generarResultadosSimulados(): ResultadosTendencias {
