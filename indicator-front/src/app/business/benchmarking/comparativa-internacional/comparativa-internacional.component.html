@@ -1,12 +1,19 @@
 <div class="comparativa-internacional-container">
   <!-- Header -->
   <div class="page-header">
-    <button class="btn btn-outline-secondary" (click)="goBack()">
-      <i class="bi bi-arrow-left"></i> Volver
-    </button>
-    <div>
-      <h2><i class="bi bi-globe"></i> Comparativa Internacional</h2>
-      <p class="text-muted">Datos de Salud Global - Fuente: OMS (WHO)</p>
+    <div class="header-content">
+      <div>
+        <h2><i class="bi bi-globe"></i> Comparativa Internacional</h2>
+        <p class="text-muted">Datos de Salud Global - Fuente: OMS (WHO)</p>
+      </div>
+      <div class="header-actions">
+        <button class="btn btn-outline-primary" (click)="goToBenchmarking()">
+          <i class="bi bi-graph-up-arrow"></i> Benchmarking de Indicadores
+        </button>
+        <button class="btn btn-outline-success" (click)="goToNacional()">
+          <i class="bi bi-flag"></i> Comparativa Nacional
+        </button>
+      </div>
     </div>
   </div>
 
@@ -62,18 +69,18 @@
 
   <!-- Contenido -->
   @if (!loading && !error && indicatorKeys.length > 0) {
-    <div class="row">
-      <!-- Selector de Indicadores -->
-      <div class="col-lg-3">
-        <div class="card border-0 shadow-sm">
-          <div class="card-header bg-info text-white">
-            <h6 class="mb-0"><i class="bi bi-list-ul"></i> Indicadores</h6>
+    <div class="content-container">
+      <!-- Selector de Indicadores Horizontal -->
+      <div class="indicators-section">
+        <div class="indicators-card">
+          <div class="indicators-header">
+            <h6 class="mb-0"><i class="bi bi-list-ul"></i> Indicadores Disponibles</h6>
           </div>
-          <div class="list-group list-group-flush">
+          <div class="indicators-buttons">
             @for (indicator of indicatorKeys; track indicator) {
               <button 
                 type="button"
-                class="list-group-item list-group-item-action"
+                class="indicator-btn"
                 [class.active]="selectedIndicator === indicator"
                 (click)="selectIndicator(indicator)">
                 {{ indicator }}
@@ -84,7 +91,7 @@
       </div>
 
       <!-- Visualización -->
-      <div class="col-lg-9">
+      <div class="visualization-section">
         @if (selectedIndicator) {
           <!-- Estadísticas -->
           @if (getIndicatorStats(); as stats) {
@@ -93,10 +100,10 @@
                 <div class="stat-icon bg-primary">
                   <i class="bi bi-graph-up"></i>
                 </div>
-                <div>
-                  <small class="text-muted">Último Registro</small>
-                  <h5 class="mb-0">{{ stats.latest.value }}</h5>
-                  <small class="text-muted">{{ stats.latest.year }}</small>
+                <div class="stat-content">
+                  <small class="stat-label">Último Registro</small>
+                  <div class="stat-value">{{ stats.latest.value | number:'1.2-2' }}</div>
+                  <small class="stat-year">{{ stats.latest.year }}</small>
                 </div>
               </div>
 
@@ -104,9 +111,9 @@
                 <div class="stat-icon bg-success">
                   <i class="bi bi-arrow-up-circle"></i>
                 </div>
-                <div>
-                  <small class="text-muted">Máximo</small>
-                  <h5 class="mb-0">{{ stats.max | number:'1.2-2' }}</h5>
+                <div class="stat-content">
+                  <small class="stat-label">Máximo</small>
+                  <div class="stat-value">{{ stats.max | number:'1.2-2' }}</div>
                 </div>
               </div>
 
@@ -114,9 +121,9 @@
                 <div class="stat-icon bg-danger">
                   <i class="bi bi-arrow-down-circle"></i>
                 </div>
-                <div>
-                  <small class="text-muted">Mínimo</small>
-                  <h5 class="mb-0">{{ stats.min | number:'1.2-2' }}</h5>
+                <div class="stat-content">
+                  <small class="stat-label">Mínimo</small>
+                  <div class="stat-value">{{ stats.min | number:'1.2-2' }}</div>
                 </div>
               </div>
 
@@ -124,9 +131,9 @@
                 <div class="stat-icon bg-warning">
                   <i class="bi bi-bar-chart"></i>
                 </div>
-                <div>
-                  <small class="text-muted">Promedio</small>
-                  <h5 class="mb-0">{{ stats.avg | number:'1.2-2' }}</h5>
+                <div class="stat-content">
+                  <small class="stat-label">Promedio</small>
+                  <div class="stat-value">{{ stats.avg | number:'1.2-2' }}</div>
                 </div>
               </div>
             </div>
@@ -151,27 +158,28 @@
             </div>
             <div class="card-body">
               <div class="table-responsive">
-                <table class="table table-hover">
+                <table class="table table-hover table-aligned">
                   <thead>
                     <tr>
-                      <th>Año</th>
-                      <th>País</th>
-                      <th class="text-end">Valor</th>
-                      <th>Unidad</th>
-                      <th>Fuente</th>
+                      <th class="text-center">Año</th>
+                      <th class="text-center">País</th>
+                      <th class="text-center">Valor</th>
+                      <th class="text-center">Unidad</th>
+                      <th class="text-center">Fuente</th>
                     </tr>
                   </thead>
                   <tbody>
                     @for (item of getSelectedIndicatorData(); track $index) {
                       <tr>
-                        <td class="fw-bold">{{ item.year }}</td>
-                        <td>{{ item.country }}</td>
-                        <td class="text-end">{{ item.value | number:'1.2-2' }}</td>
-                        <td><span class="badge bg-secondary">{{ item.unit }}</span></td>
-                        <td><small class="text-muted">{{ item.source }}</small></td>
+                        <td class="text-center fw-bold year-cell">{{ item.year }}</td>
+                        <td class="text-center country-cell">{{ item.country }}</td>
+                        <td class="text-center value-cell">{{ item.value | number:'1.2-2' }}</td>
+                        <td class="text-center"><span class="unit-badge">{{ item.unit }}</span></td>
+                        <td class="text-center source-cell">{{ item.source }}</td>
                       </tr>
                     }
-                  </tbody>                </table>
+                  </tbody>
+                </table>
               </div>
 
               @if (getSelectedIndicatorData().length === 0) {

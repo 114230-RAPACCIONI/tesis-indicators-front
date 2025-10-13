@@ -295,10 +295,17 @@ export class ComparativaNacionalComponent implements OnInit {
   }
 
   /**
-   * Regresa al componente principal
+   * Navega a comparativa nacional
    */
-  goBack(): void {
+  goToBenchmarking(): void {
     this.router.navigate(['/benchmarking']);
+  }
+
+  /**
+   * Navega a comparativa internacional
+   */
+  goToInternacional(): void {
+    this.router.navigate(['/benchmarking/internacional']);
   }
 
   /**

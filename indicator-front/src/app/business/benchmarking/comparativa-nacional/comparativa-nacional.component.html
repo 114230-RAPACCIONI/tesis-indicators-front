@@ -1,12 +1,19 @@
 <div class="comparativa-nacional-container">
   <!-- Header -->
   <div class="page-header">
-    <button class="btn btn-outline-secondary" (click)="goBack()">
-      <i class="bi bi-arrow-left"></i> Volver
-    </button>
-    <div>
-      <h2><i class="bi bi-flag"></i> Comparativa Nacional</h2>
-      <p class="text-muted">Datos de Salud de Argentina - Fuente: Datos Abiertos</p>
+    <div class="header-content">
+      <div>
+        <h2><i class="bi bi-flag"></i> Comparativa Nacional</h2>
+        <p class="text-muted">Datos de Salud de Argentina - Fuente: Datos Abiertos</p>
+      </div>
+      <div class="header-actions">
+        <button class="btn btn-outline-primary" (click)="goToBenchmarking()">
+          <i class="bi bi-graph-up-arrow"></i> Benchmarking de Indicadores
+        </button>
+        <button class="btn btn-outline-info" (click)="goToInternacional()">
+          <i class="bi bi-globe"></i> Comparativa Internacional
+        </button>
+      </div>
     </div>
   </div>
 
@@ -26,9 +33,9 @@
 
           <div class="col-md-3">
             <label class="form-label fw-bold">Año</label>
-            <input 
-              type="number" 
-              class="form-control" 
+            <input
+              type="number"
+              class="form-control"
               [(ngModel)]="selectedAnio"
               (change)="loadData()"
               [min]="2015"
@@ -38,22 +45,22 @@
           <div class="col-md-5">
             <label class="form-label fw-bold">Vista</label>
             <div class="btn-group w-100" role="group">
-              <button 
-                type="button" 
+              <button
+                type="button"
                 class="btn btn-outline-primary"
                 [class.active]="selectedView === 'consultas'"
                 (click)="changeView('consultas')">
                 <i class="bi bi-clipboard-pulse"></i> Consultas
               </button>
-              <button 
-                type="button" 
+              <button
+                type="button"
                 class="btn btn-outline-primary"
                 [class.active]="selectedView === 'profesionales'"
                 (click)="changeView('profesionales')">
                 <i class="bi bi-people"></i> Profesionales
               </button>
-              <button 
-                type="button" 
+              <button
+                type="button"
                 class="btn btn-outline-primary"
                 [class.active]="selectedView === 'promedios'"
                 (click)="changeView('promedios')">
@@ -103,11 +110,11 @@
               <div class="table-responsive">
                 <table class="table table-hover">
                   <thead>
-                    <tr>
-                      <th>Tipo de Consulta</th>
-                      <th>Mes</th>
-                      <th class="text-end">Cantidad</th>
-                    </tr>
+                  <tr>
+                    <th>Tipo de Consulta</th>
+                    <th>Mes</th>
+                    <th class="text-end">Cantidad</th>
+                  </tr>
                   </thead>
                   <tbody>
                     @for (consulta of consultasData.slice(0, 10); track consulta.id) {
@@ -155,11 +162,11 @@
               <div class="table-responsive">
                 <table class="table table-hover">
                   <thead>
-                    <tr>
-                      <th>Especialidad</th>
-                      <th>Jurisdicción</th>
-                      <th class="text-end">Cantidad</th>
-                    </tr>
+                  <tr>
+                    <th>Especialidad</th>
+                    <th>Jurisdicción</th>
+                    <th class="text-end">Cantidad</th>
+                  </tr>
                   </thead>
                   <tbody>
                     @for (prof of profesionalesData.slice(0, 10); track prof.id) {
