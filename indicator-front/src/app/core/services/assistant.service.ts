@@ -35,6 +35,43 @@ export interface AssistantSuggestion {
   relevance: number;
 }
 
+export interface ReportRequest {
+  context: string;
+}
+
+export interface ReportResponse {
+  report: string;
+}
+
+export interface TestConnectionResponse {
+  status: string;
+  response: string;
+  timestamp: string;
+}
+
+export interface OpenAiUsageSummary {
+  date: string;
+  totalRequests: number;
+  totalInputTokens: number;
+  totalOutputTokens: number;
+  cachedRequests: number;
+  totalCost: number;
+  cachedCost: number;
+  nonCachedCost: number;
+  requestsByEndpoint: { [key: string]: number };
+  costByEndpoint: { [key: string]: number };
+}
+
+export interface OpenAiCostProjection {
+  projectionDays: number;
+  projectedCost: number;
+  averageDailyCost: number;
+  averageDailyTokens: number;
+  averageDailyRequests: number;
+  cacheHitRate: number;
+  projectedCostByEndpoint: { [key: string]: number };
+}
+
 interface ApiResponse<T> {
   data: T;
   message: string;
@@ -100,5 +137,44 @@ export class AssistantService {
       { responseId, rating },
       { headers: this.getHeaders() }
     );
+  }
+
+  generateReport(context: string): Observable<ReportResponse> {
+    return this.http.post<ReportResponse>(
+      `${this.baseUrl}/assistant/report`,
+      { context },
+      { headers: this.getHeaders() }
+    );
+  }
+
+  testConnection(): Observable<TestConnectionResponse> {
+    return this.http.get<TestConnectionResponse>(`${this.baseUrl}/assistant/test`, {
+      headers: this.getHeaders()
+    });
+  }
+
+  // OpenAI Metrics endpoints
+  getOpenAiMetricsSummary(): Observable<ApiResponse<any>> {
+    return this.http.get<ApiResponse<any>>(`${this.baseUrl}/OpenAiMetrics/summary`, {
+      headers: this.getHeaders()
+    });
+  }
+
+  getOpenAiMetricsToday(): Observable<ApiResponse<OpenAiUsageSummary>> {
+    return this.http.get<ApiResponse<OpenAiUsageSummary>>(`${this.baseUrl}/OpenAiMetrics/today`, {
+      headers: this.getHeaders()
+    });
+  }
+
+  getOpenAiMetricsDaily(date: string): Observable<ApiResponse<OpenAiUsageSummary>> {
+    return this.http.get<ApiResponse<OpenAiUsageSummary>>(`${this.baseUrl}/OpenAiMetrics/daily/${date}`, {
+      headers: this.getHeaders()
+    });
+  }
+
+  getOpenAiCostProjection(days: number = 30): Observable<ApiResponse<OpenAiCostProjection>> {
+    return this.http.get<ApiResponse<OpenAiCostProjection>>(`${this.baseUrl}/OpenAiMetrics/costs/projection?days=${days}`, {
+      headers: this.getHeaders()
+    });
   }
 }

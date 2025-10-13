@@ -22,6 +22,14 @@
         </div>
       </div>
       <div class="header-actions">
+        <button class="btn btn-outline-light btn-sm" (click)="toggleMetrics()" title="Ver métricas de uso">
+          <i class="bi bi-graph-up"></i>
+          Métricas
+        </button>
+        <button class="btn btn-outline-light btn-sm" (click)="testConnection()" title="Test de conexión">
+          <i class="bi bi-plug"></i>
+          Test
+        </button>
         <button class="btn btn-outline-light btn-sm" (click)="toggleHistory()">
           <i class="bi bi-clock-history"></i>
           {{ showHistory ? 'Mostrar' : 'Ocultar' }} Chat
@@ -297,4 +305,129 @@
       </div>
     </div>
   </div>
+
+  <!-- Panel de Métricas (Modal/Overlay) -->
+  @if (showMetrics) {
+    <div class="metrics-overlay" (click)="toggleMetrics()">
+      <div class="metrics-panel" (click)="$event.stopPropagation()">
+        <div class="metrics-header">
+          <h3><i class="bi bi-graph-up"></i> Métricas de Uso OpenAI</h3>
+          <button class="btn-close-metrics" (click)="toggleMetrics()">
+            <i class="bi bi-x-lg"></i>
+          </button>
+        </div>
+        
+        <div class="metrics-body">
+          @if (metricsData) {
+            <div class="metrics-grid">
+              <div class="metric-card">
+                <div class="metric-icon"><i class="bi bi-chat-dots"></i></div>
+                <div class="metric-content">
+                  <div class="metric-value">{{ metricsData.totalRequests || 0 }}</div>
+                  <div class="metric-label">Consultas Totales</div>
+                </div>
+              </div>
+              
+              <div class="metric-card">
+                <div class="metric-icon"><i class="bi bi-cpu"></i></div>
+                <div class="metric-content">
+                  <div class="metric-value">{{ (metricsData.totalInputTokens || 0) + (metricsData.totalOutputTokens || 0) }}</div>
+                  <div class="metric-label">Tokens Usados</div>
+                </div>
+              </div>
+              
+              <div class="metric-card">
+                <div class="metric-icon"><i class="bi bi-currency-dollar"></i></div>
+                <div class="metric-content">
+                  <div class="metric-value">${{ (metricsData.totalCost || 0).toFixed(4) }}</div>
+                  <div class="metric-label">Costo Total</div>
+                </div>
+              </div>
+              
+              <div class="metric-card">
+                <div class="metric-icon"><i class="bi bi-lightning-charge"></i></div>
+                <div class="metric-content">
+                  <div class="metric-value">{{ metricsData.cachedRequests || 0 }}</div>
+                  <div class="metric-label">Respuestas en Caché</div>
+                </div>
+              </div>
+            </div>
+            
+            @if (costProjection) {
+              <div class="cost-projection">
+                <h4><i class="bi bi-graph-up-arrow"></i> Proyección de Costos (30 días)</h4>
+                <div class="projection-grid">
+                  <div class="projection-item">
+                    <span class="projection-label">Costo Proyectado:</span>
+                    <span class="projection-value">${{ (costProjection.projectedCost || 0).toFixed(2) }}</span>
+                  </div>
+                  <div class="projection-item">
+                    <span class="projection-label">Promedio Diario:</span>
+                    <span class="projection-value">${{ (costProjection.averageDailyCost || 0).toFixed(4) }}</span>
+                  </div>
+                  <div class="projection-item">
+                    <span class="projection-label">Tasa de Caché:</span>
+                    <span class="projection-value">{{ (costProjection.cacheHitRate || 0).toFixed(1) }}%</span>
+                  </div>
+                </div>
+              </div>
+            }
+          } @else {
+            <div class="metrics-loading">
+              <i class="bi bi-hourglass-split"></i>
+              <p>Cargando métricas...</p>
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- Panel de Generación de Reportes -->
+  <div class="report-generation-section mt-4">
+    <div class="card">
+      <div class="card-header">
+        <h4><i class="bi bi-file-earmark-text"></i> Generación de Reportes con IA</h4>
+      </div>
+      <div class="card-body">
+        <div class="mb-3">
+          <label for="reportContext" class="form-label">Contexto del Reporte</label>
+          <textarea 
+            id="reportContext" 
+            class="form-control" 
+            rows="3" 
+            [(ngModel)]="reportContext" 
+            placeholder="Ej: Generar un reporte del desempeño de indicadores del último trimestre..."
+            [disabled]="generatingReport"></textarea>
+        </div>
+        <div class="d-flex gap-2">
+          <button 
+            class="btn btn-primary" 
+            (click)="generateReport()" 
+            [disabled]="generatingReport || !reportContext.trim()">
+            <i class="bi" [ngClass]="generatingReport ? 'bi-hourglass-split' : 'bi-file-earmark-plus'"></i>
+            {{ generatingReport ? 'Generando...' : 'Generar Reporte' }}
+          </button>
+          @if (generatedReport) {
+            <button class="btn btn-outline-secondary" (click)="copyReport()">
+              <i class="bi bi-clipboard"></i> Copiar
+            </button>
+            <button class="btn btn-outline-primary" (click)="downloadReport()">
+              <i class="bi bi-download"></i> Descargar
+            </button>
+          }
+        </div>
+        
+        @if (generatedReport) {
+          <div class="mt-3">
+            <label class="form-label">Reporte Generado:</label>
+            <div class="generated-report">
+              <pre>{{ generatedReport }}</pre>
+            </div>
+          </div>
+        }
+      </div>
+    </div>
+  </div>
+
 </div>

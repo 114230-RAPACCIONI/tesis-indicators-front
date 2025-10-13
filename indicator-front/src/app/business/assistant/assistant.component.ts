@@ -2,7 +2,7 @@ import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule, Location } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
-import { AssistantService, AskRequest, AssistantResponse, ChatHistory, AssistantSuggestion } from '../../core/services/assistant.service';
+import { AssistantService, AskRequest, AssistantResponse, ChatHistory, AssistantSuggestion, OpenAiUsageSummary, OpenAiCostProjection } from '../../core/services/assistant.service';
 import { LoadingService } from '../../core/services/loading.service';
 import { ToastService } from '../../core/services/toast.service';
 
@@ -26,8 +26,16 @@ export class AssistantComponent implements OnInit {
   popularQuestions: string[] = [];
   loading = false;
   showSuggestions = true;
-  showHistory = false;
+  showHistory = true;
   currentResponse: AssistantResponse | null = null;
+  
+  // New features
+  showMetrics = false;
+  metricsData: OpenAiUsageSummary | null = null;
+  costProjection: OpenAiCostProjection | null = null;
+  generatingReport = false;
+  reportContext: string = '';
+  generatedReport: string = '';
 
   ngOnInit(): void {
     this.loadSuggestions();
@@ -50,28 +58,7 @@ export class AssistantComponent implements OnInit {
     }
 
     this.loading = true;
-    
 
-    // Simular respuesta del asistente basada en la pregunta
-    const response = this.generateResponse(this.question.toLowerCase());
-    this.currentResponse = {
-      id: Date.now(),
-      question: this.question,
-      answer: response.answer,
-      confidence: response.confidence,
-      sources: response.sources,
-      createdAt: new Date().toISOString(),
-      userId: 1
-    };
-    
-    this.addToChatHistory(this.question, this.currentResponse.answer);
-    this.question = '';
-    this.loading = false;
-    
-    this.toastService.success('Respuesta generada exitosamente');
-
-    // Comentado el código original para pruebas
-    /*
     const request: AskRequest = {
       question: this.question.trim(),
       context: 'Sistema de indicadores hospitalarios'
@@ -91,13 +78,25 @@ export class AssistantComponent implements OnInit {
       error: (error) => {
         this.toastService.error('Error al comunicarse con el asistente');
         console.error('Error asking question:', error);
+        
+        // Fallback a respuesta simulada en caso de error
+        const fallbackResponse = this.generateResponse(this.question.toLowerCase());
+        this.currentResponse = {
+          id: Date.now(),
+          question: this.question,
+          answer: fallbackResponse.answer,
+          confidence: fallbackResponse.confidence,
+          sources: fallbackResponse.sources,
+          createdAt: new Date().toISOString(),
+          userId: 1
+        };
+        this.addToChatHistory(this.question, this.currentResponse.answer);
+        this.question = '';
       },
       complete: () => {
         this.loading = false;
-        
       }
     });
-    */
   }
 
   generateResponse(question: string): { answer: string; confidence: number; sources: string[] } {
@@ -188,7 +187,24 @@ export class AssistantComponent implements OnInit {
   }
 
   loadSuggestions(): void {
-    // Datos de prueba para sugerencias
+    this.assistantService.getSuggestions().subscribe({
+      next: (response) => {
+        if (response.success) {
+          this.suggestions = response.data;
+        } else {
+          // Fallback a datos de prueba en caso de error
+          this.loadFallbackSuggestions();
+        }
+      },
+      error: (error) => {
+        console.error('Error loading suggestions:', error);
+        // Fallback a datos de prueba en caso de error
+        this.loadFallbackSuggestions();
+      }
+    });
+  }
+
+  private loadFallbackSuggestions(): void {
     this.suggestions = [
       {
         id: 1,
@@ -212,24 +228,27 @@ export class AssistantComponent implements OnInit {
         relevance: 92
       }
     ];
-
-    // Comentado el código original para pruebas
-    /*
-    this.assistantService.getSuggestions().subscribe({
-      next: (response) => {
-        if (response.success) {
-          this.suggestions = response.data;
-        }
-      },
-      error: (error) => {
-        console.error('Error loading suggestions:', error);
-      }
-    });
-    */
   }
 
   loadPopularQuestions(): void {
-    // Datos de prueba para preguntas populares
+    this.assistantService.getPopularQuestions().subscribe({
+      next: (response) => {
+        if (response.success) {
+          this.popularQuestions = response.data;
+        } else {
+          // Fallback a datos de prueba en caso de error
+          this.loadFallbackPopularQuestions();
+        }
+      },
+      error: (error) => {
+        console.error('Error loading popular questions:', error);
+        // Fallback a datos de prueba en caso de error
+        this.loadFallbackPopularQuestions();
+      }
+    });
+  }
+
+  private loadFallbackPopularQuestions(): void {
     this.popularQuestions = [
       '¿Cómo se calcula la tasa de mortalidad?',
       '¿Qué indicadores son obligatorios?',
@@ -237,57 +256,30 @@ export class AssistantComponent implements OnInit {
       '¿Cuál es la diferencia entre indicadores de proceso y resultado?',
       '¿Cómo exportar datos a Excel?'
     ];
-
-    // Comentado el código original para pruebas
-    /*
-    this.assistantService.getPopularQuestions().subscribe({
-      next: (response) => {
-        if (response.success) {
-          this.popularQuestions = response.data;
-        }
-      },
-      error: (error) => {
-        console.error('Error loading popular questions:', error);
-      }
-    });
-    */
   }
 
   loadChatHistory(): void {
-    // Datos de prueba para historial de chat
-    this.chatHistory = [
-      {
-        id: 1,
-        question: '¿Cómo funciona el sistema de indicadores?',
-        answer: 'El sistema de indicadores hospitalarios permite monitorear y evaluar la calidad de la atención médica a través de métricas específicas.',
-        timestamp: new Date(Date.now() - 3600000).toISOString(),
-        userId: 1
-      },
-      {
-        id: 2,
-        question: '¿Qué indicadores son más importantes?',
-        answer: 'Los indicadores más importantes incluyen la tasa de mortalidad, ocupación de camas, tiempo de espera y satisfacción del paciente.',
-        timestamp: new Date(Date.now() - 7200000).toISOString(),
-        userId: 1
-      }
-    ];
-
-    // Comentado el código original para pruebas
-    /*
     const user = JSON.parse(localStorage.getItem('user') || '{}');
     if (user.id) {
       this.assistantService.getChatHistory(user.id).subscribe({
         next: (response) => {
           if (response.success) {
             this.chatHistory = response.data;
+          } else {
+            // Fallback a historial vacío en caso de error
+            this.chatHistory = [];
           }
         },
         error: (error) => {
           console.error('Error loading chat history:', error);
+          // Fallback a historial vacío en caso de error
+          this.chatHistory = [];
         }
       });
+    } else {
+      // Si no hay usuario, historial vacío
+      this.chatHistory = [];
     }
-    */
   }
 
   addToChatHistory(question: string, answer: string): void {
@@ -311,11 +303,6 @@ export class AssistantComponent implements OnInit {
   }
 
   clearChatHistory(): void {
-    this.chatHistory = [];
-    this.toastService.success('Historial de chat limpiado');
-    
-    // Comentado el código original para pruebas
-    /*
     const user = JSON.parse(localStorage.getItem('user') || '{}');
     if (user.id) {
       this.assistantService.clearChatHistory(user.id).subscribe({
@@ -323,33 +310,38 @@ export class AssistantComponent implements OnInit {
           if (response.success) {
             this.chatHistory = [];
             this.toastService.success('Historial de chat limpiado');
+          } else {
+            this.toastService.error('Error al limpiar el historial');
           }
         },
         error: (error) => {
           this.toastService.error('Error al limpiar el historial');
           console.error('Error clearing chat history:', error);
+          // Fallback: limpiar localmente aunque falle el backend
+          this.chatHistory = [];
         }
       });
+    } else {
+      // Si no hay usuario, limpiar localmente
+      this.chatHistory = [];
+      this.toastService.success('Historial de chat limpiado');
     }
-    */
   }
 
   rateResponse(responseId: number, rating: number): void {
-    this.toastService.success('Calificación enviada');
-    
-    // Comentado el código original para pruebas
-    /*
     this.assistantService.rateResponse(responseId, rating).subscribe({
       next: (response) => {
         if (response.success) {
           this.toastService.success('Calificación enviada');
+        } else {
+          this.toastService.error('Error al enviar calificación');
         }
       },
       error: (error) => {
         console.error('Error rating response:', error);
+        this.toastService.error('Error al enviar calificación');
       }
     });
-    */
   }
 
   getConfidenceColor(confidence: number): string {
@@ -370,5 +362,100 @@ export class AssistantComponent implements OnInit {
 
   toggleHistory(): void {
     this.showHistory = !this.showHistory;
+  }
+
+  toggleMetrics(): void {
+    this.showMetrics = !this.showMetrics;
+    if (this.showMetrics && !this.metricsData) {
+      this.loadMetrics();
+    }
+  }
+
+  loadMetrics(): void {
+    this.assistantService.getOpenAiMetricsToday().subscribe({
+      next: (response) => {
+        if (response.success) {
+          this.metricsData = response.data;
+        }
+      },
+      error: (error) => {
+        console.error('Error loading metrics:', error);
+        this.toastService.error('Error al cargar métricas');
+      }
+    });
+
+    this.assistantService.getOpenAiCostProjection(30).subscribe({
+      next: (response) => {
+        if (response.success) {
+          this.costProjection = response.data;
+        }
+      },
+      error: (error) => {
+        console.error('Error loading cost projection:', error);
+      }
+    });
+  }
+
+  generateReport(): void {
+    if (!this.reportContext.trim()) {
+      this.toastService.error('Por favor ingrese el contexto del reporte');
+      return;
+    }
+
+    this.generatingReport = true;
+    this.assistantService.generateReport(this.reportContext).subscribe({
+      next: (response) => {
+        this.generatedReport = response.report;
+        this.toastService.success('Reporte generado exitosamente');
+      },
+      error: (error) => {
+        console.error('Error generating report:', error);
+        this.toastService.error('Error al generar el reporte');
+        this.generatedReport = 'Error al generar el reporte. Por favor intente nuevamente.';
+      },
+      complete: () => {
+        this.generatingReport = false;
+      }
+    });
+  }
+
+  testConnection(): void {
+    this.loading = true;
+    this.assistantService.testConnection().subscribe({
+      next: (response) => {
+        this.toastService.success(`Test exitoso: ${response.status}`);
+        console.log('Test response:', response);
+      },
+      error: (error) => {
+        console.error('Error testing connection:', error);
+        this.toastService.error('Error en la conexión con el asistente');
+      },
+      complete: () => {
+        this.loading = false;
+      }
+    });
+  }
+
+  copyReport(): void {
+    if (this.generatedReport) {
+      navigator.clipboard.writeText(this.generatedReport).then(() => {
+        this.toastService.success('Reporte copiado al portapapeles');
+      }).catch(() => {
+        this.toastService.error('Error al copiar el reporte');
+      });
+    }
+  }
+
+  downloadReport(): void {
+    if (this.generatedReport) {
+      const blob = new Blob([this.generatedReport], { type: 'text/plain' });
+      const url = window.URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `reporte_${new Date().toISOString().split('T')[0]}.txt`;
+      link.click();
+      window.URL.revokeObjectURL(url);
+      this.toastService.success('Reporte descargado');
+    }
   }
 }
