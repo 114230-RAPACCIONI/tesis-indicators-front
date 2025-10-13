@@ -162,71 +162,56 @@ export class DashboardComponent implements OnInit, OnDestroy {
     maintainAspectRatio: false,
     plugins: {
       legend: {
-        display: true,
-        position: 'bottom',
-        labels: {
-          color: '#495057',
-          font: {
-            size: 11,
-            weight: '500'
-          },
-          usePointStyle: true,
-          pointStyle: 'circle',
-          padding: 15,
-          generateLabels: (chart: any) => {
-            const data = chart.data;
-            if (data.labels.length && data.datasets.length) {
-              return data.labels.map((label: string, index: number) => {
-                const value = data.datasets[0].data[index];
-                const percentage = ((value / data.datasets[0].data.reduce((a: number, b: number) => a + b, 0)) * 100).toFixed(1);
-                return {
-                  text: `${label}: ${value.toFixed(1)}% (${percentage}%)`,
-                  fillStyle: data.datasets[0].backgroundColor[index],
-                  strokeStyle: data.datasets[0].borderColor[index],
-                  lineWidth: 2,
-                  hidden: false,
-                  index: index
-                };
-              });
-            }
-            return [];
-          }
-        }
+        display: false
       },
       tooltip: {
-        backgroundColor: 'rgba(0, 0, 0, 0.8)',
+        backgroundColor: 'rgba(0, 0, 0, 0.95)',
         titleColor: '#fff',
         bodyColor: '#fff',
         borderColor: '#dee2e6',
-        borderWidth: 1,
-        cornerRadius: 8,
+        borderWidth: 2,
+        cornerRadius: 15,
         displayColors: true,
+        padding: 12,
+        titleFont: {
+          size: 14,
+          weight: 'bold'
+        },
+        bodyFont: {
+          size: 13
+        },
         callbacks: {
           title: (context: any) => {
-            return 'Área: ' + context[0].label;
+            return context[0].label;
           },
           label: (context: any) => {
-            const value = context.parsed;
-            const total = context.dataset.data.reduce((a: number, b: number) => a + b, 0);
-            const percentage = ((value / total) * 100).toFixed(1);
+            const value = context.parsed || 0;
             let status = '';
             if (value >= 90) status = ' (Excelente)';
             else if (value >= 80) status = ' (Bueno)';
             else if (value >= 70) status = ' (Aceptable)';
             else if (value >= 60) status = ' (Bajo)';
             else status = ' (Crítico)';
-            return `Rendimiento: ${value.toFixed(1)}%${status}\nProporción: ${percentage}% del total`;
+            return `${value.toFixed(1)}% de rendimiento${status}`;
           }
         }
       }
     },
+    elements: {
+      arc: {
+        borderWidth: 4,
+        borderColor: '#fff',
+        hoverBorderWidth: 6,
+        hoverBorderColor: '#fff'
+      }
+    },
     animation: {
+      animateRotate: true,
+      animateScale: true,
       duration: 1500,
       easing: 'easeInOutQuart'
     },
-    interaction: {
-      intersect: false
-    }
+    cutout: '0%'
   };
   alertsData: any = null;
   shiftEfficiencyData: any = null;
@@ -238,22 +223,30 @@ export class DashboardComponent implements OnInit, OnDestroy {
     maintainAspectRatio: false,
     plugins: {
       legend: {
-        display: false // Ocultamos la leyenda porque la mostramos abajo
+        display: false
       },
       tooltip: {
-        backgroundColor: 'rgba(0, 0, 0, 0.8)',
+        backgroundColor: 'rgba(0, 0, 0, 0.95)',
         titleColor: '#fff',
         bodyColor: '#fff',
         borderColor: '#dee2e6',
-        borderWidth: 1,
-        cornerRadius: 8,
+        borderWidth: 2,
+        cornerRadius: 15,
         displayColors: true,
+        padding: 12,
+        titleFont: {
+          size: 14,
+          weight: 'bold'
+        },
+        bodyFont: {
+          size: 13
+        },
         callbacks: {
           title: (context: any) => {
-            return 'Tipo: ' + context[0].label;
+            return context[0].label;
           },
           label: (context: any) => {
-            const value = context.parsed;
+            const value = context.parsed || 0;
             const total = context.dataset.data.reduce((a: number, b: number) => a + b, 0);
             const percentage = total > 0 ? ((value / total) * 100).toFixed(1) : '0';
             return `${value} alertas (${percentage}% del total)`;
@@ -261,13 +254,21 @@ export class DashboardComponent implements OnInit, OnDestroy {
         }
       }
     },
+    elements: {
+      arc: {
+        borderWidth: 4,
+        borderColor: '#fff',
+        hoverBorderWidth: 6,
+        hoverBorderColor: '#fff'
+      }
+    },
     animation: {
+      animateRotate: true,
+      animateScale: true,
       duration: 1500,
       easing: 'easeInOutQuart'
     },
-    interaction: {
-      intersect: false
-    }
+    cutout: '0%'
   };
 
   // Datos para componentes
@@ -279,6 +280,9 @@ export class DashboardComponent implements OnInit, OnDestroy {
   // Estados de carga
   loading = true;
   loadingCharts = false;
+  
+  // Tiempo actual para mostrar en las alertas
+  currentTime = new Date().toLocaleTimeString();
 
   // Métricas del header
   totalIndicators = 0;
@@ -786,6 +790,8 @@ export class DashboardComponent implements OnInit, OnDestroy {
         };
           
           console.log('Datos de alertas cargados desde el backend:', data);
+          // Actualizar tiempo de última actualización
+          this.currentTime = new Date().toLocaleTimeString();
         } else {
           console.warn('Respuesta de alertas del backend no exitosa o sin datos:', response);
         }
