@@ -4,9 +4,9 @@ import { AuthService } from '../../../core/services/auth.service';
 import { NotificationService, Notification } from '../../../core/services/notification.service';
 import { HelpService, HelpContent } from '../../../core/services/help.service';
 import { Subject, takeUntil } from 'rxjs';
-import {NgClass, NgStyle} from '@angular/common';
+import { NgClass } from '@angular/common';
 import { NotificationsComponent } from '../notifications/notifications.component';
-import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
+import { DomSanitizer } from '@angular/platform-browser';
 
 @Component({
   selector: 'app-header',
@@ -23,8 +23,6 @@ export class HeaderComponent implements OnInit, OnDestroy {
   showHelp = false;
   notifications: Notification[] = [];
   notificationsCount = 0;
-  showNotifications = false;
-  isSidebarOpen = true; // Estado del sidebar
   helpContent: HelpContent;
   private destroy$ = new Subject<void>();
 
@@ -52,17 +50,6 @@ export class HeaderComponent implements OnInit, OnDestroy {
     this.destroy$.next();
     this.destroy$.complete();
     this.notificationService.disconnect();
-  }
-
-  // Método para alternar el sidebar
-  toggleSidebar(): void {
-    this.isSidebarOpen = !this.isSidebarOpen;
-    this.sidebarToggle.emit();
-  }
-
-  // Método para regresar a la página anterior
-  goBack(): void {
-    window.history.back();
   }
 
   private loadUserProfile(): void {
@@ -111,23 +98,23 @@ export class HeaderComponent implements OnInit, OnDestroy {
     // Crear y mostrar un toast de notificación de forma segura
     const toast = document.createElement('div');
     toast.className = `toast-notification toast-${this.escapeHtml(notification.type)}`;
-    
+
     // Crear elementos de forma segura sin innerHTML
     const toastHeader = document.createElement('div');
     toastHeader.className = 'toast-header';
-    
+
     const strong = document.createElement('strong');
     strong.textContent = notification.title; // textContent es seguro
-    
+
     const closeButton = document.createElement('button');
     closeButton.type = 'button';
     closeButton.className = 'btn-close';
     closeButton.addEventListener('click', () => toast.remove());
-    
+
     const toastBody = document.createElement('div');
     toastBody.className = 'toast-body';
     toastBody.textContent = notification.message; // textContent es seguro
-    
+
     toastHeader.appendChild(strong);
     toastHeader.appendChild(closeButton);
     toast.appendChild(toastHeader);
@@ -147,80 +134,9 @@ export class HeaderComponent implements OnInit, OnDestroy {
     }
   }
 
-  getSectionTitle(): string {
-    const currentRoute = this.router.url;
-    const routeMap: { [key: string]: string } = {
-      '/dashboard': 'Dashboard',
-      '/users': 'Usuarios',
-      '/areas': 'Áreas',
-      '/indicators': 'Indicadores',
-      '/records': 'Registros',
-      '/profile': 'Mi Perfil',
-      '/config': 'Configuración'
-    };
-
-    return routeMap[currentRoute] || 'Sistema de Indicadores';
-  }
-
   toggleHelp(): void {
     this.showHelp = !this.showHelp;
   }
-
-  toggleNotifications(): void {
-    this.showNotifications = !this.showNotifications;
-  }
-
-  closeNotifications(): void {
-    this.showNotifications = false;
-  }
-
-  // Método para manejar clic fuera del panel
-  onNotificationsPanelClick(event: Event): void {
-    event.stopPropagation();
-  }
-
-  markAsRead(notificationId: number): void {
-    this.notificationService.markNotificationsAsRead([notificationId]);
-  }
-
-  deleteNotification(notificationId: number): void {
-    this.notificationService.deleteNotificationById(notificationId);
-  }
-
-  markAllAsRead(): void {
-    const unreadIds = this.notifications
-      .filter(n => !n.isRead)
-      .map(n => n.id);
-
-    if (unreadIds.length > 0) {
-      this.notificationService.markNotificationsAsRead(unreadIds);
-    }
-  }
-
-  getNotificationIcon(type: string): string {
-    const iconMap: { [key: string]: string } = {
-      'info': 'bi-info-circle',
-      'success': 'bi-check-circle',
-      'warning': 'bi-exclamation-triangle',
-      'error': 'bi-x-circle'
-    };
-    return iconMap[type] || 'bi-bell';
-  }
-
-  getNotificationColor(type: string): string {
-    const colorMap: { [key: string]: string } = {
-      'info': '#0d6efd',
-      'success': '#198754',
-      'warning': '#ffc107',
-      'error': '#dc3545'
-    };
-    return colorMap[type] || '#6c757d';
-  }
-
-  get unreadNotificationsCount(): number {
-    return this.notifications.filter(n => !n.isRead).length;
-  }
-
   formatDate(dateString: string): string {
     const date = new Date(dateString);
     const now = new Date();
@@ -248,7 +164,7 @@ export class HeaderComponent implements OnInit, OnDestroy {
   /**
    * Sanitiza HTML de forma segura para prevenir XSS
    */
-  getSafeHtml(html: string): SafeHtml {
+  getSafeHtml(html: string): string {
     if (!html) return '';
     return this.sanitizer.sanitize(SecurityContext.HTML, html) || '';
   }

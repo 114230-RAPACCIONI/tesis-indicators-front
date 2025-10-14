@@ -243,42 +243,6 @@
       </div>
     </div>
 
-    <!-- Columna 2: Sugerencias Mejoradas -->
-    <div class="suggestions-section-new">
-      <div class="suggestions-header">
-        <h4 class="suggestions-title">
-          <i class="bi bi-lightbulb-fill"></i>
-          Sugerencias Inteligentes
-        </h4>
-        <button class="toggle-btn" (click)="toggleSuggestions()">
-          <i class="bi" [ngClass]="showSuggestions ? 'bi-chevron-up' : 'bi-chevron-down'"></i>
-        </button>
-      </div>
-
-      @if (showSuggestions) {
-        <div class="suggestions-content">
-          @for (suggestion of suggestions; track suggestion.id) {
-            <div class="suggestion-card" (click)="useSuggestion(suggestion)">
-              <div class="suggestion-header-card">
-                <h5 class="suggestion-title-card">{{ suggestion.title }}</h5>
-                <span class="suggestion-badge" [ngClass]="suggestion.category === 'Indicadores' ? 'badge-indicators' :
-                                                           suggestion.category === 'Reportes' ? 'badge-reports' : 'badge-general'">
-                  {{ suggestion.category }}
-                </span>
-              </div>
-              <p class="suggestion-description-card">{{ suggestion.description }}</p>
-              <div class="suggestion-meta-card">
-                <div class="relevance-meter">
-                  <div class="relevance-bar" [style.width.%]="suggestion.relevance"></div>
-                </div>
-                <span class="relevance-text">{{ suggestion.relevance }}% relevante</span>
-              </div>
-            </div>
-          }
-        </div>
-      }
-    </div>
-
     <!-- Columna 3: Preguntas Populares Mejoradas -->
     <div class="popular-questions-section-new">
       <div class="popular-header">
@@ -316,7 +280,7 @@
             <i class="bi bi-x-lg"></i>
           </button>
         </div>
-        
+
         <div class="metrics-body">
           @if (metricsData) {
             <div class="metrics-grid">
@@ -327,7 +291,7 @@
                   <div class="metric-label">Consultas Totales</div>
                 </div>
               </div>
-              
+
               <div class="metric-card">
                 <div class="metric-icon"><i class="bi bi-cpu"></i></div>
                 <div class="metric-content">
@@ -335,7 +299,7 @@
                   <div class="metric-label">Tokens Usados</div>
                 </div>
               </div>
-              
+
               <div class="metric-card">
                 <div class="metric-icon"><i class="bi bi-currency-dollar"></i></div>
                 <div class="metric-content">
@@ -343,7 +307,7 @@
                   <div class="metric-label">Costo Total</div>
                 </div>
               </div>
-              
+
               <div class="metric-card">
                 <div class="metric-icon"><i class="bi bi-lightning-charge"></i></div>
                 <div class="metric-content">
@@ -352,7 +316,7 @@
                 </div>
               </div>
             </div>
-            
+
             @if (costProjection) {
               <div class="cost-projection">
                 <h4><i class="bi bi-graph-up-arrow"></i> Proyección de Costos (30 días)</h4>
@@ -392,18 +356,18 @@
       <div class="card-body">
         <div class="mb-3">
           <label for="reportContext" class="form-label">Contexto del Reporte</label>
-          <textarea 
-            id="reportContext" 
-            class="form-control" 
-            rows="3" 
-            [(ngModel)]="reportContext" 
+          <textarea
+            id="reportContext"
+            class="form-control"
+            rows="3"
+            [(ngModel)]="reportContext"
             placeholder="Ej: Generar un reporte del desempeño de indicadores del último trimestre..."
             [disabled]="generatingReport"></textarea>
         </div>
         <div class="d-flex gap-2">
-          <button 
-            class="btn btn-primary" 
-            (click)="generateReport()" 
+          <button
+            class="btn btn-primary"
+            (click)="generateReport()"
             [disabled]="generatingReport || !reportContext.trim()">
             <i class="bi" [ngClass]="generatingReport ? 'bi-hourglass-split' : 'bi-file-earmark-plus'"></i>
             {{ generatingReport ? 'Generando...' : 'Generar Reporte' }}
@@ -417,7 +381,7 @@
             </button>
           }
         </div>
-        
+
         @if (generatedReport) {
           <div class="mt-3">
             <label class="form-label">Reporte Generado:</label>
