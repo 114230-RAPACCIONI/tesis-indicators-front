@@ -48,14 +48,44 @@ export class SignalRService {
       this.setupEventHandlers();
 
       await this.hubConnection.start();
+      console.log('✅ SignalR connected successfully');
 
       // Suscribirse al grupo de usuario
       const user = this.authService.getUser();
       if (user) {
         await this.hubConnection.invoke('SubscribeToUser', user.id.toString());
+        
+        // Cargar notificaciones iniciales desde el backend
+        await this.loadInitialNotifications();
       }
     } catch (error) {
       console.error('Error connecting to SignalR:', error);
+    }
+  }
+
+  /**
+   * Cargar notificaciones iniciales desde el backend
+   */
+  private async loadInitialNotifications(): Promise<void> {
+    try {
+      const response = await fetch(`${environment.indicatorApiUrl}/notifications?page=1&pageSize=10`, {
+        headers: {
+          'Authorization': `Bearer ${localStorage.getItem('token')}`
+        }
+      });
+
+      if (response.ok) {
+        const notifications: NotificationDto[] = await response.json();
+        this.notificationsSubject.next(notifications);
+        
+        // Actualizar contador de no leídas
+        const unreadCount = notifications.filter(n => !n.isRead).length;
+        this.unreadCountSubject.next(unreadCount);
+        
+        console.log(`📬 Cargadas ${notifications.length} notificaciones (${unreadCount} no leídas)`);
+      }
+    } catch (error) {
+      console.error('Error loading initial notifications:', error);
     }
   }
 

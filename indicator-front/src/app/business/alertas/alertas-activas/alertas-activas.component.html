@@ -1,328 +1,400 @@
-<div class="alertas-activas-container">
-  <div class="alertas-activas-header">
-    <h1 class="alertas-activas-title">
-      <i class="bi bi-bell-fill me-3"></i>
-      Alertas Activas
-    </h1>
-    <p class="alertas-activas-subtitle">
-      Visualiza y gestiona las alertas actualmente activas en el sistema de indicadores hospitalarios
-    </p>
+<!-- ============================================
+     ALERTAS ACTIVAS - DISEÑO RESPONSIVE
+     Bootstrap 5 + CSS Personalizado
+     ============================================ -->
+
+<div class="container-fluid">
+  <!-- Header Principal -->
+  <div class="row mb-4">
+    <div class="col-12">
+      <div class="header-principal d-flex align-items-center">
+        <div class="me-3">
+          <i class="bi bi-bell-fill icono-principal"></i>
+        </div>
+        <div>
+          <h1 class="mb-1">Alertas Activas</h1>
+          <p class="mb-0">Visualiza y gestiona las alertas actualmente activas en el sistema</p>
+        </div>
+      </div>
+    </div>
   </div>
 
-  <div class="alertas-activas-content">
-    <!-- Filtros y Búsqueda -->
-    <div class="alertas-section">
-      <h3 class="section-title">
-        <i class="bi bi-funnel me-2"></i>
-        Filtros y Búsqueda
-      </h3>
-      
-      <form [formGroup]="filtrosForm" (ngSubmit)="aplicarFiltros()" class="filtros-form">
-        <div class="filtros-grid">
-          <div class="form-group">
-            <label for="severidad">Severidad</label>
-            <select 
-              id="severidad"
-              formControlName="severidad"
-              class="form-control">
-              <option value="">Todas las severidades</option>
-              <option value="critica">Crítica</option>
-              <option value="alta">Alta</option>
-              <option value="media">Media</option>
-              <option value="baja">Baja</option>
-            </select>
-          </div>
-          
-          <div class="form-group">
-            <label for="area">Área</label>
-            <select 
-              id="area"
-              formControlName="area"
-              class="form-control">
-              <option value="">Todas las áreas</option>
-              <option value="maternidad">Maternidad</option>
-              <option value="neonatologia">Neonatología</option>
-              <option value="uci">UCI Neonatal</option>
-              <option value="quirurgico">Quirúrgico</option>
-              <option value="ambulatorio">Ambulatorio</option>
-            </select>
-          </div>
-          
-          <div class="form-group">
-            <label for="indicador">Indicador</label>
-            <select 
-              id="indicador"
-              formControlName="indicador"
-              class="form-control">
-              <option value="">Todos los indicadores</option>
-              <option value="tasa-cesareas">Tasa de Cesáreas</option>
-              <option value="mortalidad-materna">Mortalidad Materna</option>
-              <option value="ocupacion-uci">Ocupación UCI</option>
-              <option value="tasa-infeccion">Tasa de Infección</option>
-              <option value="tiempo-estancia">Tiempo de Estancia</option>
-            </select>
-          </div>
-          
-          <div class="form-group">
-            <label for="estado">Estado</label>
-            <select 
-              id="estado"
-              formControlName="estado"
-              class="form-control">
-              <option value="">Todos los estados</option>
-              <option value="activa">Activa</option>
-              <option value="en_revision">En Revisión</option>
-              <option value="escalada">Escalada</option>
-            </select>
-          </div>
+  <!-- Filtros -->
+  <div class="row mb-4">
+    <div class="col-12">
+      <div class="card filtros-container">
+        <div class="card-header">
+          <h5 class="card-title mb-0">
+            <i class="bi bi-funnel me-2 text-primary"></i>
+            Filtros y Búsqueda
+          </h5>
         </div>
-        
-        <div class="form-actions">
-          <button type="submit" class="btn btn-primary">
-            <i class="bi bi-search me-2"></i>
-            Aplicar Filtros
-          </button>
-          <button type="button" class="btn btn-secondary" (click)="limpiarFiltros()">
-            <i class="bi bi-arrow-clockwise me-2"></i>
-            Limpiar
-          </button>
-          <button type="button" class="btn btn-success" (click)="actualizarAlertas()">
-            <i class="bi bi-arrow-clockwise me-2"></i>
-            Actualizar
-          </button>
-        </div>
-      </form>
-    </div>
-
-    <!-- Resumen de Alertas -->
-    @if (resumenAlertas) {
-      <div class="alertas-section">
-        <h3 class="section-title">
-          <i class="bi bi-graph-up me-2"></i>
-          Resumen de Alertas
-        </h3>
-        
-        <div class="resumen-grid">
-          <div class="resumen-card critica">
-            <div class="resumen-icon">
-              <i class="bi bi-exclamation-triangle-fill"></i>
-            </div>
-            <div class="resumen-content">
-              <h4>Críticas</h4>
-              <p class="resumen-value">{{ resumenAlertas.criticas }}</p>
-              <p class="resumen-description">Requieren atención inmediata</p>
-            </div>
-          </div>
-          
-          <div class="resumen-card alta">
-            <div class="resumen-icon">
-              <i class="bi bi-exclamation-circle"></i>
-            </div>
-            <div class="resumen-content">
-              <h4>Altas</h4>
-              <p class="resumen-value">{{ resumenAlertas.altas }}</p>
-              <p class="resumen-description">Necesitan atención urgente</p>
-            </div>
-          </div>
-          
-          <div class="resumen-card media">
-            <div class="resumen-icon">
-              <i class="bi bi-info-circle"></i>
-            </div>
-            <div class="resumen-content">
-              <h4>Medias</h4>
-              <p class="resumen-value">{{ resumenAlertas.medias }}</p>
-              <p class="resumen-description">Monitoreo requerido</p>
-            </div>
-          </div>
-          
-          <div class="resumen-card baja">
-            <div class="resumen-icon">
-              <i class="bi bi-info"></i>
-            </div>
-            <div class="resumen-content">
-              <h4>Bajas</h4>
-              <p class="resumen-value">{{ resumenAlertas.bajas }}</p>
-              <p class="resumen-description">Informativas</p>
-            </div>
-          </div>
-          
-          <div class="resumen-card total">
-            <div class="resumen-icon">
-              <i class="bi bi-bell"></i>
-            </div>
-            <div class="resumen-content">
-              <h4>Total</h4>
-              <p class="resumen-value">{{ resumenAlertas.total }}</p>
-              <p class="resumen-description">Alertas activas</p>
-            </div>
-          </div>
-        </div>
-      </div>
-    }
-
-    <!-- Lista de Alertas -->
-    <div class="alertas-section">
-      <div class="alertas-header">
-        <h3 class="section-title">
-          <i class="bi bi-list-ul me-2"></i>
-          Lista de Alertas Activas
-        </h3>
-        
-        <div class="alertas-actions">
-          <button class="btn btn-outline-primary" (click)="exportarAlertas()">
-            <i class="bi bi-download me-2"></i>
-            Exportar
-          </button>
-          <button class="btn btn-outline-success" (click)="resolverTodas()">
-            <i class="bi bi-check-all me-2"></i>
-            Resolver Todas
-          </button>
-        </div>
-      </div>
-      
-      @if (alertas.length > 0) {
-        <div class="alertas-list">
-          @for (alerta of alertas; track alerta.id) {
-            <div class="alerta-card" [class]="alerta.severidad">
-              <div class="alerta-header">
-                <div class="alerta-info">
-                  <div class="alerta-severidad">
-                    <i [class]="obtenerIconoSeveridad(alerta.severidad)"></i>
-                    <span class="severidad-texto">{{ alerta.severidad | titlecase }}</span>
-                  </div>
-                  <div class="alerta-titulo">
-                    <h4>{{ alerta.titulo }}</h4>
-                    <span class="alerta-fecha">{{ alerta.fechaCreacion | date:'dd/MM/yyyy HH:mm' }}</span>
-                  </div>
-                </div>
-                
-                <div class="alerta-estado">
-                  <span class="estado-badge" [class]="alerta.estado">
-                    {{ alerta.estado | titlecase }}
-                  </span>
-                </div>
+        <div class="card-body">
+          <form [formGroup]="filtrosForm" (ngSubmit)="aplicarFiltros()">
+            <div class="row g-3">
+              <div class="col-md-6 col-lg-3">
+                <label for="severidad" class="form-label fw-semibold">Severidad</label>
+                <select id="severidad" formControlName="severidad" class="form-select">
+                  <option value="">Todas las severidades</option>
+                  <option value="critica">Crítica</option>
+                  <option value="alta">Alta</option>
+                  <option value="media">Media</option>
+                  <option value="baja">Baja</option>
+                </select>
               </div>
               
-              <div class="alerta-body">
-                <p class="alerta-descripcion">{{ alerta.descripcion }}</p>
-                
-                <div class="alerta-detalles">
-                  <div class="detalle-item">
-                    <span class="detalle-label">Indicador:</span>
-                    <span class="detalle-valor">{{ alerta.indicador }}</span>
-                  </div>
-                  <div class="detalle-item">
-                    <span class="detalle-label">Área:</span>
-                    <span class="detalle-valor">{{ alerta.area }}</span>
-                  </div>
-                  <div class="detalle-item">
-                    <span class="detalle-label">Valor Actual:</span>
-                    <span class="detalle-valor">{{ alerta.valorActual | number:'1.2-2' }}</span>
-                  </div>
-                  <div class="detalle-item">
-                    <span class="detalle-label">Umbral:</span>
-                    <span class="detalle-valor">{{ alerta.umbral | number:'1.2-2' }}</span>
-                  </div>
-                </div>
-                
-                @if (alerta.recomendaciones.length > 0) {
-                  <div class="alerta-recomendaciones">
-                    <h5>Recomendaciones:</h5>
-                    <ul>
-                      @for (recomendacion of alerta.recomendaciones; track $index) {
-                        <li>{{ recomendacion }}</li>
-                      }
-                    </ul>
-                  </div>
-                }
+              <div class="col-md-6 col-lg-3">
+                <label for="area" class="form-label fw-semibold">Área</label>
+                <select id="area" formControlName="area" class="form-select">
+                  <option value="">Todas las áreas</option>
+                  <option value="maternidad">Maternidad</option>
+                  <option value="neonatologia">Neonatología</option>
+                  <option value="uci">UCI Neonatal</option>
+                  <option value="quirurgico">Quirúrgico</option>
+                  <option value="ambulatorio">Ambulatorio</option>
+                </select>
               </div>
               
-              <div class="alerta-actions">
-                <button class="btn btn-sm btn-outline-primary" (click)="verDetalles(alerta)">
-                  <i class="bi bi-eye me-1"></i>
-                  Ver Detalles
-                </button>
-                <button class="btn btn-sm btn-outline-warning" (click)="marcarEnRevision(alerta)">
-                  <i class="bi bi-clock me-1"></i>
-                  En Revisión
-                </button>
-                <button class="btn btn-sm btn-outline-danger" (click)="escalarAlerta(alerta)">
-                  <i class="bi bi-arrow-up me-1"></i>
-                  Escalar
-                </button>
-                <button class="btn btn-sm btn-success" (click)="resolverAlerta(alerta)">
-                  <i class="bi bi-check me-1"></i>
-                  Resolver
-                </button>
+              <div class="col-md-6 col-lg-3">
+                <label for="indicador" class="form-label fw-semibold">Indicador</label>
+                <select id="indicador" formControlName="indicador" class="form-select">
+                  <option value="">Todos los indicadores</option>
+                  <option value="tasa-cesareas">Tasa de Cesáreas</option>
+                  <option value="mortalidad-materna">Mortalidad Materna</option>
+                  <option value="ocupacion-uci">Ocupación UCI</option>
+                  <option value="tasa-infeccion">Tasa de Infección</option>
+                  <option value="tiempo-estancia">Tiempo de Estancia</option>
+                </select>
+              </div>
+              
+              <div class="col-md-6 col-lg-3">
+                <label for="estado" class="form-label fw-semibold">Estado</label>
+                <select id="estado" formControlName="estado" class="form-select">
+                  <option value="">Todos los estados</option>
+                  <option value="activa">Activa</option>
+                  <option value="en_revision">En Revisión</option>
+                  <option value="escalada">Escalada</option>
+                </select>
               </div>
             </div>
-          }
-        </div>
-        
-        <!-- Paginación -->
-        @if (totalPaginas > 1) {
-          <div class="paginacion">
-            <button 
-              class="btn btn-outline-primary" 
-              [disabled]="paginaActual === 1"
-              (click)="cambiarPagina(paginaActual - 1)">
-              <i class="bi bi-chevron-left"></i>
-              Anterior
-            </button>
             
-            <div class="paginas">
-              @for (pagina of obtenerPaginas(); track pagina) {
-                <button 
-                  class="btn btn-pagina" 
-                  [class]="pagina === paginaActual ? 'btn-primary' : 'btn-outline-primary'"
-                  (click)="cambiarPagina(pagina)">
-                  {{ pagina }}
-                </button>
+            <div class="row mt-3">
+              <div class="col-12">
+                <div class="d-flex flex-wrap gap-2">
+                  <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-search me-2"></i>
+                    Aplicar Filtros
+                  </button>
+                  <button type="button" class="btn btn-outline-secondary" (click)="limpiarFiltros()">
+                    <i class="bi bi-arrow-clockwise me-2"></i>
+                    Limpiar
+                  </button>
+                  <button type="button" class="btn btn-outline-success" (click)="actualizarAlertas()">
+                    <i class="bi bi-arrow-clockwise me-2"></i>
+                    Actualizar
+                  </button>
+                </div>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Resumen de Alertas -->
+  @if (resumenAlertas) {
+    <div class="row mb-4">
+      <div class="col-12">
+        <div class="card resumen-container">
+          <div class="card-header">
+            <h5 class="card-title mb-0">
+              <i class="bi bi-graph-up me-2 text-primary"></i>
+              Resumen de Alertas
+            </h5>
+          </div>
+          <div class="card-body">
+            <div class="row g-3">
+              <div class="col-6 col-md-4 col-lg-2">
+                <div class="resumen-card criticas">
+                  <i class="bi bi-exclamation-triangle-fill icono"></i>
+                  <div class="numero">{{ resumenAlertas.criticas }}</div>
+                  <div class="etiqueta">Críticas</div>
+                  <div class="descripcion">Atención inmediata</div>
+                </div>
+              </div>
+              
+              <div class="col-6 col-md-4 col-lg-2">
+                <div class="resumen-card altas">
+                  <i class="bi bi-exclamation-circle icono"></i>
+                  <div class="numero">{{ resumenAlertas.altas }}</div>
+                  <div class="etiqueta">Altas</div>
+                  <div class="descripcion">Atención urgente</div>
+                </div>
+              </div>
+              
+              <div class="col-6 col-md-4 col-lg-2">
+                <div class="resumen-card medias">
+                  <i class="bi bi-info-circle icono"></i>
+                  <div class="numero">{{ resumenAlertas.medias }}</div>
+                  <div class="etiqueta">Medias</div>
+                  <div class="descripcion">Monitoreo requerido</div>
+                </div>
+              </div>
+              
+              <div class="col-6 col-md-4 col-lg-2">
+                <div class="resumen-card bajas">
+                  <i class="bi bi-info icono"></i>
+                  <div class="numero">{{ resumenAlertas.bajas }}</div>
+                  <div class="etiqueta">Bajas</div>
+                  <div class="descripcion">Informativas</div>
+                </div>
+              </div>
+              
+              <div class="col-12 col-md-4 col-lg-4">
+                <div class="resumen-card total">
+                  <i class="bi bi-bell icono"></i>
+                  <div class="numero">{{ resumenAlertas.total }}</div>
+                  <div class="etiqueta">Total de Alertas</div>
+                  <div class="descripcion">Activas en el sistema</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- Lista de Alertas -->
+  <div class="row">
+    <div class="col-12">
+      <div class="card lista-alertas">
+        <div class="card-header d-flex justify-content-between align-items-center">
+          <h5 class="card-title mb-0">
+            <i class="bi bi-list-ul me-2 text-primary"></i>
+            Lista de Alertas Activas
+          </h5>
+          <div class="d-flex gap-2">
+            <button class="btn btn-outline-primary btn-sm" (click)="exportarAlertas()">
+              <i class="bi bi-download me-1"></i>
+              Exportar
+            </button>
+            <button class="btn btn-outline-success btn-sm" (click)="resolverTodas()">
+              <i class="bi bi-check-all me-1"></i>
+              Resolver Todas
+            </button>
+          </div>
+        </div>
+        <div class="card-body p-0">
+          @if (alertas.length > 0) {
+            <div class="list-group list-group-flush">
+              @for (alerta of alertas; track alerta.id) {
+                <div class="alerta-item">
+                  <div class="row">
+                    <!-- Severidad y Título -->
+                    <div class="col-12 col-lg-8">
+                      <div class="d-flex align-items-start mb-3">
+                        <div class="me-3">
+                          <i [class]="obtenerIconoSeveridad(alerta.severidad)" 
+                             [class]="alerta.severidad === 'critica' ? 'text-danger' : 
+                                     alerta.severidad === 'alta' ? 'text-warning' : 
+                                     alerta.severidad === 'media' ? 'text-info' : 'text-secondary'"
+                             class="severidad-icono"></i>
+                        </div>
+                        <div class="flex-grow-1">
+                          <div class="d-flex align-items-center mb-2">
+                            <h5 class="mb-0 me-3">{{ alerta.titulo }}</h5>
+                            <span class="severidad-badge" 
+                                  [class]="alerta.severidad === 'critica' ? 'critica' : 
+                                          alerta.severidad === 'alta' ? 'alta' : 
+                                          alerta.severidad === 'media' ? 'media' : 'baja'">
+                              {{ alerta.severidad | titlecase }}
+                            </span>
+                          </div>
+                          <p class="text-muted mb-2">{{ alerta.descripcion }}</p>
+                          <small class="text-muted">
+                            <i class="bi bi-calendar me-1"></i>
+                            {{ alerta.fechaCreacion | date:'dd/MM/yyyy HH:mm' }}
+                          </small>
+                        </div>
+                      </div>
+                      
+                      <!-- Detalles -->
+                      <div class="detalles-alerta">
+                        <div class="row g-2">
+                          <div class="col-6 col-md-3">
+                            <div class="detalle-item">
+                              <div class="detalle-etiqueta">Indicador</div>
+                              <div class="detalle-valor">{{ alerta.indicador }}</div>
+                            </div>
+                          </div>
+                          <div class="col-6 col-md-3">
+                            <div class="detalle-item">
+                              <div class="detalle-etiqueta">Área</div>
+                              <div class="detalle-valor">{{ alerta.area }}</div>
+                            </div>
+                          </div>
+                          <div class="col-6 col-md-3">
+                            <div class="detalle-item">
+                              <div class="detalle-etiqueta">Valor Actual</div>
+                              <div class="detalle-valor primario">{{ alerta.valorActual | number:'1.2-2' }}</div>
+                            </div>
+                          </div>
+                          <div class="col-6 col-md-3">
+                            <div class="detalle-item">
+                              <div class="detalle-etiqueta">Umbral</div>
+                              <div class="detalle-valor">{{ alerta.umbral | number:'1.2-2' }}</div>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                      
+                      <!-- Recomendaciones -->
+                      @if (alerta.recomendaciones.length > 0) {
+                        <div class="recomendaciones">
+                          <h6 class="alert-heading mb-2">
+                            <i class="bi bi-lightbulb me-1"></i>
+                            Recomendaciones
+                          </h6>
+                          <ul class="mb-0 small">
+                            @for (recomendacion of alerta.recomendaciones; track $index) {
+                              <li>{{ recomendacion }}</li>
+                            }
+                          </ul>
+                        </div>
+                      }
+                    </div>
+                    
+                    <!-- Estado y Acciones -->
+                    <div class="col-12 col-lg-4">
+                      <div class="d-flex flex-column h-100">
+                        <div class="mb-3">
+                          <span class="estado-badge">{{ alerta.estado | titlecase }}</span>
+                        </div>
+                        
+                        <div class="acciones-container">
+                          <button class="btn btn-outline-primary btn-accion" (click)="verDetalles(alerta)">
+                            <i class="bi bi-eye me-1"></i>
+                            Ver Detalles
+                          </button>
+                          <button class="btn btn-outline-warning btn-accion" (click)="marcarEnRevision(alerta)">
+                            <i class="bi bi-clock me-1"></i>
+                            En Revisión
+                          </button>
+                          <button class="btn btn-outline-danger btn-accion" (click)="escalarAlerta(alerta)">
+                            <i class="bi bi-arrow-up me-1"></i>
+                            Escalar
+                          </button>
+                          <button class="btn btn-success btn-accion" (click)="resolverAlerta(alerta)">
+                            <i class="bi bi-check me-1"></i>
+                            Resolver
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
               }
             </div>
             
-            <button 
-              class="btn btn-outline-primary" 
-              [disabled]="paginaActual === totalPaginas"
-              (click)="cambiarPagina(paginaActual + 1)">
-              Siguiente
-              <i class="bi bi-chevron-right"></i>
-            </button>
-          </div>
-        }
-      } @else {
-        <div class="no-alertas">
-          <div class="no-alertas-icon">
-            <i class="bi bi-check-circle"></i>
-          </div>
-          <h4>No hay alertas activas</h4>
-          <p>Todos los indicadores están dentro de los rangos normales</p>
+            <!-- Paginación -->
+            @if (totalPaginas > 1) {
+              <div class="paginacion-container">
+                <div class="d-flex justify-content-between align-items-center">
+                  <div class="text-muted small">
+                    Página {{ paginaActual }} de {{ totalPaginas }} 
+                    ({{ totalAlertas }} alertas totales)
+                  </div>
+                  <nav aria-label="Paginación de alertas">
+                    <ul class="pagination pagination-sm mb-0">
+                      <li class="page-item" [class.disabled]="paginaActual === 1">
+                        <button class="page-link" 
+                                [disabled]="paginaActual === 1"
+                                (click)="cambiarPagina(paginaActual - 1)">
+                          <i class="bi bi-chevron-left"></i>
+                        </button>
+                      </li>
+                      @for (pagina of obtenerPaginas(); track pagina) {
+                        <li class="page-item" [class.active]="pagina === paginaActual">
+                          <button class="page-link" (click)="cambiarPagina(pagina)">
+                            {{ pagina }}
+                          </button>
+                        </li>
+                      }
+                      <li class="page-item" [class.disabled]="paginaActual === totalPaginas">
+                        <button class="page-link" 
+                                [disabled]="paginaActual === totalPaginas"
+                                (click)="cambiarPagina(paginaActual + 1)">
+                          <i class="bi bi-chevron-right"></i>
+                        </button>
+                      </li>
+                    </ul>
+                  </nav>
+                </div>
+              </div>
+            }
+          } @else {
+            <div class="estado-vacio">
+              <div class="mb-4">
+                <i class="bi bi-check-circle icono-vacio"></i>
+              </div>
+              <h4 class="mb-2">No hay alertas activas</h4>
+              <p class="mb-4">Todos los indicadores están dentro de los rangos normales</p>
+              <button class="btn btn-outline-primary" (click)="actualizarAlertas()">
+                <i class="bi bi-arrow-clockwise me-2"></i>
+                Actualizar
+              </button>
+            </div>
+          }
         </div>
-      }
+      </div>
     </div>
+  </div>
 
-    <!-- Información Adicional -->
-    <div class="alertas-section">
-      <h3 class="section-title">
-        <i class="bi bi-info-circle me-2"></i>
-        Información del Sistema de Alertas
-      </h3>
-      
-      <div class="info-grid">
-        <div class="info-card">
-          <h4>¿Cómo Funcionan las Alertas?</h4>
-          <p>El sistema genera alertas automáticamente cuando los indicadores superan los umbrales establecidos, ayudando a identificar problemas tempranamente.</p>
+  <!-- Información Adicional -->
+  <div class="row mt-4">
+    <div class="col-12">
+      <div class="card info-sistema">
+        <div class="card-header">
+          <h5 class="card-title mb-0">
+            <i class="bi bi-info-circle me-2 text-primary"></i>
+            Información del Sistema de Alertas
+          </h5>
         </div>
-        
-        <div class="info-card">
-          <h4>Niveles de Severidad</h4>
-          <p><strong>Crítica:</strong> Requiere atención inmediata. <strong>Alta:</strong> Necesita atención urgente. <strong>Media:</strong> Monitoreo requerido. <strong>Baja:</strong> Informativa.</p>
-        </div>
-        
-        <div class="info-card">
-          <h4>Gestión de Alertas</h4>
-          <p>Puedes marcar alertas como "En Revisión", escalarlas a niveles superiores, o resolverlas cuando se hayan tomado las medidas necesarias.</p>
+        <div class="card-body">
+          <div class="row g-4">
+            <div class="col-md-4">
+              <div class="info-item">
+                <i class="bi bi-gear text-primary icono"></i>
+                <h6 class="fw-bold mb-2">¿Cómo Funcionan las Alertas?</h6>
+                <p class="small text-muted mb-0">
+                  El sistema genera alertas automáticamente cuando los indicadores superan los umbrales establecidos, ayudando a identificar problemas tempranamente.
+                </p>
+              </div>
+            </div>
+            
+            <div class="col-md-4">
+              <div class="info-item">
+                <i class="bi bi-exclamation-triangle text-warning icono"></i>
+                <h6 class="fw-bold mb-2">Niveles de Severidad</h6>
+                <p class="small text-muted mb-0">
+                  <strong>Crítica:</strong> Atención inmediata. <strong>Alta:</strong> Atención urgente. 
+                  <strong>Media:</strong> Monitoreo requerido. <strong>Baja:</strong> Informativa.
+                </p>
+              </div>
+            </div>
+            
+            <div class="col-md-4">
+              <div class="info-item">
+                <i class="bi bi-tools text-success icono"></i>
+                <h6 class="fw-bold mb-2">Gestión de Alertas</h6>
+                <p class="small text-muted mb-0">
+                  Puedes marcar alertas como "En Revisión", escalarlas a niveles superiores, o resolverlas cuando se hayan tomado las medidas necesarias.
+                </p>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </div>

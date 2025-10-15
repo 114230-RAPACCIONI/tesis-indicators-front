@@ -1,253 +1,256 @@
-<div class="historial-alertas-container">
-  <div class="historial-alertas-header">
-    <h1 class="historial-alertas-title">
-      <i class="bi bi-clock-history me-3"></i>
-      Historial de Alertas
-    </h1>
-    <p class="historial-alertas-subtitle">
-      Consulta el historial completo de alertas del sistema con análisis temporal y estadísticas detalladas
-    </p>
+<!-- ============================================
+     HISTORIAL DE ALERTAS - DISEÑO RESPONSIVE
+     Bootstrap 5 + CSS Personalizado
+     ============================================ -->
+
+<div class="container-fluid">
+  <!-- Header Principal -->
+  <div class="row mb-4">
+    <div class="col-12">
+      <div class="d-flex align-items-center mb-3">
+        <div class="me-3">
+          <i class="bi bi-clock-history text-primary fs-1"></i>
+        </div>
+        <div>
+          <h1 class="h2 mb-1 fw-bold text-dark">Historial de Alertas</h1>
+          <p class="text-muted mb-0">Consulta el historial completo con análisis temporal y estadísticas detalladas</p>
+        </div>
+      </div>
+    </div>
   </div>
 
-  <div class="historial-alertas-content">
-    <!-- Filtros Avanzados -->
-    <div class="historial-section">
-      <h3 class="section-title">
-        <i class="bi bi-funnel me-2"></i>
-        Filtros Avanzados
-      </h3>
-      
-      <form [formGroup]="filtrosForm" (ngSubmit)="aplicarFiltros()" class="filtros-form">
-        <div class="filtros-grid">
-          <div class="form-group">
-            <label for="fechaInicio">Fecha de Inicio</label>
-            <input 
-              type="date"
-              id="fechaInicio"
-              formControlName="fechaInicio"
-              class="form-control">
-          </div>
-          
-          <div class="form-group">
-            <label for="fechaFin">Fecha de Fin</label>
-            <input 
-              type="date"
-              id="fechaFin"
-              formControlName="fechaFin"
-              class="form-control">
-          </div>
-          
-          <div class="form-group">
-            <label for="severidad">Severidad</label>
-            <select 
-              id="severidad"
-              formControlName="severidad"
-              class="form-control">
-              <option value="">Todas las severidades</option>
-              <option value="critica">Crítica</option>
-              <option value="alta">Alta</option>
-              <option value="media">Media</option>
-              <option value="baja">Baja</option>
-            </select>
-          </div>
-          
-          <div class="form-group">
-            <label for="area">Área</label>
-            <select 
-              id="area"
-              formControlName="area"
-              class="form-control">
-              <option value="">Todas las áreas</option>
-              <option value="maternidad">Maternidad</option>
-              <option value="neonatologia">Neonatología</option>
-              <option value="uci">UCI Neonatal</option>
-              <option value="quirurgico">Quirúrgico</option>
-              <option value="ambulatorio">Ambulatorio</option>
-            </select>
-          </div>
-          
-          <div class="form-group">
-            <label for="indicador">Indicador</label>
-            <select 
-              id="indicador"
-              formControlName="indicador"
-              class="form-control">
-              <option value="">Todos los indicadores</option>
-              <option value="tasa-cesareas">Tasa de Cesáreas</option>
-              <option value="mortalidad-materna">Mortalidad Materna</option>
-              <option value="ocupacion-uci">Ocupación UCI</option>
-              <option value="tasa-infeccion">Tasa de Infección</option>
-              <option value="tiempo-estancia">Tiempo de Estancia</option>
-            </select>
-          </div>
-          
-          <div class="form-group">
-            <label for="estado">Estado Final</label>
-            <select 
-              id="estado"
-              formControlName="estado"
-              class="form-control">
-              <option value="">Todos los estados</option>
-              <option value="resuelta">Resuelta</option>
-              <option value="escalada">Escalada</option>
-              <option value="cerrada">Cerrada</option>
-              <option value="cancelada">Cancelada</option>
-            </select>
-          </div>
+  <!-- Filtros Avanzados -->
+  <div class="row mb-4">
+    <div class="col-12">
+      <div class="card shadow-sm">
+        <div class="card-header bg-light">
+          <h5 class="card-title mb-0">
+            <i class="bi bi-funnel me-2 text-primary"></i>
+            Filtros Avanzados
+          </h5>
         </div>
-        
-        <div class="form-actions">
-          <button type="submit" class="btn btn-primary">
-            <i class="bi bi-search me-2"></i>
-            Aplicar Filtros
-          </button>
-          <button type="button" class="btn btn-secondary" (click)="limpiarFiltros()">
-            <i class="bi bi-arrow-clockwise me-2"></i>
-            Limpiar
-          </button>
-          <button type="button" class="btn btn-success" (click)="exportarHistorial()">
-            <i class="bi bi-download me-2"></i>
-            Exportar
-          </button>
+        <div class="card-body">
+          <form [formGroup]="filtrosForm" (ngSubmit)="aplicarFiltros()">
+            <div class="row g-3">
+              <div class="col-md-6 col-lg-2">
+                <label for="fechaInicio" class="form-label fw-semibold">Fecha de Inicio</label>
+                <input type="date" id="fechaInicio" formControlName="fechaInicio" class="form-control">
+              </div>
+              
+              <div class="col-md-6 col-lg-2">
+                <label for="fechaFin" class="form-label fw-semibold">Fecha de Fin</label>
+                <input type="date" id="fechaFin" formControlName="fechaFin" class="form-control">
+              </div>
+              
+              <div class="col-md-6 col-lg-2">
+                <label for="severidad" class="form-label fw-semibold">Severidad</label>
+                <select id="severidad" formControlName="severidad" class="form-select">
+                  <option value="">Todas las severidades</option>
+                  <option value="critica">Crítica</option>
+                  <option value="alta">Alta</option>
+                  <option value="media">Media</option>
+                  <option value="baja">Baja</option>
+                </select>
+              </div>
+              
+              <div class="col-md-6 col-lg-2">
+                <label for="area" class="form-label fw-semibold">Área</label>
+                <select id="area" formControlName="area" class="form-select">
+                  <option value="">Todas las áreas</option>
+                  <option value="maternidad">Maternidad</option>
+                  <option value="neonatologia">Neonatología</option>
+                  <option value="uci">UCI Neonatal</option>
+                  <option value="quirurgico">Quirúrgico</option>
+                  <option value="ambulatorio">Ambulatorio</option>
+                </select>
+              </div>
+              
+              <div class="col-md-6 col-lg-2">
+                <label for="indicador" class="form-label fw-semibold">Indicador</label>
+                <select id="indicador" formControlName="indicador" class="form-select">
+                  <option value="">Todos los indicadores</option>
+                  <option value="tasa-cesareas">Tasa de Cesáreas</option>
+                  <option value="mortalidad-materna">Mortalidad Materna</option>
+                  <option value="ocupacion-uci">Ocupación UCI</option>
+                  <option value="tasa-infeccion">Tasa de Infección</option>
+                  <option value="tiempo-estancia">Tiempo de Estancia</option>
+                </select>
+              </div>
+              
+              <div class="col-md-6 col-lg-2">
+                <label for="estado" class="form-label fw-semibold">Estado Final</label>
+                <select id="estado" formControlName="estado" class="form-select">
+                  <option value="">Todos los estados</option>
+                  <option value="resuelta">Resuelta</option>
+                  <option value="escalada">Escalada</option>
+                  <option value="cerrada">Cerrada</option>
+                  <option value="cancelada">Cancelada</option>
+                </select>
+              </div>
+            </div>
+            
+            <div class="row mt-3">
+              <div class="col-12">
+                <div class="d-flex flex-wrap gap-2">
+                  <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-search me-2"></i>
+                    Aplicar Filtros
+                  </button>
+                  <button type="button" class="btn btn-outline-secondary" (click)="limpiarFiltros()">
+                    <i class="bi bi-arrow-clockwise me-2"></i>
+                    Limpiar
+                  </button>
+                  <button type="button" class="btn btn-outline-success" (click)="exportarHistorial()">
+                    <i class="bi bi-download me-2"></i>
+                    Exportar
+                  </button>
+                </div>
+              </div>
+            </div>
+          </form>
         </div>
-      </form>
+      </div>
     </div>
+  </div>
 
-    <!-- Estadísticas del Historial -->
-    @if (estadisticasHistorial) {
-      <div class="historial-section">
-        <h3 class="section-title">
-          <i class="bi bi-graph-up me-2"></i>
-          Estadísticas del Historial
-        </h3>
-        
-        <div class="estadisticas-grid">
-          <div class="estadistica-card">
-            <div class="estadistica-icon">
-              <i class="bi bi-bell"></i>
-            </div>
-            <div class="estadistica-content">
-              <h4>Total de Alertas</h4>
-              <p class="estadistica-value">{{ estadisticasHistorial.totalAlertas }}</p>
-              <p class="estadistica-description">En el período seleccionado</p>
-            </div>
+  <!-- Estadísticas del Historial -->
+  @if (estadisticasHistorial) {
+    <div class="row mb-4">
+      <div class="col-12">
+        <div class="card shadow-sm">
+          <div class="card-header bg-light">
+            <h5 class="card-title mb-0">
+              <i class="bi bi-graph-up me-2 text-primary"></i>
+              Estadísticas del Historial
+            </h5>
           </div>
-          
-          <div class="estadistica-card">
-            <div class="estadistica-icon resueltas">
-              <i class="bi bi-check-circle"></i>
-            </div>
-            <div class="estadistica-content">
-              <h4>Resueltas</h4>
-              <p class="estadistica-value">{{ estadisticasHistorial.resueltas }}</p>
-              <p class="estadistica-description">{{ estadisticasHistorial.porcentajeResueltas }}% del total</p>
-            </div>
-          </div>
-          
-          <div class="estadistica-card">
-            <div class="estadistica-icon escaladas">
-              <i class="bi bi-arrow-up-circle"></i>
-            </div>
-            <div class="estadistica-content">
-              <h4>Escaladas</h4>
-              <p class="estadistica-value">{{ estadisticasHistorial.escaladas }}</p>
-              <p class="estadistica-description">{{ estadisticasHistorial.porcentajeEscaladas }}% del total</p>
-            </div>
-          </div>
-          
-          <div class="estadistica-card">
-            <div class="estadistica-icon tiempo">
-              <i class="bi bi-clock"></i>
-            </div>
-            <div class="estadistica-content">
-              <h4>Tiempo Promedio</h4>
-              <p class="estadistica-value">{{ estadisticasHistorial.tiempoPromedioResolucion }}</p>
-              <p class="estadistica-description">Horas hasta resolución</p>
-            </div>
-          </div>
-          
-          <div class="estadistica-card">
-            <div class="estadistica-icon tendencia">
-              <i class="bi bi-trending-up"></i>
-            </div>
-            <div class="estadistica-content">
-              <h4>Tendencia</h4>
-              <p class="estadistica-value">{{ estadisticasHistorial.tendencia }}</p>
-              <p class="estadistica-description">vs período anterior</p>
-            </div>
-          </div>
-          
-          <div class="estadistica-card">
-            <div class="estadistica-icon area">
-              <i class="bi bi-building"></i>
-            </div>
-            <div class="estadistica-content">
-              <h4>Área Más Afectada</h4>
-              <p class="estadistica-value">{{ estadisticasHistorial.areaMasAfectada }}</p>
-              <p class="estadistica-description">{{ estadisticasHistorial.alertasAreaMasAfectada }} alertas</p>
+          <div class="card-body">
+            <div class="row g-3">
+              <div class="col-6 col-md-4 col-lg-2">
+                <div class="text-center p-3 rounded-3 bg-primary bg-opacity-10 border border-primary border-opacity-25">
+                  <i class="bi bi-bell text-primary fs-2 mb-2"></i>
+                  <h4 class="fw-bold text-primary mb-1">{{ estadisticasHistorial.totalAlertas }}</h4>
+                  <p class="small text-muted mb-0">Total de Alertas</p>
+                  <p class="small text-primary mb-0">En el período seleccionado</p>
+                </div>
+              </div>
+              
+              <div class="col-6 col-md-4 col-lg-2">
+                <div class="text-center p-3 rounded-3 bg-success bg-opacity-10 border border-success border-opacity-25">
+                  <i class="bi bi-check-circle text-success fs-2 mb-2"></i>
+                  <h4 class="fw-bold text-success mb-1">{{ estadisticasHistorial.resueltas }}</h4>
+                  <p class="small text-muted mb-0">Resueltas</p>
+                  <p class="small text-success mb-0">{{ estadisticasHistorial.porcentajeResueltas }}% del total</p>
+                </div>
+              </div>
+              
+              <div class="col-6 col-md-4 col-lg-2">
+                <div class="text-center p-3 rounded-3 bg-warning bg-opacity-10 border border-warning border-opacity-25">
+                  <i class="bi bi-arrow-up-circle text-warning fs-2 mb-2"></i>
+                  <h4 class="fw-bold text-warning mb-1">{{ estadisticasHistorial.escaladas }}</h4>
+                  <p class="small text-muted mb-0">Escaladas</p>
+                  <p class="small text-warning mb-0">{{ estadisticasHistorial.porcentajeEscaladas }}% del total</p>
+                </div>
+              </div>
+              
+              <div class="col-6 col-md-4 col-lg-2">
+                <div class="text-center p-3 rounded-3 bg-info bg-opacity-10 border border-info border-opacity-25">
+                  <i class="bi bi-clock text-info fs-2 mb-2"></i>
+                  <h4 class="fw-bold text-info mb-1">{{ estadisticasHistorial.tiempoPromedioResolucion }}</h4>
+                  <p class="small text-muted mb-0">Tiempo Promedio</p>
+                  <p class="small text-info mb-0">Horas hasta resolución</p>
+                </div>
+              </div>
+              
+              <div class="col-6 col-md-4 col-lg-2">
+                <div class="text-center p-3 rounded-3 bg-secondary bg-opacity-10 border border-secondary border-opacity-25">
+                  <i class="bi bi-trending-up text-secondary fs-2 mb-2"></i>
+                  <h4 class="fw-bold text-secondary mb-1">{{ estadisticasHistorial.tendencia }}</h4>
+                  <p class="small text-muted mb-0">Tendencia</p>
+                  <p class="small text-secondary mb-0">vs período anterior</p>
+                </div>
+              </div>
+              
+              <div class="col-12 col-md-4 col-lg-2">
+                <div class="text-center p-3 rounded-3 bg-dark bg-opacity-10 border border-dark border-opacity-25">
+                  <i class="bi bi-building text-dark fs-2 mb-2"></i>
+                  <h4 class="fw-bold text-dark mb-1">{{ estadisticasHistorial.areaMasAfectada }}</h4>
+                  <p class="small text-muted mb-0">Área Más Afectada</p>
+                  <p class="small text-dark mb-0">{{ estadisticasHistorial.alertasAreaMasAfectada }} alertas</p>
+                </div>
+              </div>
             </div>
           </div>
         </div>
       </div>
-    }
+    </div>
+  }
 
-    <!-- Gráfico de Tendencias -->
-    @if (datosGraficoTendencias) {
-      <div class="historial-section">
-        <h3 class="section-title">
-          <i class="bi bi-bar-chart me-2"></i>
-          Tendencias Temporales
-        </h3>
-        
-        <div class="grafico-container">
-          <div class="grafico-controls">
-            <button 
-              class="btn btn-sm" 
-              [class]="periodoGrafico === 'diario' ? 'btn-primary' : 'btn-outline-primary'"
-              (click)="cambiarPeriodoGrafico('diario')">
-              Diario
-            </button>
-            <button 
-              class="btn btn-sm" 
-              [class]="periodoGrafico === 'semanal' ? 'btn-primary' : 'btn-outline-primary'"
-              (click)="cambiarPeriodoGrafico('semanal')">
-              Semanal
-            </button>
-            <button 
-              class="btn btn-sm" 
-              [class]="periodoGrafico === 'mensual' ? 'btn-primary' : 'btn-outline-primary'"
-              (click)="cambiarPeriodoGrafico('mensual')">
-              Mensual
-            </button>
+  <!-- Gráfico de Tendencias -->
+  @if (datosGraficoTendencias) {
+    <div class="row mb-4">
+      <div class="col-12">
+        <div class="card shadow-sm">
+          <div class="card-header bg-light d-flex justify-content-between align-items-center">
+            <h5 class="card-title mb-0">
+              <i class="bi bi-bar-chart me-2 text-primary"></i>
+              Tendencias Temporales
+            </h5>
+            <div class="btn-group btn-group-sm" role="group">
+              <button 
+                type="button"
+                class="btn" 
+                [class]="periodoGrafico === 'diario' ? 'btn-primary' : 'btn-outline-primary'"
+                (click)="cambiarPeriodoGrafico('diario')">
+                Diario
+              </button>
+              <button 
+                type="button"
+                class="btn" 
+                [class]="periodoGrafico === 'semanal' ? 'btn-primary' : 'btn-outline-primary'"
+                (click)="cambiarPeriodoGrafico('semanal')">
+                Semanal
+              </button>
+              <button 
+                type="button"
+                class="btn" 
+                [class]="periodoGrafico === 'mensual' ? 'btn-primary' : 'btn-outline-primary'"
+                (click)="cambiarPeriodoGrafico('mensual')">
+                Mensual
+              </button>
+            </div>
           </div>
-          
-          <div class="grafico-placeholder">
-            <div class="grafico-info">
-              <h4>Gráfico de Tendencias de Alertas</h4>
-              <p>Período: {{ periodoGrafico | titlecase }}</p>
-              <p>Total de alertas en el período: {{ datosGraficoTendencias.total }}</p>
+          <div class="card-body">
+            <div class="text-center py-5">
+              <div class="mb-4">
+                <i class="bi bi-graph-up text-primary" style="font-size: 4rem;"></i>
+              </div>
+              <h4 class="text-primary mb-2">Gráfico de Tendencias de Alertas</h4>
+              <p class="text-muted mb-2">Período: {{ periodoGrafico | titlecase }}</p>
+              <p class="text-muted mb-0">Total de alertas en el período: <strong>{{ datosGraficoTendencias.total }}</strong></p>
             </div>
           </div>
         </div>
       </div>
-    }
+    </div>
+  }
 
-    <!-- Lista de Historial -->
-    <div class="historial-section">
-      <div class="historial-header">
-        <h3 class="section-title">
-          <i class="bi bi-list-ul me-2"></i>
-          Historial de Alertas
-        </h3>
-        
-        <div class="historial-actions">
-          <div class="ordenamiento">
-            <label for="ordenarPor">Ordenar por:</label>
+  <!-- Lista de Historial -->
+  <div class="row">
+    <div class="col-12">
+      <div class="card shadow-sm">
+        <div class="card-header bg-light d-flex justify-content-between align-items-center">
+          <h5 class="card-title mb-0">
+            <i class="bi bi-list-ul me-2 text-primary"></i>
+            Historial de Alertas
+          </h5>
+          <div class="d-flex align-items-center gap-3">
+            <label for="ordenarPor" class="form-label mb-0 small fw-semibold">Ordenar por:</label>
             <select 
               id="ordenarPor"
               [(ngModel)]="ordenamiento"
               (change)="cambiarOrdenamiento()"
-              class="form-control-sm">
+              class="form-select form-select-sm" style="width: auto;">
               <option value="fecha-desc">Fecha (Más reciente)</option>
               <option value="fecha-asc">Fecha (Más antigua)</option>
               <option value="severidad">Severidad</option>
@@ -256,165 +259,226 @@
             </select>
           </div>
         </div>
-      </div>
-      
-      @if (historialAlertas.length > 0) {
-        <div class="historial-list">
-          @for (alerta of historialAlertas; track alerta.id) {
-            <div class="alerta-historico-card" [class]="alerta.severidad">
-              <div class="alerta-historico-header">
-                <div class="alerta-historico-info">
-                  <div class="alerta-severidad">
-                    <i [class]="obtenerIconoSeveridad(alerta.severidad)"></i>
-                    <span class="severidad-texto">{{ alerta.severidad | titlecase }}</span>
-                  </div>
-                  <div class="alerta-titulo">
-                    <h4>{{ alerta.titulo }}</h4>
-                    <div class="alerta-fechas">
-                      <span class="fecha-creacion">Creada: {{ alerta.fechaCreacion | date:'dd/MM/yyyy HH:mm' }}</span>
-                      @if (alerta.fechaResolucion) {
-                        <span class="fecha-resolucion">Resuelta: {{ alerta.fechaResolucion | date:'dd/MM/yyyy HH:mm' }}</span>
+        <div class="card-body p-0">
+          @if (historialAlertas.length > 0) {
+            <div class="list-group list-group-flush">
+              @for (alerta of historialAlertas; track alerta.id) {
+                <div class="list-group-item border-0 p-4">
+                  <div class="row">
+                    <!-- Información Principal -->
+                    <div class="col-12 col-lg-8">
+                      <div class="d-flex align-items-start mb-3">
+                        <div class="me-3">
+                          <i [class]="obtenerIconoSeveridad(alerta.severidad)" 
+                             [class]="alerta.severidad === 'critica' ? 'text-danger' : 
+                                     alerta.severidad === 'alta' ? 'text-warning' : 
+                                     alerta.severidad === 'media' ? 'text-info' : 'text-secondary'"
+                             class="fs-4"></i>
+                        </div>
+                        <div class="flex-grow-1">
+                          <div class="d-flex align-items-center mb-2">
+                            <h5 class="mb-0 me-3">{{ alerta.titulo }}</h5>
+                            <span class="badge" 
+                                  [class]="alerta.severidad === 'critica' ? 'bg-danger' : 
+                                          alerta.severidad === 'alta' ? 'bg-warning' : 
+                                          alerta.severidad === 'media' ? 'bg-info' : 'bg-secondary'">
+                              {{ alerta.severidad | titlecase }}
+                            </span>
+                          </div>
+                          <p class="text-muted mb-2">{{ alerta.descripcion }}</p>
+                          <div class="small text-muted">
+                            <div class="mb-1">
+                              <i class="bi bi-calendar-plus me-1"></i>
+                              Creada: {{ alerta.fechaCreacion | date:'dd/MM/yyyy HH:mm' }}
+                            </div>
+                            @if (alerta.fechaResolucion) {
+                              <div>
+                                <i class="bi bi-calendar-check me-1"></i>
+                                Resuelta: {{ alerta.fechaResolucion | date:'dd/MM/yyyy HH:mm' }}
+                              </div>
+                            }
+                          </div>
+                        </div>
+                      </div>
+                      
+                      <!-- Detalles -->
+                      <div class="row g-2 mb-3">
+                        <div class="col-6 col-md-3">
+                          <small class="text-muted d-block">Indicador</small>
+                          <span class="fw-semibold">{{ alerta.indicador }}</span>
+                        </div>
+                        <div class="col-6 col-md-3">
+                          <small class="text-muted d-block">Área</small>
+                          <span class="fw-semibold">{{ alerta.area }}</span>
+                        </div>
+                        <div class="col-6 col-md-3">
+                          <small class="text-muted d-block">Valor que disparó</small>
+                          <span class="fw-semibold text-primary">{{ alerta.valorDisparo | number:'1.2-2' }}</span>
+                        </div>
+                        <div class="col-6 col-md-3">
+                          <small class="text-muted d-block">Umbral</small>
+                          <span class="fw-semibold">{{ alerta.umbral | number:'1.2-2' }}</span>
+                        </div>
+                      </div>
+                      
+                      <!-- Acciones Tomadas -->
+                      @if (alerta.accionesTomadas.length > 0) {
+                        <div class="alert alert-light border-start border-4 border-success mb-3">
+                          <h6 class="alert-heading mb-2">
+                            <i class="bi bi-check-circle me-1"></i>
+                            Acciones Tomadas
+                          </h6>
+                          <ul class="mb-0 small">
+                            @for (accion of alerta.accionesTomadas; track $index) {
+                              <li>{{ accion }}</li>
+                            }
+                          </ul>
+                        </div>
                       }
+                      
+                      <!-- Comentarios de Resolución -->
+                      @if (alerta.comentariosResolucion) {
+                        <div class="alert alert-light border-start border-4 border-info">
+                          <h6 class="alert-heading mb-2">
+                            <i class="bi bi-chat-dots me-1"></i>
+                            Comentarios de Resolución
+                          </h6>
+                          <p class="mb-0 small">{{ alerta.comentariosResolucion }}</p>
+                        </div>
+                      }
+                    </div>
+                    
+                    <!-- Estado y Acciones -->
+                    <div class="col-12 col-lg-4">
+                      <div class="d-flex flex-column h-100">
+                        <div class="mb-3">
+                          <span class="badge bg-secondary fs-6">{{ alerta.estadoFinal | titlecase }}</span>
+                          @if (alerta.tiempoResolucion) {
+                            <div class="small text-muted mt-1">
+                              <i class="bi bi-clock me-1"></i>
+                              {{ alerta.tiempoResolucion }}
+                            </div>
+                          }
+                        </div>
+                        
+                        <div class="d-grid gap-2 mt-auto">
+                          <button class="btn btn-outline-primary btn-sm" (click)="verDetallesCompletos(alerta)">
+                            <i class="bi bi-eye me-1"></i>
+                            Ver Detalles
+                          </button>
+                          <button class="btn btn-outline-secondary btn-sm" (click)="reproducirAlerta(alerta)">
+                            <i class="bi bi-arrow-clockwise me-1"></i>
+                            Reproducir
+                          </button>
+                          <button class="btn btn-outline-info btn-sm" (click)="exportarAlerta(alerta)">
+                            <i class="bi bi-download me-1"></i>
+                            Exportar
+                          </button>
+                        </div>
+                      </div>
                     </div>
                   </div>
                 </div>
-                
-                <div class="alerta-estado-final">
-                  <span class="estado-badge" [class]="alerta.estadoFinal">
-                    {{ alerta.estadoFinal | titlecase }}
-                  </span>
-                  @if (alerta.tiempoResolucion) {
-                    <span class="tiempo-resolucion">{{ alerta.tiempoResolucion }}</span>
-                  }
-                </div>
-              </div>
-              
-              <div class="alerta-historico-body">
-                <p class="alerta-descripcion">{{ alerta.descripcion }}</p>
-                
-                <div class="alerta-detalles">
-                  <div class="detalle-item">
-                    <span class="detalle-label">Indicador:</span>
-                    <span class="detalle-valor">{{ alerta.indicador }}</span>
-                  </div>
-                  <div class="detalle-item">
-                    <span class="detalle-label">Área:</span>
-                    <span class="detalle-valor">{{ alerta.area }}</span>
-                  </div>
-                  <div class="detalle-item">
-                    <span class="detalle-label">Valor que disparó:</span>
-                    <span class="detalle-valor">{{ alerta.valorDisparo | number:'1.2-2' }}</span>
-                  </div>
-                  <div class="detalle-item">
-                    <span class="detalle-label">Umbral:</span>
-                    <span class="detalle-valor">{{ alerta.umbral | number:'1.2-2' }}</span>
-                  </div>
-                </div>
-                
-                @if (alerta.accionesTomadas.length > 0) {
-                  <div class="alerta-acciones">
-                    <h5>Acciones Tomadas:</h5>
-                    <ul>
-                      @for (accion of alerta.accionesTomadas; track $index) {
-                        <li>{{ accion }}</li>
-                      }
-                    </ul>
-                  </div>
-                }
-                
-                @if (alerta.comentariosResolucion) {
-                  <div class="alerta-comentarios">
-                    <h5>Comentarios de Resolución:</h5>
-                    <p>{{ alerta.comentariosResolucion }}</p>
-                  </div>
-                }
-              </div>
-              
-              <div class="alerta-historico-actions">
-                <button class="btn btn-sm btn-outline-primary" (click)="verDetallesCompletos(alerta)">
-                  <i class="bi bi-eye me-1"></i>
-                  Ver Detalles
-                </button>
-                <button class="btn btn-sm btn-outline-secondary" (click)="reproducirAlerta(alerta)">
-                  <i class="bi bi-arrow-clockwise me-1"></i>
-                  Reproducir
-                </button>
-                <button class="btn btn-sm btn-outline-info" (click)="exportarAlerta(alerta)">
-                  <i class="bi bi-download me-1"></i>
-                  Exportar
-                </button>
-              </div>
-            </div>
-          }
-        </div>
-        
-        <!-- Paginación -->
-        @if (totalPaginas > 1) {
-          <div class="paginacion">
-            <button 
-              class="btn btn-outline-primary" 
-              [disabled]="paginaActual === 1"
-              (click)="cambiarPagina(paginaActual - 1)">
-              <i class="bi bi-chevron-left"></i>
-              Anterior
-            </button>
-            
-            <div class="paginas">
-              @for (pagina of obtenerPaginas(); track pagina) {
-                <button 
-                  class="btn btn-pagina" 
-                  [class]="pagina === paginaActual ? 'btn-primary' : 'btn-outline-primary'"
-                  (click)="cambiarPagina(pagina)">
-                  {{ pagina }}
-                </button>
               }
             </div>
             
-            <button 
-              class="btn btn-outline-primary" 
-              [disabled]="paginaActual === totalPaginas"
-              (click)="cambiarPagina(paginaActual + 1)">
-              Siguiente
-              <i class="bi bi-chevron-right"></i>
-            </button>
-          </div>
-        }
-      } @else {
-        <div class="no-historial">
-          <div class="no-historial-icon">
-            <i class="bi bi-search"></i>
-          </div>
-          <h4>No se encontraron alertas</h4>
-          <p>No hay alertas que coincidan con los filtros aplicados</p>
-          <button class="btn btn-primary" (click)="limpiarFiltros()">
-            <i class="bi bi-arrow-clockwise me-2"></i>
-            Limpiar Filtros
-          </button>
+            <!-- Paginación -->
+            @if (totalPaginas > 1) {
+              <div class="card-footer bg-light">
+                <div class="d-flex justify-content-between align-items-center">
+                  <div class="text-muted small">
+                    Página {{ paginaActual }} de {{ totalPaginas }} 
+                    ({{ historialAlertas.length }} alertas totales)
+                  </div>
+                  <nav aria-label="Paginación del historial">
+                    <ul class="pagination pagination-sm mb-0">
+                      <li class="page-item" [class.disabled]="paginaActual === 1">
+                        <button class="page-link" 
+                                [disabled]="paginaActual === 1"
+                                (click)="cambiarPagina(paginaActual - 1)">
+                          <i class="bi bi-chevron-left"></i>
+                        </button>
+                      </li>
+                      @for (pagina of obtenerPaginas(); track pagina) {
+                        <li class="page-item" [class.active]="pagina === paginaActual">
+                          <button class="page-link" (click)="cambiarPagina(pagina)">
+                            {{ pagina }}
+                          </button>
+                        </li>
+                      }
+                      <li class="page-item" [class.disabled]="paginaActual === totalPaginas">
+                        <button class="page-link" 
+                                [disabled]="paginaActual === totalPaginas"
+                                (click)="cambiarPagina(paginaActual + 1)">
+                          <i class="bi bi-chevron-right"></i>
+                        </button>
+                      </li>
+                    </ul>
+                  </nav>
+                </div>
+              </div>
+            }
+          } @else {
+            <div class="text-center py-5">
+              <div class="mb-4">
+                <i class="bi bi-search text-muted" style="font-size: 4rem;"></i>
+              </div>
+              <h4 class="text-muted mb-2">No se encontraron alertas</h4>
+              <p class="text-muted mb-4">No hay alertas que coincidan con los filtros aplicados</p>
+              <button class="btn btn-outline-primary" (click)="limpiarFiltros()">
+                <i class="bi bi-arrow-clockwise me-2"></i>
+                Limpiar Filtros
+              </button>
+            </div>
+          }
         </div>
-      }
+      </div>
     </div>
+  </div>
 
-    <!-- Información Adicional -->
-    <div class="historial-section">
-      <h3 class="section-title">
-        <i class="bi bi-info-circle me-2"></i>
-        Información del Historial
-      </h3>
-      
-      <div class="info-grid">
-        <div class="info-card">
-          <h4>¿Qué Incluye el Historial?</h4>
-          <p>El historial contiene todas las alertas generadas por el sistema, incluyendo su estado final, tiempo de resolución y acciones tomadas para su solución.</p>
+  <!-- Información Adicional -->
+  <div class="row mt-4">
+    <div class="col-12">
+      <div class="card shadow-sm">
+        <div class="card-header bg-light">
+          <h5 class="card-title mb-0">
+            <i class="bi bi-info-circle me-2 text-primary"></i>
+            Información del Historial
+          </h5>
         </div>
-        
-        <div class="info-card">
-          <h4>Estados de las Alertas</h4>
-          <p><strong>Resuelta:</strong> Alerta solucionada exitosamente. <strong>Escalada:</strong> Elevada a nivel superior. <strong>Cerrada:</strong> Cerrada sin resolución. <strong>Cancelada:</strong> Cancelada por el usuario.</p>
-        </div>
-        
-        <div class="info-card">
-          <h4>Análisis de Tendencias</h4>
-          <p>Utiliza los filtros y gráficos para identificar patrones, áreas problemáticas y mejorar la gestión de alertas futuras.</p>
+        <div class="card-body">
+          <div class="row g-4">
+            <div class="col-md-4">
+              <div class="text-center p-3">
+                <i class="bi bi-clock-history text-primary fs-2 mb-3"></i>
+                <h6 class="fw-bold mb-2">¿Qué Incluye el Historial?</h6>
+                <p class="small text-muted mb-0">
+                  El historial contiene todas las alertas generadas por el sistema, incluyendo su estado final, tiempo de resolución y acciones tomadas para su solución.
+                </p>
+              </div>
+            </div>
+            
+            <div class="col-md-4">
+              <div class="text-center p-3">
+                <i class="bi bi-check-circle text-success fs-2 mb-3"></i>
+                <h6 class="fw-bold mb-2">Estados de las Alertas</h6>
+                <p class="small text-muted mb-0">
+                  <strong>Resuelta:</strong> Solucionada exitosamente. <strong>Escalada:</strong> Elevada a nivel superior. 
+                  <strong>Cerrada:</strong> Cerrada sin resolución. <strong>Cancelada:</strong> Cancelada por el usuario.
+                </p>
+              </div>
+            </div>
+            
+            <div class="col-md-4">
+              <div class="text-center p-3">
+                <i class="bi bi-graph-up text-info fs-2 mb-3"></i>
+                <h6 class="fw-bold mb-2">Análisis de Tendencias</h6>
+                <p class="small text-muted mb-0">
+                  Utiliza los filtros y gráficos para identificar patrones, áreas problemáticas y mejorar la gestión de alertas futuras.
+                </p>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </div>

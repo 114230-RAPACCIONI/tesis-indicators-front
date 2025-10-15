@@ -1,277 +1,287 @@
-<div class="configuracion-alertas-container">
-  <div class="configuracion-alertas-header">
-    <h1 class="configuracion-alertas-title">
-      <i class="bi bi-gear-fill me-3"></i>
-      Configuración de Alertas
-    </h1>
-    <p class="configuracion-alertas-subtitle">
-      Configura los umbrales, notificaciones y parámetros del sistema de alertas para optimizar la gestión de indicadores
-    </p>
+<!-- ============================================
+     CONFIGURACIÓN DE ALERTAS - DISEÑO RESPONSIVE
+     Bootstrap 5 + CSS Personalizado
+     ============================================ -->
+
+<div class="container-fluid">
+  <!-- Header Principal -->
+  <div class="row mb-4">
+    <div class="col-12">
+      <div class="d-flex align-items-center mb-3">
+        <div class="me-3">
+          <i class="bi bi-gear-fill text-primary fs-1"></i>
+        </div>
+        <div>
+          <h1 class="h2 mb-1 fw-bold text-dark">Configuración de Alertas</h1>
+          <p class="text-muted mb-0">Configura los umbrales, notificaciones y parámetros del sistema de alertas</p>
+        </div>
+      </div>
+    </div>
   </div>
 
-  <div class="configuracion-alertas-content">
-    <!-- Configuración General del Sistema -->
-    <div class="configuracion-section">
-      <h3 class="section-title">
-        <i class="bi bi-sliders me-2"></i>
-        Configuración General del Sistema
-      </h3>
-
-      <form [formGroup]="configuracionGeneralForm" (ngSubmit)="guardarConfiguracionGeneral()" class="configuracion-form">
-        <div class="configuracion-grid">
-          <div class="form-group">
-            <label for="activarAlertas">Activar Sistema de Alertas</label>
-            <div class="toggle-switch">
-              <input
-                type="checkbox"
-                id="activarAlertas"
-                formControlName="activarAlertas"
-                class="toggle-input">
-              <label for="activarAlertas" class="toggle-label"></label>
-            </div>
-            <small class="form-text">Habilita o deshabilita todo el sistema de alertas</small>
-          </div>
-
-          <div class="form-group">
-            <label for="frecuenciaVerificacion">Frecuencia de Verificación (minutos)</label>
-            <input
-              type="number"
-              id="frecuenciaVerificacion"
-              formControlName="frecuenciaVerificacion"
-              class="form-control"
-              min="1"
-              max="1440">
-            <small class="form-text">Intervalo en minutos para verificar indicadores</small>
-          </div>
-
-          <div class="form-group">
-            <label for="retencionAlertas">Retención de Alertas (días)</label>
-            <input
-              type="number"
-              id="retencionAlertas"
-              formControlName="retencionAlertas"
-              class="form-control"
-              min="1"
-              max="365">
-            <small class="form-text">Tiempo que se mantienen las alertas en el historial</small>
-          </div>
-
-          <div class="form-group">
-            <label for="autoEscalacion">Auto-escalación</label>
-            <div class="toggle-switch">
-              <input
-                type="checkbox"
-                id="autoEscalacion"
-                formControlName="autoEscalacion"
-                class="toggle-input">
-              <label for="autoEscalacion" class="toggle-label"></label>
-            </div>
-            <small class="form-text">Escala automáticamente alertas no resueltas</small>
-          </div>
-
-          <div class="form-group">
-            <label for="tiempoEscalacion">Tiempo para Escalación (horas)</label>
-            <input
-              type="number"
-              id="tiempoEscalacion"
-              formControlName="tiempoEscalacion"
-              class="form-control"
-              min="1"
-              max="168"
-              [disabled]="!configuracionGeneralForm.get('autoEscalacion')?.value">
-            <small class="form-text">Tiempo antes de escalar una alerta automáticamente</small>
-          </div>
-
-          <div class="form-group">
-            <label for="modoPrueba">Modo de Prueba</label>
-            <div class="toggle-switch">
-              <input
-                type="checkbox"
-                id="modoPrueba"
-                formControlName="modoPrueba"
-                class="toggle-input">
-              <label for="modoPrueba" class="toggle-label"></label>
-            </div>
-            <small class="form-text">Genera alertas de prueba sin afectar el sistema real</small>
-          </div>
+  <!-- Configuración General del Sistema -->
+  <div class="row mb-4">
+    <div class="col-12">
+      <div class="card shadow-sm">
+        <div class="card-header bg-light">
+          <h5 class="card-title mb-0">
+            <i class="bi bi-sliders me-2 text-primary"></i>
+            Configuración General del Sistema
+          </h5>
         </div>
+        <div class="card-body">
+          <form [formGroup]="configuracionGeneralForm" (ngSubmit)="guardarConfiguracionGeneral()">
+            <div class="row g-3">
+              <div class="col-md-6 col-lg-4">
+                <div class="form-check form-switch">
+                  <input class="form-check-input" type="checkbox" id="activarAlertas" formControlName="activarAlertas">
+                  <label class="form-check-label fw-semibold" for="activarAlertas">
+                    Activar Sistema de Alertas
+                  </label>
+                  <div class="form-text">Habilita o deshabilita todo el sistema de alertas</div>
+                </div>
+              </div>
 
-        <div class="form-actions">
-          <button type="submit" class="btn btn-primary" [disabled]="configuracionGeneralForm.invalid">
-            <i class="bi bi-save me-2"></i>
-            Guardar Configuración General
-          </button>
-          <button type="button" class="btn btn-secondary" (click)="restaurarConfiguracionGeneral()">
-            <i class="bi bi-arrow-clockwise me-2"></i>
-            Restaurar Valores
-          </button>
+              <div class="col-md-6 col-lg-4">
+                <label for="frecuenciaVerificacion" class="form-label fw-semibold">Frecuencia de Verificación (minutos)</label>
+                <input type="number" id="frecuenciaVerificacion" formControlName="frecuenciaVerificacion" 
+                       class="form-control" min="1" max="1440">
+                <div class="form-text">Intervalo en minutos para verificar indicadores</div>
+              </div>
+
+              <div class="col-md-6 col-lg-4">
+                <label for="retencionAlertas" class="form-label fw-semibold">Retención de Alertas (días)</label>
+                <input type="number" id="retencionAlertas" formControlName="retencionAlertas" 
+                       class="form-control" min="1" max="365">
+                <div class="form-text">Tiempo que se mantienen las alertas en el historial</div>
+              </div>
+
+              <div class="col-md-6 col-lg-4">
+                <div class="form-check form-switch">
+                  <input class="form-check-input" type="checkbox" id="autoEscalacion" formControlName="autoEscalacion">
+                  <label class="form-check-label fw-semibold" for="autoEscalacion">
+                    Auto-escalación
+                  </label>
+                  <div class="form-text">Escala automáticamente alertas no resueltas</div>
+                </div>
+              </div>
+
+              <div class="col-md-6 col-lg-4">
+                <label for="tiempoEscalacion" class="form-label fw-semibold">Tiempo para Escalación (horas)</label>
+                <input type="number" id="tiempoEscalacion" formControlName="tiempoEscalacion" 
+                       class="form-control" min="1" max="168"
+                       [disabled]="!configuracionGeneralForm.get('autoEscalacion')?.value">
+                <div class="form-text">Tiempo antes de escalar una alerta automáticamente</div>
+              </div>
+
+              <div class="col-md-6 col-lg-4">
+                <div class="form-check form-switch">
+                  <input class="form-check-input" type="checkbox" id="modoPrueba" formControlName="modoPrueba">
+                  <label class="form-check-label fw-semibold" for="modoPrueba">
+                    Modo de Prueba
+                  </label>
+                  <div class="form-text">Genera alertas de prueba sin afectar el sistema real</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="row mt-4">
+              <div class="col-12">
+                <div class="d-flex flex-wrap gap-2">
+                  <button type="submit" class="btn btn-primary" [disabled]="configuracionGeneralForm.invalid">
+                    <i class="bi bi-save me-2"></i>
+                    Guardar Configuración General
+                  </button>
+                  <button type="button" class="btn btn-outline-secondary" (click)="restaurarConfiguracionGeneral()">
+                    <i class="bi bi-arrow-clockwise me-2"></i>
+                    Restaurar Valores
+                  </button>
+                </div>
+              </div>
+            </div>
+          </form>
         </div>
-      </form>
-    </div>
-
-    <!-- Configuración de Umbrales por Indicador -->
-    <div class="configuracion-section">
-      <h3 class="section-title">
-        <i class="bi bi-graph-up me-2"></i>
-        Configuración de Umbrales por Indicador
-      </h3>
-
-      <div class="umbrales-controls">
-        <button class="btn btn-outline-primary" (click)="agregarUmbral()">
-          <i class="bi bi-plus-circle me-2"></i>
-          Agregar Umbral
-        </button>
-        <button class="btn btn-outline-success" (click)="importarUmbrales()">
-          <i class="bi bi-upload me-2"></i>
-          Importar Configuración
-        </button>
-        <button class="btn btn-outline-info" (click)="exportarUmbrales()">
-          <i class="bi bi-download me-2"></i>
-          Exportar Configuración
-        </button>
       </div>
+    </div>
+  </div>
 
-      @if (umbrales.length > 0) {
-        <div class="umbrales-list">
-          @for (umbral of umbrales; track umbral.id) {
-            <div class="umbral-card">
-              <div class="umbral-header">
-                <div class="umbral-info">
-                  <h4>{{ umbral.indicador }}</h4>
-                  <span class="umbral-area">{{ umbral.area }}</span>
+  <!-- Configuración de Umbrales por Indicador -->
+  <div class="row mb-4">
+    <div class="col-12">
+      <div class="card shadow-sm">
+        <div class="card-header bg-light d-flex justify-content-between align-items-center">
+          <h5 class="card-title mb-0">
+            <i class="bi bi-graph-up me-2 text-primary"></i>
+            Configuración de Umbrales por Indicador
+          </h5>
+          <div class="d-flex gap-2">
+            <button class="btn btn-outline-primary btn-sm" (click)="agregarUmbral()">
+              <i class="bi bi-plus-circle me-1"></i>
+              Agregar Umbral
+            </button>
+            <button class="btn btn-outline-success btn-sm" (click)="importarUmbrales()">
+              <i class="bi bi-upload me-1"></i>
+              Importar
+            </button>
+            <button class="btn btn-outline-info btn-sm" (click)="exportarUmbrales()">
+              <i class="bi bi-download me-1"></i>
+              Exportar
+            </button>
+          </div>
+        </div>
+        <div class="card-body">
+
+          @if (umbrales.length > 0) {
+            <div class="row g-3">
+              @for (umbral of umbrales; track umbral.id) {
+                <div class="col-12 col-lg-6">
+                  <div class="card border h-100">
+                    <div class="card-header bg-light d-flex justify-content-between align-items-center">
+                      <div>
+                        <h6 class="mb-0 fw-bold">{{ umbral.indicador }}</h6>
+                        <small class="text-muted">{{ umbral.area }}</small>
+                      </div>
+                      <div class="d-flex gap-1">
+                        <button class="btn btn-outline-primary btn-sm" (click)="editarUmbral(umbral)">
+                          <i class="bi bi-pencil"></i>
+                        </button>
+                        <button class="btn btn-outline-danger btn-sm" (click)="eliminarUmbral(umbral)">
+                          <i class="bi bi-trash"></i>
+                        </button>
+                      </div>
+                    </div>
+                    <div class="card-body">
+                      <!-- Niveles de Umbral -->
+                      <div class="row g-2 mb-3">
+                        <div class="col-6">
+                          <div class="text-center p-2 rounded bg-danger bg-opacity-10 border border-danger border-opacity-25">
+                            <small class="text-danger fw-semibold d-block">Crítico</small>
+                            <span class="fw-bold text-danger">{{ umbral.critico }}</span>
+                          </div>
+                        </div>
+                        <div class="col-6">
+                          <div class="text-center p-2 rounded bg-warning bg-opacity-10 border border-warning border-opacity-25">
+                            <small class="text-warning fw-semibold d-block">Alto</small>
+                            <span class="fw-bold text-warning">{{ umbral.alto }}</span>
+                          </div>
+                        </div>
+                        <div class="col-6">
+                          <div class="text-center p-2 rounded bg-info bg-opacity-10 border border-info border-opacity-25">
+                            <small class="text-info fw-semibold d-block">Medio</small>
+                            <span class="fw-bold text-info">{{ umbral.medio }}</span>
+                          </div>
+                        </div>
+                        <div class="col-6">
+                          <div class="text-center p-2 rounded bg-secondary bg-opacity-10 border border-secondary border-opacity-25">
+                            <small class="text-secondary fw-semibold d-block">Bajo</small>
+                            <span class="fw-bold text-secondary">{{ umbral.bajo }}</span>
+                          </div>
+                        </div>
+                      </div>
+
+                      <!-- Configuración -->
+                      <div class="row g-2">
+                        <div class="col-4">
+                          <div class="text-center">
+                            <small class="text-muted d-block">Notificaciones</small>
+                            <span class="badge" [class]="umbral.notificaciones ? 'bg-success' : 'bg-secondary'">
+                              {{ umbral.notificaciones ? 'Activadas' : 'Desactivadas' }}
+                            </span>
+                          </div>
+                        </div>
+                        <div class="col-4">
+                          <div class="text-center">
+                            <small class="text-muted d-block">Auto-escalación</small>
+                            <span class="badge" [class]="umbral.autoEscalacion ? 'bg-success' : 'bg-secondary'">
+                              {{ umbral.autoEscalacion ? 'Activada' : 'Desactivada' }}
+                            </span>
+                          </div>
+                        </div>
+                        <div class="col-4">
+                          <div class="text-center">
+                            <small class="text-muted d-block">Estado</small>
+                            <span class="badge" [class]="umbral.activo ? 'bg-success' : 'bg-secondary'">
+                              {{ umbral.activo ? 'Activo' : 'Inactivo' }}
+                            </span>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
                 </div>
-                <div class="umbral-actions">
-                  <button class="btn btn-sm btn-outline-primary" (click)="editarUmbral(umbral)">
-                    <i class="bi bi-pencil me-1"></i>
-                    Editar
-                  </button>
-                  <button class="btn btn-sm btn-outline-danger" (click)="eliminarUmbral(umbral)">
-                    <i class="bi bi-trash me-1"></i>
-                    Eliminar
-                  </button>
-                </div>
+              }
+            </div>
+          } @else {
+            <div class="text-center py-5">
+              <div class="mb-4">
+                <i class="bi bi-graph-up text-muted" style="font-size: 4rem;"></i>
               </div>
-
-              <div class="umbral-body">
-                <div class="umbral-niveles">
-                  <div class="nivel-umbral critico">
-                    <span class="nivel-label">Crítico:</span>
-                    <span class="nivel-valor">{{ umbral.critico }}</span>
-                  </div>
-                  <div class="nivel-umbral alto">
-                    <span class="nivel-label">Alto:</span>
-                    <span class="nivel-valor">{{ umbral.alto }}</span>
-                  </div>
-                  <div class="nivel-umbral medio">
-                    <span class="nivel-label">Medio:</span>
-                    <span class="nivel-valor">{{ umbral.medio }}</span>
-                  </div>
-                  <div class="nivel-umbral bajo">
-                    <span class="nivel-label">Bajo:</span>
-                    <span class="nivel-valor">{{ umbral.bajo }}</span>
-                  </div>
-                </div>
-
-                <div class="umbral-configuracion">
-                  <div class="config-item">
-                    <span class="config-label">Notificaciones:</span>
-                    <span class="config-valor" [class]="umbral.notificaciones ? 'activo' : 'inactivo'">
-                      {{ umbral.notificaciones ? 'Activadas' : 'Desactivadas' }}
-                    </span>
-                  </div>
-                  <div class="config-item">
-                    <span class="config-label">Auto-escalación:</span>
-                    <span class="config-valor" [class]="umbral.autoEscalacion ? 'activo' : 'inactivo'">
-                      {{ umbral.autoEscalacion ? 'Activada' : 'Desactivada' }}
-                    </span>
-                  </div>
-                  <div class="config-item">
-                    <span class="config-label">Estado:</span>
-                    <span class="config-valor" [class]="umbral.activo ? 'activo' : 'inactivo'">
-                      {{ umbral.activo ? 'Activo' : 'Inactivo' }}
-                    </span>
-                  </div>
-                </div>
-              </div>
+              <h4 class="text-muted mb-2">No hay umbrales configurados</h4>
+              <p class="text-muted mb-4">Agrega umbrales para comenzar a recibir alertas automáticas</p>
+              <button class="btn btn-primary" (click)="agregarUmbral()">
+                <i class="bi bi-plus-circle me-2"></i>
+                Agregar Primer Umbral
+              </button>
             </div>
           }
         </div>
-      } @else {
-        <div class="no-umbrales">
-          <div class="no-umbrales-icon">
-            <i class="bi bi-graph-up"></i>
-          </div>
-          <h4>No hay umbrales configurados</h4>
-          <p>Agrega umbrales para comenzar a recibir alertas automáticas</p>
-          <button class="btn btn-primary" (click)="agregarUmbral()">
-            <i class="bi bi-plus-circle me-2"></i>
-            Agregar Primer Umbral
-          </button>
-        </div>
-      }
+      </div>
     </div>
+  </div>
 
-    <!-- Configuración de Notificaciones -->
-    <div class="configuracion-section">
-      <h3 class="section-title">
-        <i class="bi bi-bell me-2"></i>
-        Configuración de Notificaciones
-      </h3>
-
-      <form [formGroup]="notificacionesForm" (ngSubmit)="guardarNotificaciones()" class="notificaciones-form">
-        <div class="notificaciones-grid">
-          <div class="form-group">
-            <label for="notificacionesEmail">Notificaciones por Email</label>
-            <div class="toggle-switch">
-              <input
-                type="checkbox"
-                id="notificacionesEmail"
-                formControlName="notificacionesEmail"
-                class="toggle-input">
-              <label for="notificacionesEmail" class="toggle-label"></label>
-            </div>
-            <small class="form-text">Recibe alertas por correo electrónico</small>
-          </div>
-
-          <div class="form-group">
-            <label for="notificacionesSMS">Notificaciones por SMS</label>
-            <div class="toggle-switch">
-              <input
-                type="checkbox"
-                id="notificacionesSMS"
-                formControlName="notificacionesSMS"
-                class="toggle-input">
-              <label for="notificacionesSMS" class="toggle-label"></label>
-            </div>
-            <small class="form-text">Recibe alertas por mensaje de texto</small>
-          </div>
-
-          <div class="form-group">
-            <label for="notificacionesPush">Notificaciones Push</label>
-            <div class="toggle-switch">
-              <input
-                type="checkbox"
-                id="notificacionesPush"
-                formControlName="notificacionesPush"
-                class="toggle-input">
-              <label for="notificacionesPush" class="toggle-label"></label>
-            </div>
-            <small class="form-text">Recibe notificaciones en tiempo real</small>
-          </div>
-
-          <div class="form-group">
-            <label for="notificacionesWebhook">Notificaciones Webhook</label>
-            <div class="toggle-switch">
-              <input
-                type="checkbox"
-                id="notificacionesWebhook"
-                formControlName="notificacionesWebhook"
-                class="toggle-input">
-              <label for="notificacionesWebhook" class="toggle-label"></label>
-            </div>
-            <small class="form-text">Envía alertas a sistemas externos</small>
-          </div>
+  <!-- Configuración de Notificaciones -->
+  <div class="row mb-4">
+    <div class="col-12">
+      <div class="card shadow-sm">
+        <div class="card-header bg-light">
+          <h5 class="card-title mb-0">
+            <i class="bi bi-bell me-2 text-primary"></i>
+            Configuración de Notificaciones
+          </h5>
         </div>
+        <div class="card-body">
+          <form [formGroup]="notificacionesForm" (ngSubmit)="guardarNotificaciones()">
+            <div class="row g-3">
+              <div class="col-md-6 col-lg-3">
+                <div class="form-check form-switch">
+                  <input class="form-check-input" type="checkbox" id="notificacionesEmail" formControlName="notificacionesEmail">
+                  <label class="form-check-label fw-semibold" for="notificacionesEmail">
+                    Notificaciones por Email
+                  </label>
+                  <div class="form-text">Recibe alertas por correo electrónico</div>
+                </div>
+              </div>
+
+              <div class="col-md-6 col-lg-3">
+                <div class="form-check form-switch">
+                  <input class="form-check-input" type="checkbox" id="notificacionesSMS" formControlName="notificacionesSMS">
+                  <label class="form-check-label fw-semibold" for="notificacionesSMS">
+                    Notificaciones por SMS
+                  </label>
+                  <div class="form-text">Recibe alertas por mensaje de texto</div>
+                </div>
+              </div>
+
+              <div class="col-md-6 col-lg-3">
+                <div class="form-check form-switch">
+                  <input class="form-check-input" type="checkbox" id="notificacionesPush" formControlName="notificacionesPush">
+                  <label class="form-check-label fw-semibold" for="notificacionesPush">
+                    Notificaciones Push
+                  </label>
+                  <div class="form-text">Recibe notificaciones en tiempo real</div>
+                </div>
+              </div>
+
+              <div class="col-md-6 col-lg-3">
+                <div class="form-check form-switch">
+                  <input class="form-check-input" type="checkbox" id="notificacionesWebhook" formControlName="notificacionesWebhook">
+                  <label class="form-check-label fw-semibold" for="notificacionesWebhook">
+                    Notificaciones Webhook
+                  </label>
+                  <div class="form-text">Envía alertas a sistemas externos</div>
+                </div>
+              </div>
+            </div>
 
         <div class="notificaciones-avanzadas">
           <h4>Configuración Avanzada</h4>
