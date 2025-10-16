@@ -114,7 +114,7 @@
             <div class="stats-icon bg-warning-subtle text-warning mb-3 mx-auto">
               <i class="bi bi-exclamation-triangle-fill fs-2"></i>
             </div>
-            <h3 class="display-6 fw-bold text-warning mb-1">{{ getActiveAlerts() }}</h3>
+            <h3 class="display-6 fw-bold text-warning mb-1">{{ getKpisBelowTarget() }}</h3>
             <p class="text-muted small mb-0 text-uppercase fw-semibold">Alertas Activas</p>
             <div class="progress mt-2" style="height: 4px;">
               <div class="progress-bar bg-warning" style="width: 60%"></div>
@@ -396,9 +396,9 @@
       <div class="col-lg-6">
         <div class="card border-0 shadow-sm h-100">
           <div class="card-header border-0 py-3" [ngClass]="{
-            'bg-danger': getOverallAlertStatus() === 'high',
-            'bg-warning': getOverallAlertStatus() === 'medium',
-            'bg-success': getOverallAlertStatus() === 'low'
+            'bg-danger': getOverallKpiStatus() === 'high',
+            'bg-warning': getOverallKpiStatus() === 'medium',
+            'bg-success': getOverallKpiStatus() === 'low'
           }">
             <div class="d-flex justify-content-between align-items-center text-white">
               <h5 class="mb-0 d-flex align-items-center gap-2">
@@ -406,17 +406,17 @@
                 Distribución de Alertas
               </h5>
               <div class="d-flex align-items-center gap-2">
-                <i [class]="getOverallAlertIcon()" class="fs-6"></i>
-                <span class="fw-bold">{{ getTotalAlerts() }} Alertas</span>
+                <i [class]="getOverallKpiIcon()" class="fs-6"></i>
+                <span class="fw-bold">{{ getTotalKpisBelowTarget() }} KPIs</span>
               </div>
             </div>
           </div>
           <div class="card-body" style="min-height: 400px;">
-            @if (alertsPieData) {
+            @if (kpisPieData) {
               <!-- Gráfico Principal -->
               <div class="text-center mb-4">
                 <div class="chart-container mx-auto" style="height: 250px; width: 250px;">
-                  <app-pie-chart [chartData]="alertsPieData" [chartOptions]="alertsPieChartOptions"></app-pie-chart>
+                  <app-pie-chart [chartData]="kpisPieData" [chartOptions]="alertsPieChartOptions"></app-pie-chart>
                 </div>
               </div>
               
@@ -424,23 +424,23 @@
               <div class="row g-3 mb-4">
                 <div class="col-4">
                   <div class="text-center p-3 bg-light rounded">
-                    <span class="badge bg-danger rounded-circle d-flex align-items-center justify-content-center mx-auto mb-2" style="width: 30px; height: 30px; font-size: 12px;">{{ getCriticalAlerts() }}</span>
+                    <span class="badge bg-danger rounded-circle d-flex align-items-center justify-content-center mx-auto mb-2" style="width: 30px; height: 30px; font-size: 12px;">{{ getCriticalKpis() }}</span>
                     <div class="fw-bold small">Críticas</div>
-                    <small class="text-muted">{{ getAlertPercentage('Critical').toFixed(1) }}%</small>
+                    <small class="text-muted">{{ getKpiPercentage('Critical').toFixed(1) }}%</small>
                   </div>
                 </div>
                 <div class="col-4">
                   <div class="text-center p-3 bg-light rounded">
-                    <span class="badge bg-warning rounded-circle d-flex align-items-center justify-content-center mx-auto mb-2" style="width: 30px; height: 30px; font-size: 12px;">{{ getWarningAlerts() }}</span>
+                    <span class="badge bg-warning rounded-circle d-flex align-items-center justify-content-center mx-auto mb-2" style="width: 30px; height: 30px; font-size: 12px;">{{ getWarningKpis() }}</span>
                     <div class="fw-bold small">Advertencias</div>
-                    <small class="text-muted">{{ getAlertPercentage('Medium').toFixed(1) }}%</small>
+                    <small class="text-muted">{{ getKpiPercentage('Medium').toFixed(1) }}%</small>
                   </div>
                 </div>
                 <div class="col-4">
                   <div class="text-center p-3 bg-light rounded">
-                    <span class="badge bg-success rounded-circle d-flex align-items-center justify-content-center mx-auto mb-2" style="width: 30px; height: 30px; font-size: 12px;">{{ getInfoAlerts() }}</span>
+                    <span class="badge bg-success rounded-circle d-flex align-items-center justify-content-center mx-auto mb-2" style="width: 30px; height: 30px; font-size: 12px;">{{ getGoodKpis() }}</span>
                     <div class="fw-bold small">Informativas</div>
-                    <small class="text-muted">{{ getAlertPercentage('Low').toFixed(1) }}%</small>
+                    <small class="text-muted">{{ getKpiPercentage('Low').toFixed(1) }}%</small>
                   </div>
                 </div>
               </div>
@@ -448,18 +448,18 @@
               <!-- Estado General -->
               <div class="bg-light rounded p-3">
                 <div class="text-center">
-                  <i [class]="getOverallAlertIcon()" [ngClass]="{
-                    'text-danger': getOverallAlertStatus() === 'high',
-                    'text-warning': getOverallAlertStatus() === 'medium',
-                    'text-success': getOverallAlertStatus() === 'low'
+                  <i [class]="getOverallKpiIcon()" [ngClass]="{
+                    'text-danger': getOverallKpiStatus() === 'high',
+                    'text-warning': getOverallKpiStatus() === 'medium',
+                    'text-success': getOverallKpiStatus() === 'low'
                   }" class="fs-3"></i>
                   <div class="fw-bold mt-2" [ngClass]="{
-                    'text-danger': getOverallAlertStatus() === 'high',
-                    'text-warning': getOverallAlertStatus() === 'medium',
-                    'text-success': getOverallAlertStatus() === 'low'
+                    'text-danger': getOverallKpiStatus() === 'high',
+                    'text-warning': getOverallKpiStatus() === 'medium',
+                    'text-success': getOverallKpiStatus() === 'low'
                   }">
-                    {{ getOverallAlertStatus() === 'high' ? 'Estado Crítico' : 
-                       getOverallAlertStatus() === 'medium' ? 'Requiere Atención' : 'Estado Normal' }}
+                    {{ getOverallKpiStatus() === 'high' ? 'Estado Crítico' : 
+                       getOverallKpiStatus() === 'medium' ? 'Requiere Atención' : 'Estado Normal' }}
                   </div>
                   <small class="text-muted">Última actualización: {{ currentTime }}</small>
                 </div>
@@ -676,13 +676,13 @@
                 <i class="bi bi-bell-fill"></i>
                 Panel de Alertas
               </h5>
-              @if (alerts.length > 0) {
-                <span class="badge bg-light text-dark">{{ alerts.length }}</span>
+              @if (kpisPerformanceData.length > 0) {
+                <span class="badge bg-light text-dark">{{ kpisPerformanceData.length }}</span>
               }
             </div>
           </div>
           <div class="card-body p-0" style="min-height: 400px;">
-            <app-alerts-panel [alerts]="alerts"></app-alerts-panel>
+            <app-alerts-panel [alerts]="kpisPerformanceData"></app-alerts-panel>
           </div>
         </div>
       </div>

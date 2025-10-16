@@ -59,7 +59,7 @@ export class AlertasActivasComponent implements OnInit {
   }
 
   cargarAlertas(): void {
-    console.log('🔍 AlertasActivasComponent - cargarAlertas iniciado');
+    console.log('🔍 AlertasActivasComponent - cargarAlertas iniciado (ALERTAS REALES del sistema)');
     this.loadingService.show();
 
     const filtros: AlertFilter = {
@@ -82,7 +82,7 @@ export class AlertasActivasComponent implements OnInit {
 
     this.alertService.getAlertsWithFilters(filtros).subscribe({
       next: (response) => {
-        console.log('📡 Respuesta del backend recibida:', response);
+        console.log('📡 Respuesta del backend recibida (AlertController - Alertas reales):', response);
         
         if (response.success && response.data) {
           this.alertasBackend = response.data.items;
@@ -106,7 +106,7 @@ export class AlertasActivasComponent implements OnInit {
           
           this.loadingService.hide();
           this.toastService.showSuccess(`${this.totalAlertas} alertas cargadas exitosamente`);
-          console.log('✅ AlertasActivasComponent - cargarAlertas completado exitosamente');
+          console.log('✅ AlertasActivasComponent - cargarAlertas completado exitosamente (ALERTAS REALES)');
         } else {
           console.error('❌ Respuesta del backend no exitosa:', response);
           this.loadingService.hide();
@@ -303,7 +303,7 @@ export class AlertasActivasComponent implements OnInit {
   }
 
   private calcularResumen(): void {
-    console.log('📊 Calculando resumen de alertas - Total alertas:', this.alertas.length);
+    console.log('📊 Calculando resumen de ALERTAS REALES - Total alertas:', this.alertas.length);
     
     const criticas = this.alertas.filter(a => a.severidad === 'critica').length;
     const altas = this.alertas.filter(a => a.severidad === 'alta').length;
@@ -318,7 +318,7 @@ export class AlertasActivasComponent implements OnInit {
       total: this.alertas.length
     };
 
-    console.log('📈 Resumen de alertas calculado:', {
+    console.log('📈 Resumen de ALERTAS REALES calculado:', {
       criticas,
       altas,
       medias,

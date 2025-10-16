@@ -57,7 +57,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
   trendData: any = null;
   performanceData: any = null;
   performancePieData: any = null;
-  alertsPieData: any = null;
+  kpisPieData: any = null;
 
   // Opciones para el gráfico de barras (mantener para otros usos)
   performanceBarChartOptions: any = {
@@ -213,7 +213,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
     },
     cutout: '0%'
   };
-  alertsData: any = null;
+  kpisChartData: any = null;
   shiftEfficiencyData: any = null;
   monthlyComparisonData: any = null;
 
@@ -273,7 +273,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
 
   // Datos para componentes
   areaRanking: any[] = [];
-  alerts: AlertData[] = [];
+  kpisPerformanceData: AlertData[] = [];
   criticalIndicators: CriticalIndicatorData[] = [];
   recentActivity: RecentActivityData[] = [];
 
@@ -286,7 +286,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
 
   // Métricas del header
   totalIndicators = 0;
-  activeAlerts = 0;
+  kpisBelowTarget = 0;
   monitoredAreas = 0;
   averagePerformance = 0;
 
@@ -348,7 +348,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
 
           // Configurar métricas del header basadas en datos filtrados
           this.totalIndicators = this.filteredKpis.length;
-          this.activeAlerts = this.calculateActiveAlerts();
+          this.kpisBelowTarget = this.calculateKpisBelowTarget();
           this.monitoredAreas = this.areas.length;
           this.averagePerformance = parseFloat(this.getAveragePerformance());
 
@@ -359,7 +359,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
 
           // Cargar datos de gráficos dinámicos
           this.loadChartData();
-          this.loadAlertsData();
+          this.loadKpisPerformanceData();
           this.loadCriticalIndicatorsData();
           this.loadRecentActivityData();
           
@@ -381,8 +381,8 @@ export class DashboardComponent implements OnInit, OnDestroy {
     });
   }
 
-  private calculateActiveAlerts(): number {
-    console.log('🔍 DashboardComponent - calculateActiveAlerts iniciado');
+  private calculateKpisBelowTarget(): number {
+    console.log('🔍 DashboardComponent - calculateKpisBelowTarget iniciado');
     
     const kpisToCheck = this.filteredKpis.length > 0 ? this.filteredKpis : this.kpis;
     console.log('📊 KPIs a verificar:', {
@@ -396,7 +396,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
       return 0;
     }
 
-    const activeAlerts = kpisToCheck.filter(kpi => {
+    const kpisBelowTarget = kpisToCheck.filter(kpi => {
       // Validar que el KPI tenga datos válidos
       if (!kpi || kpi.goal <= 0 || kpi.value < 0) {
         console.log('⚠️ KPI inválido:', { name: kpi?.name, goal: kpi?.goal, value: kpi?.value });
@@ -405,10 +405,10 @@ export class DashboardComponent implements OnInit, OnDestroy {
 
       // Calcular si está por debajo del 80% del objetivo
       const performance = Math.min((kpi.value / kpi.goal) * 100, 100);
-      const isActive = performance < 80;
+      const isBelowTarget = performance < 80;
       
-      if (isActive) {
-        console.log('🚨 Alerta activa detectada:', {
+      if (isBelowTarget) {
+        console.log('📉 KPI bajo objetivo detectado:', {
           name: kpi.name,
           value: kpi.value,
           goal: kpi.goal,
@@ -416,11 +416,11 @@ export class DashboardComponent implements OnInit, OnDestroy {
         });
       }
       
-      return isActive;
+      return isBelowTarget;
     }).length;
 
-    console.log('✅ calculateActiveAlerts completado - Alertas activas:', activeAlerts);
-    return activeAlerts;
+    console.log('✅ calculateKpisBelowTarget completado - KPIs bajo objetivo:', kpisBelowTarget);
+    return kpisBelowTarget;
   }
 
   private handleDashboardError(error: any): void {
@@ -438,7 +438,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
     this.loadAreaRankingFromBackend();
     this.loadTrendDataFromBackend();
     this.loadPerformanceChartFromBackend();
-    this.loadAlertsDataFromBackend(); // Ahora usa datos del backend
+    this.loadKpisChartDataFromBackend(); // Ahora usa datos del backend
     this.loadShiftEfficiencyFromBackend();
     this.loadMonthlyComparisonFromBackend();
   }
@@ -559,7 +559,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
           score: Math.round(avgScore * 10) / 10, // Redondear a 1 decimal
           change: 0, // Sin cambio si no hay datos históricos
           totalIndicators: stats.count,
-          activeAlerts: stats.alerts,
+            activeAlerts: stats.alerts,
           color: this.getAreaColor(avgScore)
         };
       })
@@ -780,8 +780,8 @@ export class DashboardComponent implements OnInit, OnDestroy {
     }
   }
 
-  private loadAlertsDataFromBackend(): void {
-    console.log('🔍 DashboardComponent - loadAlertsDataFromBackend iniciado');
+  private loadKpisChartDataFromBackend(): void {
+    console.log('🔍 DashboardComponent - loadKpisChartDataFromBackend iniciado');
     
     // Cargar datos de alertas desde el backend
     this.dashboardService.getAlertsChartData().subscribe({
@@ -798,7 +798,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
           });
           
           // Crear datos para gráfico de barras (mantener compatibilidad)
-          this.alertsData = {
+          this.kpisChartData = {
             labels: data.labels,
             datasets: [{
               data: data.data,
@@ -823,10 +823,10 @@ export class DashboardComponent implements OnInit, OnDestroy {
           }
         });
 
-        this.alertsPieData = {
+        this.kpisPieData = {
           labels: filteredLabels,
           datasets: [{
-            label: 'Distribución de Alertas',
+            label: 'Distribución de KPIs',
             data: filteredData,
             backgroundColor: filteredColors,
             borderColor: filteredColors,
@@ -835,26 +835,26 @@ export class DashboardComponent implements OnInit, OnDestroy {
           }]
         };
 
-        console.log('📈 Datos del pie chart de alertas:', {
+        console.log('📈 Datos del pie chart de KPIs:', {
           filteredLabels,
           filteredData,
           filteredColors
         });
           
-          console.log('✅ Datos de alertas cargados desde el backend:', data);
+          console.log('✅ Datos de KPIs cargados desde el backend:', data);
           // Actualizar tiempo de última actualización
           this.currentTime = new Date().toLocaleTimeString();
         } else {
-          console.warn('❌ Respuesta de alertas del backend no exitosa o sin datos:', response);
+          console.warn('❌ Respuesta de KPIs del backend no exitosa o sin datos:', response);
         }
       },
       error: (error) => {
-        console.warn('❌ Error al cargar datos de alertas desde el backend:', error);
+        console.warn('❌ Error al cargar datos de KPIs desde el backend:', error);
         // Fallback con datos vacíos
-        this.alertsPieData = {
+        this.kpisPieData = {
           labels: ['Sin datos'],
           datasets: [{
-            label: 'Distribución de Alertas',
+            label: 'Distribución de KPIs',
             data: [0],
             backgroundColor: ['rgba(108, 117, 125, 0.5)'],
             borderColor: ['#6c757d'],
@@ -1040,10 +1040,10 @@ export class DashboardComponent implements OnInit, OnDestroy {
     };
   }
 
-  private loadAlertsData(): void {
-    // Generar alertas basadas en KPIs reales (SIN datos aleatorios)
+  private loadKpisPerformanceData(): void {
+    // Generar datos de rendimiento de KPIs (SIN datos aleatorios)
     const kpisToProcess = this.filteredKpis.length > 0 ? this.filteredKpis : this.kpis;
-    this.alerts = kpisToProcess
+    this.kpisPerformanceData = kpisToProcess
       .filter(kpi => kpi.goal > 0 && (kpi.value / kpi.goal) < 0.9)
       .map((kpi, index) => {
         const ratio = kpi.value / kpi.goal;
@@ -1164,10 +1164,6 @@ export class DashboardComponent implements OnInit, OnDestroy {
     return this.monitoredAreas;
   }
 
-  getActiveAlerts(): number {
-    return this.activeAlerts;
-  }
-
   getComplianceRate(): string {
     return this.averagePerformance.toFixed(1);
   }
@@ -1285,28 +1281,28 @@ export class DashboardComponent implements OnInit, OnDestroy {
     return this.areaRanking.filter(area => area.score >= 80).length;
   }
 
-  // Métodos para Distribución de Alertas
-  getTotalAlerts(): number {
-    return this.alerts.length;
+  // Métodos para Distribución de KPIs
+  getTotalKpisBelowTarget(): number {
+    return this.kpisPerformanceData.length;
   }
 
-  getAlertPercentage(type: string): number {
-    const total = this.alerts.length;
+  getKpiPercentage(type: string): number {
+    const total = this.kpisPerformanceData.length;
     if (total === 0) return 0;
-    const count = this.alerts.filter(alert => alert.severity === type).length;
+    const count = this.kpisPerformanceData.filter(kpi => kpi.severity === type).length;
     return (count / total) * 100;
   }
 
-  getOverallAlertStatus(): string {
-    const criticalAlerts = this.alerts.filter(alert => alert.severity === 'High' || alert.severity === 'Critical').length;
-    if (criticalAlerts > 0) return 'high';
-    const warningAlerts = this.alerts.filter(alert => alert.severity === 'Medium').length;
-    if (warningAlerts > 0) return 'medium';
+  getOverallKpiStatus(): string {
+    const criticalKpis = this.kpisPerformanceData.filter(kpi => kpi.severity === 'High' || kpi.severity === 'Critical').length;
+    if (criticalKpis > 0) return 'high';
+    const warningKpis = this.kpisPerformanceData.filter(kpi => kpi.severity === 'Medium').length;
+    if (warningKpis > 0) return 'medium';
     return 'low';
   }
 
-  getOverallAlertIcon(): string {
-    const status = this.getOverallAlertStatus();
+  getOverallKpiIcon(): string {
+    const status = this.getOverallKpiStatus();
     switch (status) {
       case 'high': return 'bi bi-exclamation-triangle-fill';
       case 'medium': return 'bi bi-exclamation-triangle';
@@ -1314,16 +1310,16 @@ export class DashboardComponent implements OnInit, OnDestroy {
     }
   }
 
-  getCriticalAlerts(): number {
-    return this.alerts.filter(alert => alert.severity === 'High' || alert.severity === 'Critical').length;
+  getCriticalKpis(): number {
+    return this.kpisPerformanceData.filter(kpi => kpi.severity === 'High' || kpi.severity === 'Critical').length;
   }
 
-  getWarningAlerts(): number {
-    return this.alerts.filter(alert => alert.severity === 'Medium').length;
+  getWarningKpis(): number {
+    return this.kpisPerformanceData.filter(kpi => kpi.severity === 'Medium').length;
   }
 
-  getInfoAlerts(): number {
-    return this.alerts.filter(alert => alert.severity === 'Low').length;
+  getGoodKpis(): number {
+    return this.kpisPerformanceData.filter(kpi => kpi.severity === 'Low').length;
   }
 
   // Métodos para Eficiencia por Turno
@@ -1755,13 +1751,13 @@ export class DashboardComponent implements OnInit, OnDestroy {
 
           // Configurar métricas del header basadas en datos filtrados
           this.totalIndicators = this.filteredKpis.length;
-          this.activeAlerts = this.calculateActiveAlerts();
+          this.kpisBelowTarget = this.calculateKpisBelowTarget();
           this.monitoredAreas = this.areas.length;
           this.averagePerformance = parseFloat(this.getAveragePerformance());
 
           // Cargar datos de gráficos dinámicos
           this.loadChartData();
-          this.loadAlertsData();
+          this.loadKpisPerformanceData();
           this.loadCriticalIndicatorsData();
           this.loadRecentActivityData();
           
