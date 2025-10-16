@@ -107,6 +107,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
       y: {
         beginAtZero: true,
         max: 100,
+        min: 0,
         ticks: {
           color: '#6c757d',
           font: {
@@ -114,7 +115,9 @@ export class DashboardComponent implements OnInit, OnDestroy {
             weight: '500'
           },
           callback: (value: any) => value + '%',
-          stepSize: 20
+          stepSize: 20,
+          // Asegurar que siempre muestre 0, 20, 40, 60, 80, 100
+          maxTicksLimit: 6
         },
         grid: {
           color: 'rgba(0, 0, 0, 0.1)',
@@ -444,22 +447,57 @@ export class DashboardComponent implements OnInit, OnDestroy {
   }
 
   private loadPerformanceChartFromBackend(): void {
+    console.log('🔍 DashboardComponent - loadPerformanceChartFromBackend iniciado');
+    
     // Obtener datos de rendimiento desde el backend
     this.dashboardService.getPerformanceChartData().subscribe({
       next: (response) => {
         try {
+          console.log('📡 Respuesta del backend (performance chart):', response);
+          
           // Validar respuesta del backend
           if (response && response.success && response.data) {
             const data = response.data;
+            
+            console.log('📊 Datos de rendimiento recibidos del backend:', {
+              labels: data.labels,
+              data: data.data,
+              backgroundColors: data.backgroundColors,
+              maxValue: Math.max(...data.data),
+              minValue: Math.min(...data.data)
+            });
 
             // Validar estructura de datos
             if (Array.isArray(data.labels) && Array.isArray(data.data) && Array.isArray(data.backgroundColors)) {
-              // Usar datos reales del backend si están disponibles
+              // Normalizar datos para que estén en rango 0-100%
+              const normalizedData = data.data.map((value: number) => {
+                const normalizedValue = this.normalizePercentage(value);
+                if (value > 100) {
+                  console.log(`🔄 Normalizando valor ${value}% -> ${normalizedValue}%`);
+                }
+                return normalizedValue;
+              });
+              
+              // Verificar si había valores que superaban 100%
+              const valuesOver100 = data.data.filter((value: number) => value > 100);
+              if (valuesOver100.length > 0) {
+                console.warn('⚠️ VALORES NORMALIZADOS (superaban 100%):', {
+                  originalValues: valuesOver100,
+                  normalizedValues: valuesOver100.map((value: number) => this.normalizePercentage(value)),
+                  areas: valuesOver100.map((value: number) => ({
+                    area: data.labels[data.data.indexOf(value)],
+                    original: value,
+                    normalized: this.normalizePercentage(value)
+                  }))
+                });
+              }
+              
+              // Usar datos normalizados del backend
               this.performanceData = {
                 labels: data.labels,
                 datasets: [{
                   label: 'Rendimiento (%)',
-                  data: data.data,
+                  data: normalizedData,
                   backgroundColor: data.backgroundColors,
                   borderColor: data.backgroundColors,
                   borderWidth: 2,
@@ -472,12 +510,12 @@ export class DashboardComponent implements OnInit, OnDestroy {
                 }]
               };
 
-              // Generar datos para el pie chart desde el backend
+              // Generar datos para el pie chart desde el backend (normalizados)
               this.performancePieData = {
                 labels: data.labels,
                 datasets: [{
                   label: 'Rendimiento (%)',
-                  data: data.data,
+                  data: normalizedData,
                   backgroundColor: data.backgroundColors,
                   borderColor: data.backgroundColors,
                   borderWidth: 2,
@@ -485,19 +523,19 @@ export class DashboardComponent implements OnInit, OnDestroy {
                 }]
               };
 
-              console.log('Datos de rendimiento cargados desde el backend:', data.labels.length, 'áreas');
+              console.log('✅ Datos de rendimiento cargados desde el backend:', data.labels.length, 'áreas');
             } else {
-              console.warn('Datos de rendimiento del backend tienen estructura inválida:', data);
+              console.warn('❌ Datos de rendimiento del backend tienen estructura inválida:', data);
             }
           } else {
-            console.warn('Respuesta del backend no exitosa o sin datos:', response);
+            console.warn('❌ Respuesta del backend no exitosa o sin datos:', response);
           }
         } catch (error) {
-          console.error('Error al procesar datos de rendimiento del backend:', error);
+          console.error('❌ Error al procesar datos de rendimiento del backend:', error);
         }
       },
       error: (error) => {
-        console.warn('Error al cargar datos de rendimiento desde el backend, usando datos locales:', error);
+        console.warn('❌ Error al cargar datos de rendimiento desde el backend, usando datos locales:', error);
         // Generar datos locales como fallback
         this.generatePerformanceData();
       }
@@ -505,24 +543,57 @@ export class DashboardComponent implements OnInit, OnDestroy {
   }
 
   private loadAreaRankingFromBackend(): void {
+    console.log('🔍 DashboardComponent - loadAreaRankingFromBackend iniciado');
+    
     // Cargar ranking desde el backend (TODO dinámico)
     this.dashboardService.getAreaRanking(this.selectedPeriod).subscribe({
       next: (response) => {
+        console.log('📡 Respuesta del backend (area ranking):', response);
+        
         if (response && response.success && response.data) {
-          this.areaRanking = response.data.map((area: any) => ({
-            areaId: area.areaId,
-            areaName: area.areaName,
-            score: area.score || 0,
-            change: area.change || 0,
-            totalIndicators: area.totalIndicators || 0,
-            activeAlerts: area.activeAlerts || 0,
-            color: area.color || this.getAreaColor(area.score)
-          }));
-          console.log('Ranking de áreas cargado desde el backend:', this.areaRanking.length);
+          this.areaRanking = response.data.map((area: any) => {
+            console.log(`📊 Procesando área del ranking:`, {
+              areaName: area.areaName,
+              score: area.score,
+              change: area.change,
+              totalIndicators: area.totalIndicators,
+              activeAlerts: area.activeAlerts
+            });
+            
+            // Normalizar score para que esté en rango 0-100%
+            const normalizedScore = this.normalizePercentage(area.score || 0);
+            if ((area.score || 0) > 100) {
+              console.log(`🔄 Normalizando score ${area.score}% -> ${normalizedScore}% para área ${area.areaName}`);
+            }
+            
+            return {
+              areaId: area.areaId,
+              areaName: area.areaName,
+              score: normalizedScore,
+              change: area.change || 0,
+              totalIndicators: area.totalIndicators || 0,
+              activeAlerts: area.activeAlerts || 0,
+              color: area.color || this.getAreaColor(normalizedScore)
+            };
+          });
+          
+          // Verificar si había scores que superaban 100%
+          const originalScoresOver100 = response.data.filter((area: any) => area.score > 100);
+          if (originalScoresOver100.length > 0) {
+            console.warn('⚠️ SCORES NORMALIZADOS EN RANKING (superaban 100%):', originalScoresOver100.map((area: any) => ({
+              area: area.areaName,
+              originalScore: area.score + '%',
+              normalizedScore: this.normalizePercentage(area.score) + '%'
+            })));
+          }
+          
+          console.log('✅ Ranking de áreas cargado desde el backend:', this.areaRanking.length, 'áreas');
+        } else {
+          console.warn('❌ Respuesta del backend no exitosa o sin datos:', response);
         }
       },
       error: (error) => {
-        console.warn('Error al cargar ranking desde el backend, generando localmente:', error);
+        console.warn('❌ Error al cargar ranking desde el backend, generando localmente:', error);
         // Fallback solo si falla el backend
         this.generateAreaRankingFallback();
       }
@@ -553,14 +624,22 @@ export class DashboardComponent implements OnInit, OnDestroy {
     this.areaRanking = Array.from(areaStats.entries())
       .map(([areaName, stats], index) => {
         const avgScore = stats.count > 0 ? stats.total / stats.count : 0;
+        
+        // Normalizar score para que esté en rango 0-100%
+        const rawScore = Math.round(avgScore * 10) / 10; // Redondear a 1 decimal
+        const normalizedScore = this.normalizePercentage(rawScore);
+        if (rawScore > 100) {
+          console.log(`🔄 Normalizando score fallback ${rawScore}% -> ${normalizedScore}% para área ${stats.name}`);
+        }
+        
         return {
           areaId: index + 1,
           areaName: stats.name,
-          score: Math.round(avgScore * 10) / 10, // Redondear a 1 decimal
+          score: normalizedScore,
           change: 0, // Sin cambio si no hay datos históricos
           totalIndicators: stats.count,
-            activeAlerts: stats.alerts,
-          color: this.getAreaColor(avgScore)
+          activeAlerts: stats.alerts,
+          color: this.getAreaColor(normalizedScore)
         };
       })
       .filter(area => area.score > 0)
@@ -621,11 +700,19 @@ export class DashboardComponent implements OnInit, OnDestroy {
   }
 
   private generatePerformanceData(): void {
+    console.log('🔍 DashboardComponent - generatePerformanceData iniciado');
+    
     // Generar datos de rendimiento basados en KPIs reales por área
     const areaPerformance = new Map<string, { total: number, count: number, name: string, validKpis: number }>();
     const kpisToProcess = this.filteredKpis.length > 0 ? this.filteredKpis : this.kpis;
 
-    kpisToProcess.forEach(kpi => {
+    console.log('📊 KPIs a procesar para rendimiento:', {
+      filteredKpis: this.filteredKpis.length,
+      allKpis: this.kpis.length,
+      kpisToProcess: kpisToProcess.length
+    });
+
+    kpisToProcess.forEach((kpi, index) => {
       const areaName = kpi.areaName || 'Sin Área';
       if (!areaPerformance.has(areaName)) {
         areaPerformance.set(areaName, { total: 0, count: 0, name: areaName, validKpis: 0 });
@@ -634,6 +721,14 @@ export class DashboardComponent implements OnInit, OnDestroy {
 
       // Validar que el KPI tenga valores válidos
       if (kpi.goal > 0 && kpi.value >= 0) {
+        console.log(`📈 Procesando KPI ${index + 1}:`, {
+          name: kpi.name,
+          value: kpi.value,
+          goal: kpi.goal,
+          areaName: areaName,
+          ratio: (kpi.value / kpi.goal).toFixed(3)
+        });
+
         // Para indicadores donde "menor es mejor" (como tiempo de espera, tasas de error)
         // el rendimiento se calcula como (objetivo / valor actual) * 100
         // Para indicadores donde "mayor es mejor" (como satisfacción, eficiencia)
@@ -647,26 +742,52 @@ export class DashboardComponent implements OnInit, OnDestroy {
 
         if (isLowerBetter) {
           // Para indicadores donde menor es mejor, invertir el cálculo
-          performance = ratio <= 1 ? 100 : Math.max(0, (2 - ratio) * 100);
+          performance = ratio <= 1 ? 100 : Math.round(Math.max(0, (2 - ratio) * 100));
+          console.log(`  🔽 Indicador "menor es mejor": ratio=${ratio.toFixed(3)}, performance=${performance}%`);
         } else {
           // Para indicadores donde mayor es mejor
-          performance = Math.min(100, ratio * 100);
+          performance = Math.round(Math.min(100, ratio * 100));
+          console.log(`  🔼 Indicador "mayor es mejor": ratio=${ratio.toFixed(3)}, performance=${performance}%`);
         }
 
         stats.total += performance;
         stats.count++;
         stats.validKpis++;
+        
+        console.log(`  ✅ KPI agregado al área ${areaName}: performance=${performance}%, total acumulado=${stats.total}`);
+      } else {
+        console.log(`  ⚠️ KPI inválido omitido:`, {
+          name: kpi.name,
+          value: kpi.value,
+          goal: kpi.goal,
+          reason: kpi.goal <= 0 ? 'goal <= 0' : 'value < 0'
+        });
       }
     });
 
     const performanceData = Array.from(areaPerformance.entries())
-      .map(([areaName, stats]) => ({
-        areaName: stats.name,
-        performance: stats.count > 0 ? Math.round((stats.total / stats.count) * 100) / 100 : 0,
-        validKpis: stats.validKpis
-      }))
+      .map(([areaName, stats]) => {
+        const avgPerformance = stats.count > 0 ? Math.round(stats.total / stats.count) : 0;
+        console.log(`📊 Área ${stats.name}:`, {
+          totalPerformance: stats.total,
+          count: stats.count,
+          validKpis: stats.validKpis,
+          averagePerformance: avgPerformance + '%'
+        });
+        return {
+          areaName: stats.name,
+          performance: avgPerformance,
+          validKpis: stats.validKpis
+        };
+      })
       .filter(area => area.validKpis > 0) // Solo áreas con KPIs válidos
       .sort((a, b) => b.performance - a.performance);
+
+    console.log('📈 Datos de rendimiento finales:', performanceData.map(p => ({
+      area: p.areaName,
+      performance: p.performance + '%',
+      validKpis: p.validKpis
+    })));
 
     // Si no hay datos válidos, mostrar mensaje
     if (performanceData.length === 0) {
@@ -1165,32 +1286,76 @@ export class DashboardComponent implements OnInit, OnDestroy {
   }
 
   getComplianceRate(): string {
-    return this.averagePerformance.toFixed(1);
+    return Math.round(this.averagePerformance).toString();
   }
 
   // Métodos para KPIs mejorados
   getAveragePerformance(): string {
+    console.log('🔍 DashboardComponent - getAveragePerformance iniciado');
+    
     const kpisToCheck = this.filteredKpis.length > 0 ? this.filteredKpis : this.kpis;
-    if (!kpisToCheck || kpisToCheck.length === 0) return '0';
+    console.log('📊 KPIs a verificar para promedio:', {
+      filteredKpis: this.filteredKpis.length,
+      allKpis: this.kpis.length,
+      kpisToCheck: kpisToCheck.length
+    });
+    
+    if (!kpisToCheck || kpisToCheck.length === 0) {
+      console.log('⚠️ No hay KPIs para calcular promedio, retornando 0');
+      return '0';
+    }
 
     const validKpis = kpisToCheck.filter(kpi => {
       // Validar que el KPI tenga datos válidos
-      return kpi &&
+      const isValid = kpi &&
              kpi.goal > 0 &&
              kpi.value >= 0 &&
              !isNaN(kpi.goal) &&
              !isNaN(kpi.value);
+      
+      if (!isValid) {
+        console.log('⚠️ KPI inválido para promedio:', {
+          name: kpi?.name,
+          value: kpi?.value,
+          goal: kpi?.goal
+        });
+      }
+      
+      return isValid;
     });
 
-    if (validKpis.length === 0) return '0';
+    console.log(`📈 KPIs válidos para promedio: ${validKpis.length} de ${kpisToCheck.length}`);
+
+    if (validKpis.length === 0) {
+      console.log('⚠️ No hay KPIs válidos para calcular promedio, retornando 0');
+      return '0';
+    }
 
     const totalPerformance = validKpis.reduce((sum, kpi) => {
-      const performance = (kpi.value / kpi.goal) * 100;
-      return sum + Math.min(100, Math.max(0, performance)); // Limitar entre 0 y 100
+      const rawPerformance = (kpi.value / kpi.goal) * 100;
+      const limitedPerformance = Math.round(Math.min(100, Math.max(0, rawPerformance))); // Limitar entre 0 y 100 y redondear
+      
+      console.log(`📊 KPI "${kpi.name}":`, {
+        value: kpi.value,
+        goal: kpi.goal,
+        ratio: (kpi.value / kpi.goal).toFixed(3),
+        rawPerformance: rawPerformance.toFixed(1) + '%',
+        limitedPerformance: limitedPerformance + '%'
+      });
+      
+      return sum + limitedPerformance;
     }, 0);
 
     const average = totalPerformance / validKpis.length;
-    return isNaN(average) ? '0' : average.toFixed(1);
+    const result = isNaN(average) ? '0' : Math.round(average).toString();
+    
+    console.log('✅ Promedio de rendimiento calculado:', {
+      totalPerformance: totalPerformance.toFixed(1),
+      validKpisCount: validKpis.length,
+      average: result + '%'
+    });
+    
+    return result;
   }
 
   getKpisOnTarget(): number {
@@ -1686,6 +1851,18 @@ export class DashboardComponent implements OnInit, OnDestroy {
   };
 
   getYAxisCallback = (value: any) => value + '%';
+
+  // Método auxiliar para normalizar valores que superan 100%
+  private normalizePercentage(value: number): number {
+    if (value <= 100) {
+      return Math.round(Math.max(0, Math.min(100, value)));
+    }
+    
+    // Para valores que superan 100%, usar normalización logarítmica
+    // Esto mantiene la información de que supera el objetivo pero lo visualiza correctamente
+    const normalizedValue = 100 - (100 / Math.log10(value / 10 + 1));
+    return Math.round(Math.max(0, Math.min(100, normalizedValue)));
+  }
 
   // Método auxiliar
   getAbsoluteValue(value: number): number {

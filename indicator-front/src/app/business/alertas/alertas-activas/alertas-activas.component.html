@@ -42,7 +42,7 @@
                   <option value="baja">Baja</option>
                 </select>
               </div>
-              
+
               <div class="col-md-6 col-lg-3">
                 <label for="area" class="form-label fw-semibold">Área</label>
                 <select id="area" formControlName="area" class="form-select">
@@ -54,7 +54,7 @@
                   <option value="ambulatorio">Ambulatorio</option>
                 </select>
               </div>
-              
+
               <div class="col-md-6 col-lg-3">
                 <label for="indicador" class="form-label fw-semibold">Indicador</label>
                 <select id="indicador" formControlName="indicador" class="form-select">
@@ -66,7 +66,7 @@
                   <option value="tiempo-estancia">Tiempo de Estancia</option>
                 </select>
               </div>
-              
+
               <div class="col-md-6 col-lg-3">
                 <label for="estado" class="form-label fw-semibold">Estado</label>
                 <select id="estado" formControlName="estado" class="form-select">
@@ -77,7 +77,7 @@
                 </select>
               </div>
             </div>
-            
+
             <div class="row mt-3">
               <div class="col-12">
                 <div class="d-flex flex-wrap gap-2">
@@ -86,7 +86,6 @@
                     Aplicar Filtros
                   </button>
                   <button type="button" class="btn btn-outline-secondary" (click)="limpiarFiltros()">
-                    <i class="bi bi-arrow-clockwise me-2"></i>
                     Limpiar
                   </button>
                   <button type="button" class="btn btn-outline-success" (click)="actualizarAlertas()">
@@ -123,7 +122,7 @@
                   <div class="descripcion">Atención inmediata</div>
                 </div>
               </div>
-              
+
               <div class="col-6 col-md-4 col-lg-2">
                 <div class="resumen-card altas">
                   <i class="bi bi-exclamation-circle icono"></i>
@@ -132,7 +131,7 @@
                   <div class="descripcion">Atención urgente</div>
                 </div>
               </div>
-              
+
               <div class="col-6 col-md-4 col-lg-2">
                 <div class="resumen-card medias">
                   <i class="bi bi-info-circle icono"></i>
@@ -141,7 +140,7 @@
                   <div class="descripcion">Monitoreo requerido</div>
                 </div>
               </div>
-              
+
               <div class="col-6 col-md-4 col-lg-2">
                 <div class="resumen-card bajas">
                   <i class="bi bi-info icono"></i>
@@ -150,7 +149,7 @@
                   <div class="descripcion">Informativas</div>
                 </div>
               </div>
-              
+
               <div class="col-12 col-md-4 col-lg-4">
                 <div class="resumen-card total">
                   <i class="bi bi-bell icono"></i>
@@ -190,24 +189,24 @@
           @if (alertas.length > 0) {
             <div class="list-group list-group-flush">
               @for (alerta of alertas; track alerta.id) {
-                <div class="alerta-item">
+                <div class="alerta-item" [ngClass]="'severidad-' + alerta.severidad">
                   <div class="row">
                     <!-- Severidad y Título -->
                     <div class="col-12 col-lg-8">
                       <div class="d-flex align-items-start mb-3">
                         <div class="me-3">
-                          <i [class]="obtenerIconoSeveridad(alerta.severidad)" 
-                             [class]="alerta.severidad === 'critica' ? 'text-danger' : 
-                                     alerta.severidad === 'alta' ? 'text-warning' : 
+                          <i [class]="obtenerIconoSeveridad(alerta.severidad)"
+                             [class]="alerta.severidad === 'critica' ? 'text-danger' :
+                                     alerta.severidad === 'alta' ? 'text-warning' :
                                      alerta.severidad === 'media' ? 'text-info' : 'text-secondary'"
                              class="severidad-icono"></i>
                         </div>
                         <div class="flex-grow-1">
                           <div class="d-flex align-items-center mb-2">
                             <h5 class="mb-0 me-3">{{ alerta.titulo }}</h5>
-                            <span class="severidad-badge" 
-                                  [class]="alerta.severidad === 'critica' ? 'critica' : 
-                                          alerta.severidad === 'alta' ? 'alta' : 
+                            <span class="severidad-badge"
+                                  [class]="alerta.severidad === 'critica' ? 'critica' :
+                                          alerta.severidad === 'alta' ? 'alta' :
                                           alerta.severidad === 'media' ? 'media' : 'baja'">
                               {{ alerta.severidad | titlecase }}
                             </span>
@@ -219,7 +218,7 @@
                           </small>
                         </div>
                       </div>
-                      
+
                       <!-- Detalles -->
                       <div class="detalles-alerta">
                         <div class="row g-2">
@@ -249,7 +248,7 @@
                           </div>
                         </div>
                       </div>
-                      
+
                       <!-- Recomendaciones -->
                       @if (alerta.recomendaciones.length > 0) {
                         <div class="recomendaciones">
@@ -265,14 +264,14 @@
                         </div>
                       }
                     </div>
-                    
+
                     <!-- Estado y Acciones -->
                     <div class="col-12 col-lg-4">
                       <div class="d-flex flex-column h-100">
                         <div class="mb-3">
                           <span class="estado-badge">{{ alerta.estado | titlecase }}</span>
                         </div>
-                        
+
                         <div class="acciones-container">
                           <button class="btn btn-outline-primary btn-accion" (click)="verDetalles(alerta)">
                             <i class="bi bi-eye me-1"></i>
@@ -297,19 +296,19 @@
                 </div>
               }
             </div>
-            
+
             <!-- Paginación -->
             @if (totalPaginas > 1) {
               <div class="paginacion-container">
                 <div class="d-flex justify-content-between align-items-center">
                   <div class="text-muted small">
-                    Página {{ paginaActual }} de {{ totalPaginas }} 
+                    Página {{ paginaActual }} de {{ totalPaginas }}
                     ({{ totalAlertas }} alertas totales)
                   </div>
                   <nav aria-label="Paginación de alertas">
                     <ul class="pagination pagination-sm mb-0">
                       <li class="page-item" [class.disabled]="paginaActual === 1">
-                        <button class="page-link" 
+                        <button class="page-link"
                                 [disabled]="paginaActual === 1"
                                 (click)="cambiarPagina(paginaActual - 1)">
                           <i class="bi bi-chevron-left"></i>
@@ -323,7 +322,7 @@
                         </li>
                       }
                       <li class="page-item" [class.disabled]="paginaActual === totalPaginas">
-                        <button class="page-link" 
+                        <button class="page-link"
                                 [disabled]="paginaActual === totalPaginas"
                                 (click)="cambiarPagina(paginaActual + 1)">
                           <i class="bi bi-chevron-right"></i>
@@ -373,18 +372,18 @@
                 </p>
               </div>
             </div>
-            
+
             <div class="col-md-4">
               <div class="info-item">
                 <i class="bi bi-exclamation-triangle text-warning icono"></i>
                 <h6 class="fw-bold mb-2">Niveles de Severidad</h6>
                 <p class="small text-muted mb-0">
-                  <strong>Crítica:</strong> Atención inmediata. <strong>Alta:</strong> Atención urgente. 
+                  <strong>Crítica:</strong> Atención inmediata. <strong>Alta:</strong> Atención urgente.
                   <strong>Media:</strong> Monitoreo requerido. <strong>Baja:</strong> Informativa.
                 </p>
               </div>
             </div>
-            
+
             <div class="col-md-4">
               <div class="info-item">
                 <i class="bi bi-tools text-success icono"></i>
@@ -400,3 +399,262 @@
     </div>
   </div>
 </div>
+
+<!-- ============================================
+     MODAL DE DETALLES DE ALERTA
+     ============================================ -->
+@if (mostrarModalDetalles && alertaSeleccionada) {
+  <div class="modal fade show d-block" tabindex="-1" style="background-color: rgba(0,0,0,0.5);">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+      <div class="modal-content">
+        <div class="modal-header bg-primary text-white">
+          <h5 class="modal-title">
+            <i class="bi bi-eye-fill me-2"></i>
+            Detalles de la Alerta
+          </h5>
+          <button type="button" class="btn-close btn-close-white" (click)="cerrarModalDetalles()"></button>
+        </div>
+        <div class="modal-body">
+          <div class="row">
+            <div class="col-12">
+              <!-- Información Principal -->
+              <div class="card border-0 bg-light mb-4">
+                <div class="card-body">
+                  <div class="d-flex align-items-start mb-3">
+                    <i [class]="obtenerIconoSeveridad(alertaSeleccionada.severidad)"
+                       [class]="alertaSeleccionada.severidad === 'critica' ? 'text-danger' :
+                               alertaSeleccionada.severidad === 'alta' ? 'text-warning' :
+                               alertaSeleccionada.severidad === 'media' ? 'text-info' : 'text-secondary'"
+                       class="severidad-icono me-3"></i>
+                    <div class="flex-grow-1">
+                      <h4 class="mb-2">{{ alertaSeleccionada.titulo }}</h4>
+                      <span class="severidad-badge"
+                            [class]="alertaSeleccionada.severidad === 'critica' ? 'critica' :
+                                    alertaSeleccionada.severidad === 'alta' ? 'alta' :
+                                    alertaSeleccionada.severidad === 'media' ? 'media' : 'baja'">
+                        {{ alertaSeleccionada.severidad | titlecase }}
+                      </span>
+                    </div>
+                  </div>
+                  <p class="text-muted mb-3">{{ alertaSeleccionada.descripcion }}</p>
+                  <small class="text-muted">
+                    <i class="bi bi-calendar me-1"></i>
+                    Creada: {{ alertaSeleccionada.fechaCreacion | date:'dd/MM/yyyy HH:mm' }}
+                  </small>
+                </div>
+              </div>
+
+              <!-- Detalles Técnicos -->
+              <div class="row g-3 mb-4">
+                <div class="col-md-6">
+                  <div class="card border-0 bg-white">
+                    <div class="card-body text-center">
+                      <i class="bi bi-graph-up text-primary fs-4 mb-2"></i>
+                      <h5 class="text-primary">{{ alertaSeleccionada.valorActual | number:'1.2-2' }}</h5>
+                      <p class="mb-0 text-muted small">Valor Actual</p>
+                    </div>
+                  </div>
+                </div>
+                <div class="col-md-6">
+                  <div class="card border-0 bg-white">
+                    <div class="card-body text-center">
+                      <i class="bi bi-target text-info fs-4 mb-2"></i>
+                      <h5 class="text-info">{{ alertaSeleccionada.umbral | number:'1.2-2' }}</h5>
+                      <p class="mb-0 text-muted small">Umbral</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Información del Indicador -->
+              <div class="card border-0 bg-white mb-4">
+                <div class="card-header bg-light">
+                  <h6 class="mb-0">
+                    <i class="bi bi-info-circle me-2"></i>
+                    Información del Indicador
+                  </h6>
+                </div>
+                <div class="card-body">
+                  <div class="row g-3">
+                    <div class="col-md-6">
+                      <div class="d-flex align-items-center">
+                        <i class="bi bi-building text-primary me-2"></i>
+                        <div>
+                          <small class="text-muted">Área</small>
+                          <div class="fw-bold">{{ alertaSeleccionada.area }}</div>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="col-md-6">
+                      <div class="d-flex align-items-center">
+                        <i class="bi bi-speedometer2 text-success me-2"></i>
+                        <div>
+                          <small class="text-muted">Indicador</small>
+                          <div class="fw-bold">{{ alertaSeleccionada.indicador }}</div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Recomendaciones -->
+              @if (alertaSeleccionada.recomendaciones.length > 0) {
+                <div class="card border-0 bg-warning bg-opacity-10">
+                  <div class="card-header bg-warning bg-opacity-25">
+                    <h6 class="mb-0">
+                      <i class="bi bi-lightbulb me-2"></i>
+                      Recomendaciones
+                    </h6>
+                  </div>
+                  <div class="card-body">
+                    <ul class="mb-0">
+                      @for (recomendacion of alertaSeleccionada.recomendaciones; track $index) {
+                        <li class="mb-2">{{ recomendacion }}</li>
+                      }
+                    </ul>
+                  </div>
+                </div>
+              }
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" (click)="cerrarModalDetalles()">
+            <i class="bi bi-x-circle me-1"></i>
+            Cerrar
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+}
+
+<!-- ============================================
+     MODAL DE GESTIÓN DE ALERTA
+     ============================================ -->
+@if (mostrarModalGestion && alertaSeleccionada && tipoAccion) {
+  <div class="modal fade show d-block" tabindex="-1" style="background-color: rgba(0,0,0,0.5);">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-content">
+        <div class="modal-header" [ngClass]="{
+          'bg-warning': tipoAccion === 'revision',
+          'bg-danger': tipoAccion === 'escalacion',
+          'bg-success': tipoAccion === 'resolucion'
+        }">
+          <h5 class="modal-title text-white">
+            <i class="bi me-2" [class]="{
+              'bi-clock-fill': tipoAccion === 'revision',
+              'bi-arrow-up-circle-fill': tipoAccion === 'escalacion',
+              'bi-check-circle-fill': tipoAccion === 'resolucion'
+            }"></i>
+            {{ tipoAccion === 'revision' ? 'Marcar en Revisión' :
+               tipoAccion === 'escalacion' ? 'Escalar Alerta' :
+               'Resolver Alerta' }}
+          </h5>
+          <button type="button" class="btn-close btn-close-white" (click)="cerrarModalGestion()"></button>
+        </div>
+        <div class="modal-body">
+          <!-- Información de la Alerta -->
+          <div class="alert alert-info">
+            <h6 class="alert-heading">
+              <i class="bi bi-info-circle me-1"></i>
+              Alerta Seleccionada
+            </h6>
+            <p class="mb-0">{{ alertaSeleccionada.titulo }}</p>
+            <small class="text-muted">{{ alertaSeleccionada.area }} - {{ alertaSeleccionada.indicador }}</small>
+          </div>
+
+          <!-- Formulario según el tipo de acción -->
+          @if (tipoAccion === 'revision') {
+            <div class="mb-3">
+              <label for="comentarioRevision" class="form-label">
+                <i class="bi bi-chat-text me-1"></i>
+                Comentario (opcional)
+              </label>
+              <textarea id="comentarioRevision"
+                        class="form-control"
+                        rows="3"
+                        placeholder="Agregue un comentario sobre por qué está marcando esta alerta en revisión..."
+                        [(ngModel)]="comentarioAccion"></textarea>
+            </div>
+          }
+
+          @if (tipoAccion === 'escalacion') {
+            <div class="mb-3">
+              <label for="comentarioEscalacion" class="form-label">
+                <i class="bi bi-chat-text me-1"></i>
+                Comentario de Escalación *
+              </label>
+              <textarea id="comentarioEscalacion"
+                        class="form-control"
+                        rows="3"
+                        placeholder="Explique por qué necesita escalar esta alerta y qué nivel de escalación requiere..."
+                        [(ngModel)]="comentarioAccion"
+                        required></textarea>
+              <div class="form-text">Este comentario será enviado al nivel superior.</div>
+            </div>
+          }
+
+          @if (tipoAccion === 'resolucion') {
+            <div class="mb-3">
+              <label for="justificacionResolucion" class="form-label">
+                <i class="bi bi-file-text me-1"></i>
+                Justificación de Resolución *
+              </label>
+              <textarea id="justificacionResolucion"
+                        class="form-control"
+                        rows="3"
+                        placeholder="Explique por qué considera que esta alerta puede ser resuelta..."
+                        [(ngModel)]="justificacionResolucion"
+                        required></textarea>
+            </div>
+
+            <div class="mb-3">
+              <label for="accionCorrectiva" class="form-label">
+                <i class="bi bi-tools me-1"></i>
+                Acción Correctiva Tomada
+              </label>
+              <textarea id="accionCorrectiva"
+                        class="form-control"
+                        rows="3"
+                        placeholder="Describa las acciones correctivas que se han implementado..."
+                        [(ngModel)]="comentarioAccion"></textarea>
+            </div>
+          }
+
+          <!-- Advertencia para acciones críticas -->
+          @if (tipoAccion === 'escalacion' && alertaSeleccionada.severidad === 'critica') {
+            <div class="alert alert-warning">
+              <i class="bi bi-exclamation-triangle-fill me-2"></i>
+              <strong>Advertencia:</strong> Esta es una alerta crítica. La escalación notificará inmediatamente a los supervisores.
+            </div>
+          }
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" (click)="cerrarModalGestion()">
+            <i class="bi bi-x-circle me-1"></i>
+            Cancelar
+          </button>
+          <button type="button"
+                  class="btn"
+                  [ngClass]="{
+                    'btn-warning': tipoAccion === 'revision',
+                    'btn-danger': tipoAccion === 'escalacion',
+                    'btn-success': tipoAccion === 'resolucion'
+                  }"
+                  (click)="confirmarAccion()">
+            <i class="bi me-1" [class]="{
+              'bi-clock-fill': tipoAccion === 'revision',
+              'bi-arrow-up-circle-fill': tipoAccion === 'escalacion',
+              'bi-check-circle-fill': tipoAccion === 'resolucion'
+            }"></i>
+            {{ tipoAccion === 'revision' ? 'Marcar en Revisión' :
+               tipoAccion === 'escalacion' ? 'Escalar' :
+               'Resolver' }}
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+}
