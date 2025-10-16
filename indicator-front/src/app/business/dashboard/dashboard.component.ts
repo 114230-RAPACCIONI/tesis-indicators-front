@@ -382,17 +382,45 @@ export class DashboardComponent implements OnInit, OnDestroy {
   }
 
   private calculateActiveAlerts(): number {
+    console.log('🔍 DashboardComponent - calculateActiveAlerts iniciado');
+    
     const kpisToCheck = this.filteredKpis.length > 0 ? this.filteredKpis : this.kpis;
-    if (!kpisToCheck || kpisToCheck.length === 0) return 0;
+    console.log('📊 KPIs a verificar:', {
+      filteredKpis: this.filteredKpis.length,
+      allKpis: this.kpis.length,
+      kpisToCheck: kpisToCheck.length
+    });
+    
+    if (!kpisToCheck || kpisToCheck.length === 0) {
+      console.log('⚠️ No hay KPIs para verificar, retornando 0');
+      return 0;
+    }
 
-    return kpisToCheck.filter(kpi => {
+    const activeAlerts = kpisToCheck.filter(kpi => {
       // Validar que el KPI tenga datos válidos
-      if (!kpi || kpi.goal <= 0 || kpi.value < 0) return false;
+      if (!kpi || kpi.goal <= 0 || kpi.value < 0) {
+        console.log('⚠️ KPI inválido:', { name: kpi?.name, goal: kpi?.goal, value: kpi?.value });
+        return false;
+      }
 
       // Calcular si está por debajo del 80% del objetivo
-      const performance = (kpi.value / kpi.goal) * 100;
-      return performance < 80;
+      const performance = Math.min((kpi.value / kpi.goal) * 100, 100);
+      const isActive = performance < 80;
+      
+      if (isActive) {
+        console.log('🚨 Alerta activa detectada:', {
+          name: kpi.name,
+          value: kpi.value,
+          goal: kpi.goal,
+          performance: performance.toFixed(2) + '%'
+        });
+      }
+      
+      return isActive;
     }).length;
+
+    console.log('✅ calculateActiveAlerts completado - Alertas activas:', activeAlerts);
+    return activeAlerts;
   }
 
   private handleDashboardError(error: any): void {
@@ -714,15 +742,18 @@ export class DashboardComponent implements OnInit, OnDestroy {
 
   private getPerformanceColor(performance: number): string {
     // Sistema de colores más intuitivo basado en el rendimiento
-    if (performance >= 90) {
+    // Limitar el rendimiento a 100% máximo
+    const limitedPerformance = Math.min(performance, 100);
+    
+    if (limitedPerformance >= 90) {
       return 'rgba(40, 167, 69, 0.8)'; // Verde - Excelente (≥90%)
-    } else if (performance >= 80) {
+    } else if (limitedPerformance >= 80) {
       return 'rgba(25, 135, 84, 0.8)'; // Verde claro - Bueno (80-89%)
-    } else if (performance >= 70) {
+    } else if (limitedPerformance >= 70) {
       return 'rgba(255, 193, 7, 0.8)'; // Amarillo - Aceptable (70-79%)
-    } else if (performance >= 60) {
+    } else if (limitedPerformance >= 60) {
       return 'rgba(255, 152, 0, 0.8)'; // Naranja - Bajo (60-69%)
-    } else if (performance >= 50) {
+    } else if (limitedPerformance >= 50) {
       return 'rgba(255, 87, 34, 0.8)'; // Naranja oscuro - Muy bajo (50-59%)
     } else {
       return 'rgba(220, 53, 69, 0.8)'; // Rojo - Crítico (<50%)
@@ -731,15 +762,18 @@ export class DashboardComponent implements OnInit, OnDestroy {
 
   private getPerformanceBorderColor(performance: number): string {
     // Sistema de colores de borde consistente con el fondo
-    if (performance >= 90) {
+    // Limitar el rendimiento a 100% máximo
+    const limitedPerformance = Math.min(performance, 100);
+    
+    if (limitedPerformance >= 90) {
       return '#28a745'; // Verde - Excelente
-    } else if (performance >= 80) {
+    } else if (limitedPerformance >= 80) {
       return '#198754'; // Verde claro - Bueno
-    } else if (performance >= 70) {
+    } else if (limitedPerformance >= 70) {
       return '#ffc107'; // Amarillo - Aceptable
-    } else if (performance >= 60) {
+    } else if (limitedPerformance >= 60) {
       return '#ff9800'; // Naranja - Bajo
-    } else if (performance >= 50) {
+    } else if (limitedPerformance >= 50) {
       return '#ff5722'; // Naranja oscuro - Muy bajo
     } else {
       return '#dc3545'; // Rojo - Crítico
@@ -747,11 +781,21 @@ export class DashboardComponent implements OnInit, OnDestroy {
   }
 
   private loadAlertsDataFromBackend(): void {
+    console.log('🔍 DashboardComponent - loadAlertsDataFromBackend iniciado');
+    
     // Cargar datos de alertas desde el backend
     this.dashboardService.getAlertsChartData().subscribe({
       next: (response) => {
+        console.log('📡 Respuesta del backend (alerts chart data):', response);
+        
         if (response && response.success && response.data) {
           const data = response.data;
+          
+          console.log('📊 Datos de alertas recibidos:', {
+            labels: data.labels,
+            data: data.data,
+            backgroundColors: data.backgroundColors
+          });
           
           // Crear datos para gráfico de barras (mantener compatibilidad)
           this.alertsData = {
@@ -772,7 +816,9 @@ export class DashboardComponent implements OnInit, OnDestroy {
         data.labels.forEach((label: string, index: number) => {
           if (data.data[index] > 0) {
             filteredLabels.push(label);
-            filteredData.push(data.data[index]);
+            // Limitar el valor a 100% máximo
+            const limitedValue = Math.min(data.data[index], 100);
+            filteredData.push(limitedValue);
             filteredColors.push(data.backgroundColors[index]);
           }
         });
@@ -788,16 +834,22 @@ export class DashboardComponent implements OnInit, OnDestroy {
             hoverOffset: 4
           }]
         };
+
+        console.log('📈 Datos del pie chart de alertas:', {
+          filteredLabels,
+          filteredData,
+          filteredColors
+        });
           
-          console.log('Datos de alertas cargados desde el backend:', data);
+          console.log('✅ Datos de alertas cargados desde el backend:', data);
           // Actualizar tiempo de última actualización
           this.currentTime = new Date().toLocaleTimeString();
         } else {
-          console.warn('Respuesta de alertas del backend no exitosa o sin datos:', response);
+          console.warn('❌ Respuesta de alertas del backend no exitosa o sin datos:', response);
         }
       },
       error: (error) => {
-        console.warn('Error al cargar datos de alertas desde el backend:', error);
+        console.warn('❌ Error al cargar datos de alertas desde el backend:', error);
         // Fallback con datos vacíos
         this.alertsPieData = {
           labels: ['Sin datos'],
@@ -1001,10 +1053,13 @@ export class DashboardComponent implements OnInit, OnDestroy {
         else if (ratio < 0.8) severity = 'High';
         else if (ratio < 0.9) severity = 'Medium';
 
+        // Limitar el porcentaje a 100% máximo
+        const percentage = Math.min(ratio * 100, 100);
+        
         return {
           id: kpi.id,
           indicatorName: kpi.name,
-          message: `${kpi.name} está en ${(ratio * 100).toFixed(1)}% del objetivo`,
+          message: `${kpi.name} está en ${percentage.toFixed(1)}% del objetivo`,
           severity: severity,
           date: new Date().toISOString(), // Fecha actual, no aleatoria
           areaName: kpi.areaName || 'Sin Área'

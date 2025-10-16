@@ -59,6 +59,7 @@ export class AlertasActivasComponent implements OnInit {
   }
 
   cargarAlertas(): void {
+    console.log('🔍 AlertasActivasComponent - cargarAlertas iniciado');
     this.loadingService.show();
 
     const filtros: AlertFilter = {
@@ -71,33 +72,56 @@ export class AlertasActivasComponent implements OnInit {
       orderAscending: false
     };
 
+    console.log('📋 Filtros aplicados:', {
+      page: filtros.page,
+      pageSize: filtros.pageSize,
+      isResolved: filtros.isResolved,
+      severity: filtros.severity,
+      orderBy: filtros.orderBy
+    });
+
     this.alertService.getAlertsWithFilters(filtros).subscribe({
       next: (response) => {
+        console.log('📡 Respuesta del backend recibida:', response);
+        
         if (response.success && response.data) {
           this.alertasBackend = response.data.items;
           this.totalAlertas = response.data.totalCount;
           this.totalPaginas = response.data.totalPages;
           this.paginaActual = response.data.page;
           
+          console.log('📊 Datos procesados:', {
+            alertasBackend: this.alertasBackend.length,
+            totalAlertas: this.totalAlertas,
+            totalPaginas: this.totalPaginas,
+            paginaActual: this.paginaActual
+          });
+          
           // Convertir alertas del backend al formato del componente
           this.alertas = this.convertirAlertasBackend(this.alertasBackend);
+          console.log('🔄 Alertas convertidas:', this.alertas.length);
+          
           this.calcularResumen();
+          console.log('📈 Resumen calculado:', this.resumenAlertas);
           
           this.loadingService.hide();
           this.toastService.showSuccess(`${this.totalAlertas} alertas cargadas exitosamente`);
+          console.log('✅ AlertasActivasComponent - cargarAlertas completado exitosamente');
         } else {
+          console.error('❌ Respuesta del backend no exitosa:', response);
           this.loadingService.hide();
           this.toastService.showError(response.message || 'Error al cargar alertas');
         }
       },
       error: (error) => {
-        console.error('Error al cargar alertas:', error);
+        console.error('❌ Error al cargar alertas:', error);
         this.loadingService.hide();
         this.toastService.showError('Error al conectar con el servidor');
         // Fallback a datos simulados si hay error
         this.alertas = this.generarAlertasSimuladas();
         this.calcularResumen();
         this.calcularPaginacion();
+        console.log('🔄 Usando datos simulados como fallback:', this.alertas.length);
       }
     });
   }
@@ -279,6 +303,8 @@ export class AlertasActivasComponent implements OnInit {
   }
 
   private calcularResumen(): void {
+    console.log('📊 Calculando resumen de alertas - Total alertas:', this.alertas.length);
+    
     const criticas = this.alertas.filter(a => a.severidad === 'critica').length;
     const altas = this.alertas.filter(a => a.severidad === 'alta').length;
     const medias = this.alertas.filter(a => a.severidad === 'media').length;
@@ -291,6 +317,14 @@ export class AlertasActivasComponent implements OnInit {
       bajas,
       total: this.alertas.length
     };
+
+    console.log('📈 Resumen de alertas calculado:', {
+      criticas,
+      altas,
+      medias,
+      bajas,
+      total: this.alertas.length
+    });
   }
 
   private calcularPaginacion(): void {
