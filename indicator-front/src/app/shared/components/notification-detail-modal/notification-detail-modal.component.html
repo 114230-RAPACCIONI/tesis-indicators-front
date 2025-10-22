@@ -1,0 +1,184 @@
+<!-- Modal de Detalle de Notificación -->
+<div class="modal fade"
+     [class.show]="isVisible"
+     [style.display]="isVisible ? 'block' : 'none'"
+     tabindex="-1"
+     role="dialog"
+     (click)="onBackdropClick($event)">
+  <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
+    <div class="modal-content">
+      <!-- Header del Modal -->
+      <div class="modal-header">
+        <div class="d-flex align-items-center gap-3">
+          <div class="notification-icon-large">
+            <i class="bi"
+               [ngClass]="getTypeClass(notification?.type || '')"></i>
+          </div>
+          <div>
+            <h5 class="modal-title mb-1">{{ notification?.title }}</h5>
+            <div class="d-flex gap-2 align-items-center">
+              <span class="badge" [ngClass]="getPriorityClass(notification?.priority || '')">
+                {{ getPriorityDisplayName(notification?.priority || '') }}
+              </span>
+              <span class="badge bg-secondary">
+                {{ getTypeDisplayName(notification?.type || '') }}
+              </span>
+              @if (!notification?.isRead) {
+                <span class="badge bg-primary">No leída</span>
+              } @else {
+                <span class="badge bg-success">Leída</span>
+              }
+            </div>
+          </div>
+        </div>
+        <button type="button"
+                class="btn-close"
+                (click)="onClose()"
+                [disabled]="loading"
+                aria-label="Cerrar">
+        </button>
+      </div>
+
+      <!-- Body del Modal -->
+      <div class="modal-body">
+        @if (loading) {
+          <div class="text-center py-4">
+            <div class="spinner-border text-primary" role="status">
+              <span class="visually-hidden">Cargando...</span>
+            </div>
+            <p class="mt-2 text-muted">Procesando...</p>
+          </div>
+        } @else {
+          <!-- Información Principal -->
+          <div class="notification-content mb-4">
+            <h6 class="text-muted mb-3">Mensaje</h6>
+            <div class="notification-message p-3 bg-light rounded">
+              {{ notification?.message }}
+            </div>
+          </div>
+
+          <!-- Información Detallada -->
+          <div class="row">
+            <div class="col-md-6">
+              <h6 class="text-muted mb-3">Información General</h6>
+              <div class="info-grid">
+                <div class="info-item">
+                  <label class="info-label">ID:</label>
+                  <span class="info-value">{{ notification?.id }}</span>
+                </div>
+                <div class="info-item">
+                  <label class="info-label">Fecha de Creación:</label>
+                  <span class="info-value">{{ formatDate(notification?.createdDate || '') }}</span>
+                </div>
+                @if (notification?.readDate) {
+                  <div class="info-item">
+                    <label class="info-label">Fecha de Lectura:</label>
+                    <span class="info-value">{{ formatDate(notification?.readDate || '') }}</span>
+                  </div>
+                }
+                <div class="info-item">
+                  <label class="info-label">Usuario ID:</label>
+                  <span class="info-value">{{ notification?.userId }}</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-md-6">
+              <h6 class="text-muted mb-3">Contexto</h6>
+              <div class="info-grid">
+                @if (notification?.areaId) {
+                  <div class="info-item">
+                    <label class="info-label">Área ID:</label>
+                    <span class="info-value">{{ notification?.areaId || '' }}</span>
+                  </div>
+                }
+                @if (notification?.indicatorId) {
+                  <div class="info-item">
+                    <label class="info-label">Indicador ID:</label>
+                    <span class="info-value">{{ notification?.indicatorId || '' }}</span>
+                  </div>
+                }
+                <div class="info-item">
+                  <label class="info-label">Tipo:</label>
+                  <span class="info-value" [ngClass]="getTypeClass(notification?.type || '')">
+                    {{ getTypeDisplayName(notification?.type || '') }}
+                  </span>
+                </div>
+                <div class="info-item">
+                  <label class="info-label">Prioridad:</label>
+                  <span class="info-value badge" [ngClass]="getPriorityClass(notification?.priority || '')">
+                    {{ getPriorityDisplayName(notification?.priority || '') }}
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Datos Adicionales -->
+          @if (getAdditionalData()) {
+            <div class="mt-4">
+              <h6 class="text-muted mb-3">Datos Adicionales</h6>
+              <div class="additional-data p-3 bg-light rounded">
+                <pre class="mb-0">{{ getAdditionalData() | json }}</pre>
+              </div>
+            </div>
+          }
+
+          <!-- Historial de Acciones -->
+          <div class="mt-4">
+            <h6 class="text-muted mb-3">Historial de Acciones</h6>
+            <div class="action-history">
+              <div class="action-item">
+                <i class="bi bi-plus-circle text-success me-2"></i>
+                <span>Notificación creada</span>
+                <small class="text-muted ms-auto">{{ formatDate(notification?.createdDate || '') }}</small>
+              </div>
+              @if (notification?.readDate) {
+                <div class="action-item">
+                  <i class="bi bi-check-circle text-primary me-2"></i>
+                  <span>Marcada como leída</span>
+                  <small class="text-muted ms-auto">{{ formatDate(notification?.readDate || '') }}</small>
+                </div>
+              }
+            </div>
+          </div>
+        }
+      </div>
+
+      <!-- Footer del Modal -->
+      <div class="modal-footer">
+        <div class="d-flex justify-content-between w-100">
+          <div class="d-flex gap-2">
+            @if (!notification?.isRead) {
+              <button type="button"
+                      class="btn btn-success"
+                      (click)="markAsRead()"
+                      [disabled]="loading">
+                <i class="bi bi-check me-1"></i>
+                Marcar como Leída
+              </button>
+            }
+            <button type="button"
+                    class="btn btn-danger"
+                    (click)="deleteNotification()"
+                    [disabled]="loading">
+              <i class="bi bi-trash me-1"></i>
+              Eliminar
+            </button>
+          </div>
+          <button type="button"
+                  class="btn btn-secondary"
+                  (click)="onClose()"
+                  [disabled]="loading">
+            Cerrar
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Backdrop -->
+@if (isVisible) {
+  <div class="modal-backdrop fade show"></div>
+}

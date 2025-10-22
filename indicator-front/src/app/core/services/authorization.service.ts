@@ -324,4 +324,83 @@ export class AuthorizationService {
   canDeleteRoles(): boolean {
     return this.isAdmin();
   }
+
+  // ===== PERMISOS DE NOTIFICACIONES =====
+
+  /**
+   * Verifica si el usuario puede ver notificaciones
+   */
+  canViewNotifications(): boolean {
+    return this.isAuthenticated();
+  }
+
+  /**
+   * Verifica si el usuario puede gestionar notificaciones
+   */
+  canManageNotifications(): boolean {
+    return this.isAdmin() || this.isGestor();
+  }
+
+  /**
+   * Verifica si el usuario puede ver el historial de notificaciones
+   */
+  canViewNotificationHistory(): boolean {
+    return this.isAdmin() || this.isGestor();
+  }
+
+  /**
+   * Verifica si el usuario puede crear notificaciones
+   */
+  canCreateNotifications(): boolean {
+    return this.isAdmin() || this.isGestor();
+  }
+
+  /**
+   * Verifica si el usuario puede editar notificaciones
+   */
+  canEditNotifications(): boolean {
+    return this.isAdmin() || this.isGestor();
+  }
+
+  /**
+   * Verifica si el usuario puede eliminar notificaciones
+   */
+  canDeleteNotifications(): boolean {
+    return this.isAdmin() || this.isGestor();
+  }
+
+  /**
+   * Verifica si el usuario puede ver preferencias de notificaciones
+   */
+  canViewNotificationPreferences(): boolean {
+    return this.isAuthenticated();
+  }
+
+  /**
+   * Verifica si el usuario puede editar preferencias de notificaciones
+   */
+  canEditNotificationPreferences(): boolean {
+    return this.isAuthenticated();
+  }
+
+  /**
+   * Verifica si el usuario puede ver analytics de notificaciones
+   */
+  canViewNotificationAnalytics(): boolean {
+    return this.isAdmin() || this.isGestor();
+  }
+
+  /**
+   * Verifica si el usuario puede enviar notificaciones de prueba
+   */
+  canSendTestNotifications(): boolean {
+    return this.isAdmin() || this.isGestor();
+  }
+
+  /**
+   * Verifica si el usuario puede configurar notificaciones del sistema
+   */
+  canConfigureSystemNotifications(): boolean {
+    return this.isAdmin();
+  }
 }

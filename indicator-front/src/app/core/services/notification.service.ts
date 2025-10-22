@@ -1,7 +1,8 @@
 import { Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { BehaviorSubject, Observable, Subject } from 'rxjs';
 import { environment } from '../../../environmets/environment';
+import { NotificationType, NotificationPriority } from '../interfaces/notification-preference.interface';
 
 export interface Notification {
   id: number;
@@ -16,6 +17,52 @@ export interface Notification {
   priority: string;
   indicatorId?: number;
   areaId?: number;
+}
+
+export interface ScheduledNotification {
+  id: number;
+  title: string;
+  message: string;
+  type: string;
+  priority: string;
+  scheduledDate: string;
+  targetUsers: number[];
+  targetAreas: number[];
+  targetIndicators: number[];
+  isActive: boolean;
+  createdDate: string;
+  createdBy: number;
+  additionalData?: string;
+}
+
+// Interfaces para filtros y respuestas
+export interface NotificationFilter {
+  type?: NotificationType;
+  priority?: NotificationPriority;
+  isRead?: boolean;
+  dateFrom?: string;
+  dateTo?: string;
+  search?: string;
+  areaId?: number;
+  indicatorId?: number;
+}
+
+export interface NotificationResponse {
+  success: boolean;
+  message: string;
+  data?: Notification[];
+}
+
+export interface ScheduledNotificationResponse {
+  success: boolean;
+  message: string;
+  data?: ScheduledNotification[];
+}
+
+export interface NotificationCountResponse {
+  success: boolean;
+  message: string;
+  data?: number;
 }
 
 @Injectable({
@@ -83,16 +130,112 @@ export class NotificationService {
     return this.http.get<Notification[]>(`${this.apiUrl}?page=${page}&pageSize=${pageSize}`);
   }
 
+  getNotificationsWithFilter(filter: NotificationFilter, page: number = 1, pageSize: number = 10): Observable<NotificationResponse> {
+    let params = new HttpParams()
+      .set('page', page.toString())
+      .set('pageSize', pageSize.toString());
+
+    if (filter.type) {
+      params = params.set('type', filter.type);
+    }
+    if (filter.priority) {
+      params = params.set('priority', filter.priority);
+    }
+    if (filter.isRead !== undefined) {
+      params = params.set('isRead', filter.isRead.toString());
+    }
+    if (filter.dateFrom) {
+      params = params.set('dateFrom', filter.dateFrom);
+    }
+    if (filter.dateTo) {
+      params = params.set('dateTo', filter.dateTo);
+    }
+    if (filter.search) {
+      params = params.set('search', filter.search);
+    }
+    if (filter.areaId) {
+      params = params.set('areaId', filter.areaId.toString());
+    }
+    if (filter.indicatorId) {
+      params = params.set('indicatorId', filter.indicatorId.toString());
+    }
+
+    return this.http.get<NotificationResponse>(`${this.apiUrl}`, { params });
+  }
+
   getUnreadCount(): Observable<number> {
     return this.http.get<number>(`${this.apiUrl}/unread-count`);
+  }
+
+  getUnreadCountWithFilter(filter: NotificationFilter): Observable<NotificationCountResponse> {
+    let params = new HttpParams();
+
+    if (filter.type) {
+      params = params.set('type', filter.type);
+    }
+    if (filter.priority) {
+      params = params.set('priority', filter.priority);
+    }
+    if (filter.isRead !== undefined) {
+      params = params.set('isRead', filter.isRead.toString());
+    }
+    if (filter.dateFrom) {
+      params = params.set('dateFrom', filter.dateFrom);
+    }
+    if (filter.dateTo) {
+      params = params.set('dateTo', filter.dateTo);
+    }
+    if (filter.search) {
+      params = params.set('search', filter.search);
+    }
+    if (filter.areaId) {
+      params = params.set('areaId', filter.areaId.toString());
+    }
+    if (filter.indicatorId) {
+      params = params.set('indicatorId', filter.indicatorId.toString());
+    }
+
+    return this.http.get<NotificationCountResponse>(`${this.apiUrl}/unread-count`, { params });
   }
 
   markAsRead(notificationIds: number[]): Observable<any> {
     return this.http.post(`${this.apiUrl}/mark-as-read`, notificationIds);
   }
 
+  markAllAsRead(): Observable<any> {
+    return this.http.post(`${this.apiUrl}/mark-all-as-read`, {});
+  }
+
   deleteNotification(id: number): Observable<any> {
     return this.http.delete(`${this.apiUrl}/${id}`);
+  }
+
+  deleteMultipleNotifications(ids: number[]): Observable<any> {
+    return this.http.post(`${this.apiUrl}/delete-multiple`, { ids });
+  }
+
+  getNotificationById(id: number): Observable<NotificationResponse> {
+    return this.http.get<NotificationResponse>(`${this.apiUrl}/${id}`);
+  }
+
+  getNotificationsByType(type: NotificationType, page: number = 1, pageSize: number = 10): Observable<NotificationResponse> {
+    return this.getNotificationsWithFilter({ type }, page, pageSize);
+  }
+
+  getNotificationsByPriority(priority: NotificationPriority, page: number = 1, pageSize: number = 10): Observable<NotificationResponse> {
+    return this.getNotificationsWithFilter({ priority }, page, pageSize);
+  }
+
+  getNotificationsByArea(areaId: number, page: number = 1, pageSize: number = 10): Observable<NotificationResponse> {
+    return this.getNotificationsWithFilter({ areaId }, page, pageSize);
+  }
+
+  getNotificationsByIndicator(indicatorId: number, page: number = 1, pageSize: number = 10): Observable<NotificationResponse> {
+    return this.getNotificationsWithFilter({ indicatorId }, page, pageSize);
+  }
+
+  searchNotifications(searchTerm: string, page: number = 1, pageSize: number = 10): Observable<NotificationResponse> {
+    return this.getNotificationsWithFilter({ search: searchTerm }, page, pageSize);
   }
 
   // Local state management
@@ -168,6 +311,196 @@ export class NotificationService {
         console.error('Error deleting notification:', error);
       }
     });
+  }
+
+  // Métodos adicionales para gestión avanzada
+  markAllAsReadForUser() {
+    this.markAllAsRead().subscribe({
+      next: () => {
+        // Actualizar estado local
+        const currentNotifications = this.notificationsSubject.value;
+        const updatedNotifications = currentNotifications.map(n => ({
+          ...n,
+          isRead: true,
+          readDate: new Date().toISOString()
+        }));
+        this.notificationsSubject.next(updatedNotifications);
+        this.unreadCountSubject.next(0);
+      },
+      error: (error) => {
+        console.error('Error marking all notifications as read:', error);
+      }
+    });
+  }
+
+  deleteMultipleNotificationsByIds(ids: number[]) {
+    this.deleteMultipleNotifications(ids).subscribe({
+      next: () => {
+        const currentNotifications = this.notificationsSubject.value;
+        const filteredNotifications = currentNotifications.filter(n => !ids.includes(n.id));
+        this.notificationsSubject.next(filteredNotifications);
+
+        // Actualizar contador
+        const deletedUnreadCount = currentNotifications.filter(n => 
+          ids.includes(n.id) && !n.isRead
+        ).length;
+        const currentCount = this.unreadCountSubject.value;
+        this.unreadCountSubject.next(Math.max(0, currentCount - deletedUnreadCount));
+      },
+      error: (error) => {
+        console.error('Error deleting multiple notifications:', error);
+      }
+    });
+  }
+
+  // Métodos para obtener estadísticas
+  getNotificationStats(): Observable<{ total: number; unread: number; byType: { [key: string]: number }; byPriority: { [key: string]: number } }> {
+    return new Observable(observer => {
+      const currentNotifications = this.notificationsSubject.value;
+      const unreadCount = currentNotifications.filter(n => !n.isRead).length;
+      
+      const byType = currentNotifications.reduce((acc, n) => {
+        acc[n.type] = (acc[n.type] || 0) + 1;
+        return acc;
+      }, {} as { [key: string]: number });
+
+      const byPriority = currentNotifications.reduce((acc, n) => {
+        acc[n.priority] = (acc[n.priority] || 0) + 1;
+        return acc;
+      }, {} as { [key: string]: number });
+
+      observer.next({
+        total: currentNotifications.length,
+        unread: unreadCount,
+        byType,
+        byPriority
+      });
+      observer.complete();
+    });
+  }
+
+  // Método para limpiar notificaciones antiguas
+  clearOldNotifications(daysOld: number = 30) {
+    const cutoffDate = new Date();
+    cutoffDate.setDate(cutoffDate.getDate() - daysOld);
+    
+    const currentNotifications = this.notificationsSubject.value;
+    const filteredNotifications = currentNotifications.filter(n => 
+      new Date(n.createdDate) > cutoffDate
+    );
+    
+    this.notificationsSubject.next(filteredNotifications);
+    
+    // Actualizar contador
+    const removedUnreadCount = currentNotifications.filter(n => 
+      new Date(n.createdDate) <= cutoffDate && !n.isRead
+    ).length;
+    
+    const currentCount = this.unreadCountSubject.value;
+    this.unreadCountSubject.next(Math.max(0, currentCount - removedUnreadCount));
+  }
+
+  // Método para obtener notificaciones por rango de fechas
+  getNotificationsByDateRange(startDate: string, endDate: string, page: number = 1, pageSize: number = 10): Observable<NotificationResponse> {
+    return this.getNotificationsWithFilter({ dateFrom: startDate, dateTo: endDate }, page, pageSize);
+  }
+
+  // Método para exportar notificaciones
+  exportNotifications(format: 'json' | 'csv' = 'json'): Observable<Blob> {
+    const params = new HttpParams().set('format', format);
+    return this.http.get(`${this.apiUrl}/export`, { 
+      params, 
+      responseType: 'blob' 
+    });
+  }
+
+  // ===== MÉTODOS PARA NOTIFICACIONES PROGRAMADAS =====
+
+  // Obtener notificaciones programadas
+  getScheduledNotifications(): Observable<ScheduledNotificationResponse> {
+    return this.http.get<ScheduledNotificationResponse>(`${this.apiUrl}/scheduled`);
+  }
+
+  // Crear notificación programada
+  createScheduledNotification(notification: any): Observable<ScheduledNotificationResponse> {
+    return this.http.post<ScheduledNotificationResponse>(`${this.apiUrl}/scheduled`, notification);
+  }
+
+  // Actualizar notificación programada
+  updateScheduledNotification(id: number, notification: any): Observable<ScheduledNotificationResponse> {
+    return this.http.put<ScheduledNotificationResponse>(`${this.apiUrl}/scheduled/${id}`, notification);
+  }
+
+  // Eliminar notificación programada
+  deleteScheduledNotification(id: number): Observable<ScheduledNotificationResponse> {
+    return this.http.delete<ScheduledNotificationResponse>(`${this.apiUrl}/scheduled/${id}`);
+  }
+
+  // Eliminar múltiples notificaciones programadas
+  deleteMultipleScheduledNotifications(ids: number[]): Observable<ScheduledNotificationResponse> {
+    return this.http.post<ScheduledNotificationResponse>(`${this.apiUrl}/scheduled/delete-multiple`, { ids });
+  }
+
+  // Activar notificación programada
+  activateScheduledNotification(id: number): Observable<ScheduledNotificationResponse> {
+    return this.http.post<ScheduledNotificationResponse>(`${this.apiUrl}/scheduled/${id}/activate`, {});
+  }
+
+  // Desactivar notificación programada
+  deactivateScheduledNotification(id: number): Observable<ScheduledNotificationResponse> {
+    return this.http.post<ScheduledNotificationResponse>(`${this.apiUrl}/scheduled/${id}/deactivate`, {});
+  }
+
+  // ===== MÉTODOS PARA RECORDATORIOS =====
+
+  // Obtener recordatorios
+  getReminders(): Observable<NotificationResponse> {
+    return this.http.get<NotificationResponse>(`${this.apiUrl}/reminders`);
+  }
+
+  // Crear recordatorio
+  createReminder(reminder: any): Observable<NotificationResponse> {
+    return this.http.post<NotificationResponse>(`${this.apiUrl}/reminders`, reminder);
+  }
+
+  // Actualizar recordatorio
+  updateReminder(id: number, reminder: any): Observable<NotificationResponse> {
+    return this.http.put<NotificationResponse>(`${this.apiUrl}/reminders/${id}`, reminder);
+  }
+
+  // Eliminar recordatorio
+  deleteReminder(id: number): Observable<NotificationResponse> {
+    return this.http.delete<NotificationResponse>(`${this.apiUrl}/reminders/${id}`);
+  }
+
+  // ===== MÉTODOS PARA HISTORIAL =====
+
+  // Obtener historial de notificaciones
+  getNotificationHistory(page: number = 1, pageSize: number = 10, filters?: any): Observable<NotificationResponse> {
+    let params = new HttpParams()
+      .set('page', page.toString())
+      .set('pageSize', pageSize.toString());
+
+    if (filters) {
+      Object.keys(filters).forEach(key => {
+        if (filters[key] !== null && filters[key] !== undefined && filters[key] !== '') {
+          params = params.set(key, filters[key].toString());
+        }
+      });
+    }
+
+    return this.http.get<NotificationResponse>(`${this.apiUrl}/history`, { params });
+  }
+
+  // ===== MÉTODOS PARA ANALYTICS =====
+
+  // Obtener analytics de notificaciones
+  getNotificationAnalytics(dateFrom?: string, dateTo?: string): Observable<any> {
+    let params = new HttpParams();
+    if (dateFrom) params = params.set('dateFrom', dateFrom);
+    if (dateTo) params = params.set('dateTo', dateTo);
+
+    return this.http.get(`${this.apiUrl}/analytics`, { params });
   }
 
   // Cleanup

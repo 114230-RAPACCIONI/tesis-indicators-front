@@ -101,6 +101,24 @@ export class AuthGuard implements CanActivate {
         return this.authService.canViewReports();
       case 'exportData':
         return this.authService.canExportData();
+      case 'viewNotifications':
+        return this.authService.canViewNotifications();
+      case 'manageNotifications':
+        return this.authService.canManageNotifications();
+      case 'viewNotificationHistory':
+        return this.authService.canViewNotificationHistory();
+      case 'createNotifications':
+        return this.authService.canCreateNotifications();
+      case 'editNotifications':
+        return this.authService.canEditNotifications();
+      case 'deleteNotifications':
+        return this.authService.canDeleteNotifications();
+      case 'viewNotificationPreferences':
+        return this.authService.canViewNotificationPreferences();
+      case 'editNotificationPreferences':
+        return this.authService.canEditNotificationPreferences();
+      case 'viewNotificationAnalytics':
+        return this.authService.canViewNotificationAnalytics();
       default:
         return true;
     }
@@ -161,6 +179,67 @@ export const requireAuth: CanActivateFn = (route: ActivatedRouteSnapshot, state:
   if (!authService.isAuthenticated()) {
     toastService.error('Debes iniciar sesión para acceder a esta página');
     router.navigate(['/login']);
+    return false;
+  }
+
+  return true;
+};
+
+// Guards específicos para notificaciones
+export const requireNotificationAccess: CanActivateFn = (route: ActivatedRouteSnapshot, state: RouterStateSnapshot) => {
+  const authService = inject(AuthorizationService);
+  const router = inject(Router);
+  const toastService = inject(ToastService);
+
+  if (!authService.isAuthenticated()) {
+    toastService.error('Debes iniciar sesión para acceder a las notificaciones');
+    router.navigate(['/login']);
+    return false;
+  }
+
+  if (!authService.canViewNotifications()) {
+    toastService.error('No tienes permisos para ver notificaciones');
+    router.navigate(['/dashboard']);
+    return false;
+  }
+
+  return true;
+};
+
+export const requireNotificationManagement: CanActivateFn = (route: ActivatedRouteSnapshot, state: RouterStateSnapshot) => {
+  const authService = inject(AuthorizationService);
+  const router = inject(Router);
+  const toastService = inject(ToastService);
+
+  if (!authService.isAuthenticated()) {
+    toastService.error('Debes iniciar sesión para gestionar notificaciones');
+    router.navigate(['/login']);
+    return false;
+  }
+
+  if (!authService.canManageNotifications()) {
+    toastService.error('No tienes permisos para gestionar notificaciones');
+    router.navigate(['/dashboard']);
+    return false;
+  }
+
+  return true;
+};
+
+export const requireNotificationHistory: CanActivateFn = (route: ActivatedRouteSnapshot, state: RouterStateSnapshot) => {
+  const authService = inject(AuthorizationService);
+  const router = inject(Router);
+  const toastService = inject(ToastService);
+
+  if (!authService.isAuthenticated()) {
+    toastService.error('Debes iniciar sesión para ver el historial de notificaciones');
+    router.navigate(['/login']);
+    return false;
+  }
+
+  if (!authService.canViewNotificationHistory()) {
+    toastService.error('No tienes permisos para ver el historial de notificaciones');
+    router.navigate(['/dashboard']);
     return false;
   }
 

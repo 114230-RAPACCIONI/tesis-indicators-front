@@ -1,0 +1,220 @@
+/* Estilos para el modal de detalle de notificación */
+.modal.show {
+  display: block !important;
+}
+
+.modal-backdrop.show {
+  opacity: 0.5;
+}
+
+.notification-icon-large {
+  width: 48px;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background-color: #f8f9fa;
+  border: 2px solid #dee2e6;
+}
+
+.notification-icon-large i {
+  font-size: 1.5rem;
+}
+
+.notification-content {
+  border-bottom: 1px solid #dee2e6;
+  padding-bottom: 1rem;
+}
+
+.notification-message {
+  font-size: 1rem;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  word-wrap: break-word;
+}
+
+.info-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.info-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid #f8f9fa;
+}
+
+.info-item:last-child {
+  border-bottom: none;
+}
+
+.info-label {
+  font-weight: 600;
+  color: #6c757d;
+  margin: 0;
+  min-width: 120px;
+}
+
+.info-value {
+  color: #495057;
+  text-align: right;
+  word-break: break-word;
+}
+
+.additional-data {
+  max-height: 200px;
+  overflow-y: auto;
+  border: 1px solid #dee2e6;
+}
+
+.additional-data pre {
+  font-size: 0.875rem;
+  color: #495057;
+  margin: 0;
+  white-space: pre-wrap;
+  word-wrap: break-word;
+}
+
+.action-history {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.action-item {
+  display: flex;
+  align-items: center;
+  padding: 0.5rem;
+  background-color: #f8f9fa;
+  border-radius: 0.375rem;
+  border-left: 3px solid #007bff;
+}
+
+.action-item i {
+  font-size: 1rem;
+}
+
+.action-item span {
+  flex-grow: 1;
+  margin-left: 0.5rem;
+  color: #495057;
+}
+
+.action-item small {
+  color: #6c757d;
+  font-size: 0.75rem;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .modal-dialog {
+    margin: 0.5rem;
+    max-width: calc(100% - 1rem);
+  }
+  
+  .info-item {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.25rem;
+  }
+  
+  .info-label {
+    min-width: auto;
+  }
+  
+  .info-value {
+    text-align: left;
+  }
+  
+  .modal-footer .d-flex {
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+  
+  .modal-footer .d-flex > div {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+/* Animaciones */
+.modal.fade .modal-dialog {
+  transition: transform 0.3s ease-out;
+  transform: translate(0, -50px);
+}
+
+.modal.show .modal-dialog {
+  transform: none;
+}
+
+/* Estados de carga */
+.spinner-border {
+  width: 2rem;
+  height: 2rem;
+}
+
+/* Mejoras visuales */
+.modal-header {
+  border-bottom: 2px solid #e9ecef;
+  background-color: #f8f9fa;
+}
+
+.modal-title {
+  color: #495057;
+  font-weight: 600;
+}
+
+.badge {
+  font-size: 0.75rem;
+  padding: 0.375rem 0.75rem;
+}
+
+/* Iconos de tipo */
+.text-danger {
+  color: #dc3545 !important;
+}
+
+.text-warning {
+  color: #ffc107 !important;
+}
+
+.text-success {
+  color: #198754 !important;
+}
+
+.text-info {
+  color: #0dcaf0 !important;
+}
+
+.text-primary {
+  color: #0d6efd !important;
+}
+
+.text-muted {
+  color: #6c757d !important;
+}
+
+/* Badges de prioridad */
+.badge-danger {
+  background-color: #dc3545 !important;
+  color: white !important;
+}
+
+.badge-warning {
+  background-color: #ffc107 !important;
+  color: #000 !important;
+}
+
+.badge-info {
+  background-color: #0dcaf0 !important;
+  color: #000 !important;
+}
+
+.badge-secondary {
+  background-color: #6c757d !important;
+  color: white !important;
+}

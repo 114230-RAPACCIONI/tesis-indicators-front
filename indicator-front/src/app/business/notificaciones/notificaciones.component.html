@@ -1,0 +1,528 @@
+<div class="container-fluid py-4">
+  <!-- Header -->
+  <div class="row mb-4">
+    <div class="col-12">
+      <div class="d-flex justify-content-between align-items-center">
+        <div>
+          <h2 class="mb-1">
+            <i class="bi bi-bell me-2"></i>
+            Notificaciones
+          </h2>
+          <p class="text-muted mb-0">
+            Gestiona tus notificaciones y preferencias
+          </p>
+        </div>
+        <div class="d-flex gap-2">
+          <button 
+            class="btn btn-outline-primary"
+            (click)="toggleFilters()"
+            [class.active]="showFilters">
+            <i class="bi bi-funnel me-1"></i>
+            Filtros
+            @if (hasActiveFilters()) {
+              <span class="badge bg-primary ms-1">{{ getActiveFiltersCount() }}</span>
+            }
+          </button>
+          <button 
+            class="btn btn-primary"
+            (click)="loadNotifications()"
+            [disabled]="loading">
+            <i class="bi bi-arrow-clockwise me-1"></i>
+            Actualizar
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Estadísticas -->
+  <div class="row mb-4">
+    <div class="col-md-3">
+      <div class="card bg-primary text-white">
+        <div class="card-body">
+          <div class="d-flex align-items-center">
+            <div class="flex-grow-1">
+              <h6 class="card-title mb-1">Total</h6>
+              <h4 class="mb-0">{{ totalCount }}</h4>
+            </div>
+            <div class="fs-1">
+              <i class="bi bi-bell"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card bg-warning text-white">
+        <div class="card-body">
+          <div class="d-flex align-items-center">
+            <div class="flex-grow-1">
+              <h6 class="card-title mb-1">No Leídas</h6>
+              <h4 class="mb-0">{{ unreadCount }}</h4>
+            </div>
+            <div class="fs-1">
+              <i class="bi bi-bell-fill"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card bg-success text-white">
+        <div class="card-body">
+          <div class="d-flex align-items-center">
+            <div class="flex-grow-1">
+              <h6 class="card-title mb-1">Leídas</h6>
+              <h4 class="mb-0">{{ totalCount - unreadCount }}</h4>
+            </div>
+            <div class="fs-1">
+              <i class="bi bi-check-circle"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card bg-info text-white">
+        <div class="card-body">
+          <div class="d-flex align-items-center">
+            <div class="flex-grow-1">
+              <h6 class="card-title mb-1">Filtradas</h6>
+              <h4 class="mb-0">{{ filteredNotifications.length }}</h4>
+            </div>
+            <div class="fs-1">
+              <i class="bi bi-funnel"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Filtros -->
+  @if (showFilters) {
+    <div class="row mb-4">
+      <div class="col-12">
+        <div class="card">
+          <div class="card-header">
+            <h6 class="mb-0">
+              <i class="bi bi-funnel me-2"></i>
+              Filtros
+            </h6>
+          </div>
+          <div class="card-body">
+            <!-- Filtros rápidos -->
+            <div class="mb-3">
+              <label class="form-label">Filtros Rápidos</label>
+              <div class="d-flex flex-wrap gap-2">
+                <button 
+                  class="btn btn-sm btn-outline-warning"
+                  (click)="filterByUnread()"
+                  [class.active]="filters.status === 'unread'">
+                  <i class="bi bi-bell-fill me-1"></i>
+                  No leídas
+                </button>
+                <button 
+                  class="btn btn-sm btn-outline-success"
+                  (click)="filterByRead()"
+                  [class.active]="filters.status === 'read'">
+                  <i class="bi bi-check-circle me-1"></i>
+                  Leídas
+                </button>
+                <button 
+                  class="btn btn-sm btn-outline-info"
+                  (click)="filterByToday()">
+                  <i class="bi bi-calendar-day me-1"></i>
+                  Hoy
+                </button>
+                <button 
+                  class="btn btn-sm btn-outline-primary"
+                  (click)="filterByWeek()">
+                  <i class="bi bi-calendar-week me-1"></i>
+                  Esta semana
+                </button>
+                <button 
+                  class="btn btn-sm btn-outline-secondary"
+                  (click)="filterByMonth()">
+                  <i class="bi bi-calendar-month me-1"></i>
+                  Este mes
+                </button>
+              </div>
+            </div>
+
+            <div class="row g-3">
+              <div class="col-md-3">
+                <label class="form-label">Tipo</label>
+                <select 
+                  class="form-select" 
+                  [(ngModel)]="filters.type"
+                  (change)="applyFiltersToNotifications()">
+                  <option value="">Todos los tipos</option>
+                  <option value="IndicatorAlert">Alerta de Indicador</option>
+                  <option value="System">Sistema</option>
+                  <option value="TargetAchieved">Meta Alcanzada</option>
+                  <option value="TargetNotMet">Meta No Alcanzada</option>
+                  <option value="NewIndicator">Nuevo Indicador</option>
+                  <option value="Reminder">Recordatorio</option>
+                  <option value="ShiftChange">Cambio de Turno</option>
+                  <option value="Maintenance">Mantenimiento</option>
+                </select>
+              </div>
+              <div class="col-md-3">
+                <label class="form-label">Prioridad</label>
+                <select 
+                  class="form-select" 
+                  [(ngModel)]="filters.priority"
+                  (change)="applyFiltersToNotifications()">
+                  <option value="">Todas las prioridades</option>
+                  <option value="Urgent">Urgente</option>
+                  <option value="High">Alta</option>
+                  <option value="Normal">Normal</option>
+                  <option value="Low">Baja</option>
+                </select>
+              </div>
+              <div class="col-md-3">
+                <label class="form-label">Estado</label>
+                <select 
+                  class="form-select" 
+                  [(ngModel)]="filters.status"
+                  (change)="applyFiltersToNotifications()">
+                  <option value="">Todos los estados</option>
+                  <option value="unread">No leídas</option>
+                  <option value="read">Leídas</option>
+                </select>
+              </div>
+              <div class="col-md-3">
+                <label class="form-label">Búsqueda</label>
+                <input 
+                  type="text" 
+                  class="form-control" 
+                  placeholder="Buscar en título o mensaje..."
+                  [(ngModel)]="filters.search"
+                  (input)="applyFiltersToNotifications()">
+              </div>
+              <div class="col-md-3">
+                <label class="form-label">Área</label>
+                <select 
+                  class="form-select" 
+                  [(ngModel)]="filters.area"
+                  (change)="applyFiltersToNotifications()">
+                  <option value="">Todas las áreas</option>
+                  <!-- Aquí se cargarían las áreas dinámicamente -->
+                  <option value="1">Maternidad</option>
+                  <option value="2">Pediatría</option>
+                  <option value="3">Cirugía</option>
+                  <option value="4">Emergencias</option>
+                </select>
+              </div>
+              <div class="col-md-3">
+                <label class="form-label">Indicador</label>
+                <select 
+                  class="form-select" 
+                  [(ngModel)]="filters.indicator"
+                  (change)="applyFiltersToNotifications()">
+                  <option value="">Todos los indicadores</option>
+                  <!-- Aquí se cargarían los indicadores dinámicamente -->
+                  <option value="1">Tiempo de respuesta</option>
+                  <option value="2">Satisfacción del paciente</option>
+                  <option value="3">Tasa de ocupación</option>
+                </select>
+              </div>
+              <div class="col-md-3">
+                <label class="form-label">Fecha desde</label>
+                <input 
+                  type="date" 
+                  class="form-control" 
+                  [(ngModel)]="filters.dateFrom"
+                  (change)="applyFiltersToNotifications()">
+              </div>
+              <div class="col-md-3">
+                <label class="form-label">Fecha hasta</label>
+                <input 
+                  type="date" 
+                  class="form-control" 
+                  [(ngModel)]="filters.dateTo"
+                  (change)="applyFiltersToNotifications()">
+              </div>
+              <div class="col-12">
+                <button 
+                  class="btn btn-outline-secondary"
+                  (click)="clearFilters()">
+                  <i class="bi bi-x-circle me-1"></i>
+                  Limpiar Filtros
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- Acciones masivas -->
+  @if (selectedNotifications.length > 0) {
+    <div class="row mb-3">
+      <div class="col-12">
+        <div class="alert alert-info d-flex align-items-center justify-content-between">
+          <div>
+            <i class="bi bi-info-circle me-2"></i>
+            <strong>{{ getSelectedCount() }}</strong> notificación(es) seleccionada(s)
+            @if (getSelectedUnreadCount() > 0) {
+              <span class="badge bg-warning ms-2">{{ getSelectedUnreadCount() }} sin leer</span>
+            }
+          </div>
+          <div class="d-flex gap-2">
+            @if (getSelectedUnreadCount() > 0) {
+              <button 
+                class="btn btn-sm btn-success"
+                (click)="markMultipleAsRead()"
+                [disabled]="loading">
+                <i class="bi bi-check me-1"></i>
+                Marcar como leídas
+              </button>
+            }
+            <button 
+              class="btn btn-sm btn-danger"
+              (click)="deleteSelectedNotifications()"
+              [disabled]="loading">
+              <i class="bi bi-trash me-1"></i>
+              Eliminar
+            </button>
+            <button 
+              class="btn btn-sm btn-outline-secondary"
+              (click)="deselectAllNotifications()"
+              [disabled]="loading">
+              <i class="bi bi-x me-1"></i>
+              Deseleccionar
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- Lista de notificaciones -->
+  <div class="row">
+    <div class="col-12">
+      <div class="card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+          <div class="d-flex align-items-center gap-3">
+            <h6 class="mb-0">Notificaciones</h6>
+            @if (filteredNotifications.length > 0) {
+              <div class="form-check">
+                <input 
+                  class="form-check-input" 
+                  type="checkbox" 
+                  [checked]="isAllSelected()"
+                  [indeterminate]="isPartiallySelected()"
+                  (change)="toggleSelectAll()"
+                  [disabled]="loading">
+                <label class="form-check-label small text-muted">
+                  Seleccionar todas
+                </label>
+              </div>
+            }
+          </div>
+          <div class="d-flex gap-2">
+            <button 
+              class="btn btn-sm btn-outline-primary"
+              (click)="selectAllFilteredNotifications()"
+              [disabled]="filteredNotifications.length === 0 || loading">
+              <i class="bi bi-check-all me-1"></i>
+              Seleccionar todas
+            </button>
+            <div class="dropdown">
+              <button 
+                class="btn btn-sm btn-outline-secondary dropdown-toggle"
+                type="button"
+                data-bs-toggle="dropdown"
+                [disabled]="loading">
+                <i class="bi bi-gear me-1"></i>
+                Acciones masivas
+              </button>
+              <ul class="dropdown-menu">
+                <li>
+                  <a class="dropdown-item" href="#" (click)="markAllAsRead(); $event.preventDefault()">
+                    <i class="bi bi-check-all me-2"></i>
+                    Marcar todas como leídas
+                  </a>
+                </li>
+                <li><hr class="dropdown-divider"></li>
+                <li>
+                  <a class="dropdown-item text-danger" href="#" (click)="deleteAllNotifications(); $event.preventDefault()">
+                    <i class="bi bi-trash me-2"></i>
+                    Eliminar todas
+                  </a>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+        <div class="card-body p-0">
+          @if (loading) {
+            <div class="text-center py-5">
+              <div class="spinner-border text-primary" role="status">
+                <span class="visually-hidden">Cargando...</span>
+              </div>
+              <p class="mt-2 text-muted">Cargando notificaciones...</p>
+            </div>
+          } @else if (filteredNotifications.length === 0) {
+            <div class="text-center py-5">
+              <i class="bi bi-bell-slash fs-1 text-muted"></i>
+              <h5 class="mt-3 text-muted">No hay notificaciones</h5>
+              <p class="text-muted">No se encontraron notificaciones con los filtros aplicados.</p>
+            </div>
+          } @else {
+            <div class="list-group list-group-flush">
+              @for (notification of getPagedNotifications(); track notification.id) {
+                <div class="list-group-item list-group-item-action notification-item" 
+                     (click)="openNotificationDetail(notification)"
+                     style="cursor: pointer;">
+                  <div class="d-flex align-items-start">
+                    <div class="form-check me-3" (click)="$event.stopPropagation()">
+                      <input 
+                        class="form-check-input" 
+                        type="checkbox" 
+                        [checked]="selectedNotifications.includes(notification.id)"
+                        (change)="toggleNotificationSelection(notification.id)">
+                    </div>
+                    <div class="flex-grow-1">
+                      <div class="d-flex justify-content-between align-items-start mb-2">
+                        <h6 class="mb-1" [class.fw-bold]="!notification.isRead">
+                          {{ notification.title }}
+                        </h6>
+                        <div class="d-flex gap-2">
+                          <span 
+                            class="badge" 
+                            [ngClass]="getPriorityClass(notification.priority)">
+                            {{ getPriorityDisplayName(notification.priority) }}
+                          </span>
+                          @if (!notification.isRead) {
+                            <span class="badge bg-primary">Nuevo</span>
+                          }
+                        </div>
+                      </div>
+                      <p class="mb-2 text-muted">{{ notification.message }}</p>
+                      <div class="d-flex justify-content-between align-items-center">
+                        <div class="d-flex gap-3">
+                          <small class="text-muted">
+                            <i class="bi bi-tag me-1"></i>
+                            <span [ngClass]="getTypeClass(notification.type)">
+                              {{ getTypeDisplayName(notification.type) }}
+                            </span>
+                          </small>
+                          <small class="text-muted">
+                            <i class="bi bi-clock me-1"></i>
+                            {{ formatDate(notification.createdDate) }}
+                          </small>
+                        </div>
+                        <div class="d-flex gap-1" (click)="$event.stopPropagation()">
+                          @if (!notification.isRead) {
+                            <button 
+                              class="btn btn-sm btn-outline-success"
+                              (click)="markAsRead(notification.id)"
+                              title="Marcar como leída">
+                              <i class="bi bi-check"></i>
+                            </button>
+                          }
+                          <button 
+                            class="btn btn-sm btn-outline-danger"
+                            (click)="deleteNotification(notification.id)"
+                            title="Eliminar">
+                            <i class="bi bi-trash"></i>
+                          </button>
+                          <button 
+                            class="btn btn-sm btn-outline-info"
+                            (click)="openNotificationDetail(notification)"
+                            title="Ver detalles">
+                            <i class="bi bi-eye"></i>
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              }
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Paginación -->
+  @if (totalPages > 1) {
+    <div class="row mt-4">
+      <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center">
+          <!-- Información de paginación -->
+          <div class="d-flex align-items-center gap-3">
+            <span class="text-muted">{{ getPaginationInfo() }}</span>
+            <div class="d-flex align-items-center gap-2">
+              <label class="form-label mb-0">Mostrar:</label>
+              <select 
+                class="form-select form-select-sm" 
+                style="width: auto;"
+                [(ngModel)]="pageSize"
+                (change)="onPageSizeChange(pageSize)">
+                @for (size of pageSizeOptions; track size) {
+                  <option [value]="size">{{ size }}</option>
+                }
+              </select>
+            </div>
+          </div>
+
+          <!-- Controles de paginación -->
+          <nav aria-label="Paginación de notificaciones">
+            <ul class="pagination pagination-sm mb-0">
+              <!-- Primera página -->
+              <li class="page-item" [class.disabled]="currentPage === 1">
+                <a class="page-link" href="#" (click)="goToFirstPage(); $event.preventDefault()" title="Primera página">
+                  <i class="bi bi-chevron-double-left"></i>
+                </a>
+              </li>
+              
+              <!-- Página anterior -->
+              <li class="page-item" [class.disabled]="currentPage === 1">
+                <a class="page-link" href="#" (click)="goToPreviousPage(); $event.preventDefault()" title="Página anterior">
+                  <i class="bi bi-chevron-left"></i>
+                </a>
+              </li>
+              
+              <!-- Números de página -->
+              @for (page of getPageNumbers(); track page) {
+                <li class="page-item" [class.active]="currentPage === page">
+                  <a class="page-link" href="#" (click)="onPageChange(page); $event.preventDefault()">
+                    {{ page }}
+                  </a>
+                </li>
+              }
+              
+              <!-- Página siguiente -->
+              <li class="page-item" [class.disabled]="currentPage === totalPages">
+                <a class="page-link" href="#" (click)="goToNextPage(); $event.preventDefault()" title="Página siguiente">
+                  <i class="bi bi-chevron-right"></i>
+                </a>
+              </li>
+              
+              <!-- Última página -->
+              <li class="page-item" [class.disabled]="currentPage === totalPages">
+                <a class="page-link" href="#" (click)="goToLastPage(); $event.preventDefault()" title="Última página">
+                  <i class="bi bi-chevron-double-right"></i>
+                </a>
+              </li>
+            </ul>
+          </nav>
+        </div>
+      </div>
+    </div>
+  }
+</div>
+
+<!-- Modal de Detalle de Notificación -->
+<app-notification-detail-modal
+  [notification]="selectedNotification"
+  [isVisible]="showDetailModal"
+  (close)="closeNotificationDetail()"
+  (notificationUpdated)="onNotificationUpdated($event)">
+</app-notification-detail-modal>

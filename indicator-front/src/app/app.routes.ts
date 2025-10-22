@@ -1,5 +1,5 @@
 import {Routes} from '@angular/router';
-import { requireAdmin, requireGestor, requireAuth } from './core/guards/auth.guard';
+import { requireAdmin, requireGestor, requireAuth, requireNotificationAccess, requireNotificationManagement, requireNotificationHistory } from './core/guards/auth.guard';
 
 export const routes: Routes = [
   // Login
@@ -43,6 +43,57 @@ export const routes: Routes = [
           import('./business/notification-test/notification-test.component').then(m => m.NotificationTestComponent),
         data: { requiredPermission: 'viewDashboard' }
       },
+
+      // Notificaciones
+      {
+        path: 'notifications', 
+        loadComponent: () =>
+          import('./business/notificaciones/notificaciones.component').then(m => m.NotificacionesComponent),
+        canActivate: [requireNotificationAccess],
+        data: { requiredPermission: 'viewNotifications' }
+      },
+      {
+        path: 'notifications/scheduled', 
+        loadComponent: () =>
+          import('./business/notificaciones/scheduled-notifications/scheduled-notifications.component').then(m => m.ScheduledNotificationsComponent),
+        canActivate: [requireNotificationManagement],
+        data: { requiredPermission: 'manageNotifications' }
+      },
+      // {
+      //   path: 'notifications/history', 
+      //   loadComponent: () =>
+      //     import('./business/notificaciones/notification-history/notification-history.component').then(m => m.NotificationHistoryComponent),
+      //   canActivate: [requireNotificationHistory],
+      //   data: { requiredPermission: 'viewNotificationHistory' }
+      // },
+      // {
+      //   path: 'notifications/reminders', 
+      //   loadComponent: () =>
+      //     import('./business/notificaciones/reminders/reminders.component').then(m => m.RemindersComponent),
+      //   canActivate: [requireNotificationManagement],
+      //   data: { requiredPermission: 'manageNotifications' }
+      // },
+      // {
+      //   path: 'notifications/configuration', 
+      //   loadComponent: () =>
+      //     import('./business/notificaciones/notification-configuration/notification-configuration.component').then(m => m.NotificationConfigurationComponent),
+      //   canActivate: [requireNotificationManagement],
+      //   data: { requiredPermission: 'manageNotifications' }
+      // },
+      {
+        path: 'notifications/preferences', 
+        loadComponent: () =>
+          import('./business/preferencias/preferencias.component').then(m => m.PreferenciasComponent),
+        canActivate: [requireAuth],
+        data: { requiredPermission: 'viewNotificationPreferences' }
+      },
+      // {
+      //   path: 'notifications/analytics', 
+      //   loadComponent: () =>
+      //     import('./business/notificaciones/notification-analytics/notification-analytics.component').then(m => m.NotificationAnalyticsComponent),
+      //   canActivate: [requireNotificationManagement],
+      //   data: { requiredPermission: 'viewNotificationAnalytics' }
+      // },
 
       // Reportes - Solo Admin y Gestor
       {
