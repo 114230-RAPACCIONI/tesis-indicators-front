@@ -1,0 +1,581 @@
+<div class="container-fluid py-4">
+  <!-- Header -->
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <h2 class="mb-1">Gestión de Recordatorios</h2>
+      <p class="text-muted mb-0">Administra y programa recordatorios para usuarios y áreas</p>
+    </div>
+    <div class="d-flex gap-2">
+      <button 
+        class="btn btn-outline-secondary" 
+        (click)="toggleFilters()"
+        [class.active]="showFilters">
+        <i class="fas fa-filter me-1"></i>
+        Filtros
+        @if (hasActiveFilters) {
+          <span class="badge bg-primary ms-1">{{ activeFiltersCount }}</span>
+        }
+      </button>
+      <button 
+        class="btn btn-primary" 
+        (click)="openCreateModal()"
+        [disabled]="loading">
+        <i class="fas fa-plus me-1"></i>
+        Crear Recordatorio
+      </button>
+    </div>
+  </div>
+
+  <!-- Estadísticas -->
+  <div class="row mb-4">
+    <div class="col-md-3">
+      <div class="card bg-primary text-white">
+        <div class="card-body">
+          <div class="d-flex justify-content-between">
+            <div>
+              <h4 class="mb-0">{{ totalCount }}</h4>
+              <p class="mb-0">Total</p>
+            </div>
+            <div class="align-self-center">
+              <i class="fas fa-bell fa-2x opacity-75"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card bg-success text-white">
+        <div class="card-body">
+          <div class="d-flex justify-content-between">
+            <div>
+              <h4 class="mb-0">{{ activeCount }}</h4>
+              <p class="mb-0">Activos</p>
+            </div>
+            <div class="align-self-center">
+              <i class="fas fa-play fa-2x opacity-75"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card bg-info text-white">
+        <div class="card-body">
+          <div class="d-flex justify-content-between">
+            <div>
+              <h4 class="mb-0">{{ completedCount }}</h4>
+              <p class="mb-0">Completados</p>
+            </div>
+            <div class="align-self-center">
+              <i class="fas fa-check fa-2x opacity-75"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card bg-warning text-white">
+        <div class="card-body">
+          <div class="d-flex justify-content-between">
+            <div>
+              <h4 class="mb-0">{{ overdueCount }}</h4>
+              <p class="mb-0">Vencidos</p>
+            </div>
+            <div class="align-self-center">
+              <i class="fas fa-exclamation-triangle fa-2x opacity-75"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Filtros -->
+  @if (showFilters) {
+    <div class="card mb-4">
+      <div class="card-header">
+        <h5 class="mb-0">Filtros</h5>
+      </div>
+      <div class="card-body">
+        <div class="row">
+          <div class="col-md-3">
+            <label class="form-label">Búsqueda</label>
+            <input 
+              type="text" 
+              class="form-control" 
+              placeholder="Buscar en título o mensaje..."
+              [(ngModel)]="filters.search"
+              (input)="applyFilters()">
+          </div>
+          <div class="col-md-2">
+            <label class="form-label">Estado</label>
+            <select 
+              class="form-select" 
+              [(ngModel)]="filters.isActive"
+              (change)="applyFilters()">
+              <option value="">Todos</option>
+              <option [value]="true">Activos</option>
+              <option [value]="false">Inactivos</option>
+            </select>
+          </div>
+          <div class="col-md-2">
+            <label class="form-label">Completado</label>
+            <select 
+              class="form-select" 
+              [(ngModel)]="filters.isCompleted"
+              (change)="applyFilters()">
+              <option value="">Todos</option>
+              <option [value]="true">Completados</option>
+              <option [value]="false">Pendientes</option>
+            </select>
+          </div>
+          <div class="col-md-2">
+            <label class="form-label">Frecuencia</label>
+            <select 
+              class="form-select" 
+              [(ngModel)]="filters.frequency"
+              (change)="applyFilters()">
+              <option value="">Todas</option>
+              <option value="Once">Una vez</option>
+              <option value="Daily">Diario</option>
+              <option value="Weekly">Semanal</option>
+              <option value="Monthly">Mensual</option>
+            </select>
+          </div>
+          <div class="col-md-3">
+            <label class="form-label">Acciones</label>
+            <div class="d-flex gap-2">
+              <button 
+                class="btn btn-outline-primary btn-sm" 
+                (click)="applyFilters()">
+                <i class="fas fa-search me-1"></i>
+                Filtrar
+              </button>
+              <button 
+                class="btn btn-outline-secondary btn-sm" 
+                (click)="clearFilters()">
+                <i class="fas fa-times me-1"></i>
+                Limpiar
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- Barra de acciones masivas -->
+  @if (selectedCount > 0) {
+    <div class="alert alert-info d-flex justify-content-between align-items-center mb-3">
+      <span>
+        <i class="fas fa-info-circle me-1"></i>
+        {{ selectedCount }} recordatorio(s) seleccionado(s)
+      </span>
+      <div class="d-flex gap-2">
+        <button 
+          class="btn btn-danger btn-sm" 
+          (click)="deleteSelectedReminders()"
+          [disabled]="loading">
+          <i class="fas fa-trash me-1"></i>
+          Eliminar
+        </button>
+        <button 
+          class="btn btn-outline-secondary btn-sm" 
+          (click)="deselectAllReminders()">
+          <i class="fas fa-times me-1"></i>
+          Deseleccionar
+        </button>
+      </div>
+    </div>
+  }
+
+  <!-- Lista de recordatorios -->
+  <div class="card">
+    <div class="card-header">
+      <div class="d-flex justify-content-between align-items-center">
+        <h5 class="mb-0">Recordatorios</h5>
+        <div class="d-flex align-items-center gap-2">
+          <div class="form-check">
+            <input 
+              class="form-check-input" 
+              type="checkbox" 
+              [checked]="isAllSelected"
+              [indeterminate]="isPartiallySelected"
+              (change)="toggleSelectAll()">
+            <label class="form-check-label">
+              Seleccionar todas
+            </label>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="card-body p-0">
+      @if (loading) {
+        <div class="text-center py-5">
+          <div class="spinner-border text-primary" role="status">
+            <span class="visually-hidden">Cargando...</span>
+          </div>
+          <p class="mt-2 text-muted">Cargando recordatorios...</p>
+        </div>
+      } @else if (pagedReminders.length === 0) {
+        <div class="text-center py-5">
+          <i class="fas fa-bell-slash fa-3x text-muted mb-3"></i>
+          <h5 class="text-muted">No hay recordatorios</h5>
+          <p class="text-muted">No se encontraron recordatorios con los filtros aplicados.</p>
+          <button 
+            class="btn btn-primary" 
+            (click)="openCreateModal()">
+            <i class="fas fa-plus me-1"></i>
+            Crear primer recordatorio
+          </button>
+        </div>
+      } @else {
+        <div class="table-responsive">
+          <table class="table table-hover mb-0">
+            <thead class="table-light">
+              <tr>
+                <th width="50"></th>
+                <th>Título</th>
+                <th>Mensaje</th>
+                <th>Fecha Programada</th>
+                <th>Frecuencia</th>
+                <th>Estado</th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (reminder of pagedReminders; track reminder.id) {
+                <tr [class.table-warning]="isOverdue(reminder)">
+                  <td>
+                    <div class="form-check">
+                      <input 
+                        class="form-check-input" 
+                        type="checkbox" 
+                        [checked]="selectedReminders.has(reminder.id)"
+                        (change)="toggleReminderSelection(reminder.id)">
+                    </div>
+                  </td>
+                  <td>
+                    <div>
+                      <strong>{{ reminder.title }}</strong>
+                      @if (isOverdue(reminder)) {
+                        <i class="fas fa-exclamation-triangle text-warning ms-1" 
+                           title="Recordatorio vencido"></i>
+                      }
+                    </div>
+                  </td>
+                  <td>
+                    <div class="text-truncate" style="max-width: 200px;" 
+                         [title]="reminder.message">
+                      {{ reminder.message }}
+                    </div>
+                  </td>
+                  <td>
+                    <div>{{ formatDate(reminder.scheduledDate) }}</div>
+                    @if (reminder.completedAt) {
+                      <small class="text-success">
+                        Completado: {{ formatDate(reminder.completedAt) }}
+                      </small>
+                    }
+                  </td>
+                  <td>
+                    <span class="badge" 
+                          [ngClass]="getFrequencyClass(reminder.frequency || ReminderFrequency.Once)">
+                      {{ getFrequencyDisplayName(reminder.frequency || ReminderFrequency.Once) }}
+                    </span>
+                  </td>
+                  <td>
+                    <span class="badge" 
+                          [ngClass]="getStatusClass(reminder.isActive, reminder.isCompleted)">
+                      {{ getStatusText(reminder.isActive, reminder.isCompleted) }}
+                    </span>
+                  </td>
+                  <td>
+                    <div class="btn-group btn-group-sm" role="group">
+                      <button 
+                        class="btn btn-outline-primary" 
+                        (click)="openEditModal(reminder)"
+                        title="Editar">
+                        <i class="fas fa-edit"></i>
+                      </button>
+                      @if (!reminder.isCompleted) {
+                        <button 
+                          class="btn btn-outline-success" 
+                          (click)="completeReminder(reminder.id)"
+                          title="Marcar como completado">
+                          <i class="fas fa-check"></i>
+                        </button>
+                      }
+                      <button 
+                        class="btn btn-outline-warning" 
+                        (click)="toggleReminderStatus(reminder.id, !reminder.isActive)"
+                        [title]="reminder.isActive ? 'Desactivar' : 'Activar'">
+                        <i class="fas" 
+                           [class.fa-pause]="reminder.isActive" 
+                           [class.fa-play]="!reminder.isActive"></i>
+                      </button>
+                      <button 
+                        class="btn btn-outline-danger" 
+                        (click)="deleteReminder(reminder.id)"
+                        title="Eliminar">
+                        <i class="fas fa-trash"></i>
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </div>
+  </div>
+
+  <!-- Paginación -->
+  @if (totalPages > 1) {
+    <div class="d-flex justify-content-between align-items-center mt-4">
+      <div class="text-muted">
+        {{ paginationInfo }}
+      </div>
+      <div class="d-flex align-items-center gap-3">
+        <div class="d-flex align-items-center gap-2">
+          <label class="form-label mb-0">Mostrar:</label>
+          <select 
+            class="form-select form-select-sm" 
+            style="width: auto;"
+            [(ngModel)]="pageSize"
+            (change)="onPageSizeChange()">
+            @for (size of pageSizeOptions; track size) {
+              <option [value]="size">{{ size }}</option>
+            }
+          </select>
+        </div>
+        <nav>
+          <ul class="pagination pagination-sm mb-0">
+            <li class="page-item" [class.disabled]="currentPage === 1">
+              <button 
+                class="page-link" 
+                (click)="goToFirstPage()"
+                [disabled]="currentPage === 1">
+                <i class="fas fa-angle-double-left"></i>
+              </button>
+            </li>
+            <li class="page-item" [class.disabled]="currentPage === 1">
+              <button 
+                class="page-link" 
+                (click)="goToPreviousPage()"
+                [disabled]="currentPage === 1">
+                <i class="fas fa-angle-left"></i>
+              </button>
+            </li>
+            @for (page of pageNumbers; track page) {
+              <li class="page-item" [class.active]="page === currentPage">
+                <button 
+                  class="page-link" 
+                  (click)="onPageChange(page)">
+                  {{ page }}
+                </button>
+              </li>
+            }
+            <li class="page-item" [class.disabled]="currentPage === totalPages">
+              <button 
+                class="page-link" 
+                (click)="goToNextPage()"
+                [disabled]="currentPage === totalPages">
+                <i class="fas fa-angle-right"></i>
+              </button>
+            </li>
+            <li class="page-item" [class.disabled]="currentPage === totalPages">
+              <button 
+                class="page-link" 
+                (click)="goToLastPage()"
+                [disabled]="currentPage === totalPages">
+                <i class="fas fa-angle-double-right"></i>
+              </button>
+            </li>
+          </ul>
+        </nav>
+      </div>
+    </div>
+  }
+</div>
+
+<!-- Modal Crear Recordatorio -->
+@if (showCreateModal) {
+  <div class="modal fade show d-block" tabindex="-1" style="background-color: rgba(0,0,0,0.5);">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">Crear Recordatorio</h5>
+          <button 
+            type="button" 
+            class="btn-close" 
+            (click)="closeCreateModal()"></button>
+        </div>
+        <form [formGroup]="reminderForm" (ngSubmit)="createReminder()">
+          <div class="modal-body">
+            <div class="row">
+              <div class="col-md-12 mb-3">
+                <label class="form-label">Título *</label>
+                <input 
+                  type="text" 
+                  class="form-control" 
+                  formControlName="title"
+                  placeholder="Ingrese el título del recordatorio">
+                @if (reminderForm.get('title')?.invalid && reminderForm.get('title')?.touched) {
+                  <div class="text-danger small">
+                    El título es requerido (3-100 caracteres)
+                  </div>
+                }
+              </div>
+              <div class="col-md-12 mb-3">
+                <label class="form-label">Mensaje *</label>
+                <textarea 
+                  class="form-control" 
+                  rows="3"
+                  formControlName="message"
+                  placeholder="Ingrese el mensaje del recordatorio"></textarea>
+                @if (reminderForm.get('message')?.invalid && reminderForm.get('message')?.touched) {
+                  <div class="text-danger small">
+                    El mensaje es requerido (10-500 caracteres)
+                  </div>
+                }
+              </div>
+              <div class="col-md-6 mb-3">
+                <label class="form-label">Fecha y Hora Programada *</label>
+                <input 
+                  type="datetime-local" 
+                  class="form-control" 
+                  formControlName="scheduledDate">
+                @if (reminderForm.get('scheduledDate')?.invalid && reminderForm.get('scheduledDate')?.touched) {
+                  <div class="text-danger small">
+                    La fecha programada es requerida
+                  </div>
+                }
+              </div>
+              <div class="col-md-6 mb-3">
+                <label class="form-label">Frecuencia *</label>
+                <select 
+                  class="form-select" 
+                  formControlName="frequency">
+                  @for (frequency of reminderFrequencies; track frequency) {
+                    <option [value]="frequency">
+                      {{ getFrequencyDisplayName(frequency) }}
+                    </option>
+                  }
+                </select>
+              </div>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button 
+              type="button" 
+              class="btn btn-secondary" 
+              (click)="closeCreateModal()">
+              Cancelar
+            </button>
+            <button 
+              type="submit" 
+              class="btn btn-primary"
+              [disabled]="reminderForm.invalid || loading">
+              @if (loading) {
+                <span class="spinner-border spinner-border-sm me-1"></span>
+              }
+              Crear Recordatorio
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+}
+
+<!-- Modal Editar Recordatorio -->
+@if (showEditModal) {
+  <div class="modal fade show d-block" tabindex="-1" style="background-color: rgba(0,0,0,0.5);">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">Editar Recordatorio</h5>
+          <button 
+            type="button" 
+            class="btn-close" 
+            (click)="closeEditModal()"></button>
+        </div>
+        <form [formGroup]="reminderForm" (ngSubmit)="updateReminder()">
+          <div class="modal-body">
+            <div class="row">
+              <div class="col-md-12 mb-3">
+                <label class="form-label">Título *</label>
+                <input 
+                  type="text" 
+                  class="form-control" 
+                  formControlName="title"
+                  placeholder="Ingrese el título del recordatorio">
+                @if (reminderForm.get('title')?.invalid && reminderForm.get('title')?.touched) {
+                  <div class="text-danger small">
+                    El título es requerido (3-100 caracteres)
+                  </div>
+                }
+              </div>
+              <div class="col-md-12 mb-3">
+                <label class="form-label">Mensaje *</label>
+                <textarea 
+                  class="form-control" 
+                  rows="3"
+                  formControlName="message"
+                  placeholder="Ingrese el mensaje del recordatorio"></textarea>
+                @if (reminderForm.get('message')?.invalid && reminderForm.get('message')?.touched) {
+                  <div class="text-danger small">
+                    El mensaje es requerido (10-500 caracteres)
+                  </div>
+                }
+              </div>
+              <div class="col-md-6 mb-3">
+                <label class="form-label">Fecha y Hora Programada *</label>
+                <input 
+                  type="datetime-local" 
+                  class="form-control" 
+                  formControlName="scheduledDate">
+                @if (reminderForm.get('scheduledDate')?.invalid && reminderForm.get('scheduledDate')?.touched) {
+                  <div class="text-danger small">
+                    La fecha programada es requerida
+                  </div>
+                }
+              </div>
+              <div class="col-md-6 mb-3">
+                <label class="form-label">Frecuencia *</label>
+                <select 
+                  class="form-select" 
+                  formControlName="frequency">
+                  @for (frequency of reminderFrequencies; track frequency) {
+                    <option [value]="frequency">
+                      {{ getFrequencyDisplayName(frequency) }}
+                    </option>
+                  }
+                </select>
+              </div>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button 
+              type="button" 
+              class="btn btn-secondary" 
+              (click)="closeEditModal()">
+              Cancelar
+            </button>
+            <button 
+              type="submit" 
+              class="btn btn-primary"
+              [disabled]="reminderForm.invalid || loading">
+              @if (loading) {
+                <span class="spinner-border spinner-border-sm me-1"></span>
+              }
+              Actualizar Recordatorio
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+}

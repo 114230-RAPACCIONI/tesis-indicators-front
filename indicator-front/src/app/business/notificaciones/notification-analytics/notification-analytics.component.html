@@ -1,0 +1,406 @@
+<div class="container-fluid py-4">
+  <!-- Header -->
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <h2 class="mb-1">Analytics de Notificaciones</h2>
+      <p class="text-muted mb-0">Métricas y estadísticas del sistema de notificaciones</p>
+    </div>
+    <div class="d-flex gap-2">
+      <button 
+        class="btn btn-outline-primary" 
+        (click)="loadAnalytics()"
+        [disabled]="loading">
+        <i class="fas fa-sync-alt me-1"></i>
+        Actualizar
+      </button>
+    </div>
+  </div>
+
+  <!-- Filtros -->
+  <div class="card mb-4">
+    <div class="card-header">
+      <h5 class="mb-0">Filtros</h5>
+    </div>
+    <div class="card-body">
+      <div class="row">
+        <div class="col-md-3">
+          <label class="form-label">Fecha Desde</label>
+          <input 
+            type="date" 
+            class="form-control" 
+            [(ngModel)]="filters.dateFrom"
+            (change)="applyFilters()">
+        </div>
+        <div class="col-md-3">
+          <label class="form-label">Fecha Hasta</label>
+          <input 
+            type="date" 
+            class="form-control" 
+            [(ngModel)]="filters.dateTo"
+            (change)="applyFilters()">
+        </div>
+        <div class="col-md-2">
+          <label class="form-label">Agrupar Por</label>
+          <select 
+            class="form-select" 
+            [(ngModel)]="filters.groupBy"
+            (change)="applyFilters()">
+            @for (option of groupByOptions; track option.value) {
+              <option [value]="option.value">{{ option.label }}</option>
+            }
+          </select>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">Rangos Rápidos</label>
+          <div class="d-flex gap-2">
+            <button 
+              class="btn btn-outline-secondary btn-sm" 
+              (click)="setDateRange(7)">
+              Últimos 7 días
+            </button>
+            <button 
+              class="btn btn-outline-secondary btn-sm" 
+              (click)="setDateRange(30)">
+              Últimos 30 días
+            </button>
+            <button 
+              class="btn btn-outline-secondary btn-sm" 
+              (click)="setDateRange(90)">
+              Últimos 90 días
+            </button>
+            <button 
+              class="btn btn-outline-secondary btn-sm" 
+              (click)="clearFilters()">
+              Limpiar
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Métricas Principales -->
+  <div class="row mb-4">
+    <div class="col-md-3">
+      <div class="card bg-primary text-white">
+        <div class="card-body">
+          <div class="d-flex justify-content-between">
+            <div>
+              <h4 class="mb-0">{{ formatNumber(totalNotifications) }}</h4>
+              <p class="mb-0">Total Notificaciones</p>
+            </div>
+            <div class="align-self-center">
+              <i class="fas fa-bell fa-2x opacity-75"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card bg-success text-white">
+        <div class="card-body">
+          <div class="d-flex justify-content-between">
+            <div>
+              <h4 class="mb-0">{{ formatNumber(readNotifications) }}</h4>
+              <p class="mb-0">Leídas</p>
+            </div>
+            <div class="align-self-center">
+              <i class="fas fa-check fa-2x opacity-75"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card bg-warning text-white">
+        <div class="card-body">
+          <div class="d-flex justify-content-between">
+            <div>
+              <h4 class="mb-0">{{ formatNumber(unreadNotifications) }}</h4>
+              <p class="mb-0">No Leídas</p>
+            </div>
+            <div class="align-self-center">
+              <i class="fas fa-exclamation fa-2x opacity-75"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card bg-info text-white">
+        <div class="card-body">
+          <div class="d-flex justify-content-between">
+            <div>
+              <h4 class="mb-0">{{ formatPercentage(readRate) }}</h4>
+              <p class="mb-0">Tasa de Lectura</p>
+            </div>
+            <div class="align-self-center">
+              <i class="fas fa-chart-line fa-2x opacity-75"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Métricas de Engagement -->
+  @if (engagementMetrics) {
+    <div class="row mb-4">
+      <div class="col-md-3">
+        <div class="card">
+          <div class="card-body text-center">
+            <i class="fas fa-clock fa-2x text-primary mb-2"></i>
+            <h5 class="mb-1">{{ formatTime(engagementMetrics.averageReadTime) }}</h5>
+            <p class="text-muted mb-0">Tiempo Promedio de Lectura</p>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="card">
+          <div class="card-body text-center">
+            <i class="fas fa-clock fa-2x text-success mb-2"></i>
+            <h5 class="mb-1">{{ engagementMetrics.peakNotificationHour }}:00</h5>
+            <p class="text-muted mb-0">Hora Pico de Notificaciones</p>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="card">
+          <div class="card-body text-center">
+            <i class="fas fa-calendar fa-2x text-warning mb-2"></i>
+            <h5 class="mb-1">{{ engagementMetrics.mostActiveDay }}</h5>
+            <p class="text-muted mb-0">Día Más Activo</p>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="card">
+          <div class="card-body text-center">
+            <i class="fas fa-mouse-pointer fa-2x text-info mb-2"></i>
+            <h5 class="mb-1">{{ formatPercentage(engagementMetrics.responseRate) }}</h5>
+            <p class="text-muted mb-0">Tasa de Respuesta</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- Gráficos -->
+  @if (loading) {
+    <div class="text-center py-5">
+      <div class="spinner-border text-primary" role="status">
+        <span class="visually-hidden">Cargando...</span>
+      </div>
+      <p class="mt-2 text-muted">Cargando analytics...</p>
+    </div>
+  } @else if (!hasData) {
+    <div class="text-center py-5">
+      <i class="fas fa-chart-bar fa-3x text-muted mb-3"></i>
+      <h5 class="text-muted">No hay datos</h5>
+      <p class="text-muted">No se encontraron notificaciones en el rango de fechas seleccionado.</p>
+    </div>
+  } @else {
+    <div class="row">
+      <!-- Gráfico por Tipo -->
+      <div class="col-md-6 mb-4">
+        <div class="card">
+          <div class="card-header">
+            <h5 class="mb-0">Notificaciones por Tipo</h5>
+          </div>
+          <div class="card-body">
+            @if (typeChartData) {
+              <div class="chart-container">
+                <canvas #typeChart></canvas>
+              </div>
+            }
+            @if (topNotificationType) {
+              <div class="mt-3">
+                <small class="text-muted">
+                  Tipo más común: <strong>{{ getTypeDisplayName(topNotificationType.type) }}</strong> 
+                  ({{ formatNumber(topNotificationType.count) }} notificaciones)
+                </small>
+              </div>
+            }
+          </div>
+        </div>
+      </div>
+
+      <!-- Gráfico por Prioridad -->
+      <div class="col-md-6 mb-4">
+        <div class="card">
+          <div class="card-header">
+            <h5 class="mb-0">Notificaciones por Prioridad</h5>
+          </div>
+          <div class="card-body">
+            @if (priorityChartData) {
+              <div class="chart-container">
+                <canvas #priorityChart></canvas>
+              </div>
+            }
+            @if (topPriority) {
+              <div class="mt-3">
+                <small class="text-muted">
+                  Prioridad más común: <strong>{{ getPriorityDisplayName(topPriority.priority) }}</strong> 
+                  ({{ formatNumber(topPriority.count) }} notificaciones)
+                </small>
+              </div>
+            }
+          </div>
+        </div>
+      </div>
+
+      <!-- Gráfico por Fecha -->
+      <div class="col-md-12 mb-4">
+        <div class="card">
+          <div class="card-header">
+            <h5 class="mb-0">Tendencias Temporales</h5>
+          </div>
+          <div class="card-body">
+            @if (dateChartData) {
+              <div class="chart-container">
+                <canvas #dateChart></canvas>
+              </div>
+            }
+          </div>
+        </div>
+      </div>
+
+      <!-- Gráfico por Usuario -->
+      <div class="col-md-6 mb-4">
+        <div class="card">
+          <div class="card-header">
+            <h5 class="mb-0">Top 10 Usuarios Más Activos</h5>
+          </div>
+          <div class="card-body">
+            @if (userChartData) {
+              <div class="chart-container">
+                <canvas #userChart></canvas>
+              </div>
+            }
+            @if (mostActiveUser) {
+              <div class="mt-3">
+                <small class="text-muted">
+                  Usuario más activo: <strong>{{ mostActiveUser.userName }}</strong> 
+                  ({{ formatNumber(mostActiveUser.totalNotifications) }} notificaciones)
+                </small>
+              </div>
+            }
+          </div>
+        </div>
+      </div>
+
+      <!-- Gráfico por Área -->
+      <div class="col-md-6 mb-4">
+        <div class="card">
+          <div class="card-header">
+            <h5 class="mb-0">Notificaciones por Área</h5>
+          </div>
+          <div class="card-body">
+            @if (areaChartData) {
+              <div class="chart-container">
+                <canvas #areaChart></canvas>
+              </div>
+            }
+            @if (mostActiveArea) {
+              <div class="mt-3">
+                <small class="text-muted">
+                  Área más activa: <strong>{{ mostActiveArea.areaName }}</strong> 
+                  ({{ formatNumber(mostActiveArea.totalNotifications) }} notificaciones)
+                </small>
+              </div>
+            }
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tablas de Detalle -->
+    <div class="row">
+      <!-- Tabla por Tipo -->
+      <div class="col-md-6 mb-4">
+        <div class="card">
+          <div class="card-header">
+            <h5 class="mb-0">Detalle por Tipo</h5>
+          </div>
+          <div class="card-body">
+            <div class="table-responsive">
+              <table class="table table-sm">
+                <thead>
+                  <tr>
+                    <th>Tipo</th>
+                    <th>Total</th>
+                    <th>Leídas</th>
+                    <th>% Lectura</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (item of analytics?.notificationsByType; track item.type) {
+                    <tr>
+                      <td>{{ getTypeDisplayName(item.type) }}</td>
+                      <td>{{ formatNumber(item.count) }}</td>
+                      <td>{{ formatNumber(item.readCount) }}</td>
+                      <td>
+                        <span class="badge" 
+                              [ngClass]="item.readRate >= 70 ? 'bg-success' : item.readRate >= 50 ? 'bg-warning' : 'bg-danger'">
+                          {{ formatPercentage(item.readRate) }}
+                        </span>
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tabla por Prioridad -->
+      <div class="col-md-6 mb-4">
+        <div class="card">
+          <div class="card-header">
+            <h5 class="mb-0">Detalle por Prioridad</h5>
+          </div>
+          <div class="card-body">
+            <div class="table-responsive">
+              <table class="table table-sm">
+                <thead>
+                  <tr>
+                    <th>Prioridad</th>
+                    <th>Total</th>
+                    <th>Leídas</th>
+                    <th>% Lectura</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (item of analytics?.notificationsByPriority; track item.priority) {
+                    <tr>
+                      <td>
+                        <span class="badge" 
+                              [ngClass]="{
+                                'bg-secondary': item.priority === 'Low',
+                                'bg-primary': item.priority === 'Normal',
+                                'bg-warning': item.priority === 'High',
+                                'bg-danger': item.priority === 'Critical'
+                              }">
+                          {{ getPriorityDisplayName(item.priority) }}
+                        </span>
+                      </td>
+                      <td>{{ formatNumber(item.count) }}</td>
+                      <td>{{ formatNumber(item.readCount) }}</td>
+                      <td>
+                        <span class="badge" 
+                              [ngClass]="item.readRate >= 70 ? 'bg-success' : item.readRate >= 50 ? 'bg-warning' : 'bg-danger'">
+                          {{ formatPercentage(item.readRate) }}
+                        </span>
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  }
+</div>

@@ -3,6 +3,20 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { BehaviorSubject, Observable, Subject } from 'rxjs';
 import { environment } from '../../../environmets/environment';
 import { NotificationType, NotificationPriority } from '../interfaces/notification-preference.interface';
+import { 
+  Reminder, 
+  CreateReminderRequest, 
+  UpdateReminderRequest, 
+  ReminderResponse, 
+  ReminderFilter, 
+  ReminderFrequency,
+  ReminderStats 
+} from '../interfaces/reminder.interface';
+import { 
+  NotificationAnalytics, 
+  AnalyticsFilter, 
+  AnalyticsResponse 
+} from '../interfaces/notification-analytics.interface';
 
 export interface Notification {
   id: number;
@@ -453,24 +467,73 @@ export class NotificationService {
 
   // ===== MÉTODOS PARA RECORDATORIOS =====
 
-  // Obtener recordatorios
-  getReminders(): Observable<NotificationResponse> {
-    return this.http.get<NotificationResponse>(`${this.apiUrl}/reminders`);
+  // Obtener recordatorios con filtros y paginación
+  getReminders(page: number = 1, pageSize: number = 10, filters?: ReminderFilter): Observable<ReminderResponse> {
+    let params = new HttpParams()
+      .set('page', page.toString())
+      .set('pageSize', pageSize.toString());
+
+    if (filters) {
+      Object.keys(filters).forEach(key => {
+        if (filters[key as keyof ReminderFilter] !== null && 
+            filters[key as keyof ReminderFilter] !== undefined && 
+            filters[key as keyof ReminderFilter] !== '') {
+          params = params.set(key, filters[key as keyof ReminderFilter]!.toString());
+        }
+      });
+    }
+
+    return this.http.get<ReminderResponse>(`${this.apiUrl}/reminders`, { params });
+  }
+
+  // Obtener recordatorio por ID
+  getReminderById(id: number): Observable<Reminder> {
+    return this.http.get<Reminder>(`${this.apiUrl}/reminders/${id}`);
   }
 
   // Crear recordatorio
-  createReminder(reminder: any): Observable<NotificationResponse> {
-    return this.http.post<NotificationResponse>(`${this.apiUrl}/reminders`, reminder);
+  createReminder(reminder: CreateReminderRequest): Observable<Reminder> {
+    return this.http.post<Reminder>(`${this.apiUrl}/reminders`, reminder);
   }
 
   // Actualizar recordatorio
-  updateReminder(id: number, reminder: any): Observable<NotificationResponse> {
-    return this.http.put<NotificationResponse>(`${this.apiUrl}/reminders/${id}`, reminder);
+  updateReminder(id: number, reminder: UpdateReminderRequest): Observable<Reminder> {
+    return this.http.put<Reminder>(`${this.apiUrl}/reminders/${id}`, reminder);
   }
 
   // Eliminar recordatorio
-  deleteReminder(id: number): Observable<NotificationResponse> {
-    return this.http.delete<NotificationResponse>(`${this.apiUrl}/reminders/${id}`);
+  deleteReminder(id: number): Observable<void> {
+    return this.http.delete<void>(`${this.apiUrl}/reminders/${id}`);
+  }
+
+  // Eliminar múltiples recordatorios
+  deleteMultipleReminders(ids: number[]): Observable<void> {
+    return this.http.post<void>(`${this.apiUrl}/reminders/delete-multiple`, { ids });
+  }
+
+  // Activar recordatorio
+  activateReminder(id: number): Observable<Reminder> {
+    return this.http.post<Reminder>(`${this.apiUrl}/reminders/${id}/activate`, {});
+  }
+
+  // Desactivar recordatorio
+  deactivateReminder(id: number): Observable<Reminder> {
+    return this.http.post<Reminder>(`${this.apiUrl}/reminders/${id}/deactivate`, {});
+  }
+
+  // Marcar recordatorio como completado
+  completeReminder(id: number): Observable<Reminder> {
+    return this.http.post<Reminder>(`${this.apiUrl}/reminders/${id}/complete`, {});
+  }
+
+  // Obtener estadísticas de recordatorios
+  getReminderStats(): Observable<ReminderStats> {
+    return this.http.get<ReminderStats>(`${this.apiUrl}/reminders/stats`);
+  }
+
+  // Crear recordatorio usando el endpoint de test (temporal)
+  createTestReminder(reminder: CreateReminderRequest): Observable<any> {
+    return this.http.post<any>(`${this.apiUrl}/test/reminder`, reminder);
   }
 
   // ===== MÉTODOS PARA HISTORIAL =====
@@ -495,12 +558,122 @@ export class NotificationService {
   // ===== MÉTODOS PARA ANALYTICS =====
 
   // Obtener analytics de notificaciones
-  getNotificationAnalytics(dateFrom?: string, dateTo?: string): Observable<any> {
+  getNotificationAnalytics(filters?: AnalyticsFilter): Observable<AnalyticsResponse> {
     let params = new HttpParams();
-    if (dateFrom) params = params.set('dateFrom', dateFrom);
-    if (dateTo) params = params.set('dateTo', dateTo);
+    
+    if (filters) {
+      Object.keys(filters).forEach(key => {
+        if (filters[key as keyof AnalyticsFilter] !== null && 
+            filters[key as keyof AnalyticsFilter] !== undefined && 
+            filters[key as keyof AnalyticsFilter] !== '') {
+          params = params.set(key, filters[key as keyof AnalyticsFilter]!.toString());
+        }
+      });
+    }
 
-    return this.http.get(`${this.apiUrl}/analytics`, { params });
+    return this.http.get<AnalyticsResponse>(`${this.apiUrl}/analytics`, { params });
+  }
+
+  // Obtener analytics por tipo de notificación
+  getAnalyticsByType(filters?: AnalyticsFilter): Observable<AnalyticsResponse> {
+    let params = new HttpParams();
+    
+    if (filters) {
+      Object.keys(filters).forEach(key => {
+        if (filters[key as keyof AnalyticsFilter] !== null && 
+            filters[key as keyof AnalyticsFilter] !== undefined && 
+            filters[key as keyof AnalyticsFilter] !== '') {
+          params = params.set(key, filters[key as keyof AnalyticsFilter]!.toString());
+        }
+      });
+    }
+
+    return this.http.get<AnalyticsResponse>(`${this.apiUrl}/analytics/by-type`, { params });
+  }
+
+  // Obtener analytics por prioridad
+  getAnalyticsByPriority(filters?: AnalyticsFilter): Observable<AnalyticsResponse> {
+    let params = new HttpParams();
+    
+    if (filters) {
+      Object.keys(filters).forEach(key => {
+        if (filters[key as keyof AnalyticsFilter] !== null && 
+            filters[key as keyof AnalyticsFilter] !== undefined && 
+            filters[key as keyof AnalyticsFilter] !== '') {
+          params = params.set(key, filters[key as keyof AnalyticsFilter]!.toString());
+        }
+      });
+    }
+
+    return this.http.get<AnalyticsResponse>(`${this.apiUrl}/analytics/by-priority`, { params });
+  }
+
+  // Obtener analytics por fecha
+  getAnalyticsByDate(filters?: AnalyticsFilter): Observable<AnalyticsResponse> {
+    let params = new HttpParams();
+    
+    if (filters) {
+      Object.keys(filters).forEach(key => {
+        if (filters[key as keyof AnalyticsFilter] !== null && 
+            filters[key as keyof AnalyticsFilter] !== undefined && 
+            filters[key as keyof AnalyticsFilter] !== '') {
+          params = params.set(key, filters[key as keyof AnalyticsFilter]!.toString());
+        }
+      });
+    }
+
+    return this.http.get<AnalyticsResponse>(`${this.apiUrl}/analytics/by-date`, { params });
+  }
+
+  // Obtener analytics por usuario
+  getAnalyticsByUser(filters?: AnalyticsFilter): Observable<AnalyticsResponse> {
+    let params = new HttpParams();
+    
+    if (filters) {
+      Object.keys(filters).forEach(key => {
+        if (filters[key as keyof AnalyticsFilter] !== null && 
+            filters[key as keyof AnalyticsFilter] !== undefined && 
+            filters[key as keyof AnalyticsFilter] !== '') {
+          params = params.set(key, filters[key as keyof AnalyticsFilter]!.toString());
+        }
+      });
+    }
+
+    return this.http.get<AnalyticsResponse>(`${this.apiUrl}/analytics/by-user`, { params });
+  }
+
+  // Obtener analytics por área
+  getAnalyticsByArea(filters?: AnalyticsFilter): Observable<AnalyticsResponse> {
+    let params = new HttpParams();
+    
+    if (filters) {
+      Object.keys(filters).forEach(key => {
+        if (filters[key as keyof AnalyticsFilter] !== null && 
+            filters[key as keyof AnalyticsFilter] !== undefined && 
+            filters[key as keyof AnalyticsFilter] !== '') {
+          params = params.set(key, filters[key as keyof AnalyticsFilter]!.toString());
+        }
+      });
+    }
+
+    return this.http.get<AnalyticsResponse>(`${this.apiUrl}/analytics/by-area`, { params });
+  }
+
+  // Obtener métricas de engagement
+  getEngagementMetrics(filters?: AnalyticsFilter): Observable<AnalyticsResponse> {
+    let params = new HttpParams();
+    
+    if (filters) {
+      Object.keys(filters).forEach(key => {
+        if (filters[key as keyof AnalyticsFilter] !== null && 
+            filters[key as keyof AnalyticsFilter] !== undefined && 
+            filters[key as keyof AnalyticsFilter] !== '') {
+          params = params.set(key, filters[key as keyof AnalyticsFilter]!.toString());
+        }
+      });
+    }
+
+    return this.http.get<AnalyticsResponse>(`${this.apiUrl}/analytics/engagement`, { params });
   }
 
   // Cleanup

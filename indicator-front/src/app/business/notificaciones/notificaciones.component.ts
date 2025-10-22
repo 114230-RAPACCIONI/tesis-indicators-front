@@ -31,9 +31,9 @@ export class NotificacionesComponent implements OnInit, OnDestroy {
 
   // Paginación
   currentPage = 1;
-  pageSize = 10;
+  pageSize = 50;
   totalPages = 0;
-  pageSizeOptions = [5, 10, 20, 50];
+  pageSizeOptions = [10, 20, 50, 100];
 
   // Filtros
   filters = {

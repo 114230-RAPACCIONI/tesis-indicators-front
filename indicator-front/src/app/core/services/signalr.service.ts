@@ -68,7 +68,7 @@ export class SignalRService {
    */
   private async loadInitialNotifications(): Promise<void> {
     try {
-      const response = await fetch(`${environment.indicatorApiUrl}/notifications?page=1&pageSize=10`, {
+      const response = await fetch(`${environment.indicatorApiUrl}/notifications?page=1&pageSize=50`, {
         headers: {
           'Authorization': `Bearer ${localStorage.getItem('token')}`
         }

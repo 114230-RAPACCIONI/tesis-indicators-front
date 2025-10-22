@@ -59,20 +59,20 @@ export const routes: Routes = [
         canActivate: [requireNotificationManagement],
         data: { requiredPermission: 'manageNotifications' }
       },
-      // {
-      //   path: 'notifications/history', 
-      //   loadComponent: () =>
-      //     import('./business/notificaciones/notification-history/notification-history.component').then(m => m.NotificationHistoryComponent),
-      //   canActivate: [requireNotificationHistory],
-      //   data: { requiredPermission: 'viewNotificationHistory' }
-      // },
-      // {
-      //   path: 'notifications/reminders', 
-      //   loadComponent: () =>
-      //     import('./business/notificaciones/reminders/reminders.component').then(m => m.RemindersComponent),
-      //   canActivate: [requireNotificationManagement],
-      //   data: { requiredPermission: 'manageNotifications' }
-      // },
+      {
+        path: 'notifications/history', 
+        loadComponent: () =>
+          import('./business/notificaciones/notification-history/notification-history.component').then(m => m.NotificationHistoryComponent),
+        canActivate: [requireNotificationHistory],
+        data: { requiredPermission: 'viewNotificationHistory' }
+      },
+      {
+        path: 'notifications/reminders', 
+        loadComponent: () =>
+          import('./business/notificaciones/reminders/reminders.component').then(m => m.RemindersComponent),
+        canActivate: [requireNotificationManagement],
+        data: { requiredPermission: 'manageNotifications' }
+      },
       // {
       //   path: 'notifications/configuration', 
       //   loadComponent: () =>
@@ -87,13 +87,13 @@ export const routes: Routes = [
         canActivate: [requireAuth],
         data: { requiredPermission: 'viewNotificationPreferences' }
       },
-      // {
-      //   path: 'notifications/analytics', 
-      //   loadComponent: () =>
-      //     import('./business/notificaciones/notification-analytics/notification-analytics.component').then(m => m.NotificationAnalyticsComponent),
-      //   canActivate: [requireNotificationManagement],
-      //   data: { requiredPermission: 'viewNotificationAnalytics' }
-      // },
+      {
+        path: 'notifications/analytics', 
+        loadComponent: () =>
+          import('./business/notificaciones/notification-analytics/notification-analytics.component').then(m => m.NotificationAnalyticsComponent),
+        canActivate: [requireNotificationManagement],
+        data: { requiredPermission: 'viewNotificationAnalytics' }
+      },
 
       // Reportes - Solo Admin y Gestor
       {
