@@ -54,11 +54,11 @@ export class AlertasActivasComponent implements OnInit {
   totalPaginas = 1;
   alertasPorPagina = 10;
   totalAlertas = 0;
-  
+
   // Modal de detalles
   mostrarModalDetalles: boolean = false;
   alertaSeleccionada: Alerta | null = null;
-  
+
   // Modal de gestión
   mostrarModalGestion: boolean = false;
   tipoAccion: 'revision' | 'escalacion' | 'resolucion' | null = null;
@@ -71,12 +71,11 @@ export class AlertasActivasComponent implements OnInit {
 
   cargarAlertas(): void {
     console.log('🔍 AlertasActivasComponent - cargarAlertas iniciado (ALERTAS REALES del sistema)');
-    this.loadingService.show();
 
     const filtros: AlertFilterDto = {
       page: this.paginaActual,
       pageSize: this.alertasPorPagina,
-      isResolved: this.filtrosForm.value.estado === 'resueltas' ? true : 
+      isResolved: this.filtrosForm.value.estado === 'resueltas' ? true :
                   this.filtrosForm.value.estado === 'activas' ? false : undefined,
       severity: this.mapSeverityToBackend(this.filtrosForm.value.severidad || '') as AlertSeverity,
       orderBy: 'AlertDate',
@@ -94,27 +93,27 @@ export class AlertasActivasComponent implements OnInit {
     this.alertService.getAlertsWithFilters(filtros).subscribe({
       next: (response: any) => {
         console.log('📡 Respuesta del backend recibida (AlertController - Alertas reales):', response);
-        
+
         if (response.success && response.data) {
-          this.alertasBackend = response.data.data;
+          this.alertasBackend = response.data.items || response.data.data;
           this.totalAlertas = response.data.totalCount;
           this.totalPaginas = response.data.totalPages;
           this.paginaActual = response.data.page;
-          
+
           console.log('📊 Datos procesados:', {
             alertasBackend: this.alertasBackend.length,
             totalAlertas: this.totalAlertas,
             totalPaginas: this.totalPaginas,
             paginaActual: this.paginaActual
           });
-          
+
           // Convertir alertas del backend al formato del componente
           this.alertas = this.convertirAlertasBackend(this.alertasBackend);
           console.log('🔄 Alertas convertidas:', this.alertas.length);
-          
+
           // Cargar resumen de TODAS las alertas (sin paginación)
           this.cargarResumenCompleto();
-          
+
           this.loadingService.hide();
           this.toastService.showSuccess(`${this.totalAlertas} alertas cargadas exitosamente`);
           console.log('✅ AlertasActivasComponent - cargarAlertas completado exitosamente (ALERTAS REALES)');
@@ -171,7 +170,7 @@ export class AlertasActivasComponent implements OnInit {
         return tituloLimpio;
       }
     }
-    
+
     // Si no tiene el formato esperado, usar el nombre del indicador como título
     return nombreIndicador || 'Alerta de Indicador';
   }
@@ -181,26 +180,26 @@ export class AlertasActivasComponent implements OnInit {
    */
   private generarRecomendaciones(alert: AlertDto): string[] {
     const recomendaciones: string[] = [];
-    
+
     if (alert.type === AlertType.ThresholdExceeded) {
       recomendaciones.push('Revisar los datos ingresados para confirmar su exactitud');
       recomendaciones.push('Analizar las causas del desvío del rango esperado');
     }
-    
+
     if (alert.type === AlertType.TargetNotMet) {
       recomendaciones.push('Implementar acciones correctivas para alcanzar la meta');
       recomendaciones.push('Revisar el plan de acción del indicador');
     }
-    
+
     if (alert.severity === AlertSeverity.Critical) {
       recomendaciones.push('⚠️ Alerta crítica - requiere acción inmediata');
       recomendaciones.push('Notificar al supervisor responsable');
     }
-    
+
     if (recomendaciones.length === 0) {
       recomendaciones.push('Revisar el indicador y tomar las medidas necesarias');
     }
-    
+
     return recomendaciones;
   }
 
@@ -209,14 +208,14 @@ export class AlertasActivasComponent implements OnInit {
    */
   private mapSeverityToBackend(severidad: string): string | undefined {
     if (!severidad) return undefined;
-    
+
     const map: { [key: string]: string } = {
       'critica': 'Critical',
       'alta': 'High',
       'media': 'Medium',
       'baja': 'Low'
     };
-    
+
     return map[severidad];
   }
 
@@ -312,6 +311,86 @@ export class AlertasActivasComponent implements OnInit {
     return iconos[severidad as keyof typeof iconos] || 'bi-info';
   }
 
+  obtenerClaseSeveridad(severidad: string): string {
+    const clases = {
+      'critica': 'text-danger',
+      'alta': 'text-warning',
+      'media': 'text-info',
+      'baja': 'text-secondary'
+    };
+    return clases[severidad as keyof typeof clases] || 'text-secondary';
+  }
+
+  obtenerClaseBadgeSeveridad(severidad: string): string {
+    const clases = {
+      'critica': 'critica',
+      'alta': 'alta',
+      'media': 'media',
+      'baja': 'baja'
+    };
+    return clases[severidad as keyof typeof clases] || 'baja';
+  }
+
+  obtenerClaseModalHeader(): string {
+    if (!this.tipoAccion) return '';
+    const clases = {
+      'revision': 'bg-warning',
+      'escalacion': 'bg-danger',
+      'resolucion': 'bg-success'
+    };
+    return clases[this.tipoAccion] || '';
+  }
+
+  obtenerIconoModalHeader(): string {
+    if (!this.tipoAccion) return '';
+    const iconos = {
+      'revision': 'bi-clock-fill',
+      'escalacion': 'bi-arrow-up-circle-fill',
+      'resolucion': 'bi-check-circle-fill'
+    };
+    return iconos[this.tipoAccion] || '';
+  }
+
+  obtenerTituloModalHeader(): string {
+    if (!this.tipoAccion) return '';
+    const titulos = {
+      'revision': 'Marcar en Revisión',
+      'escalacion': 'Escalar Alerta',
+      'resolucion': 'Resolver Alerta'
+    };
+    return titulos[this.tipoAccion] || '';
+  }
+
+  obtenerClaseBotonConfirmar(): string {
+    if (!this.tipoAccion) return '';
+    const clases = {
+      'revision': 'btn-warning',
+      'escalacion': 'btn-danger',
+      'resolucion': 'btn-success'
+    };
+    return clases[this.tipoAccion] || '';
+  }
+
+  obtenerIconoBotonConfirmar(): string {
+    if (!this.tipoAccion) return '';
+    const iconos = {
+      'revision': 'bi-clock-fill',
+      'escalacion': 'bi-arrow-up-circle-fill',
+      'resolucion': 'bi-check-circle-fill'
+    };
+    return iconos[this.tipoAccion] || '';
+  }
+
+  obtenerTextoBotonConfirmar(): string {
+    if (!this.tipoAccion) return '';
+    const textos = {
+      'revision': 'Marcar en Revisión',
+      'escalacion': 'Escalar',
+      'resolucion': 'Resolver'
+    };
+    return textos[this.tipoAccion] || '';
+  }
+
   /**
    * Cargar resumen completo de todas las alertas (sin paginación)
    */
@@ -326,9 +405,9 @@ export class AlertasActivasComponent implements OnInit {
     };
 
     this.alertService.getAlertsWithFilters(filtrosResumen).subscribe({
-      next: (response) => {
+      next: (response: any) => {
         if (response.success && response.data) {
-          const todasLasAlertas = response.data.data;
+          const todasLasAlertas = response.data.items || response.data.data;
           this.calcularResumen(todasLasAlertas);
           console.log('📈 Resumen completo calculado:', this.resumenAlertas);
         } else {
@@ -347,22 +426,22 @@ export class AlertasActivasComponent implements OnInit {
     // Usar las alertas proporcionadas o las del backend como fallback
     const alertas = alertasParaResumen.length > 0 ? alertasParaResumen : this.alertasBackend;
     console.log('📊 Calculando resumen - Total alertas:', alertas.length);
-    
+
     const criticas = alertas.filter(a => {
       const severidad = 'severity' in a ? a.severity : a.severidad;
       return this.alertService.mapSeverity(severidad) === 'critica';
     }).length;
-    
+
     const altas = alertas.filter(a => {
       const severidad = 'severity' in a ? a.severity : a.severidad;
       return this.alertService.mapSeverity(severidad) === 'alta';
     }).length;
-    
+
     const medias = alertas.filter(a => {
       const severidad = 'severity' in a ? a.severity : a.severidad;
       return this.alertService.mapSeverity(severidad) === 'media';
     }).length;
-    
+
     const bajas = alertas.filter(a => {
       const severidad = 'severity' in a ? a.severity : a.severidad;
       return this.alertService.mapSeverity(severidad) === 'baja';
@@ -495,7 +574,7 @@ export class AlertasActivasComponent implements OnInit {
     if (!this.alertaSeleccionada) return;
 
     this.loadingService.show('Marcando alerta en revisión...');
-    
+
     // Simular llamada API (reemplazar con llamada real)
     setTimeout(() => {
       // Actualizar el estado en la lista local
@@ -503,18 +582,18 @@ export class AlertasActivasComponent implements OnInit {
       if (alertaIndex !== -1) {
         this.alertas[alertaIndex].estado = 'en_revision';
       }
-      
+
       // Actualizar en el backend array también
       const alertaBackendIndex = this.alertasBackend.findIndex(a => a.id === this.alertaSeleccionada!.id);
       if (alertaBackendIndex !== -1) {
         // Para las alertas del backend, solo podemos marcar como resuelta o no
         // this.alertasBackend[alertaBackendIndex].isResolved = false; // Mantener como no resuelta
       }
-      
+
       this.loadingService.hide();
       this.toastService.showSuccess('Alerta marcada como "En Revisión"');
       this.cerrarModalGestion();
-      
+
       // Actualizar resumen sin recargar toda la página
       this.cargarResumenCompleto();
     }, 1000);
@@ -527,7 +606,7 @@ export class AlertasActivasComponent implements OnInit {
     if (!this.alertaSeleccionada) return;
 
     this.loadingService.show('Escalando alerta...');
-    
+
     // Simular llamada API (reemplazar con llamada real)
     setTimeout(() => {
       // Actualizar el estado en la lista local
@@ -535,18 +614,18 @@ export class AlertasActivasComponent implements OnInit {
       if (alertaIndex !== -1) {
         this.alertas[alertaIndex].estado = 'escalada';
       }
-      
+
       // Actualizar en el backend array también
       const alertaBackendIndex = this.alertasBackend.findIndex(a => a.id === this.alertaSeleccionada!.id);
       if (alertaBackendIndex !== -1) {
         // Para las alertas del backend, solo podemos marcar como resuelta o no
         // this.alertasBackend[alertaBackendIndex].isResolved = false; // Mantener como no resuelta
       }
-      
+
       this.loadingService.hide();
       this.toastService.showSuccess('Alerta escalada exitosamente');
       this.cerrarModalGestion();
-      
+
       // Actualizar resumen sin recargar toda la página
       this.cargarResumenCompleto();
     }, 1000);
@@ -559,20 +638,20 @@ export class AlertasActivasComponent implements OnInit {
     if (!this.alertaSeleccionada) return;
 
     this.loadingService.show('Resolviendo alerta...');
-    
+
     // Simular llamada API (reemplazar con llamada real)
     setTimeout(() => {
       // Remover de la lista de alertas activas
       this.alertas = this.alertas.filter(a => a.id !== this.alertaSeleccionada!.id);
       this.alertasBackend = this.alertasBackend.filter(a => a.id !== this.alertaSeleccionada!.id);
-      
+
       // Actualizar el total de alertas
       this.totalAlertas = Math.max(0, this.totalAlertas - 1);
-      
+
       this.loadingService.hide();
       this.toastService.showSuccess('Alerta resuelta exitosamente');
       this.cerrarModalGestion();
-      
+
       // Actualizar resumen inmediatamente
       this.cargarResumenCompleto();
     }, 1000);

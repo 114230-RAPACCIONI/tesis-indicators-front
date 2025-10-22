@@ -48,7 +48,8 @@ export interface AlertFilterDto {
 }
 
 export interface AlertHistoryResponse {
-  data: AlertDto[];
+  items?: AlertDto[];
+  data?: AlertDto[];
   totalCount: number;
   page: number;
   pageSize: number;
@@ -186,7 +187,7 @@ export class AlertService {
     }).pipe(
       map(response => {
         // Calcular estadísticas desde los datos del historial
-        const alertas = response.data.data;
+        const alertas = response.data.data || [];
         const total = alertas.length;
         const resueltas = alertas.filter(a => a.isResolved).length;
         const escaladas = alertas.filter(a => a.severity === AlertSeverity.Critical || a.severity === AlertSeverity.High).length;
@@ -224,7 +225,7 @@ export class AlertService {
     return this.getAlertHistory(filters).pipe(
       map(response => {
         // Calcular tendencias desde los datos del historial
-        const alertas = response.data.data;
+        const alertas = response.data.data || [];
         const periodos: string[] = [];
         const datos: number[] = [];
         

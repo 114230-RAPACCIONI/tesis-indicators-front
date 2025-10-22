@@ -195,19 +195,13 @@
                     <div class="col-12 col-lg-8">
                       <div class="d-flex align-items-start mb-3">
                         <div class="me-3">
-                          <i [class]="obtenerIconoSeveridad(alerta.severidad)"
-                             [class]="alerta.severidad === 'critica' ? 'text-danger' :
-                                     alerta.severidad === 'alta' ? 'text-warning' :
-                                     alerta.severidad === 'media' ? 'text-info' : 'text-secondary'"
+                          <i [class]="obtenerIconoSeveridad(alerta.severidad) + ' ' + obtenerClaseSeveridad(alerta.severidad)"
                              class="severidad-icono"></i>
                         </div>
                         <div class="flex-grow-1">
                           <div class="d-flex align-items-center mb-2">
                             <h5 class="mb-0 me-3">{{ alerta.titulo }}</h5>
-                            <span class="severidad-badge"
-                                  [class]="alerta.severidad === 'critica' ? 'critica' :
-                                          alerta.severidad === 'alta' ? 'alta' :
-                                          alerta.severidad === 'media' ? 'media' : 'baja'">
+                            <span class="severidad-badge" [class]="obtenerClaseBadgeSeveridad(alerta.severidad)">
                               {{ alerta.severidad | titlecase }}
                             </span>
                           </div>
@@ -421,17 +415,11 @@
               <div class="card border-0 bg-light mb-4">
                 <div class="card-body">
                   <div class="d-flex align-items-start mb-3">
-                    <i [class]="obtenerIconoSeveridad(alertaSeleccionada.severidad)"
-                       [class]="alertaSeleccionada.severidad === 'critica' ? 'text-danger' :
-                               alertaSeleccionada.severidad === 'alta' ? 'text-warning' :
-                               alertaSeleccionada.severidad === 'media' ? 'text-info' : 'text-secondary'"
+                    <i [class]="obtenerIconoSeveridad(alertaSeleccionada.severidad) + ' ' + obtenerClaseSeveridad(alertaSeleccionada.severidad)"
                        class="severidad-icono me-3"></i>
                     <div class="flex-grow-1">
                       <h4 class="mb-2">{{ alertaSeleccionada.titulo }}</h4>
-                      <span class="severidad-badge"
-                            [class]="alertaSeleccionada.severidad === 'critica' ? 'critica' :
-                                    alertaSeleccionada.severidad === 'alta' ? 'alta' :
-                                    alertaSeleccionada.severidad === 'media' ? 'media' : 'baja'">
+                      <span class="severidad-badge" [class]="obtenerClaseBadgeSeveridad(alertaSeleccionada.severidad)">
                         {{ alertaSeleccionada.severidad | titlecase }}
                       </span>
                     </div>
@@ -537,20 +525,10 @@
   <div class="modal fade show d-block" tabindex="-1" style="background-color: rgba(0,0,0,0.5);">
     <div class="modal-dialog modal-lg">
       <div class="modal-content">
-        <div class="modal-header" [ngClass]="{
-          'bg-warning': tipoAccion === 'revision',
-          'bg-danger': tipoAccion === 'escalacion',
-          'bg-success': tipoAccion === 'resolucion'
-        }">
+        <div class="modal-header" [ngClass]="obtenerClaseModalHeader()">
           <h5 class="modal-title text-white">
-            <i class="bi me-2" [class]="{
-              'bi-clock-fill': tipoAccion === 'revision',
-              'bi-arrow-up-circle-fill': tipoAccion === 'escalacion',
-              'bi-check-circle-fill': tipoAccion === 'resolucion'
-            }"></i>
-            {{ tipoAccion === 'revision' ? 'Marcar en Revisión' :
-               tipoAccion === 'escalacion' ? 'Escalar Alerta' :
-               'Resolver Alerta' }}
+            <i [class]="obtenerIconoModalHeader() + ' me-2'"></i>
+            {{ obtenerTituloModalHeader() }}
           </h5>
           <button type="button" class="btn-close btn-close-white" (click)="cerrarModalGestion()"></button>
         </div>
@@ -638,20 +616,10 @@
           </button>
           <button type="button"
                   class="btn"
-                  [ngClass]="{
-                    'btn-warning': tipoAccion === 'revision',
-                    'btn-danger': tipoAccion === 'escalacion',
-                    'btn-success': tipoAccion === 'resolucion'
-                  }"
+                  [ngClass]="obtenerClaseBotonConfirmar()"
                   (click)="confirmarAccion()">
-            <i class="bi me-1" [class]="{
-              'bi-clock-fill': tipoAccion === 'revision',
-              'bi-arrow-up-circle-fill': tipoAccion === 'escalacion',
-              'bi-check-circle-fill': tipoAccion === 'resolucion'
-            }"></i>
-            {{ tipoAccion === 'revision' ? 'Marcar en Revisión' :
-               tipoAccion === 'escalacion' ? 'Escalar' :
-               'Resolver' }}
+            <i [class]="obtenerIconoBotonConfirmar() + ' me-1'"></i>
+            {{ obtenerTextoBotonConfirmar() }}
           </button>
         </div>
       </div>
