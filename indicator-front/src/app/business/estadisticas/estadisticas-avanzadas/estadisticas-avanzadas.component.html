@@ -1,0 +1,526 @@
+<div class="container-fluid py-4">
+  <div class="row">
+    <div class="col-12">
+      <div class="card shadow-sm">
+        <div class="card-header bg-primary text-white">
+          <h4 class="mb-0">
+            <i class="bi bi-graph-up me-2"></i>
+            Estadísticas Descriptivas Avanzadas
+          </h4>
+          <p class="mb-0 mt-2 opacity-75">
+            Análisis estadístico completo de indicadores hospitalarios
+          </p>
+        </div>
+
+        <div class="card-body">
+          <!-- Navegación por pestañas -->
+          <ul class="nav nav-tabs mb-4" role="tablist">
+            <li class="nav-item" role="presentation">
+              <button 
+                class="nav-link" 
+                [class.active]="activeTab === 'descriptive'"
+                (click)="setActiveTab('descriptive')"
+                type="button">
+                <i class="bi bi-bar-chart me-1"></i>
+                Estadísticas Descriptivas
+              </button>
+            </li>
+            <li class="nav-item" role="presentation">
+              <button 
+                class="nav-link" 
+                [class.active]="activeTab === 'percentiles'"
+                (click)="setActiveTab('percentiles')"
+                type="button">
+                <i class="bi bi-percent me-1"></i>
+                Percentiles
+              </button>
+            </li>
+            <li class="nav-item" role="presentation">
+              <button 
+                class="nav-link" 
+                [class.active]="activeTab === 'correlation'"
+                (click)="setActiveTab('correlation')"
+                type="button">
+                <i class="bi bi-link-45deg me-1"></i>
+                Correlación
+              </button>
+            </li>
+            <li class="nav-item" role="presentation">
+              <button 
+                class="nav-link" 
+                [class.active]="activeTab === 'ttest'"
+                (click)="setActiveTab('ttest')"
+                type="button">
+                <i class="bi bi-clipboard-data me-1"></i>
+                Test T
+              </button>
+            </li>
+          </ul>
+
+          <!-- Contenido de las pestañas -->
+          <div class="tab-content">
+            
+            <!-- Estadísticas Descriptivas -->
+            @if (activeTab === 'descriptive') {
+              <div class="row">
+                <div class="col-md-4">
+                  <div class="card">
+                    <div class="card-header">
+                      <h6 class="mb-0">Configuración</h6>
+                    </div>
+                    <div class="card-body">
+                      <form [formGroup]="descriptiveForm" (ngSubmit)="calculateDescriptiveStatistics()">
+                        <div class="mb-3">
+                          <label class="form-label">Indicador</label>
+                          <select class="form-select" formControlName="indicatorId">
+                            <option value="">Seleccionar indicador</option>
+                            @for (indicator of indicators; track indicator.id) {
+                              <option [value]="indicator.id">{{ indicator.name }} - {{ indicator.areaName }}</option>
+                            }
+                          </select>
+                        </div>
+
+                        <div class="mb-3">
+                          <label class="form-label">Período</label>
+                          <select class="form-select" formControlName="period">
+                            <option value="daily">Diario</option>
+                            <option value="weekly">Semanal</option>
+                            <option value="monthly">Mensual</option>
+                            <option value="yearly">Anual</option>
+                          </select>
+                        </div>
+
+                        <button 
+                          type="submit" 
+                          class="btn btn-primary w-100"
+                          [disabled]="descriptiveForm.invalid || isLoading">
+                          @if (isLoading) {
+                            <span class="spinner-border spinner-border-sm me-2"></span>
+                          }
+                          Calcular Estadísticas
+                        </button>
+                      </form>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="col-md-8">
+                  @if (descriptiveStats) {
+                    <div class="card">
+                      <div class="card-header d-flex justify-content-between align-items-center">
+                        <h6 class="mb-0">Resultados</h6>
+                        <button class="btn btn-sm btn-outline-primary" (click)="exportResults()">
+                          <i class="bi bi-download me-1"></i>
+                          Exportar
+                        </button>
+                      </div>
+                      <div class="card-body">
+                        <div class="row">
+                          <div class="col-md-6">
+                            <h6 class="text-primary">Medidas de Tendencia Central</h6>
+                            <table class="table table-sm">
+                              <tr>
+                                <td><strong>Media:</strong></td>
+                                <td>{{ formatNumber(descriptiveStats.Media) }}</td>
+                              </tr>
+                              <tr>
+                                <td><strong>Mediana:</strong></td>
+                                <td>{{ formatNumber(descriptiveStats.Mediana) }}</td>
+                              </tr>
+                              <tr>
+                                <td><strong>Moda:</strong></td>
+                                <td>{{ formatNumber(descriptiveStats.Moda) }}</td>
+                              </tr>
+                            </table>
+                          </div>
+                          <div class="col-md-6">
+                            <h6 class="text-primary">Medidas de Dispersión</h6>
+                            <table class="table table-sm">
+                              <tr>
+                                <td><strong>Desv. Estándar:</strong></td>
+                                <td>{{ formatNumber(descriptiveStats.DesviacionEstandar) }}</td>
+                              </tr>
+                              <tr>
+                                <td><strong>Varianza:</strong></td>
+                                <td>{{ formatNumber(descriptiveStats.Varianza) }}</td>
+                              </tr>
+                              <tr>
+                                <td><strong>Coef. Variación:</strong></td>
+                                <td>{{ formatNumber(descriptiveStats.CoeficienteVariacion) }}%</td>
+                              </tr>
+                            </table>
+                          </div>
+                        </div>
+
+                        <div class="row mt-3">
+                          <div class="col-md-6">
+                            <h6 class="text-primary">Rango y Cuartiles</h6>
+                            <table class="table table-sm">
+                              <tr>
+                                <td><strong>Mínimo:</strong></td>
+                                <td>{{ formatNumber(descriptiveStats.Minimo) }}</td>
+                              </tr>
+                              <tr>
+                                <td><strong>Q1:</strong></td>
+                                <td>{{ formatNumber(descriptiveStats.Q1) }}</td>
+                              </tr>
+                              <tr>
+                                <td><strong>Q3:</strong></td>
+                                <td>{{ formatNumber(descriptiveStats.Q3) }}</td>
+                              </tr>
+                              <tr>
+                                <td><strong>Máximo:</strong></td>
+                                <td>{{ formatNumber(descriptiveStats.Maximo) }}</td>
+                              </tr>
+                            </table>
+                          </div>
+                          <div class="col-md-6">
+                            <h6 class="text-primary">Forma de la Distribución</h6>
+                            <table class="table table-sm">
+                              <tr>
+                                <td><strong>Asimetría:</strong></td>
+                                <td>{{ formatNumber(descriptiveStats.Asimetria) }}</td>
+                              </tr>
+                              <tr>
+                                <td><strong>Curtosis:</strong></td>
+                                <td>{{ formatNumber(descriptiveStats.Curtosis) }}</td>
+                              </tr>
+                              <tr>
+                                <td><strong>Rango IQR:</strong></td>
+                                <td>{{ formatNumber(descriptiveStats.RangoIntercuartilico) }}</td>
+                              </tr>
+                            </table>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  } @else {
+                    <div class="text-center py-5">
+                      <i class="bi bi-graph-up text-muted" style="font-size: 3rem;"></i>
+                      <h6 class="text-muted mt-3">Seleccione un indicador y calcule las estadísticas</h6>
+                    </div>
+                  }
+                </div>
+              </div>
+            }
+
+            <!-- Percentiles -->
+            @if (activeTab === 'percentiles') {
+              <div class="row">
+                <div class="col-md-4">
+                  <div class="card">
+                    <div class="card-header">
+                      <h6 class="mb-0">Configuración</h6>
+                    </div>
+                    <div class="card-body">
+                      <form [formGroup]="percentilesForm" (ngSubmit)="calculatePercentiles()">
+                        <div class="mb-3">
+                          <label class="form-label">Indicador</label>
+                          <select class="form-select" formControlName="indicatorId">
+                            <option value="">Seleccionar indicador</option>
+                            @for (indicator of indicators; track indicator.id) {
+                              <option [value]="indicator.id">{{ indicator.name }} - {{ indicator.areaName }}</option>
+                            }
+                          </select>
+                        </div>
+
+                        <div class="mb-3">
+                          <label class="form-label">Percentiles (separados por comas)</label>
+                          <input 
+                            type="text" 
+                            class="form-control" 
+                            formControlName="percentiles"
+                            placeholder="10,25,50,75,90">
+                          <div class="form-text">Ejemplo: 10,25,50,75,90</div>
+                        </div>
+
+                        <div class="mb-3">
+                          <label class="form-label">Período</label>
+                          <select class="form-select" formControlName="period">
+                            <option value="daily">Diario</option>
+                            <option value="weekly">Semanal</option>
+                            <option value="monthly">Mensual</option>
+                            <option value="yearly">Anual</option>
+                          </select>
+                        </div>
+
+                        <button 
+                          type="submit" 
+                          class="btn btn-primary w-100"
+                          [disabled]="percentilesForm.invalid || isLoading">
+                          @if (isLoading) {
+                            <span class="spinner-border spinner-border-sm me-2"></span>
+                          }
+                          Calcular Percentiles
+                        </button>
+                      </form>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="col-md-8">
+                  @if (Object.keys(percentiles).length > 0) {
+                    <div class="card">
+                      <div class="card-header d-flex justify-content-between align-items-center">
+                        <h6 class="mb-0">Percentiles Calculados</h6>
+                        <button class="btn btn-sm btn-outline-primary" (click)="exportResults()">
+                          <i class="bi bi-download me-1"></i>
+                          Exportar
+                        </button>
+                      </div>
+                      <div class="card-body">
+                        <div class="row">
+                          @for (percentile of Object.keys(percentiles); track percentile) {
+                            <div class="col-md-3 mb-3">
+                              <div class="card border-primary">
+                                <div class="card-body text-center">
+                                  <h5 class="card-title text-primary">{{ percentile }}</h5>
+                                  <h4 class="text-dark">{{ formatNumber(percentiles[percentile]) }}</h4>
+                                </div>
+                              </div>
+                            </div>
+                          }
+                        </div>
+                      </div>
+                    </div>
+                  } @else {
+                    <div class="text-center py-5">
+                      <i class="bi bi-percent text-muted" style="font-size: 3rem;"></i>
+                      <h6 class="text-muted mt-3">Seleccione un indicador y calcule los percentiles</h6>
+                    </div>
+                  }
+                </div>
+              </div>
+            }
+
+            <!-- Correlación -->
+            @if (activeTab === 'correlation') {
+              <div class="row">
+                <div class="col-md-4">
+                  <div class="card">
+                    <div class="card-header">
+                      <h6 class="mb-0">Configuración</h6>
+                    </div>
+                    <div class="card-body">
+                      <form [formGroup]="correlationForm" (ngSubmit)="calculateCorrelation()">
+                        <div class="mb-3">
+                          <label class="form-label">Indicador 1</label>
+                          <select class="form-select" formControlName="indicator1Id">
+                            <option value="">Seleccionar indicador</option>
+                            @for (indicator of indicators; track indicator.id) {
+                              <option [value]="indicator.id">{{ indicator.name }} - {{ indicator.areaName }}</option>
+                            }
+                          </select>
+                        </div>
+
+                        <div class="mb-3">
+                          <label class="form-label">Indicador 2</label>
+                          <select class="form-select" formControlName="indicator2Id">
+                            <option value="">Seleccionar indicador</option>
+                            @for (indicator of indicators; track indicator.id) {
+                              <option [value]="indicator.id">{{ indicator.name }} - {{ indicator.areaName }}</option>
+                            }
+                          </select>
+                        </div>
+
+                        <div class="mb-3">
+                          <label class="form-label">Período</label>
+                          <select class="form-select" formControlName="period">
+                            <option value="daily">Diario</option>
+                            <option value="weekly">Semanal</option>
+                            <option value="monthly">Mensual</option>
+                            <option value="yearly">Anual</option>
+                          </select>
+                        </div>
+
+                        <button 
+                          type="submit" 
+                          class="btn btn-primary w-100"
+                          [disabled]="correlationForm.invalid || isLoading">
+                          @if (isLoading) {
+                            <span class="spinner-border spinner-border-sm me-2"></span>
+                          }
+                          Calcular Correlación
+                        </button>
+                      </form>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="col-md-8">
+                  @if (correlation) {
+                    <div class="card">
+                      <div class="card-header d-flex justify-content-between align-items-center">
+                        <h6 class="mb-0">Resultado de Correlación</h6>
+                        <button class="btn btn-sm btn-outline-primary" (click)="exportResults()">
+                          <i class="bi bi-download me-1"></i>
+                          Exportar
+                        </button>
+                      </div>
+                      <div class="card-body text-center">
+                        <div class="row">
+                          <div class="col-md-6">
+                            <h6 class="text-primary">Coeficiente de Correlación</h6>
+                            <div class="display-4 {{ getCorrelationColor(correlation.correlation) }}">
+                              <i class="bi {{ getCorrelationIcon(correlation.correlation) }}"></i>
+                              {{ formatNumber(correlation.correlation) }}
+                            </div>
+                          </div>
+                          <div class="col-md-6">
+                            <h6 class="text-primary">Interpretación</h6>
+                            <div class="alert alert-info">
+                              <i class="bi bi-info-circle me-2"></i>
+                              {{ correlation.interpretation }}
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  } @else {
+                    <div class="text-center py-5">
+                      <i class="bi bi-link-45deg text-muted" style="font-size: 3rem;"></i>
+                      <h6 class="text-muted mt-3">Seleccione dos indicadores y calcule la correlación</h6>
+                    </div>
+                  }
+                </div>
+              </div>
+            }
+
+            <!-- Test T -->
+            @if (activeTab === 'ttest') {
+              <div class="row">
+                <div class="col-md-4">
+                  <div class="card">
+                    <div class="card-header">
+                      <h6 class="mb-0">Configuración</h6>
+                    </div>
+                    <div class="card-body">
+                      <form [formGroup]="tTestForm" (ngSubmit)="performTTest()">
+                        <div class="mb-3">
+                          <label class="form-label">Indicador</label>
+                          <select class="form-select" formControlName="indicatorId">
+                            <option value="">Seleccionar indicador</option>
+                            @for (indicator of indicators; track indicator.id) {
+                              <option [value]="indicator.id">{{ indicator.name }} - {{ indicator.areaName }}</option>
+                            }
+                          </select>
+                        </div>
+
+                        <div class="mb-3">
+                          <label class="form-label">Período 1 (YYYY-MM)</label>
+                          <input 
+                            type="month" 
+                            class="form-control" 
+                            formControlName="period1">
+                        </div>
+
+                        <div class="mb-3">
+                          <label class="form-label">Período 2 (YYYY-MM)</label>
+                          <input 
+                            type="month" 
+                            class="form-control" 
+                            formControlName="period2">
+                        </div>
+
+                        <button 
+                          type="submit" 
+                          class="btn btn-primary w-100"
+                          [disabled]="tTestForm.invalid || isLoading">
+                          @if (isLoading) {
+                            <span class="spinner-border spinner-border-sm me-2"></span>
+                          }
+                          Realizar Test T
+                        </button>
+                      </form>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="col-md-8">
+                  @if (tTestResult) {
+                    <div class="card">
+                      <div class="card-header d-flex justify-content-between align-items-center">
+                        <h6 class="mb-0">Resultado del Test T</h6>
+                        <button class="btn btn-sm btn-outline-primary" (click)="exportResults()">
+                          <i class="bi bi-download me-1"></i>
+                          Exportar
+                        </button>
+                      </div>
+                      <div class="card-body">
+                        <div class="row">
+                          <div class="col-md-6">
+                            <h6 class="text-primary">Estadísticas del Test</h6>
+                            <table class="table table-sm">
+                              <tr>
+                                <td><strong>Estadístico T:</strong></td>
+                                <td>{{ formatNumber(tTestResult.tStatistic) }}</td>
+                              </tr>
+                              <tr>
+                                <td><strong>Grados de Libertad:</strong></td>
+                                <td>{{ tTestResult.degreesOfFreedom }}</td>
+                              </tr>
+                              <tr>
+                                <td><strong>P-Valor:</strong></td>
+                                <td class="{{ getSignificanceColor(tTestResult.pValue) }}">
+                                  {{ formatNumber(tTestResult.pValue) }}
+                                </td>
+                              </tr>
+                            </table>
+                          </div>
+                          <div class="col-md-6">
+                            <h6 class="text-primary">Interpretación</h6>
+                            <div class="alert {{ getSignificanceColor(tTestResult.pValue) === 'text-success' ? 'alert-success' : 
+                                                      getSignificanceColor(tTestResult.pValue) === 'text-warning' ? 'alert-warning' : 
+                                                      getSignificanceColor(tTestResult.pValue) === 'text-info' ? 'alert-info' : 'alert-secondary' }}">
+                              <i class="bi bi-clipboard-data me-2"></i>
+                              {{ tTestResult.significance }}
+                            </div>
+                          </div>
+                        </div>
+
+                        <div class="row mt-3">
+                          <div class="col-md-6">
+                            <h6 class="text-primary">Tamaños de Muestra</h6>
+                            <table class="table table-sm">
+                              <tr>
+                                <td><strong>Período 1:</strong></td>
+                                <td>{{ tTestResult.period1 }} (n={{ tTestResult.sampleSize1 }})</td>
+                              </tr>
+                              <tr>
+                                <td><strong>Período 2:</strong></td>
+                                <td>{{ tTestResult.period2 }} (n={{ tTestResult.sampleSize2 }})</td>
+                              </tr>
+                            </table>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  } @else {
+                    <div class="text-center py-5">
+                      <i class="bi bi-clipboard-data text-muted" style="font-size: 3rem;"></i>
+                      <h6 class="text-muted mt-3">Seleccione un indicador y dos períodos para realizar el test t</h6>
+                    </div>
+                  }
+                </div>
+              </div>
+            }
+          </div>
+
+          <!-- Botones de acción globales -->
+          <div class="row mt-4">
+            <div class="col-12 text-center">
+              <button class="btn btn-outline-secondary me-2" (click)="clearResults()">
+                <i class="bi bi-trash me-1"></i>
+                Limpiar Resultados
+              </button>
+              <button class="btn btn-outline-primary" (click)="exportResults()">
+                <i class="bi bi-download me-1"></i>
+                Exportar Todo
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

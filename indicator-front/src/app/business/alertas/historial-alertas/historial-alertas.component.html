@@ -7,13 +7,13 @@
   <!-- Header Principal -->
   <div class="row mb-4">
     <div class="col-12">
-      <div class="d-flex align-items-center mb-3">
+      <div class="header-principal d-flex align-items-center">
         <div class="me-3">
-          <i class="bi bi-clock-history text-primary fs-1"></i>
+          <i class="bi bi-clock-history icono-principal"></i>
         </div>
         <div>
-          <h1 class="h2 mb-1 fw-bold text-dark">Historial de Alertas</h1>
-          <p class="text-muted mb-0">Consulta el historial completo con análisis temporal y estadísticas detalladas</p>
+          <h1 class="mb-1">Historial de Alertas</h1>
+          <p class="mb-0">Consulta el historial completo con análisis temporal y estadísticas detalladas</p>
         </div>
       </div>
     </div>
@@ -22,8 +22,8 @@
   <!-- Filtros Avanzados -->
   <div class="row mb-4">
     <div class="col-12">
-      <div class="card shadow-sm">
-        <div class="card-header bg-light">
+      <div class="card filtros-container">
+        <div class="card-header">
           <h5 class="card-title mb-0">
             <i class="bi bi-funnel me-2 text-primary"></i>
             Filtros Avanzados
@@ -117,8 +117,8 @@
   @if (estadisticasHistorial) {
     <div class="row mb-4">
       <div class="col-12">
-        <div class="card shadow-sm">
-          <div class="card-header bg-light">
+        <div class="card resumen-container">
+          <div class="card-header">
             <h5 class="card-title mb-0">
               <i class="bi bi-graph-up me-2 text-primary"></i>
               Estadísticas del Historial
@@ -127,56 +127,56 @@
           <div class="card-body">
             <div class="row g-3">
               <div class="col-6 col-md-4 col-lg-2">
-                <div class="text-center p-3 rounded-3 bg-primary bg-opacity-10 border border-primary border-opacity-25">
-                  <i class="bi bi-bell text-primary fs-2 mb-2"></i>
-                  <h4 class="fw-bold text-primary mb-1">{{ estadisticasHistorial.totalAlertas }}</h4>
-                  <p class="small text-muted mb-0">Total de Alertas</p>
-                  <p class="small text-primary mb-0">En el período seleccionado</p>
+                <div class="resumen-card total">
+                  <i class="bi bi-bell icono"></i>
+                  <div class="numero">{{ estadisticasHistorial.totalAlertas }}</div>
+                  <div class="etiqueta">Total de Alertas</div>
+                  <div class="descripcion">En el período seleccionado</div>
                 </div>
               </div>
               
               <div class="col-6 col-md-4 col-lg-2">
-                <div class="text-center p-3 rounded-3 bg-success bg-opacity-10 border border-success border-opacity-25">
-                  <i class="bi bi-check-circle text-success fs-2 mb-2"></i>
-                  <h4 class="fw-bold text-success mb-1">{{ estadisticasHistorial.resueltas }}</h4>
-                  <p class="small text-muted mb-0">Resueltas</p>
-                  <p class="small text-success mb-0">{{ estadisticasHistorial.porcentajeResueltas }}% del total</p>
+                <div class="resumen-card bajas">
+                  <i class="bi bi-check-circle icono"></i>
+                  <div class="numero">{{ estadisticasHistorial.resueltas }}</div>
+                  <div class="etiqueta">Resueltas</div>
+                  <div class="descripcion">{{ estadisticasHistorial.porcentajeResueltas }}% del total</div>
                 </div>
               </div>
               
               <div class="col-6 col-md-4 col-lg-2">
-                <div class="text-center p-3 rounded-3 bg-warning bg-opacity-10 border border-warning border-opacity-25">
-                  <i class="bi bi-arrow-up-circle text-warning fs-2 mb-2"></i>
-                  <h4 class="fw-bold text-warning mb-1">{{ estadisticasHistorial.escaladas }}</h4>
-                  <p class="small text-muted mb-0">Escaladas</p>
-                  <p class="small text-warning mb-0">{{ estadisticasHistorial.porcentajeEscaladas }}% del total</p>
+                <div class="resumen-card medias">
+                  <i class="bi bi-arrow-up-circle icono"></i>
+                  <div class="numero">{{ estadisticasHistorial.escaladas }}</div>
+                  <div class="etiqueta">Escaladas</div>
+                  <div class="descripcion">{{ estadisticasHistorial.porcentajeEscaladas }}% del total</div>
                 </div>
               </div>
               
               <div class="col-6 col-md-4 col-lg-2">
-                <div class="text-center p-3 rounded-3 bg-info bg-opacity-10 border border-info border-opacity-25">
-                  <i class="bi bi-clock text-info fs-2 mb-2"></i>
-                  <h4 class="fw-bold text-info mb-1">{{ estadisticasHistorial.tiempoPromedioResolucion }}</h4>
-                  <p class="small text-muted mb-0">Tiempo Promedio</p>
-                  <p class="small text-info mb-0">Horas hasta resolución</p>
+                <div class="resumen-card altas">
+                  <i class="bi bi-clock icono"></i>
+                  <div class="numero">{{ estadisticasHistorial.tiempoPromedioResolucion }}</div>
+                  <div class="etiqueta">Tiempo Promedio</div>
+                  <div class="descripcion">Horas hasta resolución</div>
                 </div>
               </div>
               
               <div class="col-6 col-md-4 col-lg-2">
-                <div class="text-center p-3 rounded-3 bg-secondary bg-opacity-10 border border-secondary border-opacity-25">
-                  <i class="bi bi-trending-up text-secondary fs-2 mb-2"></i>
-                  <h4 class="fw-bold text-secondary mb-1">{{ estadisticasHistorial.tendencia }}</h4>
-                  <p class="small text-muted mb-0">Tendencia</p>
-                  <p class="small text-secondary mb-0">vs período anterior</p>
+                <div class="resumen-card criticas">
+                  <i class="bi bi-trending-up icono"></i>
+                  <div class="numero">{{ estadisticasHistorial.tendencia }}</div>
+                  <div class="etiqueta">Tendencia</div>
+                  <div class="descripcion">vs período anterior</div>
                 </div>
               </div>
               
               <div class="col-12 col-md-4 col-lg-2">
-                <div class="text-center p-3 rounded-3 bg-dark bg-opacity-10 border border-dark border-opacity-25">
-                  <i class="bi bi-building text-dark fs-2 mb-2"></i>
-                  <h4 class="fw-bold text-dark mb-1">{{ estadisticasHistorial.areaMasAfectada }}</h4>
-                  <p class="small text-muted mb-0">Área Más Afectada</p>
-                  <p class="small text-dark mb-0">{{ estadisticasHistorial.alertasAreaMasAfectada }} alertas</p>
+                <div class="resumen-card total">
+                  <i class="bi bi-building icono"></i>
+                  <div class="numero">{{ estadisticasHistorial.alertasAreaMasAfectada }}</div>
+                  <div class="etiqueta">Área Más Afectada</div>
+                  <div class="descripcion">{{ estadisticasHistorial.areaMasAfectada }}</div>
                 </div>
               </div>
             </div>
@@ -190,8 +190,8 @@
   @if (datosGraficoTendencias) {
     <div class="row mb-4">
       <div class="col-12">
-        <div class="card shadow-sm">
-          <div class="card-header bg-light d-flex justify-content-between align-items-center">
+        <div class="card">
+          <div class="card-header d-flex justify-content-between align-items-center">
             <h5 class="card-title mb-0">
               <i class="bi bi-bar-chart me-2 text-primary"></i>
               Tendencias Temporales
@@ -221,14 +221,21 @@
             </div>
           </div>
           <div class="card-body">
-            <div class="text-center py-5">
-              <div class="mb-4">
-                <i class="bi bi-graph-up text-primary" style="font-size: 4rem;"></i>
+            @if (chartData && chartOptions) {
+              <div class="chart-container" style="height: 300px; position: relative;">
+                <app-line-chart [chartData]="chartData" [chartOptions]="chartOptions"></app-line-chart>
               </div>
-              <h4 class="text-primary mb-2">Gráfico de Tendencias de Alertas</h4>
-              <p class="text-muted mb-2">Período: {{ periodoGrafico | titlecase }}</p>
-              <p class="text-muted mb-0">Total de alertas en el período: <strong>{{ datosGraficoTendencias.total }}</strong></p>
-            </div>
+              <div class="text-center mt-3">
+                <p class="text-muted mb-0">Total de alertas en el período: <strong>{{ datosGraficoTendencias.total }}</strong></p>
+              </div>
+            } @else {
+              <div class="text-center py-5">
+                <div class="spinner-border text-primary" role="status">
+                  <span class="visually-hidden">Cargando gráfico...</span>
+                </div>
+                <p class="mt-3 text-muted">Cargando gráfico de tendencias...</p>
+              </div>
+            }
           </div>
         </div>
       </div>
@@ -238,8 +245,8 @@
   <!-- Lista de Historial -->
   <div class="row">
     <div class="col-12">
-      <div class="card shadow-sm">
-        <div class="card-header bg-light d-flex justify-content-between align-items-center">
+      <div class="card lista-alertas">
+        <div class="card-header d-flex justify-content-between align-items-center">
           <h5 class="card-title mb-0">
             <i class="bi bi-list-ul me-2 text-primary"></i>
             Historial de Alertas
@@ -263,38 +270,38 @@
           @if (historialAlertas.length > 0) {
             <div class="list-group list-group-flush">
               @for (alerta of historialAlertas; track alerta.id) {
-                <div class="list-group-item border-0 p-4">
+                <div class="alerta-item" [ngClass]="'severidad-' + alerta.severity.toLowerCase()">
                   <div class="row">
                     <!-- Información Principal -->
                     <div class="col-12 col-lg-8">
                       <div class="d-flex align-items-start mb-3">
                         <div class="me-3">
-                          <i [class]="obtenerIconoSeveridad(alerta.severidad)" 
-                             [class]="alerta.severidad === 'critica' ? 'text-danger' : 
-                                     alerta.severidad === 'alta' ? 'text-warning' : 
-                                     alerta.severidad === 'media' ? 'text-info' : 'text-secondary'"
-                             class="fs-4"></i>
+                          <i [class]="obtenerIconoSeveridad(alerta.severity)" 
+                             [class]="alerta.severity === 'Critical' ? 'text-danger' : 
+                                     alerta.severity === 'High' ? 'text-warning' : 
+                                     alerta.severity === 'Medium' ? 'text-info' : 'text-secondary'"
+                             class="severidad-icono"></i>
                         </div>
                         <div class="flex-grow-1">
                           <div class="d-flex align-items-center mb-2">
-                            <h5 class="mb-0 me-3">{{ alerta.titulo }}</h5>
-                            <span class="badge" 
-                                  [class]="alerta.severidad === 'critica' ? 'bg-danger' : 
-                                          alerta.severidad === 'alta' ? 'bg-warning' : 
-                                          alerta.severidad === 'media' ? 'bg-info' : 'bg-secondary'">
-                              {{ alerta.severidad | titlecase }}
+                            <h5 class="mb-0 me-3">{{ alerta.title }}</h5>
+                            <span class="severidad-badge"
+                                  [class]="alerta.severity === 'Critical' ? 'critica' :
+                                          alerta.severity === 'High' ? 'alta' :
+                                          alerta.severity === 'Medium' ? 'media' : 'baja'">
+                              {{ alerta.severity | titlecase }}
                             </span>
                           </div>
-                          <p class="text-muted mb-2">{{ alerta.descripcion }}</p>
+                          <p class="text-muted mb-2">{{ alerta.message }}</p>
                           <div class="small text-muted">
                             <div class="mb-1">
                               <i class="bi bi-calendar-plus me-1"></i>
-                              Creada: {{ alerta.fechaCreacion | date:'dd/MM/yyyy HH:mm' }}
+                              Creada: {{ alerta.alertDate | date:'dd/MM/yyyy HH:mm' }}
                             </div>
-                            @if (alerta.fechaResolucion) {
+                            @if (alerta.resolvedDate) {
                               <div>
                                 <i class="bi bi-calendar-check me-1"></i>
-                                Resuelta: {{ alerta.fechaResolucion | date:'dd/MM/yyyy HH:mm' }}
+                                Resuelta: {{ alerta.resolvedDate | date:'dd/MM/yyyy HH:mm' }}
                               </div>
                             }
                           </div>
@@ -302,48 +309,54 @@
                       </div>
                       
                       <!-- Detalles -->
-                      <div class="row g-2 mb-3">
-                        <div class="col-6 col-md-3">
-                          <small class="text-muted d-block">Indicador</small>
-                          <span class="fw-semibold">{{ alerta.indicador }}</span>
-                        </div>
-                        <div class="col-6 col-md-3">
-                          <small class="text-muted d-block">Área</small>
-                          <span class="fw-semibold">{{ alerta.area }}</span>
-                        </div>
-                        <div class="col-6 col-md-3">
-                          <small class="text-muted d-block">Valor que disparó</small>
-                          <span class="fw-semibold text-primary">{{ alerta.valorDisparo | number:'1.2-2' }}</span>
-                        </div>
-                        <div class="col-6 col-md-3">
-                          <small class="text-muted d-block">Umbral</small>
-                          <span class="fw-semibold">{{ alerta.umbral | number:'1.2-2' }}</span>
+                      <div class="detalles-alerta">
+                        <div class="row g-2">
+                          <div class="col-6 col-md-3">
+                            <div class="detalle-item">
+                              <div class="detalle-etiqueta">Indicador</div>
+                              <div class="detalle-valor">{{ alerta.indicatorName || 'Sin indicador' }}</div>
+                            </div>
+                          </div>
+                          <div class="col-6 col-md-3">
+                            <div class="detalle-item">
+                              <div class="detalle-etiqueta">Área</div>
+                              <div class="detalle-valor">{{ alerta.areaName || 'Sin área' }}</div>
+                            </div>
+                          </div>
+                          <div class="col-6 col-md-3">
+                            <div class="detalle-item">
+                              <div class="detalle-etiqueta">Valor que disparó</div>
+                              <div class="detalle-valor primario">{{ alerta.currentValue | number:'1.2-2' }}</div>
+                            </div>
+                          </div>
+                          <div class="col-6 col-md-3">
+                            <div class="detalle-item">
+                              <div class="detalle-etiqueta">Umbral</div>
+                              <div class="detalle-valor">{{ alerta.targetValue | number:'1.2-2' }}</div>
+                            </div>
+                          </div>
                         </div>
                       </div>
                       
                       <!-- Acciones Tomadas -->
-                      @if (alerta.accionesTomadas.length > 0) {
-                        <div class="alert alert-light border-start border-4 border-success mb-3">
+                      @if (alerta.correctiveAction) {
+                        <div class="recomendaciones">
                           <h6 class="alert-heading mb-2">
                             <i class="bi bi-check-circle me-1"></i>
                             Acciones Tomadas
                           </h6>
-                          <ul class="mb-0 small">
-                            @for (accion of alerta.accionesTomadas; track $index) {
-                              <li>{{ accion }}</li>
-                            }
-                          </ul>
+                          <p class="mb-0 small">{{ alerta.correctiveAction }}</p>
                         </div>
                       }
                       
                       <!-- Comentarios de Resolución -->
-                      @if (alerta.comentariosResolucion) {
-                        <div class="alert alert-light border-start border-4 border-info">
+                      @if (alerta.justification) {
+                        <div class="recomendaciones">
                           <h6 class="alert-heading mb-2">
                             <i class="bi bi-chat-dots me-1"></i>
                             Comentarios de Resolución
                           </h6>
-                          <p class="mb-0 small">{{ alerta.comentariosResolucion }}</p>
+                          <p class="mb-0 small">{{ alerta.justification }}</p>
                         </div>
                       }
                     </div>
@@ -352,25 +365,27 @@
                     <div class="col-12 col-lg-4">
                       <div class="d-flex flex-column h-100">
                         <div class="mb-3">
-                          <span class="badge bg-secondary fs-6">{{ alerta.estadoFinal | titlecase }}</span>
-                          @if (alerta.tiempoResolucion) {
+                          <span class="estado-badge" [class]="alerta.isResolved ? 'resuelta' : 'no-resuelta'">
+                            {{ alerta.isResolved ? 'Resuelta' : 'No Resuelta' }}
+                          </span>
+                          @if (alerta.resolvedDate && alerta.alertDate) {
                             <div class="small text-muted mt-1">
                               <i class="bi bi-clock me-1"></i>
-                              {{ alerta.tiempoResolucion }}
+                              {{ calcularTiempoResolucion(alerta.alertDate, alerta.resolvedDate) }}
                             </div>
                           }
                         </div>
                         
-                        <div class="d-grid gap-2 mt-auto">
-                          <button class="btn btn-outline-primary btn-sm" (click)="verDetallesCompletos(alerta)">
+                        <div class="acciones-container">
+                          <button class="btn btn-outline-primary btn-accion" (click)="verDetallesCompletos(alerta)">
                             <i class="bi bi-eye me-1"></i>
                             Ver Detalles
                           </button>
-                          <button class="btn btn-outline-secondary btn-sm" (click)="reproducirAlerta(alerta)">
+                          <button class="btn btn-outline-secondary btn-accion" (click)="reproducirAlerta(alerta)">
                             <i class="bi bi-arrow-clockwise me-1"></i>
                             Reproducir
                           </button>
-                          <button class="btn btn-outline-info btn-sm" (click)="exportarAlerta(alerta)">
+                          <button class="btn btn-outline-info btn-accion" (click)="exportarAlerta(alerta)">
                             <i class="bi bi-download me-1"></i>
                             Exportar
                           </button>
@@ -384,7 +399,7 @@
             
             <!-- Paginación -->
             @if (totalPaginas > 1) {
-              <div class="card-footer bg-light">
+              <div class="paginacion-container">
                 <div class="d-flex justify-content-between align-items-center">
                   <div class="text-muted small">
                     Página {{ paginaActual }} de {{ totalPaginas }} 
@@ -419,12 +434,12 @@
               </div>
             }
           } @else {
-            <div class="text-center py-5">
+            <div class="estado-vacio">
               <div class="mb-4">
-                <i class="bi bi-search text-muted" style="font-size: 4rem;"></i>
+                <i class="bi bi-search icono-vacio"></i>
               </div>
-              <h4 class="text-muted mb-2">No se encontraron alertas</h4>
-              <p class="text-muted mb-4">No hay alertas que coincidan con los filtros aplicados</p>
+              <h4 class="mb-2">No se encontraron alertas</h4>
+              <p class="mb-4">No hay alertas que coincidan con los filtros aplicados</p>
               <button class="btn btn-outline-primary" (click)="limpiarFiltros()">
                 <i class="bi bi-arrow-clockwise me-2"></i>
                 Limpiar Filtros
@@ -439,8 +454,8 @@
   <!-- Información Adicional -->
   <div class="row mt-4">
     <div class="col-12">
-      <div class="card shadow-sm">
-        <div class="card-header bg-light">
+      <div class="card info-sistema">
+        <div class="card-header">
           <h5 class="card-title mb-0">
             <i class="bi bi-info-circle me-2 text-primary"></i>
             Información del Historial
@@ -449,8 +464,8 @@
         <div class="card-body">
           <div class="row g-4">
             <div class="col-md-4">
-              <div class="text-center p-3">
-                <i class="bi bi-clock-history text-primary fs-2 mb-3"></i>
+              <div class="info-item">
+                <i class="bi bi-clock-history text-primary icono"></i>
                 <h6 class="fw-bold mb-2">¿Qué Incluye el Historial?</h6>
                 <p class="small text-muted mb-0">
                   El historial contiene todas las alertas generadas por el sistema, incluyendo su estado final, tiempo de resolución y acciones tomadas para su solución.
@@ -459,8 +474,8 @@
             </div>
             
             <div class="col-md-4">
-              <div class="text-center p-3">
-                <i class="bi bi-check-circle text-success fs-2 mb-3"></i>
+              <div class="info-item">
+                <i class="bi bi-check-circle text-success icono"></i>
                 <h6 class="fw-bold mb-2">Estados de las Alertas</h6>
                 <p class="small text-muted mb-0">
                   <strong>Resuelta:</strong> Solucionada exitosamente. <strong>Escalada:</strong> Elevada a nivel superior. 
@@ -470,8 +485,8 @@
             </div>
             
             <div class="col-md-4">
-              <div class="text-center p-3">
-                <i class="bi bi-graph-up text-info fs-2 mb-3"></i>
+              <div class="info-item">
+                <i class="bi bi-graph-up text-info icono"></i>
                 <h6 class="fw-bold mb-2">Análisis de Tendencias</h6>
                 <p class="small text-muted mb-0">
                   Utiliza los filtros y gráficos para identificar patrones, áreas problemáticas y mejorar la gestión de alertas futuras.

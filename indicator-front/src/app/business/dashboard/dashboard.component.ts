@@ -492,6 +492,14 @@ export class DashboardComponent implements OnInit, OnDestroy {
                 });
               }
               
+              // Mostrar TODOS los valores para debug del rendimiento por área
+              console.log('📊 TODOS LOS VALORES DE RENDIMIENTO POR ÁREA:', data.labels.map((label: string, index: number) => ({
+                area: label,
+                original: data.data[index],
+                normalized: normalizedData[index],
+                diferencia: data.data[index] - normalizedData[index]
+              })));
+              
               // Usar datos normalizados del backend
               this.performanceData = {
                 labels: data.labels,
@@ -507,7 +515,9 @@ export class DashboardComponent implements OnInit, OnDestroy {
                     duration: 1000,
                     easing: 'easeInOutQuart'
                   }
-                }]
+                }],
+                // Agregar escala dinámica para mejor visualización
+                dynamicScale: this.getDynamicChartScale(normalizedData)
               };
 
               // Generar datos para el pie chart desde el backend (normalizados)
@@ -671,21 +681,32 @@ export class DashboardComponent implements OnInit, OnDestroy {
           const data = response.data;
           this.trendData = {
             labels: data.labels || [],
-            datasets: (data.datasets || []).map((dataset: any) => ({
-              label: dataset.label,
-              data: dataset.data,
-              backgroundColor: dataset.backgroundColor || 'rgba(25, 118, 210, 0.2)',
-              borderColor: dataset.borderColor || '#1976d2',
-              borderWidth: 3,
-              fill: dataset.fill !== undefined ? dataset.fill : true,
-              tension: 0.4,
-              pointBackgroundColor: dataset.borderColor || '#1976d2',
-              pointBorderColor: '#ffffff',
-              pointBorderWidth: 2,
-              pointRadius: 5
-            }))
+            datasets: (data.datasets || []).map((dataset: any) => {
+              console.log(`📈 Procesando dataset de tendencias: ${dataset.label}`);
+              const normalizedData = dataset.data.map((value: number) => {
+                const normalized = this.normalizePercentage(value);
+                if (value > 100) {
+                  console.log(`🔄 Normalizando tendencia ${dataset.label}: ${value}% -> ${normalized}%`);
+                }
+                return normalized;
+              });
+              
+              return {
+                label: dataset.label,
+                data: normalizedData,
+                backgroundColor: dataset.backgroundColor || 'rgba(25, 118, 210, 0.2)',
+                borderColor: dataset.borderColor || '#1976d2',
+                borderWidth: 3,
+                fill: dataset.fill !== undefined ? dataset.fill : true,
+                tension: 0.4,
+                pointBackgroundColor: dataset.borderColor || '#1976d2',
+                pointBorderColor: '#ffffff',
+                pointBorderWidth: 2,
+                pointRadius: 5
+              };
+            })
           };
-          console.log('Datos de tendencias cargados desde el backend');
+          console.log('✅ Datos de tendencias normalizados y cargados desde el backend');
         }
       },
       error: (error) => {
@@ -1858,10 +1879,42 @@ export class DashboardComponent implements OnInit, OnDestroy {
       return Math.round(Math.max(0, Math.min(100, value)));
     }
     
-    // Para valores que superan 100%, usar normalización logarítmica
-    // Esto mantiene la información de que supera el objetivo pero lo visualiza correctamente
-    const normalizedValue = 100 - (100 / Math.log10(value / 10 + 1));
+    // Para valores que superan 100%, usar una normalización que preserve diferencias
+    // Fórmula: 75 + (25 * Math.log(value/100) / Math.log(2))
+    // Esto distribuye mejor los valores entre 75-100% manteniendo las diferencias relativas
+    const normalizedValue = 75 + (25 * Math.log(value/100) / Math.log(2));
     return Math.round(Math.max(0, Math.min(100, normalizedValue)));
+  }
+
+  // Método para ajustar dinámicamente las escalas de gráficos
+  private getDynamicChartScale(data: number[]): any {
+    const maxValue = Math.max(...data);
+    const minValue = Math.min(...data);
+    const range = maxValue - minValue;
+    
+    // Si todos los valores están muy bajos (normalizados), ajustar la escala
+    if (maxValue < 50 && range < 20) {
+      return {
+        beginAtZero: true,
+        max: Math.min(100, maxValue + 20),
+        min: 0,
+        ticks: {
+          stepSize: 10,
+          maxTicksLimit: 8
+        }
+      };
+    }
+    
+    // Escala estándar para valores normales
+    return {
+      beginAtZero: true,
+      max: 100,
+      min: 0,
+      ticks: {
+        stepSize: 20,
+        maxTicksLimit: 6
+      }
+    };
   }
 
   // Método auxiliar

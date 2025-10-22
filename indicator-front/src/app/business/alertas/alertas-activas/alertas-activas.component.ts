@@ -2,7 +2,7 @@ import { Component, inject, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { FormsModule } from '@angular/forms';
-import { AlertService, Alert, AlertFilter } from '../../../core/services/alert.service';
+import { AlertService, AlertDto, AlertFilterDto, AlertSeverity, AlertType } from '../../../core/services/alert.service';
 import { ToastService } from '../../../core/services/toast.service';
 import { LoadingService } from '../../../core/services/loading.service';
 
@@ -48,7 +48,7 @@ export class AlertasActivasComponent implements OnInit {
   });
 
   alertas: Alerta[] = [];
-  alertasBackend: Alert[] = [];
+  alertasBackend: AlertDto[] = [];
   resumenAlertas: ResumenAlertas | null = null;
   paginaActual = 1;
   totalPaginas = 1;
@@ -73,12 +73,12 @@ export class AlertasActivasComponent implements OnInit {
     console.log('🔍 AlertasActivasComponent - cargarAlertas iniciado (ALERTAS REALES del sistema)');
     this.loadingService.show();
 
-    const filtros: AlertFilter = {
+    const filtros: AlertFilterDto = {
       page: this.paginaActual,
       pageSize: this.alertasPorPagina,
       isResolved: this.filtrosForm.value.estado === 'resueltas' ? true : 
                   this.filtrosForm.value.estado === 'activas' ? false : undefined,
-      severity: this.mapSeverityToBackend(this.filtrosForm.value.severidad || ''),
+      severity: this.mapSeverityToBackend(this.filtrosForm.value.severidad || '') as AlertSeverity,
       orderBy: 'AlertDate',
       orderAscending: false
     };
@@ -92,11 +92,11 @@ export class AlertasActivasComponent implements OnInit {
     });
 
     this.alertService.getAlertsWithFilters(filtros).subscribe({
-      next: (response) => {
+      next: (response: any) => {
         console.log('📡 Respuesta del backend recibida (AlertController - Alertas reales):', response);
         
         if (response.success && response.data) {
-          this.alertasBackend = response.data.items;
+          this.alertasBackend = response.data.data;
           this.totalAlertas = response.data.totalCount;
           this.totalPaginas = response.data.totalPages;
           this.paginaActual = response.data.page;
@@ -124,7 +124,7 @@ export class AlertasActivasComponent implements OnInit {
           this.toastService.showError(response.message || 'Error al cargar alertas');
         }
       },
-      error: (error) => {
+      error: (error: any) => {
         console.error('❌ Error al cargar alertas:', error);
         this.loadingService.hide();
         this.toastService.showError('Error al conectar con el servidor');
@@ -140,12 +140,12 @@ export class AlertasActivasComponent implements OnInit {
   /**
    * Convertir alertas del backend al formato del componente
    */
-  private convertirAlertasBackend(alertasBackend: Alert[]): Alerta[] {
+  private convertirAlertasBackend(alertasBackend: AlertDto[]): Alerta[] {
     return alertasBackend.map(alert => ({
       id: alert.id,
       titulo: this.limpiarTituloAlerta(alert.title, alert.indicatorName || 'Indicador'),
       descripcion: alert.message,
-      severidad: this.alertService.mapSeverity(alert.severity),
+      severidad: this.alertService.mapSeverity(alert.severity) as 'alta' | 'media' | 'baja' | 'critica',
       estado: alert.isResolved ? 'activa' : 'activa', // Por ahora todo activo
       fechaCreacion: new Date(alert.alertDate),
       indicador: alert.indicatorName || 'Indicador',
@@ -179,20 +179,20 @@ export class AlertasActivasComponent implements OnInit {
   /**
    * Generar recomendaciones basadas en la alerta
    */
-  private generarRecomendaciones(alert: Alert): string[] {
+  private generarRecomendaciones(alert: AlertDto): string[] {
     const recomendaciones: string[] = [];
     
-    if (alert.type === 'OutOfRange') {
+    if (alert.type === AlertType.ThresholdExceeded) {
       recomendaciones.push('Revisar los datos ingresados para confirmar su exactitud');
       recomendaciones.push('Analizar las causas del desvío del rango esperado');
     }
     
-    if (alert.type === 'TargetNotMet') {
+    if (alert.type === AlertType.TargetNotMet) {
       recomendaciones.push('Implementar acciones correctivas para alcanzar la meta');
       recomendaciones.push('Revisar el plan de acción del indicador');
     }
     
-    if (alert.severity === 'Critical') {
+    if (alert.severity === AlertSeverity.Critical) {
       recomendaciones.push('⚠️ Alerta crítica - requiere acción inmediata');
       recomendaciones.push('Notificar al supervisor responsable');
     }
@@ -316,9 +316,9 @@ export class AlertasActivasComponent implements OnInit {
    * Cargar resumen completo de todas las alertas (sin paginación)
    */
   private cargarResumenCompleto(): void {
-    const filtrosResumen: AlertFilter = {
+    const filtrosResumen: AlertFilterDto = {
       isResolved: false,
-      severity: '', // Sin filtro de severidad para el resumen total
+      severity: undefined, // Sin filtro de severidad para el resumen total
       orderBy: 'AlertDate',
       orderAscending: false,
       page: 1,
@@ -328,7 +328,7 @@ export class AlertasActivasComponent implements OnInit {
     this.alertService.getAlertsWithFilters(filtrosResumen).subscribe({
       next: (response) => {
         if (response.success && response.data) {
-          const todasLasAlertas = response.data.items;
+          const todasLasAlertas = response.data.data;
           this.calcularResumen(todasLasAlertas);
           console.log('📈 Resumen completo calculado:', this.resumenAlertas);
         } else {
@@ -336,7 +336,7 @@ export class AlertasActivasComponent implements OnInit {
           this.calcularResumen(this.alertasBackend);
         }
       },
-      error: (error) => {
+      error: (error: any) => {
         console.warn('⚠️ Error al cargar resumen completo, usando página actual:', error);
         this.calcularResumen(this.alertasBackend);
       }

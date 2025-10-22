@@ -317,7 +317,7 @@
                   <app-pie-chart [chartData]="performancePieData" [chartOptions]="performancePieChartOptions"></app-pie-chart>
                 </div>
               </div>
-              
+
               <!-- Métricas en Grid -->
               <div class="row g-3 mb-4">
                 <div class="col-4">
@@ -342,7 +342,7 @@
                   </div>
                 </div>
               </div>
-              
+
               <!-- Leyenda de Rendimiento -->
               <div class="bg-light rounded p-3">
                 <h6 class="fw-bold text-muted mb-2">Evaluación de Rendimiento</h6>
@@ -419,7 +419,7 @@
                   <app-pie-chart [chartData]="kpisPieData" [chartOptions]="alertsPieChartOptions"></app-pie-chart>
                 </div>
               </div>
-              
+
               <!-- Detalle de Alertas -->
               <div class="row g-3 mb-4">
                 <div class="col-4">
@@ -444,7 +444,7 @@
                   </div>
                 </div>
               </div>
-              
+
               <!-- Estado General -->
               <div class="bg-light rounded p-3">
                 <div class="text-center">
@@ -458,7 +458,7 @@
                     'text-warning': getOverallKpiStatus() === 'medium',
                     'text-success': getOverallKpiStatus() === 'low'
                   }">
-                    {{ getOverallKpiStatus() === 'high' ? 'Estado Crítico' : 
+                    {{ getOverallKpiStatus() === 'high' ? 'Estado Crítico' :
                        getOverallKpiStatus() === 'medium' ? 'Requiere Atención' : 'Estado Normal' }}
                   </div>
                   <small class="text-muted">Última actualización: {{ currentTime }}</small>
@@ -506,7 +506,7 @@
                   <app-bar-chart [chartData]="getShiftEfficiencyChartData()" [chartOptions]="getShiftEfficiencyChartOptions()"></app-bar-chart>
                 </div>
               </div>
-              
+
               <!-- Métricas de Turnos -->
               <div class="row g-3 mb-4">
                 <div class="col-4">
@@ -531,7 +531,7 @@
                   </div>
                 </div>
               </div>
-              
+
               <!-- Resumen de Eficiencia -->
               <div class="bg-light rounded p-3">
                 <h6 class="fw-bold text-muted mb-3">Resumen de Eficiencia</h6>
@@ -574,14 +574,6 @@
                 <i class="bi bi-calendar3"></i>
                 Comparativa Mensual
               </h5>
-              <div class="d-flex align-items-center gap-2">
-                <i class="bi bi-funnel fs-6"></i>
-                <select class="form-select form-select-sm bg-white bg-opacity-25 text-dark border-0" style="width: auto; min-width: 120px;" [(ngModel)]="selectedPeriod" (change)="onPeriodChange()">
-                  <option value="mes">Último Mes</option>
-                  <option value="trimestre">Último Trimestre</option>
-                  <option value="año">Último Año</option>
-                </select>
-              </div>
             </div>
           </div>
           <div class="card-body" style="min-height: 400px;">
@@ -592,7 +584,7 @@
                   <app-line-chart [chartData]="monthlyComparisonData" [chartOptions]="getMonthlyComparisonChartOptions()"></app-line-chart>
                 </div>
               </div>
-              
+
               <!-- Comparación de Años -->
               <div class="row g-3 mb-4">
                 <div class="col-6">
@@ -610,7 +602,7 @@
                   </div>
                 </div>
               </div>
-              
+
               <!-- Análisis de Tendencia -->
               <div class="bg-light rounded p-3">
                 <h6 class="fw-bold text-muted mb-3">Análisis de Tendencia</h6>
@@ -618,7 +610,7 @@
                   <div class="col-4">
                     <div class="text-center">
                       <div class="fw-bold small">Crecimiento</div>
-                      <span class="badge" [ngClass]="{
+                      <span class="badge px-3 rounded-pill " [ngClass]="{
                         'bg-success': getGrowthTrendClass() === 'trend-positive' || getGrowthTrendClass() === 'trend-very-positive',
                         'bg-danger': getGrowthTrendClass() === 'trend-negative',
                         'bg-secondary': getGrowthTrendClass() === 'trend-stable'
