@@ -1,8 +1,9 @@
-import { Component, OnInit, ChangeDetectorRef, inject } from '@angular/core';
+import { Component, OnInit, OnDestroy, AfterViewInit, ChangeDetectorRef, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router, RouterLink, NavigationEnd } from '@angular/router';
 import { FormsModule } from '@angular/forms';
-import { filter } from 'rxjs/operators';
+import { filter, takeUntil } from 'rxjs/operators';
+import { Subject } from 'rxjs';
 import { AreaService } from '../../../core/services/area.service';
 import { ToastService } from '../../../core/services/toast.service';
 import { LoadingService } from '../../../core/services/loading.service';
@@ -30,13 +31,15 @@ declare var bootstrap: any;
   templateUrl: './area-list.component.html',
   styleUrls: ['./area-list.component.css']
 })
-export class AreaListComponent implements OnInit {
+export class AreaListComponent implements OnInit, OnDestroy, AfterViewInit {
   private readonly areaService = inject(AreaService);
   private readonly toastService = inject(ToastService);
   private readonly router = inject(Router);
   private readonly loadingService = inject(LoadingService);
   private readonly authorizationService = inject(AuthorizationService);
   private readonly cdr = inject(ChangeDetectorRef);
+  private destroy$ = new Subject<void>();
+  private isLoading = false;
 
   areas: AreaDto[] = [];
   filteredAreas: AreaDto[] = [];
@@ -83,12 +86,25 @@ export class AreaListComponent implements OnInit {
       }
     });
 
-    // Suscribirse a eventos de navegación
+    // Suscribirse a eventos de navegación con limpieza automática
     this.router.events.pipe(
-      filter(event => event instanceof NavigationEnd)
+      filter(event => event instanceof NavigationEnd),
+      takeUntil(this.destroy$)
     ).subscribe(() => {
       this.loadAreas();
     });
+  }
+
+  ngAfterViewInit(): void {
+    // Forzar detección de cambios después de que la vista esté inicializada
+    setTimeout(() => {
+      this.cdr.detectChanges();
+    }, 0);
+  }
+
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
   }
 
   // Métodos de paginación
@@ -138,20 +154,29 @@ export class AreaListComponent implements OnInit {
   }
 
   loadAreas(): void {
+    if (this.isLoading) return; // Evitar cargas duplicadas
     
-    this.areaService.getVisibleAreas().subscribe({
+    this.isLoading = true;
+    this.areaService.getVisibleAreas().pipe(
+      takeUntil(this.destroy$)
+    ).subscribe({
       next: (response: any) => {
         this.areas = response.data || [];
         this.totalCount = this.areas.length;
         this.currentPage = 1;
         this.pageSize = 5;
         this.applyUnifiedFilters();
+        this.isLoading = false;
         
+        // Forzar detección de cambios después de cargar datos
+        setTimeout(() => {
+          this.cdr.detectChanges();
+        }, 0);
       },
       error: (error: any) => {
         console.error('Error al cargar áreas:', error);
         this.toastService.error('Error al cargar las áreas');
-        
+        this.isLoading = false;
       }
     });
   }

@@ -1,8 +1,9 @@
-import { Component, OnInit, ChangeDetectorRef, inject } from '@angular/core';
+import { Component, OnInit, OnDestroy, AfterViewInit, ChangeDetectorRef, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router, RouterLink, NavigationEnd } from '@angular/router';
 import { FormsModule } from '@angular/forms';
-import { filter } from 'rxjs/operators';
+import { filter, takeUntil } from 'rxjs/operators';
+import { Subject } from 'rxjs';
 import { UserService } from '../../../core/services/user.service';
 import { RoleService } from '../../../core/services/role.service';
 import { AreaService } from '../../../core/services/area.service';
@@ -34,7 +35,7 @@ declare var bootstrap: any;
   templateUrl: './user-list.component.html',
   styleUrls: ['./user-list.component.css']
 })
-export class UserListComponent implements OnInit {
+export class UserListComponent implements OnInit, OnDestroy, AfterViewInit {
   private readonly userService = inject(UserService);
   private readonly roleService = inject(RoleService);
   private readonly areaService = inject(AreaService);
@@ -43,6 +44,8 @@ export class UserListComponent implements OnInit {
   private readonly loadingService = inject(LoadingService);
   private readonly authorizationService = inject(AuthorizationService);
   private readonly cdr = inject(ChangeDetectorRef);
+  private destroy$ = new Subject<void>();
+  private isLoading = false;
 
   users: UserDto[] = [];
   filteredUsers: UserDto[] = [];
@@ -99,12 +102,25 @@ export class UserListComponent implements OnInit {
       }
     });
 
-    // Suscribirse a eventos de navegación
+    // Suscribirse a eventos de navegación con limpieza automática
     this.router.events.pipe(
-      filter(event => event instanceof NavigationEnd)
+      filter(event => event instanceof NavigationEnd),
+      takeUntil(this.destroy$)
     ).subscribe(() => {
       this.loadUsers();
     });
+  }
+
+  ngAfterViewInit(): void {
+    // Forzar detección de cambios después de que la vista esté inicializada
+    setTimeout(() => {
+      this.cdr.detectChanges();
+    }, 0);
+  }
+
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
   }
 
   // Métodos de paginación
@@ -184,8 +200,13 @@ export class UserListComponent implements OnInit {
   }
 
   loadUsers(): void {
+    if (this.isLoading) return; // Evitar cargas duplicadas
+    
+    this.isLoading = true;
     this.loadingService.show('Cargando usuarios...');
-    this.userService.getAllUsers().subscribe({
+    this.userService.getAllUsers().pipe(
+      takeUntil(this.destroy$)
+    ).subscribe({
       next: (response: any) => {
         this.users = response.data || [];
         this.totalCount = this.users.length;
@@ -193,17 +214,26 @@ export class UserListComponent implements OnInit {
         this.pageSize = 5;
         this.applyUnifiedFilters();
         this.loadingService.hide();
+        this.isLoading = false;
+        
+        // Forzar detección de cambios después de cargar datos
+        setTimeout(() => {
+          this.cdr.detectChanges();
+        }, 0);
       },
       error: (error: any) => {
         console.error('Error al cargar usuarios:', error);
         this.toastService.error('Error al cargar los usuarios');
         this.loadingService.hide();
+        this.isLoading = false;
       }
     });
   }
 
   loadRoles(): void {
-    this.roleService.getAllRoles().subscribe({
+    this.roleService.getAllRoles().pipe(
+      takeUntil(this.destroy$)
+    ).subscribe({
       next: (response: any) => {
         this.roles = response.data || [];
       },
@@ -214,7 +244,9 @@ export class UserListComponent implements OnInit {
   }
 
   loadAreas(): void {
-    this.areaService.getVisibleAreas().subscribe({
+    this.areaService.getVisibleAreas().pipe(
+      takeUntil(this.destroy$)
+    ).subscribe({
       next: (response: any) => {
         this.areas = response.data || [];
       },

@@ -1,4 +1,4 @@
-import {Component, inject, OnInit} from '@angular/core';
+import {Component, inject, OnInit, OnDestroy, AfterViewInit, ChangeDetectorRef} from '@angular/core';
 import {FormControl, FormsModule, ReactiveFormsModule} from '@angular/forms';
 import {Location} from '@angular/common';
 import {RouterLink} from '@angular/router';
@@ -6,6 +6,8 @@ import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import * as XLSX from 'xlsx';
 import {saveAs} from 'file-saver';
+import { Subject } from 'rxjs';
+import { takeUntil } from 'rxjs/operators';
 import {RegisterUserService} from '../../../core/services/register-user.service';
 import {CreateActivationResponseDto} from '../../../core/models/user.model';
 import {ToastService} from '../../../core/services/toast.service';
@@ -22,12 +24,15 @@ import {BadgeComponent} from '../../../shared/components/badges/badges.component
   templateUrl: './user-activations-list.component.html',
   styleUrl: './user-activations-list.component.css'
 })
-export class UserActivationsListComponent implements OnInit {
+export class UserActivationsListComponent implements OnInit, OnDestroy, AfterViewInit {
 
   private readonly registerUserService = inject(RegisterUserService);
   private location = inject(Location);
   private readonly toastService = inject(ToastService);
   private readonly loadingService = inject(LoadingService);
+  private readonly cdr = inject(ChangeDetectorRef);
+  private destroy$ = new Subject<void>();
+  private isLoading = false;
 
   inactiveUsers: CreateActivationResponseDto[] = [];
   filteredInactiveUsers: CreateActivationResponseDto[] = [];
@@ -38,9 +43,23 @@ export class UserActivationsListComponent implements OnInit {
 
   ngOnInit() {
     this.getInactiveUsers();
-    this.searchTerm.valueChanges.subscribe(term => {
+    this.searchTerm.valueChanges.pipe(
+      takeUntil(this.destroy$)
+    ).subscribe(term => {
       this.filteredInactiveUser(term || '');
-    })
+    });
+  }
+
+  ngAfterViewInit(): void {
+    // Forzar detección de cambios después de que la vista esté inicializada
+    setTimeout(() => {
+      this.cdr.detectChanges();
+    }, 0);
+  }
+
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
   }
 
   goBack(): void {
@@ -48,19 +67,31 @@ export class UserActivationsListComponent implements OnInit {
   }
 
   getInactiveUsers(): void {
+    if (this.isLoading) return; // Evitar cargas duplicadas
+    
+    this.isLoading = true;
     this.loadingService.show('Cargando usuarios inactivos...');
-    this.registerUserService.getPagedInactiveUsers(this.currentPage, this.pageSize).subscribe({
+    this.registerUserService.getPagedInactiveUsers(this.currentPage, this.pageSize).pipe(
+      takeUntil(this.destroy$)
+    ).subscribe({
       next: (response) => {
         this.inactiveUsers = response.items;
         this.filteredInactiveUsers = response.items;
         this.totalCount = response.totalCount;
         this.loadingService.hide();
+        this.isLoading = false;
+        
+        // Forzar detección de cambios después de cargar datos
+        setTimeout(() => {
+          this.cdr.detectChanges();
+        }, 0);
       },
       error: (error) => {
         console.error('Error al cargar usuarios inactivos:', error);
         this.toastService.error('Error al cargar los usuarios inactivos');
         this.inactiveUsers = [];
         this.loadingService.hide();
+        this.isLoading = false;
       }
     });
   }

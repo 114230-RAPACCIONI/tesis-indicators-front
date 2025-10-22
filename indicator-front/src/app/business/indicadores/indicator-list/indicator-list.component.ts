@@ -1,8 +1,9 @@
-import { Component, OnInit, ChangeDetectorRef, inject } from '@angular/core';
+import { Component, OnInit, OnDestroy, AfterViewInit, ChangeDetectorRef, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router, RouterLink, NavigationEnd } from '@angular/router';
 import { FormsModule } from '@angular/forms';
-import { filter } from 'rxjs/operators';
+import { filter, takeUntil } from 'rxjs/operators';
+import { Subject } from 'rxjs';
 import { IndicatorService } from '../../../core/services/indicator.service';
 import { AreaService } from '../../../core/services/area.service';
 import { ToastService } from '../../../core/services/toast.service';
@@ -31,7 +32,7 @@ declare var bootstrap: any;
   templateUrl: './indicator-list.component.html',
   styleUrls: ['./indicator-list.component.css']
 })
-export class IndicatorListComponent implements OnInit {
+export class IndicatorListComponent implements OnInit, OnDestroy, AfterViewInit {
   private readonly indicatorService = inject(IndicatorService);
   private readonly areaService = inject(AreaService);
   private readonly toastService = inject(ToastService);
@@ -39,6 +40,8 @@ export class IndicatorListComponent implements OnInit {
   private readonly loadingService = inject(LoadingService);
   private readonly authorizationService = inject(AuthorizationService);
   private readonly cdr = inject(ChangeDetectorRef);
+  private destroy$ = new Subject<void>();
+  private isLoading = false;
 
   indicators: IndicatorDto[] = [];
   filteredIndicators: IndicatorDto[] = [];
@@ -124,12 +127,25 @@ export class IndicatorListComponent implements OnInit {
       }
     });
 
-    // Suscribirse a eventos de navegación
+    // Suscribirse a eventos de navegación con limpieza automática
     this.router.events.pipe(
-      filter(event => event instanceof NavigationEnd)
+      filter(event => event instanceof NavigationEnd),
+      takeUntil(this.destroy$)
     ).subscribe(() => {
       this.loadIndicators();
     });
+  }
+
+  ngAfterViewInit(): void {
+    // Forzar detección de cambios después de que la vista esté inicializada
+    setTimeout(() => {
+      this.cdr.detectChanges();
+    }, 0);
+  }
+
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
   }
 
   // Métodos de paginación
@@ -205,7 +221,9 @@ export class IndicatorListComponent implements OnInit {
   }
 
   loadAreas(): void {
-    this.areaService.getAllAreas().subscribe({
+    this.areaService.getAllAreas().pipe(
+      takeUntil(this.destroy$)
+    ).subscribe({
       next: (response: any) => {
         const areasData = response.data || response.Data || [];
         this.areas = areasData;
@@ -221,20 +239,29 @@ export class IndicatorListComponent implements OnInit {
   }
 
   loadIndicators(): void {
+    if (this.isLoading) return; // Evitar cargas duplicadas
     
-    this.indicatorService.getAllIndicators().subscribe({
+    this.isLoading = true;
+    this.indicatorService.getAllIndicators().pipe(
+      takeUntil(this.destroy$)
+    ).subscribe({
       next: (response: any) => {
         this.indicators = response.data || [];
         this.totalCount = this.indicators.length;
         this.currentPage = 1;
         this.pageSize = 5;
         this.applyUnifiedFilters();
+        this.isLoading = false;
         
+        // Forzar detección de cambios después de cargar datos
+        setTimeout(() => {
+          this.cdr.detectChanges();
+        }, 0);
       },
       error: (error: any) => {
         console.error('Error al cargar indicadores:', error);
         this.toastService.error('Error al cargar los indicadores');
-        
+        this.isLoading = false;
       }
     });
   }

@@ -1,4 +1,4 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, inject, OnInit, OnDestroy, AfterViewInit, ChangeDetectorRef } from '@angular/core';
 import { FormControl, ReactiveFormsModule, FormsModule } from "@angular/forms";
 import { RouterLink } from '@angular/router';
 import { RoleService } from '../../../core/services/role.service';
@@ -9,7 +9,8 @@ import * as XLSX from 'xlsx';
 import { saveAs } from 'file-saver';
 import { Location } from '@angular/common';
 import { Router, NavigationEnd } from '@angular/router';
-import { filter } from 'rxjs/operators';
+import { filter, takeUntil } from 'rxjs/operators';
+import { Subject } from 'rxjs';
 import { ToastService } from '../../../core/services/toast.service';
 import { AuthorizationService } from '../../../core/services/authorization.service';
 import { HasPermissionDirective } from '../../../core/directives/permission.directive';
@@ -30,13 +31,16 @@ declare var bootstrap: any;
   templateUrl: './role-list.component.html',
   styleUrl: './role-list.component.css'
 })
-export class RoleListComponent implements OnInit {
+export class RoleListComponent implements OnInit, OnDestroy, AfterViewInit {
 
   private readonly roleService = inject(RoleService);
   private readonly location = inject(Location);
   private readonly toastService = inject(ToastService);
   private readonly authorizationService = inject(AuthorizationService);
   private readonly loadingService = inject(LoadingService);
+  private readonly cdr = inject(ChangeDetectorRef);
+  private destroy$ = new Subject<void>();
+  private isLoading = false;
 
   roles: RoleDto[] = [];
   message: string = '';
@@ -73,10 +77,16 @@ export class RoleListComponent implements OnInit {
 
   constructor(private router: Router) {
     this.router.events.pipe(
-      filter(event => event instanceof NavigationEnd)
+      filter(event => event instanceof NavigationEnd),
+      takeUntil(this.destroy$)
     ).subscribe((event) => {
       this.loadRoles();
     });
+  }
+
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
   }
 
   goBackOrDefault(defaultRoute: string = '/roles') {
@@ -89,25 +99,43 @@ export class RoleListComponent implements OnInit {
 
   ngOnInit(): void {
     this.loadRoles();
-    this.searchTerm.valueChanges.subscribe(term => {
+    this.searchTerm.valueChanges.pipe(
+      takeUntil(this.destroy$)
+    ).subscribe(term => {
       this.onSearchChange();
     });
     this.updatePaginationConfig();
   }
 
+  ngAfterViewInit(): void {
+    // Forzar detección de cambios después de que la vista esté inicializada
+    setTimeout(() => {
+      this.cdr.detectChanges();
+    }, 0);
+  }
+
   loadRoles(): void {
+    if (this.isLoading) return; // Evitar cargas duplicadas
     
-    this.roleService.getAllRoles().subscribe({
+    this.isLoading = true;
+    this.roleService.getAllRoles().pipe(
+      takeUntil(this.destroy$)
+    ).subscribe({
       next: (response: any) => {
         this.roles = response.data;
         this.applyFilters();
         this.updatePaginationConfig();
         this.updateDisplayedRoles();
+        this.isLoading = false;
         
+        // Forzar detección de cambios después de cargar datos
+        setTimeout(() => {
+          this.cdr.detectChanges();
+        }, 0);
       },
       error: (error: any) => {
         this.toastService.error('Error al cargar los roles');
-        
+        this.isLoading = false;
       }
     });
   }
