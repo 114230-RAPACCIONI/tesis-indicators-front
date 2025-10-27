@@ -88,6 +88,44 @@
   border: 2px solid #e9ecef !important;
 }
 
+/* BOTONES DE FILTROS CON BORDES VISIBLES */
+.filtros-container .btn {
+  border-width: 2px !important;
+  border-style: solid !important;
+  font-weight: 600 !important;
+  padding: 0.75rem 1.5rem !important;
+  margin: 0.25rem !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1) !important;
+}
+
+.filtros-container .btn-outline-secondary {
+  border: 2px solid #6c757d !important;
+  color: #6c757d !important;
+  background: white !important;
+}
+
+.filtros-container .btn-outline-secondary:hover {
+  background: #6c757d !important;
+  border-color: #6c757d !important;
+  color: white !important;
+  transform: translateY(-2px) !important;
+  box-shadow: 0 4px 15px rgba(108, 117, 125, 0.4) !important;
+}
+
+.filtros-container .btn-outline-success {
+  border: 2px solid #28a745 !important;
+  color: #28a745 !important;
+  background: white !important;
+}
+
+.filtros-container .btn-outline-success:hover {
+  background: #28a745 !important;
+  border-color: #28a745 !important;
+  color: white !important;
+  transform: translateY(-2px) !important;
+  box-shadow: 0 4px 15px rgba(40, 167, 69, 0.4) !important;
+}
+
 .form-label {
   font-weight: 700 !important;
   color: #495057 !important;
@@ -116,6 +154,8 @@
   text-transform: uppercase !important;
   letter-spacing: 0.5px !important;
   font-size: 0.9rem !important;
+  border-width: 2px !important;
+  border-style: solid !important;
 }
 
 .btn-primary {
@@ -133,9 +173,11 @@
 }
 
 .btn-outline-secondary {
+  border: 2px solid #6c757d !important;
   border-color: #6c757d !important;
   color: #6c757d !important;
   background: white !important;
+  box-shadow: 0 2px 8px rgba(108, 117, 125, 0.2) !important;
 }
 
 .btn-outline-secondary:hover {
@@ -143,12 +185,15 @@
   border-color: #6c757d !important;
   color: white !important;
   transform: translateY(-2px) !important;
+  box-shadow: 0 4px 15px rgba(108, 117, 125, 0.4) !important;
 }
 
 .btn-outline-success {
+  border: 2px solid #28a745 !important;
   border-color: #28a745 !important;
   color: #28a745 !important;
   background: white !important;
+  box-shadow: 0 2px 8px rgba(40, 167, 69, 0.2) !important;
 }
 
 .btn-outline-success:hover {
@@ -156,6 +201,7 @@
   border-color: #28a745 !important;
   color: white !important;
   transform: translateY(-2px) !important;
+  box-shadow: 0 4px 15px rgba(40, 167, 69, 0.4) !important;
 }
 
 /* RESUMEN DE ALERTAS - COLORES SÓLIDOS VIBRANTES */

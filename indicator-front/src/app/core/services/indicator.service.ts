@@ -39,6 +39,10 @@ export class IndicatorService {
     });
   }
 
+  getIndicators(): Observable<ApiResponse<IndicatorDto[]>> {
+    return this.getAllIndicators();
+  }
+
   getIndicatorById(idIndicator: number): Observable<ApiResponse<IndicatorDto>> {
     return this.http.get<ApiResponse<IndicatorDto>>(`${this.baseUrl}/indicador/get-indicator-by-id/${idIndicator}`, {
       headers: this.getHeaders()

@@ -36,10 +36,9 @@
                 <label for="severidad" class="form-label fw-semibold">Severidad</label>
                 <select id="severidad" formControlName="severidad" class="form-select">
                   <option value="">Todas las severidades</option>
-                  <option value="critica">Crítica</option>
-                  <option value="alta">Alta</option>
-                  <option value="media">Media</option>
-                  <option value="baja">Baja</option>
+                  @for (severidad of severidades; track severidad.value) {
+                    <option [value]="severidad.value">{{ severidad.label }}</option>
+                  }
                 </select>
               </div>
 
@@ -47,11 +46,9 @@
                 <label for="area" class="form-label fw-semibold">Área</label>
                 <select id="area" formControlName="area" class="form-select">
                   <option value="">Todas las áreas</option>
-                  <option value="maternidad">Maternidad</option>
-                  <option value="neonatologia">Neonatología</option>
-                  <option value="uci">UCI Neonatal</option>
-                  <option value="quirurgico">Quirúrgico</option>
-                  <option value="ambulatorio">Ambulatorio</option>
+                  @for (area of areas; track area.value) {
+                    <option [value]="area.value">{{ area.label }}</option>
+                  }
                 </select>
               </div>
 
@@ -59,11 +56,9 @@
                 <label for="indicador" class="form-label fw-semibold">Indicador</label>
                 <select id="indicador" formControlName="indicador" class="form-select">
                   <option value="">Todos los indicadores</option>
-                  <option value="tasa-cesareas">Tasa de Cesáreas</option>
-                  <option value="mortalidad-materna">Mortalidad Materna</option>
-                  <option value="ocupacion-uci">Ocupación UCI</option>
-                  <option value="tasa-infeccion">Tasa de Infección</option>
-                  <option value="tiempo-estancia">Tiempo de Estancia</option>
+                  @for (indicador of indicadores; track indicador.value) {
+                    <option [value]="indicador.value">{{ indicador.label }}</option>
+                  }
                 </select>
               </div>
 
@@ -71,9 +66,9 @@
                 <label for="estado" class="form-label fw-semibold">Estado</label>
                 <select id="estado" formControlName="estado" class="form-select">
                   <option value="">Todos los estados</option>
-                  <option value="activa">Activa</option>
-                  <option value="en_revision">En Revisión</option>
-                  <option value="escalada">Escalada</option>
+                  @for (estado of estados; track estado.value) {
+                    <option [value]="estado.value">{{ estado.label }}</option>
+                  }
                 </select>
               </div>
             </div>
@@ -175,10 +170,6 @@
             Lista de Alertas Activas
           </h5>
           <div class="d-flex gap-2">
-            <button class="btn btn-outline-primary btn-sm" (click)="exportarAlertas()">
-              <i class="bi bi-download me-1"></i>
-              Exportar
-            </button>
             <button class="btn btn-outline-success btn-sm" (click)="resolverTodas()">
               <i class="bi bi-check-all me-1"></i>
               Resolver Todas
@@ -597,7 +588,7 @@
                         class="form-control"
                         rows="3"
                         placeholder="Describa las acciones correctivas que se han implementado..."
-                        [(ngModel)]="comentarioAccion"></textarea>
+                        [(ngModel)]="accionCorrectiva"></textarea>
             </div>
           }
 

@@ -28,7 +28,7 @@ export class AssistantComponent implements OnInit {
   showSuggestions = true;
   showHistory = true;
   currentResponse: AssistantResponse | null = null;
-  
+
   // New features
   showMetrics = false;
   metricsData: OpenAiUsageSummary | null = null;
@@ -40,6 +40,7 @@ export class AssistantComponent implements OnInit {
   ngOnInit(): void {
     this.loadSuggestions();
     this.loadPopularQuestions();
+    this.showHistory = false;
     this.loadChatHistory();
   }
 
@@ -78,7 +79,7 @@ export class AssistantComponent implements OnInit {
       error: (error) => {
         this.toastService.error('Error al comunicarse con el asistente');
         console.error('Error asking question:', error);
-        
+
         // Fallback a respuesta simulada en caso de error
         const fallbackResponse = this.generateResponse(this.question.toLowerCase());
         this.currentResponse = {
@@ -309,6 +310,7 @@ export class AssistantComponent implements OnInit {
         next: (response) => {
           if (response.success) {
             this.chatHistory = [];
+            this.showHistory = false;
             this.toastService.success('Historial de chat limpiado');
           } else {
             this.toastService.error('Error al limpiar el historial');

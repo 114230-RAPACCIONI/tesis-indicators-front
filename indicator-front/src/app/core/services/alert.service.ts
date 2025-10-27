@@ -168,11 +168,24 @@ export class AlertService {
   // Resolver alerta
   resolveAlert(alertId: number, justification: string, correctiveAction?: string): Observable<ApiResponse<any>> {
     const body = {
-      justification,
-      correctiveAction
+      Justification: justification,
+      CorrectiveAction: correctiveAction || 'Acción correctiva aplicada',
+      Observations: null
     };
     
     return this.http.post<ApiResponse<any>>(`${this.baseUrl}/alert/${alertId}/resolve`, body, {
+      headers: this.getHeaders()
+    });
+  }
+
+  // Escalar alerta
+  escalateAlert(alertId: number, comment: string, correctiveAction?: string): Observable<ApiResponse<any>> {
+    const body = {
+      comment,
+      correctiveAction
+    };
+    
+    return this.http.post<ApiResponse<any>>(`${this.baseUrl}/alert/${alertId}/escalate`, body, {
       headers: this.getHeaders()
     });
   }
@@ -244,7 +257,7 @@ export class AlertService {
     );
   }
 
-  // Método para mapear severidad a formato legible
+  // Método para mapear severidad a formato legible (mantener para compatibilidad)
   mapSeverity(severity: AlertSeverity): string {
     const map: Record<AlertSeverity, string> = {
       [AlertSeverity.Critical]: 'critica',

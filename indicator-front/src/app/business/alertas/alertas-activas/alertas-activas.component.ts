@@ -3,6 +3,9 @@ import { CommonModule } from '@angular/common';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { FormsModule } from '@angular/forms';
 import { AlertService, AlertDto, AlertFilterDto, AlertSeverity, AlertType } from '../../../core/services/alert.service';
+import { SeverityMapperService } from '../../../core/services/severity-mapper.service';
+import { AreaService } from '../../../core/services/area.service';
+import { IndicatorService } from '../../../core/services/indicator.service';
 import { ToastService } from '../../../core/services/toast.service';
 import { LoadingService } from '../../../core/services/loading.service';
 
@@ -37,6 +40,9 @@ interface ResumenAlertas {
 })
 export class AlertasActivasComponent implements OnInit {
   private alertService = inject(AlertService);
+  private severityMapper = inject(SeverityMapperService);
+  private areaService = inject(AreaService);
+  private indicatorService = inject(IndicatorService);
   private toastService = inject(ToastService);
   private loadingService = inject(LoadingService);
 
@@ -64,9 +70,77 @@ export class AlertasActivasComponent implements OnInit {
   tipoAccion: 'revision' | 'escalacion' | 'resolucion' | null = null;
   comentarioAccion: string = '';
   justificacionResolucion: string = '';
+  accionCorrectiva: string = '';
+
+  // Opciones dinámicas para filtros
+  severidades: Array<{value: string, label: string}> = [];
+  areas: Array<{value: string, label: string}> = [];
+  indicadores: Array<{value: string, label: string}> = [];
+  estados: Array<{value: string, label: string}> = [
+    { value: 'activa', label: 'Activa' },
+    { value: 'en_revision', label: 'En Revisión' },
+    { value: 'escalada', label: 'Escalada' }
+  ];
 
   ngOnInit(): void {
+    this.cargarOpcionesFiltros();
     this.cargarAlertas();
+  }
+
+  cargarOpcionesFiltros(): void {
+    // Cargar severidades
+    this.severidades = [
+      { value: 'critica', label: 'Crítica' },
+      { value: 'alta', label: 'Alta' },
+      { value: 'media', label: 'Media' },
+      { value: 'baja', label: 'Baja' }
+    ];
+
+    // Cargar áreas dinámicamente
+    this.areaService.getVisibleAreas().subscribe({
+      next: (response) => {
+        if (response.success && response.data) {
+          this.areas = response.data.map(area => ({
+            value: area.name.toLowerCase().replace(/\s+/g, '-'),
+            label: area.name
+          }));
+        }
+      },
+      error: (error) => {
+        console.error('Error al cargar áreas:', error);
+        // Fallback a opciones estáticas
+        this.areas = [
+          { value: 'maternidad', label: 'Maternidad' },
+          { value: 'neonatologia', label: 'Neonatología' },
+          { value: 'uci', label: 'UCI Neonatal' },
+          { value: 'quirurgico', label: 'Quirúrgico' },
+          { value: 'ambulatorio', label: 'Ambulatorio' }
+        ];
+      }
+    });
+
+    // Cargar indicadores dinámicamente
+    this.indicatorService.getIndicators().subscribe({
+      next: (response) => {
+        if (response.success && response.data) {
+          this.indicadores = response.data.map(indicator => ({
+            value: indicator.name.toLowerCase().replace(/\s+/g, '-'),
+            label: indicator.name
+          }));
+        }
+      },
+      error: (error) => {
+        console.error('Error al cargar indicadores:', error);
+        // Fallback a opciones estáticas
+        this.indicadores = [
+          { value: 'tasa-cesareas', label: 'Tasa de Cesáreas' },
+          { value: 'mortalidad-materna', label: 'Mortalidad Materna' },
+          { value: 'ocupacion-uci', label: 'Ocupación UCI' },
+          { value: 'tasa-infeccion', label: 'Tasa de Infección' },
+          { value: 'tiempo-estancia', label: 'Tiempo de Estancia' }
+        ];
+      }
+    });
   }
 
   cargarAlertas(): void {
@@ -77,7 +151,7 @@ export class AlertasActivasComponent implements OnInit {
       pageSize: this.alertasPorPagina,
       isResolved: this.filtrosForm.value.estado === 'resueltas' ? true :
                   this.filtrosForm.value.estado === 'activas' ? false : undefined,
-      severity: this.mapSeverityToBackend(this.filtrosForm.value.severidad || '') as AlertSeverity,
+      severity: this.severityMapper.mapToBackend(this.filtrosForm.value.severidad || ''),
       orderBy: 'AlertDate',
       orderAscending: false
     };
@@ -144,7 +218,7 @@ export class AlertasActivasComponent implements OnInit {
       id: alert.id,
       titulo: this.limpiarTituloAlerta(alert.title, alert.indicatorName || 'Indicador'),
       descripcion: alert.message,
-      severidad: this.alertService.mapSeverity(alert.severity) as 'alta' | 'media' | 'baja' | 'critica',
+      severidad: this.severityMapper.mapFromBackend(alert.severity) as 'alta' | 'media' | 'baja' | 'critica',
       estado: alert.isResolved ? 'activa' : 'activa', // Por ahora todo activo
       fechaCreacion: new Date(alert.alertDate),
       indicador: alert.indicatorName || 'Indicador',
@@ -204,19 +278,11 @@ export class AlertasActivasComponent implements OnInit {
   }
 
   /**
-   * Mapear severidad del formulario al formato del backend
+   * Mapear severidad del formulario al formato del backend (usar SeverityMapperService)
    */
   private mapSeverityToBackend(severidad: string): string | undefined {
     if (!severidad) return undefined;
-
-    const map: { [key: string]: string } = {
-      'critica': 'Critical',
-      'alta': 'High',
-      'media': 'Medium',
-      'baja': 'Low'
-    };
-
-    return map[severidad];
+    return this.severityMapper.mapToBackend(severidad);
   }
 
   aplicarFiltros(): void {
@@ -238,10 +304,6 @@ export class AlertasActivasComponent implements OnInit {
     }, 500); // Pequeño delay para asegurar que cargarAlertas termine
   }
 
-  exportarAlertas(): void {
-    // TODO: Implementar exportación a Excel/PDF
-    this.toastService.showSuccess('Alertas exportadas exitosamente');
-  }
 
   resolverTodas(): void {
     if (this.alertas.length === 0) {
@@ -302,33 +364,15 @@ export class AlertasActivasComponent implements OnInit {
   }
 
   obtenerIconoSeveridad(severidad: string): string {
-    const iconos = {
-      'critica': 'bi-exclamation-triangle-fill',
-      'alta': 'bi-exclamation-circle',
-      'media': 'bi-info-circle',
-      'baja': 'bi-info'
-    };
-    return iconos[severidad as keyof typeof iconos] || 'bi-info';
+    return this.severityMapper.getSeverityIcon(severidad);
   }
 
   obtenerClaseSeveridad(severidad: string): string {
-    const clases = {
-      'critica': 'text-danger',
-      'alta': 'text-warning',
-      'media': 'text-info',
-      'baja': 'text-secondary'
-    };
-    return clases[severidad as keyof typeof clases] || 'text-secondary';
+    return this.severityMapper.getSeverityClass(severidad);
   }
 
   obtenerClaseBadgeSeveridad(severidad: string): string {
-    const clases = {
-      'critica': 'critica',
-      'alta': 'alta',
-      'media': 'media',
-      'baja': 'baja'
-    };
-    return clases[severidad as keyof typeof clases] || 'baja';
+    return this.severityMapper.getBadgeClass(severidad);
   }
 
   obtenerClaseModalHeader(): string {
@@ -429,22 +473,22 @@ export class AlertasActivasComponent implements OnInit {
 
     const criticas = alertas.filter(a => {
       const severidad = 'severity' in a ? a.severity : a.severidad;
-      return this.alertService.mapSeverity(severidad) === 'critica';
+      return this.severityMapper.mapFromBackend(severidad) === 'critica';
     }).length;
 
     const altas = alertas.filter(a => {
       const severidad = 'severity' in a ? a.severity : a.severidad;
-      return this.alertService.mapSeverity(severidad) === 'alta';
+      return this.severityMapper.mapFromBackend(severidad) === 'alta';
     }).length;
 
     const medias = alertas.filter(a => {
       const severidad = 'severity' in a ? a.severity : a.severidad;
-      return this.alertService.mapSeverity(severidad) === 'media';
+      return this.severityMapper.mapFromBackend(severidad) === 'media';
     }).length;
 
     const bajas = alertas.filter(a => {
       const severidad = 'severity' in a ? a.severity : a.severidad;
-      return this.alertService.mapSeverity(severidad) === 'baja';
+      return this.severityMapper.mapFromBackend(severidad) === 'baja';
     }).length;
 
     this.resumenAlertas = {
@@ -531,6 +575,7 @@ export class AlertasActivasComponent implements OnInit {
     this.tipoAccion = null;
     this.comentarioAccion = '';
     this.justificacionResolucion = '';
+    this.accionCorrectiva = '';
   }
 
   /**
@@ -607,28 +652,30 @@ export class AlertasActivasComponent implements OnInit {
 
     this.loadingService.show('Escalando alerta...');
 
-    // Simular llamada API (reemplazar con llamada real)
-    setTimeout(() => {
-      // Actualizar el estado en la lista local
-      const alertaIndex = this.alertas.findIndex(a => a.id === this.alertaSeleccionada!.id);
-      if (alertaIndex !== -1) {
-        this.alertas[alertaIndex].estado = 'escalada';
+    // Llamada real al backend
+    this.alertService.escalateAlert(this.alertaSeleccionada.id, this.comentarioAccion).subscribe({
+      next: (response: any) => {
+        console.log('✅ Alerta escalada exitosamente:', response);
+        
+        // Actualizar el estado en la lista local
+        const alertaIndex = this.alertas.findIndex(a => a.id === this.alertaSeleccionada!.id);
+        if (alertaIndex !== -1) {
+          this.alertas[alertaIndex].estado = 'escalada';
+        }
+
+        this.loadingService.hide();
+        this.toastService.showSuccess('Alerta escalada exitosamente');
+        this.cerrarModalGestion();
+
+        // Actualizar resumen sin recargar toda la página
+        this.cargarResumenCompleto();
+      },
+      error: (error: any) => {
+        console.error('❌ Error al escalar alerta:', error);
+        this.loadingService.hide();
+        this.toastService.showError(error.message || 'Error al escalar la alerta');
       }
-
-      // Actualizar en el backend array también
-      const alertaBackendIndex = this.alertasBackend.findIndex(a => a.id === this.alertaSeleccionada!.id);
-      if (alertaBackendIndex !== -1) {
-        // Para las alertas del backend, solo podemos marcar como resuelta o no
-        // this.alertasBackend[alertaBackendIndex].isResolved = false; // Mantener como no resuelta
-      }
-
-      this.loadingService.hide();
-      this.toastService.showSuccess('Alerta escalada exitosamente');
-      this.cerrarModalGestion();
-
-      // Actualizar resumen sin recargar toda la página
-      this.cargarResumenCompleto();
-    }, 1000);
+    });
   }
 
   /**
@@ -637,23 +684,38 @@ export class AlertasActivasComponent implements OnInit {
   private ejecutarResolverAlerta(): void {
     if (!this.alertaSeleccionada) return;
 
+    // Validar que se proporcione la justificación (requerida)
+    if (!this.justificacionResolucion || this.justificacionResolucion.trim().length === 0) {
+      this.toastService.showError('La justificación de resolución es obligatoria');
+      return;
+    }
+
     this.loadingService.show('Resolviendo alerta...');
 
-    // Simular llamada API (reemplazar con llamada real)
-    setTimeout(() => {
-      // Remover de la lista de alertas activas
-      this.alertas = this.alertas.filter(a => a.id !== this.alertaSeleccionada!.id);
-      this.alertasBackend = this.alertasBackend.filter(a => a.id !== this.alertaSeleccionada!.id);
+    // Llamada real al backend
+    this.alertService.resolveAlert(this.alertaSeleccionada.id, this.justificacionResolucion, this.accionCorrectiva).subscribe({
+      next: (response: any) => {
+        console.log('✅ Alerta resuelta exitosamente:', response);
+        
+        // Remover de la lista de alertas activas
+        this.alertas = this.alertas.filter(a => a.id !== this.alertaSeleccionada!.id);
+        this.alertasBackend = this.alertasBackend.filter(a => a.id !== this.alertaSeleccionada!.id);
 
-      // Actualizar el total de alertas
-      this.totalAlertas = Math.max(0, this.totalAlertas - 1);
+        // Actualizar el total de alertas
+        this.totalAlertas = Math.max(0, this.totalAlertas - 1);
 
-      this.loadingService.hide();
-      this.toastService.showSuccess('Alerta resuelta exitosamente');
-      this.cerrarModalGestion();
+        this.loadingService.hide();
+        this.toastService.showSuccess('Alerta resuelta exitosamente');
+        this.cerrarModalGestion();
 
-      // Actualizar resumen inmediatamente
-      this.cargarResumenCompleto();
-    }, 1000);
+        // Actualizar resumen inmediatamente
+        this.cargarResumenCompleto();
+      },
+      error: (error: any) => {
+        console.error('❌ Error al resolver alerta:', error);
+        this.loadingService.hide();
+        this.toastService.showError(error.message || 'Error al resolver la alerta');
+      }
+    });
   }
 }

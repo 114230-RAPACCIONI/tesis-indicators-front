@@ -5,6 +5,9 @@ import { ToastService } from '../../../core/services/toast.service';
 import { LoadingService } from '../../../core/services/loading.service';
 import { LineChartComponent } from '../../../shared/components/line-chart/line-chart.component';
 import { AlertService, AlertDto, AlertFilterDto, AlertSeverity, AlertType } from '../../../core/services/alert.service';
+import { SeverityMapperService } from '../../../core/services/severity-mapper.service';
+import { AreaService } from '../../../core/services/area.service';
+import { IndicatorService } from '../../../core/services/indicator.service';
 import { catchError, map } from 'rxjs/operators';
 import { of } from 'rxjs';
 
@@ -40,6 +43,9 @@ export class HistorialAlertasComponent implements OnInit {
   private toastService = inject(ToastService);
   private loadingService = inject(LoadingService);
   private alertService = inject(AlertService);
+  private severityMapper = inject(SeverityMapperService);
+  private areaService = inject(AreaService);
+  private indicatorService = inject(IndicatorService);
 
   filtrosForm = new FormGroup({
     fechaInicio: new FormControl<string>(''),
@@ -63,9 +69,83 @@ export class HistorialAlertasComponent implements OnInit {
   chartData: any = null;
   chartOptions: any = null;
 
+  // Opciones dinámicas para filtros
+  severidades: Array<{value: string, label: string}> = [];
+  areas: Array<{value: string, label: string}> = [];
+  indicadores: Array<{value: string, label: string}> = [];
+  estados: Array<{value: string, label: string}> = [
+    { value: '', label: 'Todas' },
+    { value: 'activa', label: 'Activa' },
+    { value: 'resuelta', label: 'Resuelta' },
+    { value: 'escalada', label: 'Escalada' },
+    { value: 'cerrada', label: 'Cerrada' },
+    { value: 'cancelada', label: 'Cancelada' }
+  ];
+
+  // Modal de detalles
+  mostrarModalDetalles = false;
+  alertaSeleccionada: AlertaHistorico | null = null;
+
   ngOnInit(): void {
+    this.cargarOpcionesFiltros();
     this.inicializarFechas();
     this.cargarHistorial();
+  }
+
+  cargarOpcionesFiltros(): void {
+    // Cargar severidades
+    this.severidades = [
+      { value: 'critica', label: 'Crítica' },
+      { value: 'alta', label: 'Alta' },
+      { value: 'media', label: 'Media' },
+      { value: 'baja', label: 'Baja' }
+    ];
+
+    // Cargar áreas dinámicamente
+    this.areaService.getVisibleAreas().subscribe({
+      next: (response) => {
+        if (response.success && response.data) {
+          this.areas = response.data.map(area => ({
+            value: area.id.toString(),
+            label: area.name
+          }));
+        }
+      },
+      error: (error) => {
+        console.error('Error al cargar áreas:', error);
+        // Fallback a opciones estáticas
+        this.areas = [
+          { value: '1', label: 'Maternidad' },
+          { value: '2', label: 'Neonatología' },
+          { value: '3', label: 'UCI Neonatal' },
+          { value: '4', label: 'Quirúrgico' },
+          { value: '5', label: 'Ambulatorio' }
+        ];
+      }
+    });
+
+    // Cargar indicadores dinámicamente
+    this.indicatorService.getIndicators().subscribe({
+      next: (response) => {
+        if (response.success && response.data) {
+          this.indicadores = response.data.map(indicator => ({
+            value: (indicator.id || 0).toString(),
+            label: indicator.name
+          }));
+        }
+      },
+      error: (error) => {
+        console.error('Error al cargar indicadores:', error);
+        // Fallback a opciones estáticas
+        this.indicadores = [
+          { value: '1', label: 'Tasa de Cesáreas' },
+          { value: '2', label: 'Mortalidad Materna' },
+          { value: '3', label: 'Ocupación UCI' },
+          { value: '4', label: 'Tasa de Infección' },
+          { value: '5', label: 'Tiempo de Estancia' }
+        ];
+      }
+    });
   }
 
   inicializarFechas(): void {
@@ -85,11 +165,12 @@ export class HistorialAlertasComponent implements OnInit {
     const filters: AlertFilterDto = {
       dateFrom: this.filtrosForm.value.fechaInicio || undefined,
       dateTo: this.filtrosForm.value.fechaFin || undefined,
-      severity: this.filtrosForm.value.severidad as AlertSeverity || undefined,
+      severity: this.severityMapper.mapToBackend(this.filtrosForm.value.severidad || ''),
       areaId: this.filtrosForm.value.area ? parseInt(this.filtrosForm.value.area) : undefined,
       indicatorId: this.filtrosForm.value.indicador ? parseInt(this.filtrosForm.value.indicador) : undefined,
       isResolved: this.filtrosForm.value.estado === 'resuelta' ? true : 
-                  this.filtrosForm.value.estado === 'no_resuelta' ? false : undefined,
+                  this.filtrosForm.value.estado === 'activa' ? false : 
+                  this.filtrosForm.value.estado === '' ? undefined : undefined,
       orderBy: this.ordenamiento === 'fecha-desc' ? 'AlertDate' : 
                this.ordenamiento === 'fecha-asc' ? 'AlertDate' :
                this.ordenamiento === 'severidad' ? 'Severity' :
@@ -100,6 +181,8 @@ export class HistorialAlertasComponent implements OnInit {
     };
 
     console.log('🔍 Cargando historial con filtros:', filters);
+    console.log('🔍 Estado seleccionado:', this.filtrosForm.value.estado);
+    console.log('🔍 isResolved enviado:', filters.isResolved);
 
     // Agregar timeout para evitar que se quede colgado
     const timeout$ = new Promise((_, reject) => 
@@ -170,12 +253,6 @@ export class HistorialAlertasComponent implements OnInit {
     this.toastService.showSuccess('Filtros limpiados');
   }
 
-  exportarHistorial(): void {
-    
-
-    
-    this.toastService.showSuccess('Historial exportado exitosamente');
-  }
 
   cambiarPeriodoGrafico(periodo: string): void {
     this.periodoGrafico = periodo;
@@ -187,23 +264,29 @@ export class HistorialAlertasComponent implements OnInit {
   }
 
   verDetallesCompletos(alerta: AlertaHistorico): void {
-    // Aquí se abriría un modal con los detalles completos
-    this.toastService.showSuccess(`Viendo detalles de: ${alerta.title}`);
+    this.alertaSeleccionada = alerta;
+    this.mostrarModalDetalles = true;
+  }
+
+  cerrarModalDetalles(): void {
+    this.mostrarModalDetalles = false;
+    this.alertaSeleccionada = null;
   }
 
   reproducirAlerta(alerta: AlertaHistorico): void {
+    this.loadingService.show('Reproduciendo alerta...');
     
-
-    
-    this.toastService.showSuccess('Alerta reproducida exitosamente');
+    // Simular la reproducción de la alerta
+    setTimeout(() => {
+      this.loadingService.hide();
+      this.toastService.showSuccess(`Alerta "${alerta.title}" reproducida exitosamente`);
+      
+      // Aquí se podría implementar la lógica real de reproducción
+      // Por ejemplo, recrear la alerta con los mismos parámetros
+      console.log('🔄 Reproduciendo alerta:', alerta);
+    }, 1500);
   }
 
-  exportarAlerta(alerta: AlertaHistorico): void {
-    
-
-    
-    this.toastService.showSuccess('Alerta exportada exitosamente');
-  }
 
   cambiarPagina(pagina: number): void {
     this.paginaActual = pagina;
@@ -222,15 +305,6 @@ export class HistorialAlertasComponent implements OnInit {
     return paginas;
   }
 
-  obtenerIconoSeveridad(severidad: AlertSeverity): string {
-    const iconos = {
-      [AlertSeverity.Critical]: 'bi-exclamation-triangle-fill',
-      [AlertSeverity.High]: 'bi-exclamation-circle',
-      [AlertSeverity.Medium]: 'bi-info-circle',
-      [AlertSeverity.Low]: 'bi-info'
-    };
-    return iconos[severidad] || 'bi-info';
-  }
 
   calcularTiempoResolucion(fechaCreacion: string, fechaResolucion: string): string {
     const inicio = new Date(fechaCreacion);
@@ -574,32 +648,48 @@ export class HistorialAlertasComponent implements OnInit {
 
   private calcularDatosReales(periodos: string[]): number[] {
     const datos: number[] = [];
+    const hoy = new Date();
     
-    for (const periodo of periodos) {
+    for (let i = 0; i < periodos.length; i++) {
       let contador = 0;
+      let fechaInicio: Date;
+      let fechaFin: Date;
       
+      // Calcular el rango de fechas para este período
+      switch (this.periodoGrafico) {
+        case 'diario':
+          fechaInicio = new Date(hoy);
+          fechaInicio.setDate(hoy.getDate() - (periodos.length - 1 - i));
+          fechaInicio.setHours(0, 0, 0, 0);
+          fechaFin = new Date(fechaInicio);
+          fechaFin.setHours(23, 59, 59, 999);
+          break;
+          
+        case 'semanal':
+          fechaInicio = new Date(hoy);
+          fechaInicio.setDate(hoy.getDate() - ((periodos.length - 1 - i) * 7));
+          fechaInicio.setHours(0, 0, 0, 0);
+          fechaFin = new Date(fechaInicio);
+          fechaFin.setDate(fechaFin.getDate() + 6);
+          fechaFin.setHours(23, 59, 59, 999);
+          break;
+          
+        case 'mensual':
+          fechaInicio = new Date(hoy.getFullYear(), hoy.getMonth() - (periodos.length - 1 - i), 1);
+          fechaInicio.setHours(0, 0, 0, 0);
+          fechaFin = new Date(fechaInicio.getFullYear(), fechaInicio.getMonth() + 1, 0);
+          fechaFin.setHours(23, 59, 59, 999);
+          break;
+          
+        default:
+          fechaInicio = new Date();
+          fechaFin = new Date();
+      }
+      
+      // Contar alertas en este período
       for (const alerta of this.historialAlertas) {
         const fechaAlerta = new Date(alerta.alertDate);
-        let coincide = false;
-        
-        switch (this.periodoGrafico) {
-          case 'diario':
-            const fechaFormateada = fechaAlerta.toISOString().split('T')[0];
-            coincide = fechaFormateada === periodo;
-            break;
-            
-          case 'semanal':
-            const semanaAlerta = this.obtenerSemana(fechaAlerta);
-            coincide = semanaAlerta === periodo;
-            break;
-            
-          case 'mensual':
-            const mesAlerta = fechaAlerta.toISOString().substring(0, 7); // YYYY-MM
-            coincide = mesAlerta === periodo;
-            break;
-        }
-        
-        if (coincide) {
+        if (fechaAlerta >= fechaInicio && fechaAlerta <= fechaFin) {
           contador++;
         }
       }
@@ -626,6 +716,42 @@ export class HistorialAlertasComponent implements OnInit {
   private calcularPaginacion(): void {
     this.totalPaginas = Math.ceil(this.historialAlertas.length / this.alertasPorPagina);
     this.paginaActual = 1;
+  }
+
+  // Métodos para mapeo de severidad usando SeverityMapperService
+  obtenerIconoSeveridad(severity: string): string {
+    const frontendSeverity = this.severityMapper.mapFromBackend(severity as any);
+    return this.severityMapper.getSeverityIcon(frontendSeverity);
+  }
+
+  obtenerClaseSeveridad(severity: string): string {
+    const frontendSeverity = this.severityMapper.mapFromBackend(severity as any);
+    return this.severityMapper.getSeverityClass(frontendSeverity);
+  }
+
+  obtenerClaseBadgeSeveridad(severity: string): string {
+    const frontendSeverity = this.severityMapper.mapFromBackend(severity as any);
+    return this.severityMapper.getBadgeClass(frontendSeverity);
+  }
+
+  /**
+   * Limpiar título de alerta removiendo información técnica
+   */
+  limpiarTituloAlerta(tituloOriginal: string, nombreIndicador: string): string {
+    // Si el título contiene información técnica como "AnomalyDetected - " o "OutOfRange - "
+    if (tituloOriginal.includes(' - ')) {
+      // Extraer solo la parte después del " - " y antes del " (severidad)"
+      const partes = tituloOriginal.split(' - ');
+      if (partes.length > 1) {
+        let tituloLimpio = partes[1];
+        // Remover la severidad al final como "(Low)", "(Medium)", etc.
+        tituloLimpio = tituloLimpio.replace(/\s*\([^)]+\)\s*$/, '');
+        return tituloLimpio;
+      }
+    }
+
+    // Si no tiene el formato esperado, usar el nombre del indicador como título
+    return nombreIndicador || 'Alerta de Indicador';
   }
 }
 

@@ -114,7 +114,9 @@ export class NotificationService {
 
       // @ts-ignore - SignalR está disponible globalmente
       this.hubConnection = new signalR.HubConnectionBuilder()
-        .withUrl(`${environment.apiUrl}/notification-hub?access_token=${token}`)
+        .withUrl(`${environment.apiUrl}/notification-hub?access_token=${token}`, {
+          accessTokenFactory: () => token || ''
+        })
         .withAutomaticReconnect()
         .build();
 
