@@ -492,6 +492,37 @@ body, html {
   }
 }
 
+/* Footer con enlaces */
+.login-footer-links {
+  margin-top: 2rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--color-borde);
+  text-align: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.login-footer-link {
+  color: var(--color-texto-lighter);
+  font-size: 0.875rem;
+  text-decoration: none;
+  transition: all 0.3s ease;
+  font-weight: 500;
+}
+
+.login-footer-link:hover {
+  color: var(--color-primario);
+  text-decoration: underline;
+}
+
+.login-footer-separator {
+  color: var(--color-borde);
+  font-size: 0.875rem;
+}
+
 /* Eliminar estilos de la card anterior */
 .login-split-formbox, .login-split-form-title, .login-split-formbox form, .login-split-input, .login-split-btn {
   all: unset;

@@ -2,6 +2,16 @@ import {Routes} from '@angular/router';
 import { requireAdmin, requireGestor, requireAuth, requireNotificationAccess, requireNotificationManagement, requireNotificationHistory } from './core/guards/auth.guard';
 
 export const routes: Routes = [
+  // Rutas públicas - Términos y Condiciones y FAQ
+  {
+    path: 'terms', loadComponent: () =>
+      import('./shared/components/terms-and-conditions/terms-and-conditions.component').then(m => m.TermsAndConditionsComponent)
+  },
+  {
+    path: 'faq', loadComponent: () =>
+      import('./shared/components/faq/faq.component').then(m => m.FaqComponent)
+  },
+
   // Login
   {
     path: 'login', loadComponent: () =>

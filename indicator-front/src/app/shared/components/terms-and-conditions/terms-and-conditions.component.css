@@ -1,0 +1,40 @@
+.container-fluid {
+  background-color: #f8f9fa;
+  min-height: calc(100vh - 56px);
+}
+
+.card {
+  border-radius: 12px;
+}
+
+h1, h2 {
+  color: #1976d2;
+}
+
+section {
+  line-height: 1.8;
+}
+
+.alert {
+  border-radius: 8px;
+  border-left: 4px solid;
+}
+
+.alert-warning {
+  border-left-color: #ffc107;
+}
+
+.alert-info {
+  border-left-color: #0dcaf0;
+}
+
+.btn {
+  border-radius: 8px;
+  padding: 0.6rem 1.5rem;
+  font-weight: 500;
+}
+
+ul li {
+  line-height: 2;
+}
+

@@ -3,7 +3,27 @@ import { CommonModule } from '@angular/common';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ToastService } from '../../../core/services/toast.service';
 import { LoadingService } from '../../../core/services/loading.service';
-import { AlertConfigurationService, AlertConfigurationDto, CreateAlertConfigurationDto, UpdateAlertConfigurationDto, AlertType, AlertSeverity } from '../../../core/services/alert-configuration.service';
+import { 
+  AlertConfigurationService, 
+  AlertConfigurationDto, 
+  CreateAlertConfigurationDto, 
+  UpdateAlertConfigurationDto, 
+  AlertType, 
+  AlertSeverity,
+  GeneralConfigurationDto,
+  CreateGeneralConfigurationDto,
+  NotificationConfigurationDto,
+  CreateNotificationConfigurationDto,
+  TestNotificationDto
+} from '../../../core/services/alert-configuration.service';
+import { 
+  NotificationTemplateService, 
+  NotificationTemplateDto, 
+  CreateNotificationTemplateDto, 
+  UpdateNotificationTemplateDto,
+  NotificationTemplateType,
+  NotificationChannel
+} from '../../../core/services/notification-template.service';
 import { AreaService } from '../../../core/services/area.service';
 import { IndicatorService } from '../../../core/services/indicator.service';
 
@@ -21,6 +41,7 @@ interface Umbral {
   activo: boolean;
 }
 
+// Interface para compatibilidad con el HTML existente
 interface Plantilla {
   id: number;
   nombre: string;
@@ -53,6 +74,7 @@ export class ConfiguracionAlertasComponent implements OnInit {
   private toastService = inject(ToastService);
   private loadingService = inject(LoadingService);
   private alertConfigService = inject(AlertConfigurationService);
+  private templateService = inject(NotificationTemplateService);
   private areaService = inject(AreaService);
   private indicatorService = inject(IndicatorService);
 
@@ -79,6 +101,7 @@ export class ConfiguracionAlertasComponent implements OnInit {
   // Datos dinámicos
   umbrales: Umbral[] = [];
   plantillas: Plantilla[] = [];
+  plantillasReales: NotificationTemplateDto[] = [];
   areas: Area[] = [];
   indicadores: Indicator[] = [];
   configuraciones: AlertConfigurationDto[] = [];
@@ -91,12 +114,14 @@ export class ConfiguracionAlertasComponent implements OnInit {
   cargandoConfiguraciones = false;
   cargandoAreas = false;
   cargandoIndicadores = false;
+  cargandoPlantillas = false;
 
   ngOnInit(): void {
     this.cargarConfiguracion();
     this.cargarDatosDinamicos();
     this.cargarUmbrales();
     this.cargarPlantillas();
+    this.cargarConfiguracionesGuardadas();
   }
 
   cargarConfiguracion(): void {
@@ -189,8 +214,9 @@ export class ConfiguracionAlertasComponent implements OnInit {
         console.error('Error cargando configuraciones:', error);
         this.cargandoConfiguraciones = false;
         this.toastService.showError('Error al cargar las configuraciones');
-        // Usar datos simulados como fallback
+        // Usar datos simulados como fallback solo en caso de error
         this.umbrales = this.generarUmbralesSimulados();
+        console.warn('Usando umbrales simulados como fallback debido a error de conexión');
       }
     });
   }
@@ -254,50 +280,67 @@ export class ConfiguracionAlertasComponent implements OnInit {
 
     this.loadingService.show('Guardando configuración general...');
     
-    // TODO: Implementar endpoint en el backend para guardar configuración general
-    // Por ahora simulamos el guardado
-    setTimeout(() => {
-      this.loadingService.hide();
-      this.toastService.showSuccess('Configuración general guardada exitosamente');
-      
-      // Aquí se actualizarían las configuraciones en el backend
-      console.log('Configuración a guardar:', this.configuracionGeneralForm.value);
-      
-      // Ejemplo de cómo sería la llamada real:
-      // this.alertConfigService.saveGeneralConfiguration(this.configuracionGeneralForm.value).subscribe({
-      //   next: (response) => {
-      //     this.loadingService.hide();
-      //     if (response.success) {
-      //       this.toastService.showSuccess('Configuración general guardada exitosamente');
-      //     } else {
-      //       this.toastService.showError(response.message || 'Error al guardar la configuración');
-      //     }
-      //   },
-      //   error: (error) => {
-      //     this.loadingService.hide();
-      //     this.toastService.showError('Error al guardar la configuración');
-      //   }
-      // });
-    }, 1000);
+    const configDto: CreateGeneralConfigurationDto = {
+      activarAlertas: this.configuracionGeneralForm.value.activarAlertas || true,
+      frecuenciaVerificacion: this.configuracionGeneralForm.value.frecuenciaVerificacion || 15,
+      retencionAlertas: this.configuracionGeneralForm.value.retencionAlertas || 90,
+      autoEscalacion: this.configuracionGeneralForm.value.autoEscalacion || true,
+      tiempoEscalacion: this.configuracionGeneralForm.value.tiempoEscalacion || 24,
+      modoPrueba: this.configuracionGeneralForm.value.modoPrueba || false
+    };
+    
+    this.alertConfigService.saveGeneralConfiguration(configDto).subscribe({
+      next: (response) => {
+        this.loadingService.hide();
+        if (response.success && response.data) {
+          this.toastService.showSuccess('Configuración general guardada exitosamente');
+          console.log('Configuración guardada:', response.data);
+        } else {
+          this.toastService.showError(response.message || 'Error al guardar la configuración');
+        }
+      },
+      error: (error) => {
+        this.loadingService.hide();
+        console.error('Error guardando configuración general:', error);
+        this.toastService.showError('Error al guardar la configuración general');
+      }
+    });
   }
 
   restaurarConfiguracionGeneral(): void {
-    this.configuracionGeneralForm.patchValue({
-      activarAlertas: true,
-      frecuenciaVerificacion: 15,
-      retencionAlertas: 90,
-      autoEscalacion: true,
-      tiempoEscalacion: 24,
-      modoPrueba: false
+    this.loadingService.show('Restaurando valores...');
+    
+    this.alertConfigService.restoreGeneralConfiguration().subscribe({
+      next: (response) => {
+        this.loadingService.hide();
+        if (response.success && response.data) {
+          // Actualizar el formulario con los valores restaurados
+          this.configuracionGeneralForm.patchValue({
+            activarAlertas: response.data.activarAlertas,
+            frecuenciaVerificacion: response.data.frecuenciaVerificacion,
+            retencionAlertas: response.data.retencionAlertas,
+            autoEscalacion: response.data.autoEscalacion,
+            tiempoEscalacion: response.data.tiempoEscalacion,
+            modoPrueba: response.data.modoPrueba
+          });
+          this.toastService.showSuccess('Valores restaurados exitosamente');
+        } else {
+          this.toastService.showError(response.message || 'Error al restaurar los valores');
+        }
+      },
+      error: (error) => {
+        this.loadingService.hide();
+        console.error('Error restaurando configuración general:', error);
+        this.toastService.showError('Error al restaurar la configuración general');
+      }
     });
-    this.toastService.showSuccess('Valores restaurados');
   }
 
   cargarUmbrales(): void {
     // Los umbrales se cargan desde cargarConfiguraciones() que obtiene datos reales del backend
-    // Solo usamos datos simulados si no hay datos reales disponibles
+    // Solo usamos datos simulados como último recurso si no hay datos reales disponibles
     if (this.umbrales.length === 0 && this.configuraciones.length === 0) {
-      console.warn('No hay configuraciones disponibles, usando datos de ejemplo');
+      console.warn('No hay configuraciones disponibles, usando datos de ejemplo como fallback');
       this.umbrales = this.generarUmbralesSimulados();
     }
   }
@@ -483,7 +526,17 @@ export class ConfiguracionAlertasComponent implements OnInit {
         escalationHours: config.escalationHours,
         description: config.description
       })),
-      plantillas: this.plantillas,
+      plantillas: this.plantillasReales.map(plantilla => ({
+        name: plantilla.name,
+        type: plantilla.type,
+        channel: plantilla.channel,
+        subject: plantilla.subject,
+        content: plantilla.content,
+        variables: plantilla.variables,
+        isActive: plantilla.isActive,
+        isSystemTemplate: plantilla.isSystemTemplate,
+        description: plantilla.description
+      })),
       fechaExportacion: new Date().toISOString(),
       version: '1.0'
     };
@@ -514,83 +567,354 @@ export class ConfiguracionAlertasComponent implements OnInit {
 
     this.loadingService.show('Guardando configuración de notificaciones...');
     
-    // Aquí se implementaría la llamada real al backend
-    setTimeout(() => {
-      this.loadingService.hide();
-      this.toastService.showSuccess('Configuración de notificaciones guardada exitosamente');
-      
-      console.log('Configuración de notificaciones:', this.notificacionesForm.value);
-    }, 1000);
+    const configDto: CreateNotificationConfigurationDto = {
+      notificacionesEmail: this.notificacionesForm.value.notificacionesEmail || false,
+      notificacionesSMS: this.notificacionesForm.value.notificacionesSMS || false,
+      notificacionesPush: this.notificacionesForm.value.notificacionesPush || false,
+      notificacionesWebhook: this.notificacionesForm.value.notificacionesWebhook || false,
+      emailDestinatarios: this.notificacionesForm.value.emailDestinatarios || '',
+      telefonosSMS: this.notificacionesForm.value.telefonosSMS || '',
+      urlWebhook: this.notificacionesForm.value.urlWebhook || '',
+      horarioNotificaciones: this.notificacionesForm.value.horarioNotificaciones || '24h'
+    };
+    
+    this.alertConfigService.saveNotificationConfiguration(configDto).subscribe({
+      next: (response) => {
+        this.loadingService.hide();
+        if (response.success && response.data) {
+          this.toastService.showSuccess('Configuración de notificaciones guardada exitosamente');
+          console.log('Configuración de notificaciones guardada:', response.data);
+        } else {
+          this.toastService.showError(response.message || 'Error al guardar la configuración');
+        }
+      },
+      error: (error) => {
+        this.loadingService.hide();
+        console.error('Error guardando configuración de notificaciones:', error);
+        this.toastService.showError('Error al guardar la configuración de notificaciones');
+      }
+    });
   }
 
   restaurarNotificaciones(): void {
-    this.notificacionesForm.patchValue({
-      notificacionesEmail: true,
-      notificacionesSMS: false,
-      notificacionesPush: true,
-      notificacionesWebhook: false,
-      emailDestinatarios: 'admin@hospital.com, director@hospital.com',
-      telefonosSMS: '',
-      urlWebhook: '',
-      horarioNotificaciones: '24h'
+    this.loadingService.show('Restaurando notificaciones...');
+    
+    this.alertConfigService.restoreNotificationConfiguration().subscribe({
+      next: (response) => {
+        this.loadingService.hide();
+        if (response.success && response.data) {
+          // Actualizar el formulario con los valores restaurados
+          this.notificacionesForm.patchValue({
+            notificacionesEmail: response.data.notificacionesEmail,
+            notificacionesSMS: response.data.notificacionesSMS,
+            notificacionesPush: response.data.notificacionesPush,
+            notificacionesWebhook: response.data.notificacionesWebhook,
+            emailDestinatarios: response.data.emailDestinatarios,
+            telefonosSMS: response.data.telefonosSMS,
+            urlWebhook: response.data.urlWebhook,
+            horarioNotificaciones: response.data.horarioNotificaciones
+          });
+          this.toastService.showSuccess('Valores de notificaciones restaurados exitosamente');
+        } else {
+          this.toastService.showError(response.message || 'Error al restaurar los valores');
+        }
+      },
+      error: (error) => {
+        this.loadingService.hide();
+        console.error('Error restaurando configuración de notificaciones:', error);
+        this.toastService.showError('Error al restaurar la configuración de notificaciones');
+      }
     });
-    this.toastService.showSuccess('Valores de notificaciones restaurados');
   }
 
   probarNotificaciones(): void {
     this.loadingService.show('Enviando notificación de prueba...');
     
-    // Simular envío de notificación de prueba
-    setTimeout(() => {
+    const configuracion = this.notificacionesForm.value;
+    
+    // Validar que al menos un tipo de notificación esté habilitado
+    if (!configuracion.notificacionesEmail && !configuracion.notificacionesSMS && 
+        !configuracion.notificacionesPush && !configuracion.notificacionesWebhook) {
       this.loadingService.hide();
-      this.toastService.showSuccess('Notificación de prueba enviada exitosamente');
-      
-      // Aquí se enviaría realmente la notificación de prueba
-      console.log('Enviando notificación de prueba con configuración:', this.notificacionesForm.value);
-    }, 2000);
+      this.toastService.showError('Debe habilitar al menos un tipo de notificación');
+      return;
+    }
+    
+    // Determinar qué tipo de notificación probar
+    let tipoNotificacion = 'email'; // Por defecto
+    if (configuracion.notificacionesEmail) tipoNotificacion = 'email';
+    else if (configuracion.notificacionesSMS) tipoNotificacion = 'sms';
+    else if (configuracion.notificacionesPush) tipoNotificacion = 'push';
+    else if (configuracion.notificacionesWebhook) tipoNotificacion = 'webhook';
+    
+    const testDto: TestNotificationDto = {
+      tipoNotificacion: tipoNotificacion,
+      mensajePrueba: 'Esta es una notificación de prueba del sistema de alertas hospitalarias.',
+      destinatario: tipoNotificacion === 'email' ? configuracion.emailDestinatarios?.split(',')[0]?.trim() : 
+                   tipoNotificacion === 'sms' ? configuracion.telefonosSMS?.split(',')[0]?.trim() : undefined
+    };
+    
+    this.alertConfigService.testNotification(testDto).subscribe({
+      next: (response) => {
+        this.loadingService.hide();
+        if (response.success) {
+          this.toastService.showSuccess(response.message || 'Notificación de prueba enviada exitosamente');
+        } else {
+          this.toastService.showError(response.message || 'Error al enviar la notificación de prueba');
+        }
+      },
+      error: (error) => {
+        this.loadingService.hide();
+        console.error('Error enviando notificación de prueba:', error);
+        this.toastService.showError('Error al enviar la notificación de prueba');
+      }
+    });
   }
 
   cargarPlantillas(): void {
-    // TODO: Implementar endpoint en el backend para cargar plantillas
-    // Por ahora usamos datos simulados
-    this.plantillas = this.generarPlantillasSimuladas();
-    this.toastService.showSuccess('Plantillas cargadas (datos de ejemplo)');
+    this.cargandoPlantillas = true;
     
-    // Ejemplo de cómo sería la llamada real:
-    // this.alertConfigService.getTemplates().subscribe({
-    //   next: (response) => {
-    //     if (response.success && response.data) {
-    //       this.plantillas = response.data;
-    //     }
-    //   },
-    //   error: (error) => {
-    //     console.error('Error cargando plantillas:', error);
-    //     this.toastService.showError('Error al cargar las plantillas');
-    //   }
-    // });
+    this.templateService.getAll().subscribe({
+      next: (response) => {
+        this.cargandoPlantillas = false;
+        if (response.success && response.data) {
+          this.plantillasReales = response.data;
+          // Convertir plantillas reales a formato compatible con el HTML
+          this.plantillas = this.convertirPlantillasRealesAFormatoCompatible(response.data);
+          this.toastService.showSuccess(`Plantillas cargadas exitosamente (${response.data.length} plantillas)`);
+          console.log('Plantillas cargadas:', this.plantillasReales);
+        } else {
+          this.toastService.showError(response.message || 'Error al cargar las plantillas');
+          // Usar datos simulados como fallback solo en caso de error
+          this.plantillas = this.generarPlantillasSimuladas();
+          console.warn('Usando plantillas simuladas como fallback debido a error del backend');
+        }
+      },
+      error: (error) => {
+        this.cargandoPlantillas = false;
+        console.error('Error cargando plantillas:', error);
+        this.toastService.showError('Error al cargar las plantillas');
+        // Usar datos simulados como fallback solo en caso de error
+        this.plantillas = this.generarPlantillasSimuladas();
+        console.warn('Usando plantillas simuladas como fallback debido a error de conexión');
+      }
+    });
+  }
+
+  cargarConfiguracionesGuardadas(): void {
+    // Cargar configuración general desde el backend
+    this.alertConfigService.getGeneralConfiguration().subscribe({
+      next: (response) => {
+        if (response.success && response.data) {
+          this.configuracionGeneralForm.patchValue({
+            activarAlertas: response.data.activarAlertas,
+            frecuenciaVerificacion: response.data.frecuenciaVerificacion,
+            retencionAlertas: response.data.retencionAlertas,
+            autoEscalacion: response.data.autoEscalacion,
+            tiempoEscalacion: response.data.tiempoEscalacion,
+            modoPrueba: response.data.modoPrueba
+          });
+          console.log('Configuración general cargada:', response.data);
+        }
+      },
+      error: (error) => {
+        console.error('Error cargando configuración general:', error);
+      }
+    });
+
+    // Cargar configuración de notificaciones desde el backend
+    this.alertConfigService.getNotificationConfiguration().subscribe({
+      next: (response) => {
+        if (response.success && response.data) {
+          this.notificacionesForm.patchValue({
+            notificacionesEmail: response.data.notificacionesEmail,
+            notificacionesSMS: response.data.notificacionesSMS,
+            notificacionesPush: response.data.notificacionesPush,
+            notificacionesWebhook: response.data.notificacionesWebhook,
+            emailDestinatarios: response.data.emailDestinatarios,
+            telefonosSMS: response.data.telefonosSMS,
+            urlWebhook: response.data.urlWebhook,
+            horarioNotificaciones: response.data.horarioNotificaciones
+          });
+          console.log('Configuración de notificaciones cargada:', response.data);
+        }
+      },
+      error: (error) => {
+        console.error('Error cargando configuración de notificaciones:', error);
+      }
+    });
   }
 
   agregarPlantilla(): void {
-    // TODO: Implementar modal para agregar plantilla
-    this.toastService.showSuccess('Funcionalidad de agregar plantilla - Pendiente de implementar');
+    // Crear una nueva plantilla por defecto
+    const nuevaPlantilla: CreateNotificationTemplateDto = {
+      name: 'Nueva Plantilla',
+      type: NotificationTemplateType.ThresholdAlert,
+      channel: NotificationChannel.Email,
+      subject: 'Nueva Alerta: {indicador}',
+      content: 'Se ha detectado una nueva alerta en el indicador {indicador} del área {area}. Valor actual: {valor}.',
+      variables: JSON.stringify(['{indicador}', '{area}', '{valor}', '{fecha}']),
+      isActive: true,
+      isSystemTemplate: false,
+      description: 'Plantilla creada desde el sistema'
+    };
+
+    this.loadingService.show('Creando nueva plantilla...');
+    
+    this.templateService.create(nuevaPlantilla).subscribe({
+      next: (response) => {
+        this.loadingService.hide();
+        if (response.success && response.data) {
+          this.toastService.showSuccess('Plantilla creada exitosamente');
+          this.cargarPlantillas(); // Recargar la lista
+        } else {
+          this.toastService.showError(response.message || 'Error al crear la plantilla');
+        }
+      },
+      error: (error) => {
+        this.loadingService.hide();
+        console.error('Error creando plantilla:', error);
+        this.toastService.showError('Error al crear la plantilla');
+      }
+    });
   }
 
   editarPlantilla(plantilla: Plantilla): void {
-    // TODO: Implementar modal para editar plantilla
-    this.toastService.showSuccess(`Editando plantilla: ${plantilla.nombre} - Pendiente de implementar`);
+    // Encontrar la plantilla real correspondiente
+    const plantillaReal = this.plantillasReales.find(p => p.id === plantilla.id);
+    if (!plantillaReal) {
+      this.toastService.showError('No se encontró la plantilla');
+      return;
+    }
+
+    // Crear DTO de actualización
+    const updateDto: UpdateNotificationTemplateDto = {
+      name: plantilla.nombre,
+      type: this.convertirTipoStringAEnum(plantilla.tipo),
+      channel: this.convertirCanalStringAEnum(plantilla.tipo),
+      subject: plantilla.asunto,
+      content: plantilla.contenido,
+      variables: JSON.stringify(plantilla.variables),
+      isActive: true,
+      isSystemTemplate: plantillaReal.isSystemTemplate,
+      description: `Plantilla editada: ${plantilla.nombre}`
+    };
+
+    this.loadingService.show('Actualizando plantilla...');
+    
+    this.templateService.update(plantilla.id, updateDto).subscribe({
+      next: (response) => {
+        this.loadingService.hide();
+        if (response.success && response.data) {
+          this.toastService.showSuccess(`Plantilla ${plantilla.nombre} actualizada exitosamente`);
+          this.cargarPlantillas(); // Recargar la lista
+        } else {
+          this.toastService.showError(response.message || 'Error al actualizar la plantilla');
+        }
+      },
+      error: (error) => {
+        this.loadingService.hide();
+        console.error('Error actualizando plantilla:', error);
+        this.toastService.showError('Error al actualizar la plantilla');
+      }
+    });
   }
 
   eliminarPlantilla(plantilla: Plantilla): void {
-    // TODO: Implementar eliminación real de plantilla
-    this.plantillas = this.plantillas.filter(p => p.id !== plantilla.id);
-    this.toastService.showSuccess('Plantilla eliminada (solo localmente) - Pendiente de implementar');
+    // Verificar si es una plantilla del sistema
+    const plantillaReal = this.plantillasReales.find(p => p.id === plantilla.id);
+    if (plantillaReal?.isSystemTemplate) {
+      this.toastService.showError('No se puede eliminar una plantilla del sistema');
+      return;
+    }
+
+    this.loadingService.show('Eliminando plantilla...');
+    
+    this.templateService.delete(plantilla.id).subscribe({
+      next: (response) => {
+        this.loadingService.hide();
+        if (response.success) {
+          this.plantillas = this.plantillas.filter(p => p.id !== plantilla.id);
+          this.plantillasReales = this.plantillasReales.filter(p => p.id !== plantilla.id);
+          this.toastService.showSuccess('Plantilla eliminada exitosamente');
+        } else {
+          this.toastService.showError(response.message || 'Error al eliminar la plantilla');
+        }
+      },
+      error: (error) => {
+        this.loadingService.hide();
+        console.error('Error eliminando plantilla:', error);
+        this.toastService.showError('Error al eliminar la plantilla');
+      }
+    });
   }
 
   importarPlantillas(): void {
-    // TODO: Implementar importación de plantillas
-    this.toastService.showSuccess('Funcionalidad de importar plantillas - Pendiente de implementar');
+    // Crear input file para seleccionar archivo
+    const input = document.createElement('input');
+    input.type = 'file';
+    input.accept = '.json';
+    input.onchange = (event: any) => {
+      const file = event.target.files[0];
+      if (file) {
+        this.loadingService.show('Importando plantillas...');
+        
+        const reader = new FileReader();
+        reader.onload = (e: any) => {
+          try {
+            const data = JSON.parse(e.target.result);
+            console.log('Datos de plantillas importados:', data);
+            
+            // Procesar cada plantilla importada
+            if (data.plantillas && Array.isArray(data.plantillas)) {
+              let importadas = 0;
+              let errores = 0;
+              
+              data.plantillas.forEach((plantilla: CreateNotificationTemplateDto) => {
+                this.templateService.create(plantilla).subscribe({
+                  next: (response) => {
+                    if (response.success) {
+                      importadas++;
+                    } else {
+                      errores++;
+                    }
+                    
+                    // Verificar si terminamos de procesar todas
+                    if (importadas + errores === data.plantillas.length) {
+                      this.loadingService.hide();
+                      this.toastService.showSuccess(`Importación completada: ${importadas} exitosas, ${errores} errores`);
+                      this.cargarPlantillas(); // Recargar la lista
+                    }
+                  },
+                  error: (error) => {
+                    errores++;
+                    if (importadas + errores === data.plantillas.length) {
+                      this.loadingService.hide();
+                      this.toastService.showSuccess(`Importación completada: ${importadas} exitosas, ${errores} errores`);
+                      this.cargarPlantillas();
+                    }
+                  }
+                });
+              });
+            } else {
+              this.loadingService.hide();
+              this.toastService.showError('Formato de archivo inválido');
+            }
+          } catch (error) {
+            this.loadingService.hide();
+            this.toastService.showError('Error al procesar el archivo');
+          }
+        };
+        reader.readAsText(file);
+      }
+    };
+    input.click();
   }
 
+  /**
+   * Genera datos simulados de umbrales como fallback cuando el backend no está disponible
+   * SOLO PARA CASOS DE ERROR - NO USAR EN PRODUCCIÓN NORMAL
+   */
   private generarUmbralesSimulados(): Umbral[] {
     return [
       {
@@ -656,6 +980,57 @@ export class ConfiguracionAlertasComponent implements OnInit {
     ];
   }
 
+  private convertirPlantillasRealesAFormatoCompatible(plantillasReales: NotificationTemplateDto[]): Plantilla[] {
+    return plantillasReales.map(plantilla => ({
+      id: plantilla.id,
+      nombre: plantilla.name,
+      tipo: this.convertirCanalEnumAString(plantilla.channel),
+      asunto: plantilla.subject || '',
+      contenido: plantilla.content,
+      variables: plantilla.variables ? JSON.parse(plantilla.variables) : []
+    }));
+  }
+
+  private convertirCanalEnumAString(channel: NotificationChannel): 'email' | 'sms' | 'push' | 'webhook' {
+    switch (channel) {
+      case NotificationChannel.Email:
+        return 'email';
+      case NotificationChannel.SMS:
+        return 'sms';
+      case NotificationChannel.Push:
+        return 'push';
+      case NotificationChannel.Webhook:
+        return 'webhook';
+      default:
+        return 'email';
+    }
+  }
+
+  private convertirCanalStringAEnum(tipo: string): NotificationChannel {
+    switch (tipo) {
+      case 'email':
+        return NotificationChannel.Email;
+      case 'sms':
+        return NotificationChannel.SMS;
+      case 'push':
+        return NotificationChannel.Push;
+      case 'webhook':
+        return NotificationChannel.Webhook;
+      default:
+        return NotificationChannel.Email;
+    }
+  }
+
+  private convertirTipoStringAEnum(tipo: string): NotificationTemplateType {
+    // Por simplicidad, mapeamos todos a ThresholdAlert
+    // En una implementación real, esto debería ser más específico
+    return NotificationTemplateType.ThresholdAlert;
+  }
+
+  /**
+   * Genera datos simulados de plantillas como fallback cuando el backend no está disponible
+   * SOLO PARA CASOS DE ERROR - NO USAR EN PRODUCCIÓN NORMAL
+   */
   private generarPlantillasSimuladas(): Plantilla[] {
     return [
       {

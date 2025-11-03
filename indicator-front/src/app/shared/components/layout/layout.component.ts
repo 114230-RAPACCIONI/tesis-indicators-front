@@ -1,6 +1,7 @@
 import { Component, inject, ChangeDetectorRef, AfterViewInit, ChangeDetectionStrategy, OnDestroy } from '@angular/core';
 import { SidebarComponent } from '../sidebar/sidebar.component';
 import { HeaderComponent } from '../header/header.component';
+import { FooterComponent } from '../footer/footer.component';
 import { RouterOutlet, NavigationEnd } from '@angular/router';
 import { LoadingComponent } from '../loading/loading.component';
 import { LoadingService } from '../../../core/services/loading.service';
@@ -16,6 +17,7 @@ import { Router } from '@angular/router';
     SidebarComponent,
     RouterOutlet,
     HeaderComponent,
+    FooterComponent,
     LoadingComponent,
     CommonModule
   ],

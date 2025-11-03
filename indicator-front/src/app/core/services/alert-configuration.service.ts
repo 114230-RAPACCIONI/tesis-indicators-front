@@ -3,6 +3,7 @@ import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { environment } from '../../../environmets/environment';
+import { ApiResponse } from '../models/area.model';
 
 // Interfaces basadas en los DTOs del backend
 export interface AlertConfigurationDto {
@@ -284,4 +285,112 @@ export class AlertConfigurationService {
       })
     );
   }
+
+  // ==================== CONFIGURACIÓN GENERAL ====================
+
+  /**
+   * Obtener configuración general del sistema de alertas
+   */
+  getGeneralConfiguration(): Observable<ApiResponse<GeneralConfigurationDto>> {
+    return this.http.get<ApiResponse<GeneralConfigurationDto>>(`${this.baseUrl}/general`);
+  }
+
+  /**
+   * Guardar configuración general del sistema de alertas
+   */
+  saveGeneralConfiguration(config: CreateGeneralConfigurationDto): Observable<ApiResponse<GeneralConfigurationDto>> {
+    return this.http.post<ApiResponse<GeneralConfigurationDto>>(`${this.baseUrl}/general`, config);
+  }
+
+  /**
+   * Restaurar configuración general a valores por defecto
+   */
+  restoreGeneralConfiguration(): Observable<ApiResponse<GeneralConfigurationDto>> {
+    return this.http.post<ApiResponse<GeneralConfigurationDto>>(`${this.baseUrl}/general/restore`, {});
+  }
+
+  // ==================== CONFIGURACIÓN DE NOTIFICACIONES ====================
+
+  /**
+   * Obtener configuración de notificaciones del sistema de alertas
+   */
+  getNotificationConfiguration(): Observable<ApiResponse<NotificationConfigurationDto>> {
+    return this.http.get<ApiResponse<NotificationConfigurationDto>>(`${this.baseUrl}/notifications`);
+  }
+
+  /**
+   * Guardar configuración de notificaciones del sistema de alertas
+   */
+  saveNotificationConfiguration(config: CreateNotificationConfigurationDto): Observable<ApiResponse<NotificationConfigurationDto>> {
+    return this.http.post<ApiResponse<NotificationConfigurationDto>>(`${this.baseUrl}/notifications`, config);
+  }
+
+  /**
+   * Restaurar configuración de notificaciones a valores por defecto
+   */
+  restoreNotificationConfiguration(): Observable<ApiResponse<NotificationConfigurationDto>> {
+    return this.http.post<ApiResponse<NotificationConfigurationDto>>(`${this.baseUrl}/notifications/restore`, {});
+  }
+
+  /**
+   * Enviar notificación de prueba
+   */
+  testNotification(testData: TestNotificationDto): Observable<ApiResponse<boolean>> {
+    return this.http.post<ApiResponse<boolean>>(`${this.baseUrl}/notifications/test`, testData);
+  }
+}
+
+// Interfaces para configuración general
+export interface GeneralConfigurationDto {
+  id: number;
+  activarAlertas: boolean;
+  frecuenciaVerificacion: number;
+  retencionAlertas: number;
+  autoEscalacion: boolean;
+  tiempoEscalacion?: number;
+  modoPrueba: boolean;
+  fechaActualizacion?: string;
+  usuarioActualizacion?: number;
+}
+
+export interface CreateGeneralConfigurationDto {
+  activarAlertas: boolean;
+  frecuenciaVerificacion: number;
+  retencionAlertas: number;
+  autoEscalacion: boolean;
+  tiempoEscalacion?: number;
+  modoPrueba: boolean;
+}
+
+// Interfaces para configuración de notificaciones
+export interface NotificationConfigurationDto {
+  id: number;
+  notificacionesEmail: boolean;
+  notificacionesSMS: boolean;
+  notificacionesPush: boolean;
+  notificacionesWebhook: boolean;
+  emailDestinatarios?: string;
+  telefonosSMS?: string;
+  urlWebhook?: string;
+  horarioNotificaciones: string;
+  fechaActualizacion?: string;
+  usuarioActualizacion?: number;
+}
+
+export interface CreateNotificationConfigurationDto {
+  notificacionesEmail: boolean;
+  notificacionesSMS: boolean;
+  notificacionesPush: boolean;
+  notificacionesWebhook: boolean;
+  emailDestinatarios?: string;
+  telefonosSMS?: string;
+  urlWebhook?: string;
+  horarioNotificaciones: string;
+}
+
+// Interface para probar notificaciones
+export interface TestNotificationDto {
+  tipoNotificacion: string;
+  mensajePrueba?: string;
+  destinatario?: string;
 }

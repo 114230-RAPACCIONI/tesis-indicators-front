@@ -1,0 +1,140 @@
+<div class="container-fluid py-5">
+  <div class="container">
+    <!-- Header -->
+    <div class="row mb-4">
+      <div class="col-12">
+        <div class="d-flex align-items-center mb-3">
+          <i class="bi bi-question-circle-fill text-primary me-3" style="font-size: 2.5rem;"></i>
+          <div>
+            <h1 class="h2 fw-bold mb-0">Preguntas Frecuentes</h1>
+            <p class="text-muted mb-0">Encuentra respuestas rápidas a tus consultas</p>
+          </div>
+        </div>
+        <hr class="my-4">
+      </div>
+    </div>
+
+    <!-- Búsqueda y Filtros -->
+    <div class="row mb-4">
+      <div class="col-lg-8 mx-auto">
+        <div class="card shadow-sm border-0">
+          <div class="card-body p-4">
+            <!-- Barra de búsqueda -->
+            <div class="mb-3">
+              <label for="searchInput" class="form-label fw-semibold">
+                <i class="bi bi-search me-2"></i>Buscar en las preguntas
+              </label>
+              <input 
+                type="text" 
+                id="searchInput"
+                class="form-control form-control-lg" 
+                placeholder="Escribe tu pregunta aquí..."
+                [(ngModel)]="searchQuery">
+            </div>
+
+            <!-- Filtro por categoría -->
+            <div>
+              <label for="categorySelect" class="form-label fw-semibold">
+                <i class="bi bi-funnel me-2"></i>Filtrar por categoría
+              </label>
+              <select 
+                id="categorySelect"
+                class="form-select form-select-lg" 
+                [(ngModel)]="selectedCategory">
+                @for (category of categories; track category) {
+                  <option [value]="category">{{ getCategoryLabel(category) }}</option>
+                }
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Resultados -->
+    <div class="row">
+      <div class="col-lg-10 mx-auto">
+        @if (filteredFaqItems.length === 0) {
+          <div class="card shadow-sm border-0">
+            <div class="card-body text-center py-5">
+              <i class="bi bi-inbox text-muted" style="font-size: 4rem;"></i>
+              <h3 class="h5 mt-3 mb-2">No se encontraron resultados</h3>
+              <p class="text-muted">Intenta con otros términos de búsqueda o selecciona una categoría diferente.</p>
+            </div>
+          </div>
+        } @else {
+          <div class="card shadow-sm border-0">
+            <div class="card-body p-4">
+              <p class="text-muted mb-4">
+                <i class="bi bi-info-circle me-2"></i>
+                Se encontraron {{ filteredFaqItems.length }} pregunta(s)
+              </p>
+
+              <!-- Acordeón de preguntas -->
+              <div class="accordion accordion-flush" id="faqAccordion">
+                @for (item of filteredFaqItems; track item.question; let i = $index) {
+                  <div class="accordion-item border rounded mb-3">
+                    <h2 class="accordion-header" [id]="'heading' + i">
+                      <button 
+                        class="accordion-button collapsed" 
+                        type="button" 
+                        [attr.data-bs-toggle]="'collapse'"
+                        [attr.data-bs-target]="'#collapse' + i"
+                        [attr.aria-expanded]="false"
+                        [attr.aria-controls]="'collapse' + i">
+                        <i class="bi bi-question-circle-fill text-primary me-3"></i>
+                        <span class="fw-semibold">{{ item.question }}</span>
+                      </button>
+                    </h2>
+                    <div 
+                      [id]="'collapse' + i" 
+                      class="accordion-collapse collapse" 
+                      [attr.aria-labelledby]="'heading' + i"
+                      data-bs-parent="#faqAccordion">
+                      <div class="accordion-body bg-light">
+                        <div class="d-flex align-items-start">
+                          <i class="bi bi-info-circle-fill text-info me-3 mt-1"></i>
+                          <div class="flex-grow-1">
+                            <p class="mb-0" [innerHTML]="item.answer"></p>
+                            <span class="badge bg-secondary mt-3">{{ getCategoryLabel(item.category) }}</span>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                }
+              </div>
+            </div>
+          </div>
+        }
+      </div>
+    </div>
+
+    <!-- Sección de contacto adicional -->
+    <div class="row mt-4">
+      <div class="col-lg-10 mx-auto">
+        <div class="card bg-primary text-white shadow-sm border-0">
+          <div class="card-body p-4 text-center">
+            <i class="bi bi-envelope-heart" style="font-size: 3rem;"></i>
+            <h3 class="h5 mt-3 mb-2">¿Tienes alguna duda o quieres comunicarte con nosotros?</h3>
+            <p class="mb-3">
+              Si no encuentras la respuesta que buscas, no dudes en contactarnos. 
+              Estamos aquí para ayudarte.
+            </p>
+            <div class="d-flex gap-3 justify-content-center flex-wrap">
+              <button class="btn btn-light" routerLink="/terms">
+                <i class="bi bi-file-text me-2"></i>
+                Ver Términos y Condiciones
+              </button>
+              <button class="btn btn-outline-light" (click)="goBack()">
+                <i class="bi bi-arrow-left me-2"></i>
+                Volver
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+

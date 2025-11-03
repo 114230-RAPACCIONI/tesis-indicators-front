@@ -1,0 +1,57 @@
+.container-fluid {
+  background-color: #f8f9fa;
+  min-height: calc(100vh - 56px);
+}
+
+.card {
+  border-radius: 12px;
+}
+
+h1 {
+  color: #1976d2;
+}
+
+.accordion-button {
+  font-size: 1rem;
+  padding: 1rem 1.25rem;
+  background-color: white;
+  border: none;
+  box-shadow: none;
+}
+
+.accordion-button:not(.collapsed) {
+  background-color: #e3f2fd;
+  color: #1976d2;
+  box-shadow: none;
+}
+
+.accordion-button:focus {
+  border-color: #1976d2;
+  box-shadow: 0 0 0 0.25rem rgba(25, 118, 210, 0.25);
+}
+
+.accordion-item {
+  border: 1px solid #dee2e6 !important;
+  border-radius: 8px !important;
+}
+
+.accordion-body {
+  line-height: 1.8;
+  padding: 1.5rem;
+}
+
+.form-control-lg, .form-select-lg {
+  border-radius: 8px;
+}
+
+.badge {
+  font-size: 0.75rem;
+  padding: 0.4rem 0.8rem;
+}
+
+.btn {
+  border-radius: 8px;
+  padding: 0.6rem 1.5rem;
+  font-weight: 500;
+}
+
