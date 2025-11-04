@@ -51,6 +51,39 @@
           </div>
         </div>
         <div class="row mt-3">
+          <div class="col-md-3">
+            <label for="criticalThreshold" class="form-label">Umbral de Desviación (%)</label>
+            <input 
+              type="number" 
+              id="criticalThreshold" 
+              class="form-control" 
+              [(ngModel)]="criticalThreshold"
+              placeholder="Opcional">
+            <small class="text-muted">Filtrar por desviación mínima</small>
+          </div>
+          <div class="col-md-3">
+            <label for="selectedYear" class="form-label">Año (Ejecutivo)</label>
+            <input 
+              type="number" 
+              id="selectedYear" 
+              class="form-control" 
+              [(ngModel)]="selectedYear"
+              min="2020"
+              [max]="getMaxYear()">
+          </div>
+          <div class="col-md-3">
+            <label for="selectedMonth" class="form-label">Mes (Ejecutivo)</label>
+            <select 
+              id="selectedMonth" 
+              class="form-select" 
+              [(ngModel)]="selectedMonth">
+              @for (m of getMonths(); track m) {
+                <option [value]="m">{{ getMonthName(m) }}</option>
+              }
+            </select>
+          </div>
+        </div>
+        <div class="row mt-3">
           <div class="col-12">
             <button 
               type="button" 
@@ -62,28 +95,228 @@
             </button>
             <button 
               type="button" 
+              class="btn btn-warning me-2"
+              (click)="generateCriticalIndicatorsReport()"
+              [disabled]="loading">
+              <i class="bi bi-exclamation-triangle-fill"></i>
+              {{ loading ? 'Generando...' : 'Reporte Críticos' }}
+            </button>
+            <button 
+              type="button" 
+              class="btn btn-info me-2"
+              (click)="generateExecutiveMonthlyReport()"
+              [disabled]="loading">
+              <i class="bi bi-graph-up-arrow"></i>
+              {{ loading ? 'Generando...' : 'Reporte Ejecutivo Mensual' }}
+            </button>
+            <button 
+              type="button" 
               class="btn btn-success me-2"
               (click)="exportToExcel()"
-              [disabled]="!showIndicatorDetails">
+              [disabled]="!showIndicatorDetails || loading">
               <i class="bi bi-file-earmark-excel"></i>
               Exportar Excel
             </button>
             <button 
               type="button" 
-              class="btn btn-danger"
+              class="btn btn-danger me-2"
               (click)="exportToPdf()"
-              [disabled]="!showIndicatorDetails">
+              [disabled]="!showIndicatorDetails || loading">
               <i class="bi bi-file-earmark-pdf"></i>
               Exportar PDF
             </button>
+            @if (showCriticalIndicators) {
+              <button 
+                type="button" 
+                class="btn btn-warning me-2"
+                (click)="exportCriticalIndicatorsToExcel()"
+                [disabled]="loading">
+                <i class="bi bi-file-earmark-excel"></i>
+                Exportar Críticos Excel
+              </button>
+              <button 
+                type="button" 
+                class="btn btn-warning"
+                (click)="exportCriticalIndicatorsToPdf()"
+                [disabled]="loading">
+                <i class="bi bi-file-earmark-pdf"></i>
+                Exportar Críticos PDF
+              </button>
+            }
+            @if (showExecutiveMonthlyReport) {
+              <button 
+                type="button" 
+                class="btn btn-info me-2"
+                (click)="exportExecutiveMonthlyReportToPdf()"
+                [disabled]="loading">
+                <i class="bi bi-file-earmark-pdf"></i>
+                Exportar Ejecutivo PDF
+              </button>
+            }
           </div>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- Resumen del Área -->
-  @if (showAreaSummary && areaSummary) {
+  <!-- Resumen del Área - Reporte Estructurado -->
+  @if (showAreaSummary && structuredReport) {
+    <div class="summary-section mt-4">
+      <div class="card">
+        <div class="card-header">
+          <h5 class="card-title">
+            <i class="bi bi-graph-up"></i>
+            Resumen del Área: {{ structuredReport.areaInfo.name }}
+            @if (structuredReport.areaInfo.description) {
+              <small class="text-muted ms-2">- {{ structuredReport.areaInfo.description }}</small>
+            }
+          </h5>
+        </div>
+        <div class="card-body">
+          <div class="row mb-3">
+            <div class="col-12">
+              <p class="text-muted mb-0">
+                <i class="bi bi-calendar-range"></i>
+                Período: {{ structuredReport.period.from | date:'dd/MM/yyyy' }} - {{ structuredReport.period.to | date:'dd/MM/yyyy' }} 
+                ({{ structuredReport.period.days }} días)
+              </p>
+            </div>
+          </div>
+          <div class="row">
+            <div class="col-md-3">
+              <div class="summary-card bg-primary text-white">
+                <div class="summary-icon">
+                  <i class="bi bi-clipboard-data"></i>
+                </div>
+                <div class="summary-content">
+                  <h4>{{ structuredReport.overallPerformance.totalIndicators }}</h4>
+                  <p>Total Indicadores</p>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-3">
+              <div class="summary-card bg-success text-white">
+                <div class="summary-icon">
+                  <i class="bi bi-check-circle"></i>
+                </div>
+                <div class="summary-content">
+                  <h4>{{ structuredReport.overallPerformance.indicatorsOnTarget }}</h4>
+                  <p>En Objetivo</p>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-3">
+              <div class="summary-card" [ngClass]="getPerformanceStatusClass(structuredReport.overallPerformance.performanceStatus)">
+                <div class="summary-icon">
+                  <i class="bi bi-percent"></i>
+                </div>
+                <div class="summary-content">
+                  <h4>{{ structuredReport.overallPerformance.overallTargetAchievement | number:'1.1-1' }}%</h4>
+                  <p>Cumplimiento General</p>
+                  <small>{{ structuredReport.overallPerformance.performanceStatus }}</small>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-3">
+              <div class="summary-card bg-info text-white">
+                <div class="summary-icon">
+                  <i class="bi bi-list-check"></i>
+                </div>
+                <div class="summary-content">
+                  <h4>{{ structuredReport.overallPerformance.totalRecords }}</h4>
+                  <p>Total Registros</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Indicadores Críticos -->
+    @if (structuredReport.criticalIndicators && structuredReport.criticalIndicators.length > 0) {
+      <div class="critical-indicators-section mt-4">
+        <div class="card border-danger">
+          <div class="card-header bg-danger text-white">
+            <h5 class="card-title mb-0">
+              <i class="bi bi-exclamation-triangle-fill"></i>
+              Indicadores Críticos ({{ structuredReport.criticalIndicators.length }})
+            </h5>
+          </div>
+          <div class="card-body">
+            <div class="table-responsive">
+              <table class="table table-hover">
+                <thead class="table-danger">
+                  <tr>
+                    <th>Indicador</th>
+                    <th>Unidad</th>
+                    <th>Valor Actual</th>
+                    <th>Objetivo</th>
+                    <th>Desviación</th>
+                    <th>Severidad</th>
+                    <th>Tendencia</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (indicator of structuredReport.criticalIndicators; track indicator.indicatorId) {
+                    <tr>
+                      <td><strong>{{ indicator.indicatorName }}</strong></td>
+                      <td>{{ indicator.unit }}</td>
+                      <td>{{ formatValue(indicator.currentValue) }}</td>
+                      <td>{{ formatValue(indicator.targetValue) }}</td>
+                      <td>
+                        <span class="badge" [ngClass]="getDeviationClass(indicator.status)">
+                          {{ indicator.status === 'Above' ? '+' : indicator.status === 'Below' ? '-' : '' }}{{ indicator.deviationPercentage | number:'1.1-1' }}%
+                        </span>
+                      </td>
+                      <td>
+                        <span class="badge" [ngClass]="getSeverityClass(indicator.severity)">
+                          {{ indicator.severity }}
+                        </span>
+                      </td>
+                      <td>
+                        <span class="badge" [ngClass]="getTrendClass(indicator.trend)">
+                          <i [class]="getTrendIcon(indicator.trend)"></i>
+                          {{ indicator.trend }}
+                        </span>
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    }
+
+    <!-- Recomendaciones -->
+    @if (structuredReport.recommendations && structuredReport.recommendations.length > 0) {
+      <div class="recommendations-section mt-4">
+        <div class="card border-warning">
+          <div class="card-header bg-warning text-dark">
+            <h5 class="card-title mb-0">
+              <i class="bi bi-lightbulb-fill"></i>
+              Recomendaciones ({{ structuredReport.recommendations.length }})
+            </h5>
+          </div>
+          <div class="card-body">
+            <ul class="list-group list-group-flush">
+              @for (recommendation of structuredReport.recommendations; track $index) {
+                <li class="list-group-item">
+                  <i class="bi bi-arrow-right-circle-fill text-warning me-2"></i>
+                  {{ recommendation }}
+                </li>
+              }
+            </ul>
+          </div>
+        </div>
+      </div>
+    }
+  }
+
+  <!-- Resumen del Área - Método Antiguo (Compatibilidad) -->
+  @if (showAreaSummary && !structuredReport && areaSummary) {
     <div class="summary-section mt-4">
       <div class="card">
         <div class="card-header">
@@ -216,6 +449,415 @@
           <p class="text-muted">
             No se encontraron indicadores para el área y período seleccionados.
           </p>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- Reporte de Indicadores Críticos -->
+  @if (showCriticalIndicators && criticalIndicatorsReport) {
+    <div class="critical-indicators-report-section mt-4">
+      <div class="card border-warning">
+        <div class="card-header bg-warning text-dark">
+          <h5 class="card-title mb-0">
+            <i class="bi bi-exclamation-triangle-fill"></i>
+            Reporte de Indicadores Críticos
+            @if (criticalIndicatorsReport.areaName) {
+              <small class="ms-2">- {{ criticalIndicatorsReport.areaName }}</small>
+            }
+          </h5>
+        </div>
+        <div class="card-body">
+          <!-- Información del Reporte -->
+          <div class="row mb-3">
+            <div class="col-12">
+              <p class="text-muted mb-0">
+                <i class="bi bi-calendar-range"></i>
+                Período: {{ criticalIndicatorsReport.period.from | date:'dd/MM/yyyy' }} - {{ criticalIndicatorsReport.period.to | date:'dd/MM/yyyy' }} 
+                ({{ criticalIndicatorsReport.period.days }} días)
+              </p>
+              @if (criticalIndicatorsReport.threshold) {
+                <p class="text-muted mb-0">
+                  <i class="bi bi-funnel"></i>
+                  Umbral de desviación: {{ criticalIndicatorsReport.threshold }}%
+                </p>
+              }
+            </div>
+          </div>
+
+          <!-- Resumen -->
+          <div class="row mb-4">
+            <div class="col-md-3">
+              <div class="summary-card bg-danger text-white">
+                <div class="summary-icon">
+                  <i class="bi bi-exclamation-triangle-fill"></i>
+                </div>
+                <div class="summary-content">
+                  <h4>{{ criticalIndicatorsReport.summary.totalCritical }}</h4>
+                  <p>Total Críticos</p>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-3">
+              <div class="summary-card bg-danger text-white">
+                <div class="summary-icon">
+                  <i class="bi bi-x-circle-fill"></i>
+                </div>
+                <div class="summary-content">
+                  <h4>{{ criticalIndicatorsReport.summary.criticalSeverity }}</h4>
+                  <p>Críticos</p>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-3">
+              <div class="summary-card bg-warning text-white">
+                <div class="summary-icon">
+                  <i class="bi bi-exclamation-circle-fill"></i>
+                </div>
+                <div class="summary-content">
+                  <h4>{{ criticalIndicatorsReport.summary.highSeverity }}</h4>
+                  <p>Alta Severidad</p>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-3">
+              <div class="summary-card bg-info text-white">
+                <div class="summary-icon">
+                  <i class="bi bi-info-circle-fill"></i>
+                </div>
+                <div class="summary-content">
+                  <h4>{{ criticalIndicatorsReport.summary.mediumSeverity }}</h4>
+                  <p>Media Severidad</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Mensaje del Resumen -->
+          <div class="alert alert-info">
+            <i class="bi bi-info-circle-fill me-2"></i>
+            {{ criticalIndicatorsReport.summary.message }}
+          </div>
+
+          <!-- Tabla de Indicadores Críticos -->
+          @if (criticalIndicatorsReport.criticalIndicators && criticalIndicatorsReport.criticalIndicators.length > 0) {
+            <div class="table-responsive">
+              <table class="table table-hover">
+                <thead class="table-warning">
+                  <tr>
+                    <th>Indicador</th>
+                    <th>Unidad</th>
+                    <th>Valor Actual</th>
+                    <th>Objetivo</th>
+                    <th>Límites</th>
+                    <th>Desviación</th>
+                    <th>Severidad</th>
+                    <th>Tendencia</th>
+                    <th>Último Registro</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (indicator of criticalIndicatorsReport.criticalIndicators; track indicator.indicatorId) {
+                    <tr>
+                      <td><strong>{{ indicator.indicatorName }}</strong></td>
+                      <td>{{ indicator.unit }}</td>
+                      <td>{{ formatValue(indicator.currentValue) }}</td>
+                      <td>{{ formatValue(indicator.targetValue) }}</td>
+                      <td>
+                        <small>
+                          Min: {{ formatValue(indicator.minLimit) }}<br>
+                          Max: {{ formatValue(indicator.maxLimit) }}
+                        </small>
+                      </td>
+                      <td>
+                        <span class="badge" [ngClass]="getDeviationClass(indicator.status)">
+                          {{ indicator.status === 'Above' ? '+' : indicator.status === 'Below' ? '-' : '' }}{{ indicator.deviationPercentage | number:'1.1-1' }}%
+                        </span>
+                      </td>
+                      <td>
+                        <span class="badge" [ngClass]="getSeverityClass(indicator.severity)">
+                          {{ indicator.severity }}
+                        </span>
+                      </td>
+                      <td>
+                        <span class="badge" [ngClass]="getTrendClass(indicator.trend)">
+                          <i [class]="getTrendIcon(indicator.trend)"></i>
+                          {{ indicator.trend }}
+                        </span>
+                      </td>
+                      <td>
+                        <small>{{ indicator.lastRecordDate | date:'dd/MM/yyyy' }}</small>
+                        <br>
+                        <small class="text-muted">{{ indicator.recordCount }} registros</small>
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          } @else {
+            <div class="alert alert-success">
+              <i class="bi bi-check-circle-fill me-2"></i>
+              No se encontraron indicadores críticos en el período seleccionado.
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- Reporte Ejecutivo Mensual -->
+  @if (showExecutiveMonthlyReport && executiveMonthlyReport) {
+    <div class="executive-monthly-report-section mt-4">
+      <div class="card border-info">
+        <div class="card-header bg-info text-white">
+          <h5 class="card-title mb-0">
+            <i class="bi bi-graph-up-arrow"></i>
+            Reporte Ejecutivo Mensual - {{ executiveMonthlyReport.monthName }} {{ executiveMonthlyReport.year }}
+          </h5>
+        </div>
+        <div class="card-body">
+          <!-- Información del Reporte -->
+          <div class="row mb-3">
+            <div class="col-12">
+              <p class="text-muted mb-0">
+                <i class="bi bi-calendar-check"></i>
+                Generado el: {{ executiveMonthlyReport.reportDate | date:'dd/MM/yyyy HH:mm' }}
+              </p>
+            </div>
+          </div>
+
+          <!-- Métricas Generales del Hospital -->
+          <div class="row mb-4">
+            <div class="col-12">
+              <h6 class="section-subtitle mb-3">
+                <i class="bi bi-hospital"></i>
+                Métricas Generales del Hospital
+              </h6>
+            </div>
+            <div class="col-md-3">
+              <div class="summary-card bg-primary text-white">
+                <div class="summary-icon">
+                  <i class="bi bi-building"></i>
+                </div>
+                <div class="summary-content">
+                  <h4>{{ executiveMonthlyReport.overallMetrics.totalAreas }}</h4>
+                  <p>Total Áreas</p>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-3">
+              <div class="summary-card bg-success text-white">
+                <div class="summary-icon">
+                  <i class="bi bi-clipboard-data"></i>
+                </div>
+                <div class="summary-content">
+                  <h4>{{ executiveMonthlyReport.overallMetrics.indicatorsOnTarget }}</h4>
+                  <p>En Objetivo</p>
+                  <small>de {{ executiveMonthlyReport.overallMetrics.totalIndicators }} totales</small>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-3">
+              <div class="summary-card" [ngClass]="getPerformanceStatusClass(executiveMonthlyReport.overallMetrics.performanceStatus)">
+                <div class="summary-icon">
+                  <i class="bi bi-percent"></i>
+                </div>
+                <div class="summary-content">
+                  <h4>{{ executiveMonthlyReport.overallMetrics.overallTargetAchievement | number:'1.1-1' }}%</h4>
+                  <p>Cumplimiento General</p>
+                  <small>{{ executiveMonthlyReport.overallMetrics.performanceStatus }}</small>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-3">
+              <div class="summary-card bg-danger text-white">
+                <div class="summary-icon">
+                  <i class="bi bi-exclamation-triangle-fill"></i>
+                </div>
+                <div class="summary-content">
+                  <h4>{{ executiveMonthlyReport.overallMetrics.criticalIndicatorsCount }}</h4>
+                  <p>Indicadores Críticos</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Comparación con Mes Anterior -->
+          <div class="row mb-4">
+            <div class="col-12">
+              <h6 class="section-subtitle mb-3">
+                <i class="bi bi-arrow-left-right"></i>
+                Comparación con {{ executiveMonthlyReport.comparisonWithPreviousMonth.previousMonthName }} {{ executiveMonthlyReport.comparisonWithPreviousMonth.previousYear }}
+              </h6>
+            </div>
+            <div class="col-md-4">
+              <div class="comparison-card">
+                <div class="comparison-label">Eficiencia</div>
+                <div class="comparison-value" [ngClass]="executiveMonthlyReport.comparisonWithPreviousMonth.efficiencyChange >= 0 ? 'text-success' : 'text-danger'">
+                  <i [class]="executiveMonthlyReport.comparisonWithPreviousMonth.efficiencyChange >= 0 ? 'bi bi-arrow-up' : 'bi bi-arrow-down'"></i>
+                  {{ executiveMonthlyReport.comparisonWithPreviousMonth.efficiencyChange | number:'1.1-1' }}%
+                </div>
+              </div>
+            </div>
+            <div class="col-md-4">
+              <div class="comparison-card">
+                <div class="comparison-label">Cumplimiento de Objetivos</div>
+                <div class="comparison-value" [ngClass]="executiveMonthlyReport.comparisonWithPreviousMonth.targetAchievementChange >= 0 ? 'text-success' : 'text-danger'">
+                  <i [class]="executiveMonthlyReport.comparisonWithPreviousMonth.targetAchievementChange >= 0 ? 'bi bi-arrow-up' : 'bi bi-arrow-down'"></i>
+                  {{ executiveMonthlyReport.comparisonWithPreviousMonth.targetAchievementChange | number:'1.1-1' }}%
+                </div>
+              </div>
+            </div>
+            <div class="col-md-4">
+              <div class="comparison-card">
+                <div class="comparison-label">Tendencia</div>
+                <div class="comparison-value">
+                  <span class="badge" [ngClass]="getTrendClass(executiveMonthlyReport.comparisonWithPreviousMonth.trend)">
+                    {{ executiveMonthlyReport.comparisonWithPreviousMonth.trend }}
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Resúmenes por Área -->
+          @if (executiveMonthlyReport.areaSummaries && executiveMonthlyReport.areaSummaries.length > 0) {
+            <div class="row mb-4">
+              <div class="col-12">
+                <h6 class="section-subtitle mb-3">
+                  <i class="bi bi-diagram-3"></i>
+                  Rendimiento por Área
+                </h6>
+                <div class="table-responsive">
+                  <table class="table table-hover">
+                    <thead class="table-info">
+                      <tr>
+                        <th>Área</th>
+                        <th>Indicadores</th>
+                        <th>En Objetivo</th>
+                        <th>Eficiencia Promedio</th>
+                        <th>Cumplimiento</th>
+                        <th>Estado</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      @for (area of executiveMonthlyReport.areaSummaries; track area.areaId) {
+                        <tr>
+                          <td><strong>{{ area.areaName }}</strong></td>
+                          <td>{{ area.totalIndicators }}</td>
+                          <td>{{ area.indicatorsOnTarget }}</td>
+                          <td>{{ area.averageEfficiency | number:'1.1-1' }}%</td>
+                          <td>{{ area.targetAchievement | number:'1.1-1' }}%</td>
+                          <td>
+                            <span class="badge" [ngClass]="getPerformanceStatusClass(area.performanceStatus)">
+                              {{ area.performanceStatus }}
+                            </span>
+                          </td>
+                        </tr>
+                      }
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          }
+
+          <!-- Top 5 Indicadores Críticos -->
+          @if (executiveMonthlyReport.topCriticalIndicators && executiveMonthlyReport.topCriticalIndicators.length > 0) {
+            <div class="row mb-4">
+              <div class="col-12">
+                <h6 class="section-subtitle mb-3">
+                  <i class="bi bi-exclamation-triangle-fill text-danger"></i>
+                  Top 5 Indicadores Críticos
+                </h6>
+                <div class="table-responsive">
+                  <table class="table table-hover">
+                    <thead class="table-danger">
+                      <tr>
+                        <th>Indicador</th>
+                        <th>Unidad</th>
+                        <th>Valor Actual</th>
+                        <th>Objetivo</th>
+                        <th>Desviación</th>
+                        <th>Severidad</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      @for (indicator of executiveMonthlyReport.topCriticalIndicators; track indicator.indicatorId) {
+                        <tr>
+                          <td><strong>{{ indicator.indicatorName }}</strong></td>
+                          <td>{{ indicator.unit }}</td>
+                          <td>{{ formatValue(indicator.currentValue) }}</td>
+                          <td>{{ formatValue(indicator.targetValue) }}</td>
+                          <td>
+                            <span class="badge" [ngClass]="getDeviationClass(indicator.status)">
+                              {{ indicator.status === 'Above' ? '+' : indicator.status === 'Below' ? '-' : '' }}{{ indicator.deviationPercentage | number:'1.1-1' }}%
+                            </span>
+                          </td>
+                          <td>
+                            <span class="badge" [ngClass]="getSeverityClass(indicator.severity)">
+                              {{ indicator.severity }}
+                            </span>
+                          </td>
+                        </tr>
+                      }
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          }
+
+          <!-- Análisis de Tendencias -->
+          @if (executiveMonthlyReport.trendAnalysis) {
+            <div class="row mb-4">
+              <div class="col-12">
+                <h6 class="section-subtitle mb-3">
+                  <i class="bi bi-graph-up"></i>
+                  Análisis de Tendencias (Últimos 6 Meses)
+                </h6>
+                <div class="alert" [ngClass]="'alert-' + (executiveMonthlyReport.trendAnalysis.overallTrend === 'Improving' ? 'success' : executiveMonthlyReport.trendAnalysis.overallTrend === 'Degrading' ? 'danger' : 'info')">
+                  <strong>Tendencia General:</strong> {{ executiveMonthlyReport.trendAnalysis.overallTrend }}
+                  <span class="ms-2">Pendiente: {{ executiveMonthlyReport.trendAnalysis.trendSlope | number:'1.2-2' }}</span>
+                </div>
+                @if (executiveMonthlyReport.trendAnalysis.trendInsights && executiveMonthlyReport.trendAnalysis.trendInsights.length > 0) {
+                  <ul class="list-group">
+                    @for (insight of executiveMonthlyReport.trendAnalysis.trendInsights; track $index) {
+                      <li class="list-group-item">
+                        <i class="bi bi-info-circle-fill me-2"></i>
+                        {{ insight }}
+                      </li>
+                    }
+                  </ul>
+                }
+              </div>
+            </div>
+          }
+
+          <!-- Recomendaciones Estratégicas -->
+          @if (executiveMonthlyReport.strategicRecommendations && executiveMonthlyReport.strategicRecommendations.length > 0) {
+            <div class="row mb-4">
+              <div class="col-12">
+                <h6 class="section-subtitle mb-3">
+                  <i class="bi bi-lightbulb-fill text-warning"></i>
+                  Recomendaciones Estratégicas
+                </h6>
+                <div class="card border-warning">
+                  <div class="card-body">
+                    <ul class="list-group list-group-flush">
+                      @for (recommendation of executiveMonthlyReport.strategicRecommendations; track $index) {
+                        <li class="list-group-item">
+                          <i class="bi bi-arrow-right-circle-fill text-warning me-2"></i>
+                          {{ recommendation }}
+                        </li>
+                      }
+                    </ul>
+                  </div>
+                </div>
+              </div>
+            </div>
+          }
         </div>
       </div>
     </div>

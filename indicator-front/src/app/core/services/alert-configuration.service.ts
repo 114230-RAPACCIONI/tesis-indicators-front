@@ -60,11 +60,11 @@ export interface UpdateAlertConfigurationDto {
 }
 
 export enum AlertType {
-  ThresholdExceeded = 'ThresholdExceeded',
+  OutOfRange = 'OutOfRange',
+  NotRecorded = 'NotRecorded',
+  NegativeTrend = 'NegativeTrend',
   TargetNotMet = 'TargetNotMet',
-  DataAnomaly = 'DataAnomaly',
-  SystemError = 'SystemError',
-  Manual = 'Manual'
+  AnomalyDetected = 'AnomalyDetected'
 }
 
 export enum AlertSeverity {

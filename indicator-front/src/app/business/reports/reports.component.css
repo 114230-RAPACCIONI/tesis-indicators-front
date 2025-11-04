@@ -326,3 +326,99 @@
 .table-responsive::-webkit-scrollbar-thumb:hover {
   background: #2580f5;
 }
+
+/* Estilos para Reporte Ejecutivo Mensual */
+.executive-monthly-report-section {
+  animation: fadeIn 0.6s ease-out;
+}
+
+.section-subtitle {
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: var(--color-texto);
+  margin-bottom: 1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 2px solid var(--color-borde);
+}
+
+.section-subtitle i {
+  color: var(--color-primario);
+  font-size: 1.1em;
+}
+
+.comparison-card {
+  background: white;
+  border: 1px solid var(--color-borde);
+  border-radius: 12px;
+  padding: 1.5rem;
+  text-align: center;
+  transition: all 0.3s ease;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.comparison-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+  border-color: var(--color-primario);
+}
+
+.comparison-label {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--color-secundario);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 0.75rem;
+}
+
+.comparison-value {
+  font-size: 1.75rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.comparison-value i {
+  font-size: 1.25em;
+}
+
+.summary-content small {
+  display: block;
+  margin-top: 0.25rem;
+  font-size: 0.85em;
+  opacity: 0.8;
+}
+
+.bg-info {
+  background: var(--color-azul-claro) !important;
+}
+
+.btn-info {
+  background: var(--color-azul-claro);
+  border: none;
+  color: white;
+}
+
+.btn-info:hover {
+  background: #2580f5;
+  color: white;
+}
+
+@media (max-width: 768px) {
+  .comparison-card {
+    margin-bottom: 1rem;
+  }
+  
+  .section-subtitle {
+    font-size: 1.1rem;
+  }
+  
+  .comparison-value {
+    font-size: 1.5rem;
+  }
+}

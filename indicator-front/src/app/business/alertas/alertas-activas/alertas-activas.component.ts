@@ -48,9 +48,13 @@ export class AlertasActivasComponent implements OnInit {
 
   filtrosForm = new FormGroup({
     severidad: new FormControl<string>(''),
+    tipo: new FormControl<string>(''),
     area: new FormControl<string>(''),
     indicador: new FormControl<string>(''),
-    estado: new FormControl<string>('')
+    estado: new FormControl<string>(''),
+    fechaDesde: new FormControl<string>(''),
+    fechaHasta: new FormControl<string>(''),
+    busquedaTexto: new FormControl<string>('')
   });
 
   alertas: Alerta[] = [];
@@ -60,6 +64,22 @@ export class AlertasActivasComponent implements OnInit {
   totalPaginas = 1;
   alertasPorPagina = 10;
   totalAlertas = 0;
+
+  // Ordenamiento
+  ordenamientoActual: { campo: string; ascendente: boolean } = {
+    campo: 'AlertDate',
+    ascendente: false
+  };
+
+  // Tipos de alerta (basados en el backend)
+  tiposAlerta: Array<{value: string, label: string}> = [
+    { value: '', label: 'Todos los tipos' },
+    { value: 'OutOfRange', label: 'Indicador fuera de rango' },
+    { value: 'NotRecorded', label: 'Indicador no registrado' },
+    { value: 'NegativeTrend', label: 'Tendencia negativa' },
+    { value: 'TargetNotMet', label: 'Meta no alcanzada' },
+    { value: 'AnomalyDetected', label: 'Anomalía detectada' }
+  ];
 
   // Modal de detalles
   mostrarModalDetalles: boolean = false;
@@ -74,10 +94,12 @@ export class AlertasActivasComponent implements OnInit {
 
   // Opciones dinámicas para filtros
   severidades: Array<{value: string, label: string}> = [];
-  areas: Array<{value: string, label: string}> = [];
-  indicadores: Array<{value: string, label: string}> = [];
+  areas: Array<{value: string, label: string, id?: number}> = [];
+  indicadores: Array<{value: string, label: string, id?: number}> = [];
   estados: Array<{value: string, label: string}> = [
+    { value: '', label: 'Todos' },
     { value: 'activa', label: 'Activa' },
+    { value: 'resueltas', label: 'Resueltas' },
     { value: 'en_revision', label: 'En Revisión' },
     { value: 'escalada', label: 'Escalada' }
   ];
@@ -100,10 +122,14 @@ export class AlertasActivasComponent implements OnInit {
     this.areaService.getVisibleAreas().subscribe({
       next: (response) => {
         if (response.success && response.data) {
-          this.areas = response.data.map(area => ({
-            value: area.name.toLowerCase().replace(/\s+/g, '-'),
-            label: area.name
-          }));
+          this.areas = [
+            { value: '', label: 'Todas las áreas' },
+            ...response.data.map(area => ({
+              value: area.id.toString(),
+              label: area.name,
+              id: area.id
+            }))
+          ];
         }
       },
       error: (error) => {
@@ -123,10 +149,14 @@ export class AlertasActivasComponent implements OnInit {
     this.indicatorService.getIndicators().subscribe({
       next: (response) => {
         if (response.success && response.data) {
-          this.indicadores = response.data.map(indicator => ({
-            value: indicator.name.toLowerCase().replace(/\s+/g, '-'),
-            label: indicator.name
-          }));
+          this.indicadores = [
+            { value: '', label: 'Todos los indicadores' },
+            ...response.data.map(indicator => ({
+              value: (indicator.id || 0).toString(),
+              label: indicator.name,
+              id: indicator.id
+            }))
+          ];
         }
       },
       error: (error) => {
@@ -146,14 +176,57 @@ export class AlertasActivasComponent implements OnInit {
   cargarAlertas(): void {
     console.log('🔍 AlertasActivasComponent - cargarAlertas iniciado (ALERTAS REALES del sistema)');
 
+    // Obtener valores del formulario
+    const formValues = this.filtrosForm.value;
+    
+    // Convertir fecha desde
+    let dateFrom: string | undefined;
+    if (formValues.fechaDesde) {
+      const fecha = new Date(formValues.fechaDesde);
+      dateFrom = fecha.toISOString().split('T')[0];
+    }
+
+    // Convertir fecha hasta
+    let dateTo: string | undefined;
+    if (formValues.fechaHasta) {
+      const fecha = new Date(formValues.fechaHasta);
+      dateTo = fecha.toISOString().split('T')[0];
+    }
+
+    // Mapear tipo de alerta
+    let alertType: AlertType | undefined;
+    if (formValues.tipo && formValues.tipo !== '') {
+      alertType = formValues.tipo as AlertType;
+    }
+
+    // Mapear área
+    let areaId: number | undefined;
+    if (formValues.area && formValues.area !== '') {
+      const area = this.areas.find(a => a.value === formValues.area);
+      areaId = area?.id ? Number(area.id) : Number(formValues.area);
+    }
+
+    // Mapear indicador
+    let indicatorId: number | undefined;
+    if (formValues.indicador && formValues.indicador !== '') {
+      const indicador = this.indicadores.find(i => i.value === formValues.indicador);
+      indicatorId = indicador?.id ? Number(indicador.id) : Number(formValues.indicador);
+    }
+
     const filtros: AlertFilterDto = {
       page: this.paginaActual,
       pageSize: this.alertasPorPagina,
-      isResolved: this.filtrosForm.value.estado === 'resueltas' ? true :
-                  this.filtrosForm.value.estado === 'activas' ? false : undefined,
-      severity: this.severityMapper.mapToBackend(this.filtrosForm.value.severidad || ''),
-      orderBy: 'AlertDate',
-      orderAscending: false
+      isResolved: formValues.estado === 'resueltas' ? true :
+                  formValues.estado === 'activas' ? false : undefined,
+      severity: this.severityMapper.mapToBackend(formValues.severidad || ''),
+      type: alertType,
+      areaId: areaId,
+      indicatorId: indicatorId,
+      dateFrom: dateFrom,
+      dateTo: dateTo,
+      searchText: formValues.busquedaTexto || undefined,
+      orderBy: this.ordenamientoActual.campo,
+      orderAscending: this.ordenamientoActual.ascendente
     };
 
     console.log('📋 Filtros aplicados:', {
@@ -211,6 +284,62 @@ export class AlertasActivasComponent implements OnInit {
   }
 
   /**
+   * Ordenar por columna
+   */
+  ordenarPorColumna(campo: string): void {
+    if (this.ordenamientoActual.campo === campo) {
+      // Cambiar dirección si es la misma columna
+      this.ordenamientoActual.ascendente = !this.ordenamientoActual.ascendente;
+    } else {
+      // Nueva columna, ordenar descendente por defecto
+      this.ordenamientoActual.campo = campo;
+      this.ordenamientoActual.ascendente = false;
+    }
+    
+    // Resetear a primera página
+    this.paginaActual = 1;
+    
+    // Recargar alertas con nuevo ordenamiento
+    this.cargarAlertas();
+  }
+
+  /**
+   * Obtener icono de ordenamiento para una columna
+   */
+  getOrdenamientoIcono(campo: string): string {
+    if (this.ordenamientoActual.campo !== campo) {
+      return 'bi-arrow-down-up'; // Sin ordenar
+    }
+    return this.ordenamientoActual.ascendente ? 'bi-arrow-up' : 'bi-arrow-down';
+  }
+
+  /**
+   * Aplicar filtros
+   */
+  aplicarFiltros(): void {
+    this.paginaActual = 1; // Resetear a primera página
+    this.cargarAlertas();
+  }
+
+  /**
+   * Limpiar filtros
+   */
+  limpiarFiltros(): void {
+    this.filtrosForm.reset({
+      severidad: '',
+      tipo: '',
+      area: '',
+      indicador: '',
+      estado: '',
+      fechaDesde: '',
+      fechaHasta: '',
+      busquedaTexto: ''
+    });
+    this.paginaActual = 1;
+    this.cargarAlertas();
+  }
+
+  /**
    * Convertir alertas del backend al formato del componente
    */
   private convertirAlertasBackend(alertasBackend: AlertDto[]): Alerta[] {
@@ -255,14 +384,29 @@ export class AlertasActivasComponent implements OnInit {
   private generarRecomendaciones(alert: AlertDto): string[] {
     const recomendaciones: string[] = [];
 
-    if (alert.type === AlertType.ThresholdExceeded) {
+    if (alert.type === AlertType.OutOfRange) {
       recomendaciones.push('Revisar los datos ingresados para confirmar su exactitud');
       recomendaciones.push('Analizar las causas del desvío del rango esperado');
+    }
+
+    if (alert.type === AlertType.NotRecorded) {
+      recomendaciones.push('Verificar que el indicador se haya registrado correctamente');
+      recomendaciones.push('Revisar el calendario de registro del indicador');
+    }
+
+    if (alert.type === AlertType.NegativeTrend) {
+      recomendaciones.push('Analizar la tendencia negativa del indicador');
+      recomendaciones.push('Implementar medidas correctivas para revertir la tendencia');
     }
 
     if (alert.type === AlertType.TargetNotMet) {
       recomendaciones.push('Implementar acciones correctivas para alcanzar la meta');
       recomendaciones.push('Revisar el plan de acción del indicador');
+    }
+
+    if (alert.type === AlertType.AnomalyDetected) {
+      recomendaciones.push('Revisar la anomalía detectada en los datos');
+      recomendaciones.push('Verificar la validez del registro y comparar con valores históricos');
     }
 
     if (alert.severity === AlertSeverity.Critical) {
@@ -283,17 +427,6 @@ export class AlertasActivasComponent implements OnInit {
   private mapSeverityToBackend(severidad: string): string | undefined {
     if (!severidad) return undefined;
     return this.severityMapper.mapToBackend(severidad);
-  }
-
-  aplicarFiltros(): void {
-    this.paginaActual = 1;
-    this.cargarAlertas();
-  }
-
-  limpiarFiltros(): void {
-    this.filtrosForm.reset();
-    this.paginaActual = 1;
-    this.cargarAlertas();
   }
 
   actualizarAlertas(): void {

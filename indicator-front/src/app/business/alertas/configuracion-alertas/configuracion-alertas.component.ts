@@ -350,7 +350,7 @@ export class ConfiguracionAlertasComponent implements OnInit {
     const nuevaConfiguracion: CreateAlertConfigurationDto = {
       indicatorId: 1, // Por defecto, se puede cambiar
       areaId: 1,
-      alertType: AlertType.ThresholdExceeded,
+      alertType: AlertType.OutOfRange,
       defaultSeverity: AlertSeverity.Medium,
       minThreshold: 0,
       maxThreshold: 100,
