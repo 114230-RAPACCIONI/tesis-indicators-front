@@ -314,6 +314,117 @@
   font-weight: 500 !important;
 }
 
+/* Estilo para tarjetas de resumen activas (filtradas) */
+.resumen-card.active {
+  box-shadow: 0 0 0 4px rgba(25, 118, 210, 0.5) !important;
+  transform: scale(1.05) !important;
+}
+
+/* Chips de Severidad */
+.severity-chips-container {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+  padding: 1rem;
+  background: #f8f9fa;
+  border-radius: 8px;
+  margin-bottom: 1rem;
+}
+
+.severity-chips-label {
+  font-weight: 600;
+  color: #495057;
+  font-size: 0.9rem;
+}
+
+.severity-chips {
+  display: flex;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.severity-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 1rem;
+  border-radius: 20px;
+  border: 2px solid;
+  font-weight: 600;
+  font-size: 0.875rem;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  background: transparent;
+}
+
+.severity-chip:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.severity-chip.active {
+  box-shadow: 0 0 0 3px rgba(25, 118, 210, 0.3);
+  transform: scale(1.05);
+}
+
+.severity-chip.severity-critical {
+  border-color: #dc3545;
+  color: #dc3545;
+}
+
+.severity-chip.severity-critical.active {
+  background-color: #dc3545;
+  color: white;
+}
+
+.severity-chip.severity-high {
+  border-color: #fd7e14;
+  color: #fd7e14;
+}
+
+.severity-chip.severity-high.active {
+  background-color: #fd7e14;
+  color: white;
+}
+
+.severity-chip.severity-medium {
+  border-color: #ffc107;
+  color: #ffc107;
+}
+
+.severity-chip.severity-medium.active {
+  background-color: #ffc107;
+  color: #212529;
+}
+
+.severity-chip.severity-low {
+  border-color: #17a2b8;
+  color: #17a2b8;
+}
+
+.severity-chip.severity-low.active {
+  background-color: #17a2b8;
+  color: white;
+}
+
+.severity-chip i {
+  font-size: 1rem;
+}
+
+.severity-label {
+  font-weight: 600;
+}
+
+.severity-count {
+  font-size: 0.75rem;
+  padding: 0.25rem 0.5rem;
+  border-radius: 12px;
+  font-weight: 700;
+  min-width: 24px;
+  text-align: center;
+}
+
 /* LISTA DE ALERTAS - MEJORADO */
 .alerta-item {
   border: none !important;

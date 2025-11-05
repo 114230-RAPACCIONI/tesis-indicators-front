@@ -393,7 +393,7 @@ export class ReportService {
         
         if (month !== undefined && month !== null) {
           params.month = month.toString();
-        }
+  }
 
         return this.http.get(`${this.baseUrl}/report/executive-monthly/export/pdf`, {
           headers: this.getHeaders(),
@@ -465,6 +465,6 @@ export class ReportService {
           headers: this.getHeaders(),
           params: params,
           responseType: 'blob'
-        });
-      }
+    });
+  }
 }

@@ -1450,6 +1450,7 @@ input:disabled {
 /* Report Generation Section */
 .report-generation-section {
   padding: 0 1rem;
+  margin: 1rem 0;
 }
 
 .report-generation-section .card {

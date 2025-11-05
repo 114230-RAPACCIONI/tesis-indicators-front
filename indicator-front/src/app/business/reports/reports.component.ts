@@ -95,94 +95,94 @@ export class ReportsComponent implements OnInit {
       });
     } else {
       // Usar métodos separados (compatibilidad con código anterior)
-      const filters: ReportFilters = {
-        areaId: this.selectedAreaId,
-        fromDate: this.fromDate,
-        toDate: this.toDate
-      };
+    const filters: ReportFilters = {
+      areaId: this.selectedAreaId,
+      fromDate: this.fromDate,
+      toDate: this.toDate
+    };
 
-      // Generar reporte de indicadores
-      this.reportService.getIndicatorSummariesByArea(this.selectedAreaId, this.fromDate, this.toDate).subscribe({
-        next: (response) => {
-          if (response.success) {
-            this.indicatorSummaries = response.data;
-            this.showIndicatorDetails = true;
-            this.toastService.showSuccess('Reporte generado exitosamente');
-          } else {
-            this.toastService.showError(response.message || 'Error al generar el reporte');
-          }
-        },
-        error: (error) => {
-          this.toastService.showError('Error al generar el reporte');
-          console.error('Error generating report:', error);
-        },
-        complete: () => {
-          this.loading = false;
+    // Generar reporte de indicadores
+    this.reportService.getIndicatorSummariesByArea(this.selectedAreaId, this.fromDate, this.toDate).subscribe({
+      next: (response) => {
+        if (response.success) {
+          this.indicatorSummaries = response.data;
+          this.showIndicatorDetails = true;
+          this.toastService.showSuccess('Reporte generado exitosamente');
+        } else {
+          this.toastService.showError(response.message || 'Error al generar el reporte');
         }
-      });
+      },
+      error: (error) => {
+        this.toastService.showError('Error al generar el reporte');
+        console.error('Error generating report:', error);
+      },
+      complete: () => {
+        this.loading = false;
+      }
+    });
 
-      // Generar resumen del área
-      this.reportService.getAreaSummary(this.selectedAreaId, this.fromDate, this.toDate).subscribe({
-        next: (response) => {
-          if (response.success) {
-            this.areaSummary = response.data;
-            this.showAreaSummary = true;
-          }
-        },
-        error: (error) => {
-          console.error('Error loading area summary:', error);
+    // Generar resumen del área
+    this.reportService.getAreaSummary(this.selectedAreaId, this.fromDate, this.toDate).subscribe({
+      next: (response) => {
+        if (response.success) {
+          this.areaSummary = response.data;
+          this.showAreaSummary = true;
         }
-      });
+      },
+      error: (error) => {
+        console.error('Error loading area summary:', error);
+      }
+    });
     }
   }
 
-        exportToExcel(): void {
-        if (!this.selectedAreaId) {
-          this.toastService.showError('Por favor seleccione un área');
-          return;
-        }
+  exportToExcel(): void {
+    if (!this.selectedAreaId) {
+      this.toastService.showError('Por favor seleccione un área');
+      return;
+    }
 
         this.loading = true;
         this.reportService.generateExcelReport(this.selectedAreaId, this.fromDate, this.toDate).subscribe({
-          next: (blob) => {
-            const url = window.URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = `reporte_${this.selectedAreaId}_${this.fromDate.toISOString().split('T')[0]}.xlsx`;
-            a.click();
-            window.URL.revokeObjectURL(url);
-            this.toastService.showSuccess('Reporte exportado exitosamente');
-          },
-          error: (error) => {
-            this.toastService.showError('Error al exportar el reporte');
-            console.error('Error exporting report:', error);
+      next: (blob) => {
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `reporte_${this.selectedAreaId}_${this.fromDate.toISOString().split('T')[0]}.xlsx`;
+        a.click();
+        window.URL.revokeObjectURL(url);
+        this.toastService.showSuccess('Reporte exportado exitosamente');
+      },
+      error: (error) => {
+        this.toastService.showError('Error al exportar el reporte');
+        console.error('Error exporting report:', error);
           },
           complete: () => {
             this.loading = false;
-          }
-        });
       }
+    });
+  }
 
-      exportToPdf(): void {
-        if (!this.selectedAreaId) {
-          this.toastService.showError('Por favor seleccione un área');
-          return;
-        }
+  exportToPdf(): void {
+    if (!this.selectedAreaId) {
+      this.toastService.showError('Por favor seleccione un área');
+      return;
+    }
 
         this.loading = true;
         this.reportService.generatePdfReport(this.selectedAreaId, this.fromDate, this.toDate).subscribe({
-          next: (blob) => {
-            const url = window.URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = `reporte_${this.selectedAreaId}_${this.fromDate.toISOString().split('T')[0]}.pdf`;
-            a.click();
-            window.URL.revokeObjectURL(url);
-            this.toastService.showSuccess('Reporte exportado exitosamente');
-          },
-          error: (error) => {
-            this.toastService.showError('Error al exportar el reporte');
-            console.error('Error exporting report:', error);
+      next: (blob) => {
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `reporte_${this.selectedAreaId}_${this.fromDate.toISOString().split('T')[0]}.pdf`;
+        a.click();
+        window.URL.revokeObjectURL(url);
+        this.toastService.showSuccess('Reporte exportado exitosamente');
+      },
+      error: (error) => {
+        this.toastService.showError('Error al exportar el reporte');
+        console.error('Error exporting report:', error);
           },
           complete: () => {
             this.loading = false;
@@ -260,9 +260,9 @@ export class ReportsComponent implements OnInit {
           },
           complete: () => {
             this.loading = false;
-          }
-        });
       }
+    });
+  }
 
   getPerformanceClass(averageValue: number): string {
     if (averageValue >= 90) return 'text-success';

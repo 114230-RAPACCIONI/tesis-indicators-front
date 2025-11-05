@@ -335,6 +335,11 @@ export const routes: Routes = [
         data: { requiredPermission: 'viewAlerts' }
       },
       {
+        path: 'alertas/criticas', loadComponent: () =>
+          import('./business/alertas/critical-alerts/critical-alerts.component').then(m => m.CriticalAlertsComponent),
+        data: { requiredPermission: 'viewAlerts' }
+      },
+      {
         path: 'alertas/configuracion', loadComponent: () =>
           import('./business/alertas/configuracion-alertas/configuracion-alertas.component').then(m => m.ConfiguracionAlertasComponent),
         canActivate: [requireAdmin],

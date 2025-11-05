@@ -6,48 +6,228 @@
   <h4 class="mb-0 fw-semibold flex-grow-1">Detalles del rol</h4>
 </div>
 
-<!-- Formulario estandarizado -->
+<!-- Pestañas -->
+<div class="bg-white border-0 shadow-sm rounded-3 mb-4">
+  <ul class="nav nav-tabs border-0 px-3 pt-3" role="tablist">
+    <li class="nav-item" role="presentation">
+      <button 
+        class="nav-link"
+        [ngClass]="{'active': activeTab === 'info'}"
+        (click)="setActiveTab('info')"
+        type="button">
+        <i class="bi bi-info-circle me-2"></i> Información
+      </button>
+    </li>
+    <li class="nav-item" role="presentation">
+      <button 
+        class="nav-link"
+        [ngClass]="{'active': activeTab === 'permissions'}"
+        (click)="setActiveTab('permissions')"
+        type="button">
+        <i class="bi bi-shield-check me-2"></i> Permisos
+        @if (rolePermissions.length > 0) {
+          <span class="badge bg-primary ms-2">{{ rolePermissions.length }}</span>
+        }
+      </button>
+    </li>
+  </ul>
+</div>
+
+<!-- Contenido de pestañas -->
 <div class="form-container">
-  <div class="form-header">
-    <!-- Título eliminado para evitar duplicidad -->
-  </div>
+  <!-- Pestaña de Información -->
+  @if (activeTab === 'info') {
+    <div class="form-body">
+      <form [formGroup]="form">
+        <div class="form-section">
+          <h3 class="form-section-title">Información del rol</h3>
 
-  <div class="form-body">
-    <form [formGroup]="form">
-      <div class="form-section">
-        <h3 class="form-section-title">Información del rol</h3>
-
-        <div class="form-row">
-          <!-- Nombre -->
-          <div class="form-group">
-            <label class="form-label">Nombre</label>
-            <div class="input-group">
-              <span class="input-group-text">
-                <i class="bi bi-shield"></i>
-              </span>
-              <input
-                type="text"
-                formControlName="name"
-                class="form-control"
-                placeholder="Ingrese un nombre de rol"
-                readonly>
+          <div class="form-row">
+            <!-- Nombre -->
+            <div class="form-group">
+              <label class="form-label">Nombre</label>
+              <div class="input-group">
+                <span class="input-group-text">
+                  <i class="bi bi-shield"></i>
+                </span>
+                <input
+                  type="text"
+                  formControlName="name"
+                  class="form-control"
+                  placeholder="Ingrese un nombre de rol"
+                  readonly>
+              </div>
             </div>
           </div>
         </div>
-      </div>
 
-      <!-- Acciones del formulario -->
-      <div class="d-flex justify-content-end gap-2 mt-4 pt-3 border-top">
-        <button type="button" class="btn btn-light" (click)="goBackOrDefault()">
-          Cancelar
-        </button>
-        <button
-          type="button"
-          class="btn btn-warning"
-          [routerLink]="['/roles/editar', roleId]">
-          <i class="bi bi-pencil me-2"></i> Editar
-        </button>
+        <!-- Acciones del formulario -->
+        <div class="d-flex justify-content-end gap-2 mt-4 pt-3 border-top">
+          <button type="button" class="btn btn-light" (click)="goBackOrDefault()">
+            Cancelar
+          </button>
+          <button
+            type="button"
+            class="btn btn-warning"
+            [routerLink]="['/roles/editar', roleId]">
+            <i class="bi bi-pencil me-2"></i> Editar
+          </button>
+        </div>
+      </form>
+    </div>
+  }
+
+  <!-- Pestaña de Permisos -->
+  @if (activeTab === 'permissions') {
+    <div class="form-body">
+      <div class="form-section">
+        <h3 class="form-section-title mb-4">Gestión de Permisos</h3>
+
+        <!-- Filtros y búsqueda -->
+        <div class="row mb-4">
+          <div class="col-md-4">
+            <label class="form-label">Categoría</label>
+            <select 
+              class="form-select"
+              [(ngModel)]="selectedCategory"
+              (ngModelChange)="selectedCategory = $event">
+              <option value="all">Todas las categorías</option>
+              @for (category of categories; track category) {
+                <option [value]="category">{{ category }}</option>
+              }
+            </select>
+          </div>
+          <div class="col-md-8">
+            <label class="form-label">Búsqueda</label>
+            <div class="input-group">
+              <span class="input-group-text">
+                <i class="bi bi-search"></i>
+              </span>
+              <input
+                type="text"
+                class="form-control"
+                placeholder="Buscar por nombre, descripción, recurso o acción..."
+                [(ngModel)]="searchText"
+                (ngModelChange)="searchText = $event">
+            </div>
+          </div>
+        </div>
+
+        <!-- Lista de permisos asignados -->
+        @if (rolePermissions.length > 0) {
+          <div class="alert alert-info mb-4">
+            <h5 class="alert-heading">
+              <i class="bi bi-check-circle me-2"></i>
+              Permisos Asignados ({{ rolePermissions.length }})
+            </h5>
+            <div class="d-flex flex-wrap gap-2 mt-3">
+              @for (permission of rolePermissions; track permission.id) {
+                <span class="badge bg-primary p-2 d-flex align-items-center gap-2">
+                  <span>{{ permission.permissionCode }}</span>
+                  <button
+                    type="button"
+                    class="btn-close btn-close-white"
+                    style="font-size: 0.7rem;"
+                    (click)="removePermission(permission.id)"
+                    title="Remover permiso">
+                  </button>
+                </span>
+              }
+            </div>
+          </div>
+        }
+
+        <!-- Lista de permisos disponibles -->
+        <div class="table-responsive">
+          <table class="table table-hover">
+            <thead>
+              <tr>
+                <th style="width: 50px;">
+                  <input
+                    type="checkbox"
+                    class="form-check-input"
+                    [checked]="areAllFilteredSelected()"
+                    (change)="toggleAllFiltered()"
+                    title="Seleccionar todos">
+                </th>
+                <th>Nombre</th>
+                <th>Categoría</th>
+                <th>Recurso</th>
+                <th>Acción</th>
+                <th>Código</th>
+                <th>Descripción</th>
+                <th>Estado</th>
+              </tr>
+            </thead>
+            <tbody>
+              @if (filteredPermissions.length === 0) {
+                <tr>
+                  <td colspan="8" class="text-center py-4 text-muted">
+                    <i class="bi bi-inbox me-2"></i>
+                    No se encontraron permisos
+                  </td>
+                </tr>
+              }
+              @for (permission of filteredPermissions; track permission.id) {
+                <tr [class.table-primary]="isPermissionSelected(permission.id)">
+                  <td>
+                    <input
+                      type="checkbox"
+                      class="form-check-input"
+                      [checked]="isPermissionSelected(permission.id)"
+                      (change)="togglePermission(permission.id)">
+                  </td>
+                  <td>
+                    <strong>{{ permission.name }}</strong>
+                  </td>
+                  <td>
+                    <span class="badge bg-secondary">{{ permission.category }}</span>
+                  </td>
+                  <td>{{ permission.resource }}</td>
+                  <td>
+                    <span class="badge bg-info text-dark">{{ permission.action }}</span>
+                  </td>
+                  <td>
+                    <code>{{ permission.permissionCode }}</code>
+                  </td>
+                  <td>
+                    <small class="text-muted">{{ permission.description || '-' }}</small>
+                  </td>
+                  <td>
+                    @if (permission.isActive) {
+                      <span class="badge bg-success">Activo</span>
+                    } @else {
+                      <span class="badge bg-secondary">Inactivo</span>
+                    }
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Botones de acción -->
+        <div class="d-flex justify-content-between align-items-center mt-4 pt-3 border-top">
+          <div>
+            <span class="text-muted">
+              Seleccionados: <strong>{{ selectedPermissionIds.size }}</strong> permiso(s)
+            </span>
+          </div>
+          <div class="d-flex gap-2">
+            <button type="button" class="btn btn-light" (click)="goBackOrDefault()">
+              Cancelar
+            </button>
+            <button
+              type="button"
+              class="btn btn-primary"
+              (click)="savePermissions()"
+              [disabled]="selectedPermissionIds.size === 0">
+              <i class="bi bi-save me-2"></i>
+              Guardar Permisos
+            </button>
+          </div>
+        </div>
       </div>
-    </form>
-  </div>
+    </div>
+  }
 </div>

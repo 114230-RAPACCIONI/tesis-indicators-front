@@ -32,6 +32,16 @@
         <div class="card-body">
           <form [formGroup]="filtrosForm" (ngSubmit)="aplicarFiltros()">
             <div class="row g-3">
+              <div class="col-md-6 col-lg-3">
+                <label for="busquedaTexto" class="form-label fw-semibold">Buscar</label>
+                <input 
+                  type="text" 
+                  id="busquedaTexto" 
+                  formControlName="busquedaTexto" 
+                  class="form-control" 
+                  placeholder="Buscar en alertas...">
+              </div>
+
               <div class="col-md-6 col-lg-2">
                 <label for="fechaInicio" class="form-label fw-semibold">Fecha de Inicio</label>
                 <input type="date" id="fechaInicio" formControlName="fechaInicio" class="form-control">
@@ -43,15 +53,26 @@
               </div>
               
               <div class="col-md-6 col-lg-2">
+                <label for="tipo" class="form-label fw-semibold">Tipo</label>
+                <select id="tipo" formControlName="tipo" class="form-select">
+                  @for (tipo of tiposAlerta; track tipo.value) {
+                    <option [value]="tipo.value">{{ tipo.label }}</option>
+                  }
+                </select>
+              </div>
+              
+              <div class="col-md-6 col-lg-1">
                 <label for="severidad" class="form-label fw-semibold">Severidad</label>
                 <select id="severidad" formControlName="severidad" class="form-select">
-                  <option value="">Todas las severidades</option>
+                  <option value="">Todas</option>
                   @for (severidad of severidades; track severidad.value) {
                     <option [value]="severidad.value">{{ severidad.label }}</option>
                   }
                 </select>
               </div>
+              </div>
               
+            <div class="row g-3 mt-2">
               <div class="col-md-6 col-lg-2">
                 <label for="area" class="form-label fw-semibold">Área</label>
                 <select id="area" formControlName="area" class="form-select">
@@ -75,7 +96,6 @@
               <div class="col-md-6 col-lg-2">
                 <label for="estado" class="form-label fw-semibold">Estado Final</label>
                 <select id="estado" formControlName="estado" class="form-select">
-                  <option value="">Todos los estados</option>
                   @for (estado of estados; track estado.value) {
                     <option [value]="estado.value">{{ estado.label }}</option>
                   }

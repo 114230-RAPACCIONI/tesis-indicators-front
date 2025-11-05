@@ -91,6 +91,8 @@ export class AlertasActivasComponent implements OnInit {
   comentarioAccion: string = '';
   justificacionResolucion: string = '';
   accionCorrectiva: string = '';
+  errorJustificacion: boolean = false;
+  errorComentario: boolean = false;
 
   // Opciones dinámicas para filtros
   severidades: Array<{value: string, label: string}> = [];
@@ -475,6 +477,9 @@ export class AlertasActivasComponent implements OnInit {
     this.tipoAccion = 'resolucion';
     this.justificacionResolucion = '';
     this.comentarioAccion = '';
+    this.accionCorrectiva = '';
+    this.errorJustificacion = false;
+    this.errorComentario = false;
     this.mostrarModalGestion = true;
     console.log('✅ Resolviendo alerta:', alerta);
   }
@@ -506,6 +511,81 @@ export class AlertasActivasComponent implements OnInit {
 
   obtenerClaseBadgeSeveridad(severidad: string): string {
     return this.severityMapper.getBadgeClass(severidad);
+  }
+
+  /**
+   * Obtener contador de alertas por severidad
+   */
+  getContadorPorSeveridad(severidad: string): number {
+    if (!this.resumenAlertas) return 0;
+    
+    const map: { [key: string]: number } = {
+      'critica': this.resumenAlertas.criticas,
+      'alta': this.resumenAlertas.altas,
+      'media': this.resumenAlertas.medias,
+      'baja': this.resumenAlertas.bajas
+    };
+    
+    return map[severidad] || 0;
+  }
+
+  /**
+   * Filtrar por severidad usando chip
+   */
+  filtrarPorSeveridad(severidad: string): void {
+    if (severidad === '') {
+      // Limpiar filtro de severidad
+      this.filtrosForm.patchValue({ severidad: '' });
+    } else if (this.filtrosForm.value.severidad === severidad) {
+      // Si ya está seleccionada, quitar el filtro
+      this.filtrosForm.patchValue({ severidad: '' });
+    } else {
+      // Aplicar filtro de severidad
+      this.filtrosForm.patchValue({ severidad: severidad });
+    }
+    this.aplicarFiltros();
+  }
+
+  /**
+   * Verificar si una severidad está activa como filtro
+   */
+  isSeveridadActiva(severidad: string): boolean {
+    return this.filtrosForm.value.severidad === severidad;
+  }
+
+  /**
+   * Obtener clase CSS para chip de severidad
+   */
+  getSeveridadChipClass(severidad: string): string {
+    const baseClass = 'severity-chip';
+    const severityClasses: { [key: string]: string } = {
+      'critica': 'severity-critical',
+      'alta': 'severity-high',
+      'media': 'severity-medium',
+      'baja': 'severity-low'
+    };
+    
+    const classList = [baseClass, severityClasses[severidad] || ''];
+    
+    if (this.isSeveridadActiva(severidad)) {
+      classList.push('active');
+    }
+    
+    return classList.filter(c => c).join(' ');
+  }
+
+  /**
+   * Obtener color de fondo para chip de severidad
+   */
+  getSeveridadChipColor(severidad: string): string {
+    const colors: { [key: string]: string } = {
+      'critica': '#dc3545',
+      'alta': '#fd7e14',
+      'media': '#ffc107',
+      'baja': '#17a2b8'
+    };
+    
+    return colors[severidad] || '#6c757d';
   }
 
   obtenerClaseModalHeader(): string {
@@ -709,6 +789,8 @@ export class AlertasActivasComponent implements OnInit {
     this.comentarioAccion = '';
     this.justificacionResolucion = '';
     this.accionCorrectiva = '';
+    this.errorJustificacion = false;
+    this.errorComentario = false;
   }
 
   /**
@@ -720,15 +802,35 @@ export class AlertasActivasComponent implements OnInit {
       return;
     }
 
+    // Resetear errores
+    this.errorJustificacion = false;
+    this.errorComentario = false;
+
     // Validaciones según el tipo de acción
-    if (this.tipoAccion === 'resolucion' && (!this.justificacionResolucion || this.justificacionResolucion.trim() === '')) {
-      this.toastService.showError('Debe ingresar una justificación para resolver la alerta');
-      return;
+    if (this.tipoAccion === 'resolucion') {
+      if (!this.justificacionResolucion || this.justificacionResolucion.trim() === '') {
+        this.errorJustificacion = true;
+        this.toastService.showError('Debe ingresar una justificación para resolver la alerta');
+        return;
+      }
+      if (this.justificacionResolucion.trim().length < 10) {
+        this.errorJustificacion = true;
+        this.toastService.showError('La justificación debe tener al menos 10 caracteres');
+        return;
+      }
     }
 
-    if (this.tipoAccion === 'escalacion' && (!this.comentarioAccion || this.comentarioAccion.trim() === '')) {
-      this.toastService.showError('Debe ingresar un comentario para escalar la alerta');
-      return;
+    if (this.tipoAccion === 'escalacion') {
+      if (!this.comentarioAccion || this.comentarioAccion.trim() === '') {
+        this.errorComentario = true;
+        this.toastService.showError('Debe ingresar un comentario para escalar la alerta');
+        return;
+      }
+      if (this.comentarioAccion.trim().length < 10) {
+        this.errorComentario = true;
+        this.toastService.showError('El comentario debe tener al menos 10 caracteres');
+        return;
+      }
     }
 
     // Ejecutar acción según el tipo

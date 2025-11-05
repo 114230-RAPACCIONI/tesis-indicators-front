@@ -144,9 +144,38 @@
             </h5>
           </div>
           <div class="card-body">
+            <div class="row g-3 mb-3">
+              <!-- Chips de Severidad Clickeables -->
+              <div class="col-12">
+                <div class="severity-chips-container">
+                  <span class="severity-chips-label">Filtrar por severidad:</span>
+                  <div class="severity-chips">
+                    @for (severidad of severidades; track severidad.value) {
+                      <button 
+                        type="button"
+                        class="severity-chip" 
+                        [ngClass]="getSeveridadChipClass(severidad.value)"
+                        [style.background-color]="isSeveridadActiva(severidad.value) ? getSeveridadChipColor(severidad.value) : 'transparent'"
+                        [style.border-color]="getSeveridadChipColor(severidad.value)"
+                        [style.color]="isSeveridadActiva(severidad.value) ? 'white' : getSeveridadChipColor(severidad.value)"
+                        (click)="filtrarPorSeveridad(severidad.value)">
+                        <i [class]="obtenerIconoSeveridad(severidad.value)"></i>
+                        <span class="severity-label">{{ severidad.label }}</span>
+                        <span class="severity-count badge" 
+                              [ngClass]="isSeveridadActiva(severidad.value) ? 'bg-white text-dark' : getSeveridadChipClass(severidad.value)">
+                          {{ getContadorPorSeveridad(severidad.value) }}
+                        </span>
+                      </button>
+                    }
+                  </div>
+                </div>
+              </div>
+            </div>
             <div class="row g-3">
               <div class="col-6 col-md-4 col-lg-2">
-                <div class="resumen-card criticas">
+                <div class="resumen-card criticas" 
+                     [class.active]="isSeveridadActiva('critica')"
+                     (click)="filtrarPorSeveridad('critica')">
                   <i class="bi bi-exclamation-triangle-fill icono"></i>
                   <div class="numero">{{ resumenAlertas.criticas }}</div>
                   <div class="etiqueta">Críticas</div>
@@ -155,7 +184,9 @@
               </div>
 
               <div class="col-6 col-md-4 col-lg-2">
-                <div class="resumen-card altas">
+                <div class="resumen-card altas" 
+                     [class.active]="isSeveridadActiva('alta')"
+                     (click)="filtrarPorSeveridad('alta')">
                   <i class="bi bi-exclamation-circle icono"></i>
                   <div class="numero">{{ resumenAlertas.altas }}</div>
                   <div class="etiqueta">Altas</div>
@@ -164,7 +195,9 @@
               </div>
 
               <div class="col-6 col-md-4 col-lg-2">
-                <div class="resumen-card medias">
+                <div class="resumen-card medias" 
+                     [class.active]="isSeveridadActiva('media')"
+                     (click)="filtrarPorSeveridad('media')">
                   <i class="bi bi-info-circle icono"></i>
                   <div class="numero">{{ resumenAlertas.medias }}</div>
                   <div class="etiqueta">Medias</div>
@@ -173,7 +206,9 @@
               </div>
 
               <div class="col-6 col-md-4 col-lg-2">
-                <div class="resumen-card bajas">
+                <div class="resumen-card bajas" 
+                     [class.active]="isSeveridadActiva('baja')"
+                     (click)="filtrarPorSeveridad('baja')">
                   <i class="bi bi-info icono"></i>
                   <div class="numero">{{ resumenAlertas.bajas }}</div>
                   <div class="etiqueta">Bajas</div>
@@ -182,7 +217,9 @@
               </div>
 
               <div class="col-12 col-md-4 col-lg-4">
-                <div class="resumen-card total">
+                <div class="resumen-card total" 
+                     [class.active]="!filtrosForm.value.severidad || filtrosForm.value.severidad === ''"
+                     (click)="filtrarPorSeveridad('')">
                   <i class="bi bi-bell icono"></i>
                   <div class="numero">{{ resumenAlertas.total }}</div>
                   <div class="etiqueta">Total de Alertas</div>
@@ -593,11 +630,22 @@
               </label>
               <textarea id="comentarioEscalacion"
                         class="form-control"
-                        rows="3"
-                        placeholder="Explique por qué necesita escalar esta alerta y qué nivel de escalación requiere..."
+                        [class.is-invalid]="errorComentario"
+                        rows="4"
+                        placeholder="Explique por qué necesita escalar esta alerta y qué nivel de escalación requiere (mínimo 10 caracteres)..."
                         [(ngModel)]="comentarioAccion"
+                        (input)="errorComentario = false"
                         required></textarea>
-              <div class="form-text">Este comentario será enviado al nivel superior.</div>
+              @if (errorComentario) {
+                <div class="invalid-feedback d-block">
+                  <i class="bi bi-exclamation-circle me-1"></i>
+                  El comentario es obligatorio y debe tener al menos 10 caracteres
+                </div>
+              }
+              <div class="form-text">
+                <i class="bi bi-info-circle me-1"></i>
+                Este comentario será enviado al nivel superior. Caracteres: {{ comentarioAccion.length }} / mínimo 10
+              </div>
             </div>
           }
 
@@ -609,22 +657,38 @@
               </label>
               <textarea id="justificacionResolucion"
                         class="form-control"
-                        rows="3"
-                        placeholder="Explique por qué considera que esta alerta puede ser resuelta..."
+                        [class.is-invalid]="errorJustificacion"
+                        rows="4"
+                        placeholder="Explique detalladamente por qué considera que esta alerta puede ser resuelta (mínimo 10 caracteres)..."
                         [(ngModel)]="justificacionResolucion"
+                        (input)="errorJustificacion = false"
                         required></textarea>
+              @if (errorJustificacion) {
+                <div class="invalid-feedback d-block">
+                  <i class="bi bi-exclamation-circle me-1"></i>
+                  La justificación es obligatoria y debe tener al menos 10 caracteres
+                </div>
+              }
+              <div class="form-text">
+                <i class="bi bi-info-circle me-1"></i>
+                Caracteres: {{ justificacionResolucion.length }} / mínimo 10
+              </div>
             </div>
 
             <div class="mb-3">
               <label for="accionCorrectiva" class="form-label">
                 <i class="bi bi-tools me-1"></i>
-                Acción Correctiva Tomada
+                Acción Correctiva Tomada (opcional)
               </label>
               <textarea id="accionCorrectiva"
                         class="form-control"
                         rows="3"
-                        placeholder="Describa las acciones correctivas que se han implementado..."
+                        placeholder="Describa las acciones correctivas que se han implementado para resolver esta alerta..."
                         [(ngModel)]="accionCorrectiva"></textarea>
+              <div class="form-text">
+                <i class="bi bi-info-circle me-1"></i>
+                Describa las medidas tomadas para corregir la situación que generó la alerta
+              </div>
             </div>
           }
 

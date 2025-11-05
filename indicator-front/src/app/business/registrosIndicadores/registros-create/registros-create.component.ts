@@ -87,14 +87,14 @@ export class RegistrosCreateComponent implements OnInit {
     const now = new Date();
     const today = now.toISOString().split('T')[0];
     const currentTime = now.toTimeString().split(' ')[0];
-    this.form.patchValue({ 
+    this.form.patchValue({
       recordDate: today,
       recordTime: currentTime
     });
   }
 
   loadUserAreas(): void {
-    
+
 
     // Obtener las áreas disponibles para el usuario desde el servidor
     this.areaService.getUserAreas().subscribe({
@@ -103,22 +103,22 @@ export class RegistrosCreateComponent implements OnInit {
 
         if (this.areas.length === 0) {
           this.toastService.error('No tienes áreas asignadas. Contacta al administrador.');
-          
+
           return;
         }
 
-        
+
       },
       error: (error: any) => {
         console.error('Error al cargar áreas:', error);
         this.toastService.error('Error al cargar las áreas disponibles');
-        
+
       }
     });
   }
 
   loadIndicators(): void {
-    
+
 
     this.indicatorService.getAllIndicators().subscribe({
       next: (response: any) => {
@@ -126,16 +126,16 @@ export class RegistrosCreateComponent implements OnInit {
 
         if (this.indicators.length === 0) {
           this.toastService.error('No hay indicadores disponibles.');
-          
+
           return;
         }
 
-        
+
       },
       error: (error: any) => {
         console.error('Error al cargar indicadores:', error);
         this.toastService.error('Error al cargar los indicadores disponibles');
-        
+
       }
     });
   }
@@ -143,10 +143,10 @@ export class RegistrosCreateComponent implements OnInit {
   onAreaChange(areaId: string): void {
     const areaIdNumber = parseInt(areaId, 10);
     this.selectedArea = this.areas.find(area => area.id === areaIdNumber) || null;
-    
+
     // Filtrar indicadores por área
     if (this.selectedArea) {
-      this.filteredIndicators = this.indicators.filter(indicator => 
+      this.filteredIndicators = this.indicators.filter(indicator =>
         indicator.area?.id === this.selectedArea?.id
       );
     } else {
@@ -166,7 +166,7 @@ export class RegistrosCreateComponent implements OnInit {
   onIndicatorChange(indicatorId: string): void {
     const indicatorIdNumber = parseInt(indicatorId, 10);
     this.selectedIndicator = this.indicators.find(indicator => indicator.id === indicatorIdNumber) || null;
-    
+
     // Validar límites si hay un valor
     const currentValue = this.form.get('total')?.value;
     if (currentValue && this.selectedIndicator) {
@@ -217,7 +217,7 @@ export class RegistrosCreateComponent implements OnInit {
       const recordTime = this.form.value.recordTime || '00:00:00';
       const fullDateTime = `${recordDate}T${recordTime}`;
 
-      
+
       const createData: IndicatorRecordCreateDto = {
         indicatorId: this.selectedIndicator.id!,
         userId: currentUser.id,
@@ -227,7 +227,7 @@ export class RegistrosCreateComponent implements OnInit {
 
       this.indicatorRecordsService.createIndicatorRecord(createData).subscribe({
         next: (response) => {
-          
+
           this.toastService.success('Registro creado exitosamente', undefined, {
             delay: 3000,
             autoClose: true
@@ -237,17 +237,17 @@ export class RegistrosCreateComponent implements OnInit {
           const now = new Date();
           const today = now.toISOString().split('T')[0];
           const currentTime = now.toTimeString().split(' ')[0];
-          this.form.patchValue({ 
+          this.form.patchValue({
             recordDate: today,
             recordTime: currentTime,
             isActive: true
           });
           setTimeout(() => {
-            this.router.navigate(['/registros']);
+            this.router.navigate(['/registro-indicador']);
           }, 2000);
         },
         error: (error) => {
-          
+
           console.error('Error completo:', error);
           console.error('Error response:', error.error);
           console.error('Error details:', error.error?.errors);

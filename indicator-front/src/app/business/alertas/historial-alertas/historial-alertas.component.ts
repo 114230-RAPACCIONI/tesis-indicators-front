@@ -51,9 +51,11 @@ export class HistorialAlertasComponent implements OnInit {
     fechaInicio: new FormControl<string>(''),
     fechaFin: new FormControl<string>(''),
     severidad: new FormControl<string>(''),
+    tipo: new FormControl<string>(''),
     area: new FormControl<string>(''),
     indicador: new FormControl<string>(''),
-    estado: new FormControl<string>('')
+    estado: new FormControl<string>(''),
+    busquedaTexto: new FormControl<string>('')
   });
 
   historialAlertas: AlertaHistorico[] = [];
@@ -71,10 +73,18 @@ export class HistorialAlertasComponent implements OnInit {
 
   // Opciones dinámicas para filtros
   severidades: Array<{value: string, label: string}> = [];
+  tiposAlerta: Array<{value: string, label: string}> = [
+    { value: '', label: 'Todos los tipos' },
+    { value: 'OutOfRange', label: 'Indicador fuera de rango' },
+    { value: 'NotRecorded', label: 'Indicador no registrado' },
+    { value: 'NegativeTrend', label: 'Tendencia negativa' },
+    { value: 'TargetNotMet', label: 'Meta no alcanzada' },
+    { value: 'AnomalyDetected', label: 'Anomalía detectada' }
+  ];
   areas: Array<{value: string, label: string}> = [];
   indicadores: Array<{value: string, label: string}> = [];
   estados: Array<{value: string, label: string}> = [
-    { value: '', label: 'Todas' },
+    { value: '', label: 'Todos' },
     { value: 'activa', label: 'Activa' },
     { value: 'resuelta', label: 'Resuelta' },
     { value: 'escalada', label: 'Escalada' },
@@ -162,15 +172,23 @@ export class HistorialAlertasComponent implements OnInit {
   cargarHistorial(): void {
     this.loadingService.show();
     
+    // Mapear tipo de alerta
+    let alertType: AlertType | undefined;
+    if (this.filtrosForm.value.tipo && this.filtrosForm.value.tipo !== '') {
+      alertType = this.filtrosForm.value.tipo as AlertType;
+    }
+    
     const filters: AlertFilterDto = {
       dateFrom: this.filtrosForm.value.fechaInicio || undefined,
       dateTo: this.filtrosForm.value.fechaFin || undefined,
       severity: this.severityMapper.mapToBackend(this.filtrosForm.value.severidad || ''),
+      type: alertType,
       areaId: this.filtrosForm.value.area ? parseInt(this.filtrosForm.value.area) : undefined,
       indicatorId: this.filtrosForm.value.indicador ? parseInt(this.filtrosForm.value.indicador) : undefined,
       isResolved: this.filtrosForm.value.estado === 'resuelta' ? true : 
                   this.filtrosForm.value.estado === 'activa' ? false : 
                   this.filtrosForm.value.estado === '' ? undefined : undefined,
+      searchText: this.filtrosForm.value.busquedaTexto || undefined,
       orderBy: this.ordenamiento === 'fecha-desc' ? 'AlertDate' : 
                this.ordenamiento === 'fecha-asc' ? 'AlertDate' :
                this.ordenamiento === 'severidad' ? 'Severity' :
@@ -184,16 +202,27 @@ export class HistorialAlertasComponent implements OnInit {
     console.log('🔍 Estado seleccionado:', this.filtrosForm.value.estado);
     console.log('🔍 isResolved enviado:', filters.isResolved);
 
-    // Agregar timeout para evitar que se quede colgado
-    const timeout$ = new Promise((_, reject) => 
-      setTimeout(() => reject(new Error('Timeout: El servidor no respondió en 10 segundos')), 10000)
-    );
-
-    Promise.race([
-      this.alertService.getAlertHistory(filters).toPromise(),
-      timeout$
-    ])
-    .then((response: any) => {
+    // Usar Observables correctamente en lugar de toPromise() deprecado
+    this.alertService.getAlertHistory(filters).pipe(
+      catchError(error => {
+        console.error('❌ Error cargando historial:', error);
+        this.loadingService.hide();
+        this.toastService.showError('Error al cargar el historial de alertas');
+        // Retornar respuesta vacía en caso de error
+        return of({
+          success: false,
+          message: 'Error al cargar historial',
+          data: {
+            data: [],
+            totalCount: 0,
+            page: 1,
+            pageSize: this.alertasPorPagina,
+            totalPages: 0
+          }
+        });
+      })
+    ).subscribe({
+      next: (response: any) => {
       this.loadingService.hide();
       console.log('📡 Respuesta del backend:', response);
       console.log('📊 Estructura de response.data:', response?.data);
@@ -201,43 +230,59 @@ export class HistorialAlertasComponent implements OnInit {
       if (response && response.success && response.data) {
         // Verificar diferentes estructuras posibles de respuesta
         let alertas: any[] = [];
+          let totalCount = 0;
         let totalPages = 1;
+          let currentPage = 1;
         
         if (response.data.data && Array.isArray(response.data.data)) {
-          // Estructura: { data: { data: [...], totalPages: X } }
+            // Estructura: { data: { data: [...], totalPages: X, totalCount: X } }
           alertas = response.data.data;
           totalPages = response.data.totalPages || 1;
+            totalCount = response.data.totalCount || 0;
+            currentPage = response.data.page || 1;
         } else if (Array.isArray(response.data)) {
           // Estructura: { data: [...] }
           alertas = response.data;
+            totalCount = alertas.length;
         } else if (response.data.items && Array.isArray(response.data.items)) {
           // Estructura: { data: { items: [...], totalPages: X } }
           alertas = response.data.items;
           totalPages = response.data.totalPages || 1;
+            totalCount = response.data.totalCount || 0;
+            currentPage = response.data.page || 1;
         }
         
-        console.log('📋 Alertas extraídas:', alertas.length, 'alertas');
+          console.log('📋 Alertas extraídas:', alertas.length, 'alertas de', totalCount, 'totales');
         
-        if (alertas.length > 0) {
           this.historialAlertas = alertas;
           this.totalPaginas = totalPages;
+          this.paginaActual = currentPage;
+          
+          if (alertas.length > 0) {
           this.calcularEstadisticas();
           this.generarDatosGrafico();
-          this.toastService.showSuccess(`Historial cargado exitosamente: ${alertas.length} alertas`);
+            this.toastService.showSuccess(`Historial cargado: ${alertas.length} alertas de ${totalCount} totales`);
+          } else {
+            this.historialAlertas = [];
+            this.estadisticasHistorial = null;
+            this.datosGraficoTendencias = null;
+            this.toastService.showError('No se encontraron alertas con los filtros seleccionados');
+          }
         } else {
-          this.cargarDatosEjemplo();
-          this.toastService.showError('No se encontraron alertas. Mostrando datos de ejemplo.');
-        }
-      } else {
-        this.cargarDatosEjemplo();
-        this.toastService.showError('Backend no disponible. Mostrando datos de ejemplo.');
+          this.historialAlertas = [];
+          this.estadisticasHistorial = null;
+          this.datosGraficoTendencias = null;
+          this.toastService.showError(response?.message || 'No se pudieron cargar las alertas');
       }
-    })
-    .catch(error => {
+      },
+      error: (error) => {
       this.loadingService.hide();
-      console.error('❌ Error cargando historial:', error);
-      this.cargarDatosEjemplo();
-      this.toastService.showError('Error de conexión. Mostrando datos de ejemplo.');
+        console.error('❌ Error crítico cargando historial:', error);
+        this.historialAlertas = [];
+        this.estadisticasHistorial = null;
+        this.datosGraficoTendencias = null;
+        this.toastService.showError('Error de conexión con el servidor');
+      }
     });
   }
 
@@ -247,8 +292,18 @@ export class HistorialAlertasComponent implements OnInit {
   }
 
   limpiarFiltros(): void {
-    this.filtrosForm.reset();
+    this.filtrosForm.reset({
+      fechaInicio: '',
+      fechaFin: '',
+      severidad: '',
+      tipo: '',
+      area: '',
+      indicador: '',
+      estado: '',
+      busquedaTexto: ''
+    });
     this.inicializarFechas();
+    this.paginaActual = 1;
     this.cargarHistorial();
     this.toastService.showSuccess('Filtros limpiados');
   }
