@@ -1,0 +1,45 @@
+@switch (type) {
+  @case ('text') {
+    <div class="skeleton-container">
+      @for (line of linesArray; track $index) {
+        <div class="skeleton-line" [style.width]="width" [style.height]="height"></div>
+      }
+    </div>
+  }
+  @case ('avatar') {
+    <div class="skeleton-avatar" [style.width]="width" [style.height]="width"></div>
+  }
+  @case ('card') {
+    <div class="skeleton-card">
+      <div class="skeleton-card-header" [style.height]="height"></div>
+      <div class="skeleton-card-body">
+        @for (line of linesArray; track $index) {
+          <div class="skeleton-line" [style.width]="$index === linesArray.length - 1 ? '60%' : '100%'"></div>
+        }
+      </div>
+    </div>
+  }
+  @case ('table') {
+    <div class="skeleton-table" [attr.style]="'--columns: ' + columns">
+      <div class="skeleton-table-header">
+        @for (col of columnsArray; track $index) {
+          <div class="skeleton-line skeleton-table-header-cell"></div>
+        }
+      </div>
+      @for (row of rowsArray; track $index) {
+        <div class="skeleton-table-row">
+          @for (col of columnsArray; track $index) {
+            <div class="skeleton-line skeleton-table-cell"></div>
+          }
+        </div>
+      }
+    </div>
+  }
+  @case ('circle') {
+    <div class="skeleton-circle" [style.width]="width" [style.height]="width"></div>
+  }
+  @case ('custom') {
+    <div class="skeleton-custom" [style.width]="width" [style.height]="height"></div>
+  }
+}
+

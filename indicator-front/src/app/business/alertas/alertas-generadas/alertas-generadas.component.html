@@ -1,13 +1,9 @@
 <div class="alertas-generadas-container">
-  <div class="header-section">
-    <h2 class="page-title">
-      <i class="bi bi-robot me-2"></i>
-      Alertas Generadas Automáticamente
-    </h2>
-    <p class="page-description">
-      Visualiza las alertas generadas automáticamente por el sistema al procesar registros de indicadores
-    </p>
-  </div>
+  <app-page-header
+    title="Alertas Generadas Automáticamente"
+    subtitle="Visualiza las alertas generadas automáticamente por el sistema al procesar registros de indicadores"
+    icon="bi bi-robot">
+  </app-page-header>
 
   <!-- Controles de filtros y configuración -->
   <div class="card mb-4">
@@ -131,7 +127,9 @@
       </h5>
     </div>
     <div class="card-body">
-      @if (alertasFiltradas.length === 0) {
+      @if (isLoading) {
+        <app-loading-skeleton type="table" [rows]="5" [columns]="8"></app-loading-skeleton>
+      } @else if (alertasFiltradas.length === 0) {
         <div class="text-center py-5">
           <i class="bi bi-inbox text-muted" style="font-size: 4rem;"></i>
           <p class="text-muted mt-3">

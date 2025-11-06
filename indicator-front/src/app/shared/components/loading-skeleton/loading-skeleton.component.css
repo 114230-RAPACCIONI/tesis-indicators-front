@@ -1,0 +1,115 @@
+/* ============================================
+   LOADING SKELETON COMPONENT
+   Estados de carga consistentes
+   ============================================ */
+
+.skeleton-container {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaciado-sm);
+  width: 100%;
+}
+
+.skeleton-line,
+.skeleton-avatar,
+.skeleton-circle,
+.skeleton-custom,
+.skeleton-card-header,
+.skeleton-table-header-cell,
+.skeleton-table-cell {
+  background: linear-gradient(
+    90deg,
+    var(--color-fondo-claro) 0%,
+    var(--color-fondo-hover) 50%,
+    var(--color-fondo-claro) 100%
+  );
+  background-size: 200% 100%;
+  animation: skeleton-loading 1.5s ease-in-out infinite;
+  border-radius: var(--radio-medio);
+}
+
+@keyframes skeleton-loading {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+.skeleton-line {
+  height: 1rem;
+  width: 100%;
+}
+
+.skeleton-line:last-child {
+  width: 60%;
+}
+
+.skeleton-avatar,
+.skeleton-circle {
+  border-radius: 50%;
+  aspect-ratio: 1;
+}
+
+.skeleton-card {
+  background: var(--color-fondo);
+  border-radius: var(--radio-xl);
+  padding: var(--espaciado-lg);
+  box-shadow: var(--sombra-suave);
+  overflow: hidden;
+}
+
+.skeleton-card-header {
+  height: 2rem;
+  width: 60%;
+  margin-bottom: var(--espaciado-lg);
+}
+
+.skeleton-card-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaciado-sm);
+}
+
+.skeleton-table {
+  width: 100%;
+  background: var(--color-fondo);
+  border-radius: var(--radio-xl);
+  overflow: hidden;
+}
+
+.skeleton-table-header {
+  display: grid;
+  gap: var(--espaciado-md);
+  padding: var(--espaciado-md);
+  background: var(--color-fondo-claro);
+  border-bottom: 2px solid var(--color-borde);
+  grid-template-columns: repeat(var(--columns, 4), 1fr);
+}
+
+.skeleton-table-header-cell {
+  height: 1.5rem;
+}
+
+.skeleton-table-row {
+  display: grid;
+  gap: var(--espaciado-md);
+  padding: var(--espaciado-md);
+  border-bottom: 1px solid var(--color-borde-light);
+  grid-template-columns: repeat(var(--columns, 4), 1fr);
+}
+
+.skeleton-table-cell {
+  height: 1rem;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .skeleton-table-header,
+  .skeleton-table-row {
+    grid-template-columns: 1fr;
+    gap: var(--espaciado-sm);
+  }
+}
+

@@ -1,0 +1,18 @@
+@if (fullScreen) {
+  <div class="loading-spinner-fullscreen" [class.overlay]="overlay">
+    <div class="loading-spinner-content">
+      <div class="spinner" [class]="'spinner-' + size + ' spinner-' + color"></div>
+      @if (text) {
+        <p class="loading-text">{{ text }}</p>
+      }
+    </div>
+  </div>
+} @else {
+  <div class="loading-spinner-inline">
+    <div class="spinner" [class]="'spinner-' + size + ' spinner-' + color"></div>
+    @if (text) {
+      <span class="loading-text-inline">{{ text }}</span>
+    }
+  </div>
+}
+

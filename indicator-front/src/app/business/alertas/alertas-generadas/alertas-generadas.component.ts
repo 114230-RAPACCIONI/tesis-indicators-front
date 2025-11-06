@@ -6,11 +6,14 @@ import { ToastService } from '../../../core/services/toast.service';
 import { LoadingService } from '../../../core/services/loading.service';
 import { Subject, interval } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
+import { PageHeaderComponent } from '../../../shared/components/page-header/page-header.component';
+import { LoadingSkeletonComponent } from '../../../shared/components/loading-skeleton/loading-skeleton.component';
+import { LoadingSpinnerComponent } from '../../../shared/components/loading-spinner/loading-spinner.component';
 
 @Component({
   selector: 'app-alertas-generadas',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, PageHeaderComponent, LoadingSkeletonComponent, LoadingSpinnerComponent],
   templateUrl: './alertas-generadas.component.html',
   styleUrls: ['./alertas-generadas.component.css']
 })
@@ -25,6 +28,7 @@ export class AlertasGeneradasComponent implements OnInit, OnDestroy {
   horasFiltro = 24;
   autoRefresh = false;
   autoRefreshInterval = 30000; // 30 segundos
+  isLoading = false;
 
   // Filtros
   tipoFiltro: string = '';
@@ -69,10 +73,12 @@ export class AlertasGeneradasComponent implements OnInit, OnDestroy {
   }
 
   cargarAlertasGeneradas(): void {
+    this.isLoading = true;
     this.loadingService.show('Cargando alertas generadas automáticamente...');
 
     this.alertService.getRecentAlerts(this.horasFiltro).subscribe({
       next: (response: any) => {
+        this.isLoading = false;
         if (response.success && response.data) {
           // Filtrar solo alertas generadas automáticamente (tipos específicos)
           this.alertasGeneradas = response.data.filter((alert: AlertDto) => 
@@ -87,7 +93,7 @@ export class AlertasGeneradasComponent implements OnInit, OnDestroy {
         this.loadingService.hide();
       },
       error: (error: any) => {
-        console.error('Error al cargar alertas generadas:', error);
+        this.isLoading = false;
         this.toastService.showError('Error al cargar alertas generadas automáticamente');
         this.loadingService.hide();
       }
