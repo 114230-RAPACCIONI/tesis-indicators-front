@@ -1,0 +1,489 @@
+<div class="import-export-container">
+  <div class="header-section">
+    <h2 class="page-title">
+      <i class="bi bi-download"></i>
+      Importación y Exportación de Datos
+    </h2>
+    <p class="page-description">
+      Exporta o importa datos del sistema en formato JSON para respaldo, migración o sincronización
+    </p>
+  </div>
+
+  <!-- Tabs -->
+  <ul class="nav nav-tabs mb-4" role="tablist">
+    <li class="nav-item" role="presentation">
+      <button class="nav-link" [class.active]="activeTab === 'export'"
+              (click)="switchTab('export')"
+              type="button">
+        <i class="bi bi-download me-2"></i>
+        Exportar Datos
+      </button>
+    </li>
+    <li class="nav-item" role="presentation">
+      <button class="nav-link" [class.active]="activeTab === 'import'"
+              (click)="switchTab('import')"
+              type="button">
+        <i class="bi bi-upload me-2"></i>
+        Importar Datos
+      </button>
+    </li>
+  </ul>
+
+  <!-- Tab de Exportación -->
+  @if (activeTab === 'export') {
+    <div class="export-section">
+      <div class="card">
+        <div class="card-header">
+          <h5 class="card-title mb-0">
+            <i class="bi bi-gear me-2"></i>
+            Opciones de Exportación
+          </h5>
+        </div>
+        <div class="card-body">
+          <form [formGroup]="exportForm">
+            <div class="row">
+              <!-- Opciones de datos a exportar -->
+              <div class="col-12">
+                <h6 class="mb-3">Datos a Exportar</h6>
+                <div class="row">
+                  <div class="col-md-6 mb-3">
+                    <div class="form-check">
+                      <input class="form-check-input" type="checkbox" id="exportAreas" formControlName="includeAreas">
+                      <label class="form-check-label" for="exportAreas">
+                        Áreas Organizacionales
+                      </label>
+                    </div>
+                  </div>
+                  <div class="col-md-6 mb-3">
+                    <div class="form-check">
+                      <input class="form-check-input" type="checkbox" id="exportIndicators" formControlName="includeIndicators">
+                      <label class="form-check-label" for="exportIndicators">
+                        Indicadores
+                      </label>
+                    </div>
+                  </div>
+                  <div class="col-md-6 mb-3">
+                    <div class="form-check">
+                      <input class="form-check-input" type="checkbox" id="exportRecords" formControlName="includeIndicatorRecords">
+                      <label class="form-check-label" for="exportRecords">
+                        Registros de Indicadores
+                      </label>
+                    </div>
+                  </div>
+                  <div class="col-md-6 mb-3">
+                    <div class="form-check">
+                      <input class="form-check-input" type="checkbox" id="exportUsers" formControlName="includeUsers">
+                      <label class="form-check-label" for="exportUsers">
+                        Usuarios (sensible)
+                      </label>
+                    </div>
+                  </div>
+                  <div class="col-md-6 mb-3">
+                    <div class="form-check">
+                      <input class="form-check-input" type="checkbox" id="exportRoles" formControlName="includeRoles">
+                      <label class="form-check-label" for="exportRoles">
+                        Roles
+                      </label>
+                    </div>
+                  </div>
+                  <div class="col-md-6 mb-3">
+                    <div class="form-check">
+                      <input class="form-check-input" type="checkbox" id="exportPermissions" formControlName="includePermissions">
+                      <label class="form-check-label" for="exportPermissions">
+                        Permisos
+                      </label>
+                    </div>
+                  </div>
+                  <div class="col-md-6 mb-3">
+                    <div class="form-check">
+                      <input class="form-check-input" type="checkbox" id="exportAlerts" formControlName="includeAlerts">
+                      <label class="form-check-label" for="exportAlerts">
+                        Alertas
+                      </label>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Filtros opcionales -->
+              <div class="col-12 mt-4">
+                <h6 class="mb-3">Filtros Opcionales</h6>
+                <div class="row">
+                  <div class="col-md-6 mb-3">
+                    <label for="exportAreaId" class="form-label">Filtrar por Área</label>
+                    <select id="exportAreaId" class="form-select" formControlName="areaId">
+                      <option value="">Todas las áreas</option>
+                      @for (area of areas; track area.id) {
+                        <option [value]="area.id">{{ area.name }}</option>
+                      }
+                    </select>
+                  </div>
+                  <div class="col-md-6 mb-3">
+                    <label for="exportIndicatorId" class="form-label">Filtrar por Indicador</label>
+                    <select id="exportIndicatorId" class="form-select" formControlName="indicatorId">
+                      <option value="">Todos los indicadores</option>
+                      @for (indicator of indicators; track indicator.id) {
+                        <option [value]="indicator.id">{{ indicator.name }}</option>
+                      }
+                    </select>
+                  </div>
+                  <div class="col-md-6 mb-3">
+                    <label for="recordsFromDate" class="form-label">Registros desde (Fecha)</label>
+                    <input type="date" id="recordsFromDate" class="form-control" formControlName="recordsFromDate">
+                  </div>
+                  <div class="col-md-6 mb-3">
+                    <label for="recordsToDate" class="form-label">Registros hasta (Fecha)</label>
+                    <input type="date" id="recordsToDate" class="form-control" formControlName="recordsToDate">
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="row mt-4">
+              <div class="col-12">
+                <button type="button" class="btn btn-info me-2" (click)="previewExport()">
+                  <i class="bi bi-eye me-2"></i>
+                  Vista Previa
+                </button>
+                <button type="button" class="btn btn-success" (click)="exportData()">
+                  <i class="bi bi-download me-2"></i>
+                  Descargar JSON
+                </button>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <!-- Vista Previa -->
+      @if (exportPreview) {
+        <div class="card mt-4">
+          <div class="card-header bg-info text-white">
+            <h5 class="card-title mb-0">
+              <i class="bi bi-eye-fill me-2"></i>
+              Vista Previa de Exportación
+            </h5>
+          </div>
+          <div class="card-body">
+            <div class="row mb-3">
+              <div class="col-md-6">
+                <p class="mb-0">
+                  <strong>Fecha de Exportación:</strong> {{ exportPreview.exportDate | date:'dd/MM/yyyy HH:mm' }}
+                </p>
+              </div>
+              <div class="col-md-6">
+                <p class="mb-0">
+                  <strong>Total de Elementos:</strong> {{ getTotalExported() }}
+                </p>
+              </div>
+            </div>
+            <div class="row">
+              <div class="col-md-3">
+                <div class="stat-card">
+                  <h4>{{ exportPreview.data?.areas?.length || 0 }}</h4>
+                  <p>Áreas</p>
+                </div>
+              </div>
+              <div class="col-md-3">
+                <div class="stat-card">
+                  <h4>{{ exportPreview.data?.indicators?.length || 0 }}</h4>
+                  <p>Indicadores</p>
+                </div>
+              </div>
+              <div class="col-md-3">
+                <div class="stat-card">
+                  <h4>{{ exportPreview.data?.indicatorRecords?.length || 0 }}</h4>
+                  <p>Registros</p>
+                </div>
+              </div>
+              <div class="col-md-3">
+                <div class="stat-card">
+                  <h4>{{ (exportPreview.data?.users?.length || 0) + (exportPreview.data?.roles?.length || 0) + (exportPreview.data?.permissions?.length || 0) + (exportPreview.data?.alerts?.length || 0) }}</h4>
+                  <p>Otros</p>
+                </div>
+              </div>
+            </div>
+            <div class="mt-3">
+              <button type="button" class="btn btn-sm btn-outline-secondary" 
+                      (click)="exportPreview = null">
+                <i class="bi bi-x me-1"></i>
+                Cerrar Vista Previa
+              </button>
+            </div>
+          </div>
+        </div>
+      }
+    </div>
+  }
+
+  <!-- Tab de Importación -->
+  @if (activeTab === 'import') {
+    <div class="import-section">
+      <div class="card">
+        <div class="card-header">
+          <h5 class="card-title mb-0">
+            <i class="bi bi-upload me-2"></i>
+            Importar Datos desde JSON
+          </h5>
+        </div>
+        <div class="card-body">
+          <!-- Selección de archivo -->
+          <div class="mb-4">
+            <label for="jsonFile" class="form-label">Seleccionar Archivo JSON</label>
+            <input type="file" id="jsonFile" class="form-control" 
+                   accept=".json,application/json"
+                   (change)="onFileSelected($event)">
+            @if (selectedFile) {
+              <div class="mt-2">
+                <div class="alert alert-info d-flex justify-content-between align-items-center">
+                  <span>
+                    <i class="bi bi-file-earmark-json me-2"></i>
+                    {{ selectedFile.name }} ({{ (selectedFile.size / 1024).toFixed(2) }} KB)
+                  </span>
+                  <button type="button" class="btn btn-sm btn-outline-danger" (click)="removeFile()">
+                    <i class="bi bi-x"></i>
+                  </button>
+                </div>
+              </div>
+            }
+          </div>
+
+          <!-- Opciones de importación -->
+          <form [formGroup]="importForm">
+            <div class="row">
+              <div class="col-12">
+                <h6 class="mb-3">Datos a Importar</h6>
+                <div class="row">
+                  <div class="col-md-6 mb-3">
+                    <div class="form-check">
+                      <input class="form-check-input" type="checkbox" id="importAreas" formControlName="importAreas">
+                      <label class="form-check-label" for="importAreas">
+                        Importar Áreas
+                      </label>
+                    </div>
+                  </div>
+                  <div class="col-md-6 mb-3">
+                    <div class="form-check">
+                      <input class="form-check-input" type="checkbox" id="importIndicators" formControlName="importIndicators">
+                      <label class="form-check-label" for="importIndicators">
+                        Importar Indicadores
+                      </label>
+                    </div>
+                  </div>
+                  <div class="col-md-6 mb-3">
+                    <div class="form-check">
+                      <input class="form-check-input" type="checkbox" id="importRecords" formControlName="importIndicatorRecords">
+                      <label class="form-check-label" for="importRecords">
+                        Importar Registros
+                      </label>
+                    </div>
+                  </div>
+                  <div class="col-md-6 mb-3">
+                    <div class="form-check">
+                      <input class="form-check-input" type="checkbox" id="importUsers" formControlName="importUsers">
+                      <label class="form-check-label" for="importUsers">
+                        Importar Usuarios (sensible)
+                      </label>
+                    </div>
+                  </div>
+                  <div class="col-md-6 mb-3">
+                    <div class="form-check">
+                      <input class="form-check-input" type="checkbox" id="importRoles" formControlName="importRoles">
+                      <label class="form-check-label" for="importRoles">
+                        Importar Roles
+                      </label>
+                    </div>
+                  </div>
+                  <div class="col-md-6 mb-3">
+                    <div class="form-check">
+                      <input class="form-check-input" type="checkbox" id="importPermissions" formControlName="importPermissions">
+                      <label class="form-check-label" for="importPermissions">
+                        Importar Permisos
+                      </label>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-12 mt-4">
+                <h6 class="mb-3">Opciones de Importación</h6>
+                <div class="row">
+                  <div class="col-md-6 mb-3">
+                    <div class="form-check">
+                      <input class="form-check-input" type="checkbox" id="skipExistingAreas" formControlName="skipExistingAreas">
+                      <label class="form-check-label" for="skipExistingAreas">
+                        Omitir áreas existentes
+                      </label>
+                    </div>
+                  </div>
+                  <div class="col-md-6 mb-3">
+                    <div class="form-check">
+                      <input class="form-check-input" type="checkbox" id="skipExistingIndicators" formControlName="skipExistingIndicators">
+                      <label class="form-check-label" for="skipExistingIndicators">
+                        Omitir indicadores existentes
+                      </label>
+                    </div>
+                  </div>
+                  <div class="col-md-6 mb-3">
+                    <div class="form-check">
+                      <input class="form-check-input" type="checkbox" id="skipExistingRecords" formControlName="skipExistingRecords">
+                      <label class="form-check-label" for="skipExistingRecords">
+                        Omitir registros existentes
+                      </label>
+                    </div>
+                  </div>
+                  <div class="col-md-6 mb-3">
+                    <div class="form-check">
+                      <input class="form-check-input" type="checkbox" id="updateExistingAreas" formControlName="updateExistingAreas">
+                      <label class="form-check-label" for="updateExistingAreas">
+                        Actualizar áreas existentes
+                      </label>
+                    </div>
+                  </div>
+                  <div class="col-md-6 mb-3">
+                    <div class="form-check">
+                      <input class="form-check-input" type="checkbox" id="updateExistingIndicators" formControlName="updateExistingIndicators">
+                      <label class="form-check-label" for="updateExistingIndicators">
+                        Actualizar indicadores existentes
+                      </label>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="row mt-4">
+              <div class="col-12">
+                <button type="button" class="btn btn-primary" 
+                        (click)="importData()"
+                        [disabled]="!selectedFile || !fileContent">
+                  <i class="bi bi-upload me-2"></i>
+                  Importar Datos
+                </button>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <!-- Resultado de Importación -->
+      @if (showImportResult && importResult) {
+        <div class="card mt-4" [class.border-success]="importResult.success" [class.border-danger]="!importResult.success">
+          <div class="card-header" [class.bg-success]="importResult.success" [class.bg-danger]="!importResult.success">
+            <h5 class="card-title mb-0 text-white">
+              <i [class]="importResult.success ? 'bi bi-check-circle-fill' : 'bi bi-exclamation-triangle-fill' + ' me-2'"></i>
+              Resultado de la Importación
+            </h5>
+          </div>
+          <div class="card-body">
+            <p class="mb-3"><strong>{{ importResult.message }}</strong></p>
+            
+            <!-- Estadísticas -->
+            <div class="row mb-4">
+              <div class="col-md-4">
+                <div class="stat-card bg-success text-white">
+                  <h4>{{ importResult.statistics.totalSuccessful }}</h4>
+                  <p>Exitosos</p>
+                </div>
+              </div>
+              <div class="col-md-4">
+                <div class="stat-card bg-warning text-dark">
+                  <h4>{{ importResult.statistics.totalProcessed - importResult.statistics.totalSuccessful }}</h4>
+                  <p>Omitidos</p>
+                </div>
+              </div>
+              <div class="col-md-4">
+                <div class="stat-card bg-danger text-white">
+                  <h4>{{ importResult.statistics.totalFailed }}</h4>
+                  <p>Fallidos</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Detalles por tipo -->
+            <div class="row mb-3">
+              <div class="col-12">
+                <h6>Detalles de Importación</h6>
+                <table class="table table-sm">
+                  <thead>
+                    <tr>
+                      <th>Tipo</th>
+                      <th>Importados</th>
+                      <th>Omitidos</th>
+                      <th>Actualizados</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td>Áreas</td>
+                      <td>{{ importResult.statistics.areasImported }}</td>
+                      <td>{{ importResult.statistics.areasSkipped }}</td>
+                      <td>{{ importResult.statistics.areasUpdated }}</td>
+                    </tr>
+                    <tr>
+                      <td>Indicadores</td>
+                      <td>{{ importResult.statistics.indicatorsImported }}</td>
+                      <td>{{ importResult.statistics.indicatorsSkipped }}</td>
+                      <td>{{ importResult.statistics.indicatorsUpdated }}</td>
+                    </tr>
+                    <tr>
+                      <td>Registros</td>
+                      <td>{{ importResult.statistics.recordsImported }}</td>
+                      <td>{{ importResult.statistics.recordsSkipped }}</td>
+                      <td>-</td>
+                    </tr>
+                    <tr>
+                      <td>Roles</td>
+                      <td>{{ importResult.statistics.rolesImported }}</td>
+                      <td>{{ importResult.statistics.rolesSkipped }}</td>
+                      <td>-</td>
+                    </tr>
+                    <tr>
+                      <td>Permisos</td>
+                      <td>{{ importResult.statistics.permissionsImported }}</td>
+                      <td>{{ importResult.statistics.permissionsSkipped }}</td>
+                      <td>-</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Advertencias -->
+            @if (importResult.warnings && importResult.warnings.length > 0) {
+              <div class="alert alert-warning">
+                <h6><i class="bi bi-exclamation-triangle me-2"></i>Advertencias ({{ importResult.warnings.length }})</h6>
+                <ul class="mb-0">
+                  @for (warning of importResult.warnings; track $index) {
+                    <li>{{ warning }}</li>
+                  }
+                </ul>
+              </div>
+            }
+
+            <!-- Errores -->
+            @if (importResult.errors && importResult.errors.length > 0) {
+              <div class="alert alert-danger">
+                <h6><i class="bi bi-x-circle me-2"></i>Errores ({{ importResult.errors.length }})</h6>
+                <ul class="mb-0">
+                  @for (error of importResult.errors; track $index) {
+                    <li>{{ error }}</li>
+                  }
+                </ul>
+              </div>
+            }
+
+            <div class="mt-3">
+              <button type="button" class="btn btn-sm btn-outline-secondary" 
+                      (click)="showImportResult = false">
+                <i class="bi bi-x me-1"></i>
+                Cerrar
+              </button>
+            </div>
+          </div>
+        </div>
+      }
+    </div>
+  }
+</div>
+

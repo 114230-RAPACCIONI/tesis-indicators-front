@@ -391,6 +391,12 @@ export const routes: Routes = [
         canActivate: [requireAdmin],
         data: { requiredPermission: 'manageSystem' }
       },
+      {
+        path: 'configuracion/import-export', loadComponent: () =>
+          import('./business/configuracion/import-export/import-export.component').then(m => m.ImportExportComponent),
+        canActivate: [requireAdmin],
+        data: { requiredPermission: 'Configuration:Export' }
+      },
 
       // Mi Cuenta - Todos los usuarios autenticados
       {
