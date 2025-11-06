@@ -105,7 +105,6 @@ export class ProfileComponent  implements OnInit {
   loadProfile() {
     this.userService.getOwnProfile().subscribe({
       next: (response: any) => {
-        console.log('Perfil cargado:', response.data);
         if (response.success && response.data) {
           this.userProfile = response.data;
           this.initialProfile = { ...response.data };
@@ -116,36 +115,21 @@ export class ProfileComponent  implements OnInit {
             
             // Actualizar localStorage con los datos actualizados
             localStorage.setItem('user', JSON.stringify(this.userProfile));
-            
-            console.log('Foto de perfil actualizada:', this.userProfile.profilePicturePath);
           }
         }
       },
       error: (error: any) => {
-        console.error('Error al cargar perfil:', error);
         this.toastService.error('Error al cargar el perfil');
       }
     });
   }
 
   private patchFormWithUser(user: UserDto): void {
-    console.log('Actualizando formulario con datos del usuario:', user);
-    
     const birthDateFormatted = user.birthDate ? new Date(user.birthDate).toISOString().split('T')[0] : '';
     const hireDateFormatted = user.hireDate ? new Date(user.hireDate).toISOString().split('T')[0] : '';
     const terminationDateFormatted = user.terminationDate ? new Date(user.terminationDate).toISOString().split('T')[0] : '';
 
     const userAreas = user.userAreas ?? [];
-    
-    console.log('Datos formateados:', {
-      birthDateFormatted,
-      hireDateFormatted,
-      terminationDateFormatted,
-      userAreas,
-      shift: user.shift,
-      entryTime: user.entryTime,
-      exitTime: user.exitTime
-    });
 
     this.form.patchValue({
       id: user.id,
@@ -241,8 +225,6 @@ export class ProfileComponent  implements OnInit {
       next: (response) => {
         this.isUploadingPhoto = false;
         
-        console.log('Respuesta de subida de foto:', response);
-        
         if (response.success && response.data) {
           // Actualizar la ruta de la foto en el formulario inmediatamente
           const imagePath = response.data;
@@ -267,14 +249,11 @@ export class ProfileComponent  implements OnInit {
             this.loadProfile();
           }, 500);
         } else {
-          console.error('Error en respuesta:', response);
           this.toastService.error(response.message || 'Error al subir la foto de perfil');
         }
       },
       error: (error) => {
         this.isUploadingPhoto = false;
-        
-        console.error('Error al subir foto:', error);
         const errorMessage = error?.error?.message || error?.message || error?.error?.Message || 'Error al subir la foto de perfil';
         this.toastService.error(errorMessage);
       }
