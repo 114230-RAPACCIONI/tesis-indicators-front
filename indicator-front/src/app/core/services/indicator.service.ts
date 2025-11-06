@@ -72,4 +72,10 @@ export class IndicatorService {
       headers: this.getHeaders()
     });
   }
+
+  getIndicatorsByType(type: string): Observable<ApiResponse<IndicatorDto[]>> {
+    return this.http.get<ApiResponse<IndicatorDto[]>>(`${this.baseUrl}/indicador/get-by-type/${type}`, {
+      headers: this.getHeaders()
+    });
+  }
 }

@@ -85,7 +85,7 @@ export class UserService {
     });
   }
 
-  uploadProfilePicture(id: number, file: File): Observable<{path: string}> {
+  uploadProfilePicture(id: number, file: File): Observable<ApiResponse<string>> {
     const formData = new FormData();
     formData.append('file', file);
     
@@ -94,7 +94,7 @@ export class UserService {
       'Authorization': `Bearer ${token}`
     });
 
-    return this.http.post<{path: string}>(`${this.baseUrl}/user/${id}/upload-photo`, formData, { headers });
+    return this.http.post<ApiResponse<string>>(`${this.baseUrl}/user/${id}/upload-photo`, formData, { headers });
   }
 
   assignAreas(id: number, areaIds: number[]): Observable<ApiResponse<UserDto>> {

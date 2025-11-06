@@ -103,16 +103,22 @@ export class ProfileComponent  implements OnInit {
   }
 
   loadProfile() {
-    
     this.userService.getOwnProfile().subscribe({
       next: (response: any) => {
         console.log('Perfil cargado:', response.data);
-        this.userProfile = response.data;
-        this.initialProfile = { ...response.data };
-        
-        // Actualizar el formulario con los datos del perfil
-        if (this.userProfile) {
-          this.patchFormWithUser(this.userProfile);
+        if (response.success && response.data) {
+          this.userProfile = response.data;
+          this.initialProfile = { ...response.data };
+          
+          // Actualizar el formulario con los datos del perfil
+          if (this.userProfile) {
+            this.patchFormWithUser(this.userProfile);
+            
+            // Actualizar localStorage con los datos actualizados
+            localStorage.setItem('user', JSON.stringify(this.userProfile));
+            
+            console.log('Foto de perfil actualizada:', this.userProfile.profilePicturePath);
+          }
         }
       },
       error: (error: any) => {
@@ -235,26 +241,42 @@ export class ProfileComponent  implements OnInit {
       next: (response) => {
         this.isUploadingPhoto = false;
         
+        console.log('Respuesta de subida de foto:', response);
         
-        // Actualizar la ruta de la foto en el formulario
-        this.form.patchValue({
-          profilePicturePath: response.path
-        });
+        if (response.success && response.data) {
+          // Actualizar la ruta de la foto en el formulario inmediatamente
+          const imagePath = response.data;
+          this.form.patchValue({
+            profilePicturePath: imagePath
+          });
 
-        // Actualizar el usuario en localStorage
-        if (this.userProfile) {
-          this.userProfile.profilePicturePath = response.path;
-          localStorage.setItem('user', JSON.stringify(this.userProfile));
+          // Limpiar la vista previa para mostrar la imagen guardada
+          this.imagePreview = undefined;
+
+          // Actualizar el usuario en localStorage
+          if (this.userProfile) {
+            this.userProfile.profilePicturePath = imagePath;
+            localStorage.setItem('user', JSON.stringify(this.userProfile));
+          }
+
+          this.toastService.success(response.message || 'Foto de perfil actualizada exitosamente');
+          this.clearFileSelection();
+          
+          // Esperar un momento antes de recargar para asegurar que la BD se actualizó
+          setTimeout(() => {
+            this.loadProfile();
+          }, 500);
+        } else {
+          console.error('Error en respuesta:', response);
+          this.toastService.error(response.message || 'Error al subir la foto de perfil');
         }
-
-        this.toastService.success('Foto de perfil actualizada exitosamente');
-        this.clearFileSelection();
       },
       error: (error) => {
         this.isUploadingPhoto = false;
         
         console.error('Error al subir foto:', error);
-        this.toastService.error('Error al subir la foto de perfil');
+        const errorMessage = error?.error?.message || error?.message || error?.error?.Message || 'Error al subir la foto de perfil';
+        this.toastService.error(errorMessage);
       }
     });
   }
@@ -292,8 +314,14 @@ export class ProfileComponent  implements OnInit {
     }
     
     // Si es una ruta relativa, construir la URL completa
-    // Ajustar según tu configuración de servidor
-    return `${environment.indicatorApiUrl}/uploads/${imagePath}`;
+    // La ruta viene del backend como "/profile-pictures/filename.jpg"
+    // Necesitamos construir la URL del servidor base
+    const baseUrl = environment.apiUrl || environment.indicatorApiUrl.replace('/api', '');
+    
+    // Remover el primer "/" si existe para evitar doble slash
+    const cleanPath = imagePath.startsWith('/') ? imagePath.substring(1) : imagePath;
+    
+    return `${baseUrl}/${cleanPath}`;
   }
 
   /**
