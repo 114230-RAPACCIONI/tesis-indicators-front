@@ -1,154 +1,159 @@
-<div class="dropdown">
-  <div class="header-icon-btn"
-       title="Notificaciones"
-       tabindex="0"
-       aria-label="Notificaciones"
-       data-bs-toggle="dropdown"
-       aria-expanded="false">
-    <i class="bi bi-bell header-icon" [class.text-warning]="unreadCount > 0"></i>
+<div class="dropdown notification-center">
+  <button
+    type="button"
+    class="notification-trigger"
+    title="Notificaciones"
+    aria-label="Notificaciones"
+    data-bs-toggle="dropdown"
+    aria-expanded="false"
+    aria-haspopup="true">
+    <span class="notification-trigger__icon">
+      <i class="bi bi-bell" [ngClass]="{ 'text-warning': unreadCount > 0 }"></i>
+    </span>
     @if (unreadCount > 0) {
-      <span class="notification-badge">
+      <span class="notification-trigger__badge">
         {{ unreadCount > 99 ? '99+' : unreadCount }}
       </span>
     }
-  </div>
-  <ul class="dropdown-menu dropdown-menu-end notification-dropdown">
-    <!-- Header con estadísticas -->
-    <li class="dropdown-header d-flex justify-content-between align-items-center">
+  </button>
+
+  <div class="dropdown-menu dropdown-menu-end notification-panel">
+    <div class="notification-panel__header">
       <div>
-        <h6 class="mb-0">Notificaciones</h6>
-        <small class="text-muted">{{ totalCount }} total, {{ unreadCount }} sin leer</small>
+        <p class="notification-panel__title">Notificaciones</p>
+        <p class="notification-panel__subtitle">
+          {{ totalCount }} total, {{ unreadCount }} sin leer
+        </p>
       </div>
-      <div class="d-flex gap-1">
-        <button 
-          class="btn btn-sm btn-outline-primary"
+      <div class="notification-panel__toolbar">
+        <button
+          type="button"
+          class="btn-icon"
           (click)="refreshNotifications()"
           [disabled]="loading"
           title="Actualizar">
-          <i class="bi bi-arrow-clockwise" [class.spin]="loading"></i>
+          <i class="bi bi-arrow-clockwise" [class.is-rotating]="loading"></i>
         </button>
         @if (unreadCount > 0) {
-          <button 
-            class="btn btn-sm btn-outline-success"
+          <button
+            type="button"
+            class="btn-icon"
             (click)="markAllAsRead()"
             title="Marcar todas como leídas">
             <i class="bi bi-check-all"></i>
           </button>
         }
       </div>
-    </li>
-    
-    <li><hr class="dropdown-divider"></li>
-    
-    <!-- Lista de notificaciones -->
-    @if (loading) {
-      <li class="dropdown-item-text text-center py-3">
-        <div class="spinner-border spinner-border-sm text-primary" role="status">
-          <span class="visually-hidden">Cargando...</span>
+    </div>
+
+    <div class="notification-panel__divider"></div>
+
+    <div class="notification-panel__body" role="list">
+      @if (loading) {
+        <div class="notification-panel__state">
+          <div class="spinner-border text-primary" role="status">
+            <span class="visually-hidden">Cargando...</span>
+          </div>
+          <p class="notification-panel__state-text">Cargando notificaciones...</p>
         </div>
-        <div class="small text-muted mt-2">Cargando notificaciones...</div>
-      </li>
-    } @else if (notifications.length === 0) {
-      <li class="dropdown-item-text text-center py-3">
-        <i class="bi bi-bell-slash fs-4 text-muted"></i>
-        <div class="small text-muted mt-2">No hay notificaciones</div>
-      </li>
-    } @else {
-      @for (notification of notifications; track notification.id) {
-        <li>
-          <div class="dropdown-item notification-item"
-               [class.fw-bold]="!notification.isRead"
-               [class.unread]="!notification.isRead">
-            <div class="d-flex align-items-start">
-              <!-- Icono de tipo -->
-              <div class="notification-icon me-2">
-                @switch (notification.type) {
-                  @case ('IndicatorAlert') {
-                    <i class="bi bi-exclamation-triangle-fill text-danger"></i>
-                  }
-                  @case ('System') {
-                    <i class="bi bi-gear-fill text-warning"></i>
-                  }
-                  @case ('TargetAchieved') {
-                    <i class="bi bi-check-circle-fill text-success"></i>
-                  }
-                  @case ('TargetNotMet') {
-                    <i class="bi bi-x-circle-fill text-danger"></i>
-                  }
-                  @case ('NewIndicator') {
-                    <i class="bi bi-plus-circle-fill text-info"></i>
-                  }
-                  @case ('Reminder') {
-                    <i class="bi bi-clock-fill text-primary"></i>
-                  }
-                  @default {
-                    <i class="bi bi-bell-fill text-muted"></i>
-                  }
+      } @else if (notifications.length === 0) {
+        <div class="notification-panel__state">
+          <i class="bi bi-bell-slash"></i>
+          <p class="notification-panel__state-text">No hay notificaciones</p>
+        </div>
+      } @else {
+        @for (notification of notifications; track notification.id) {
+          <article
+            class="notification-card"
+            role="listitem"
+            [class.notification-card--unread]="!notification.isRead">
+            <div class="notification-card__icon">
+              @switch (notification.type) {
+                @case ('IndicatorAlert') {
+                  <i class="bi bi-exclamation-triangle-fill text-danger"></i>
                 }
+                @case ('System') {
+                  <i class="bi bi-gear-fill text-warning"></i>
+                }
+                @case ('TargetAchieved') {
+                  <i class="bi bi-check-circle-fill text-success"></i>
+                }
+                @case ('TargetNotMet') {
+                  <i class="bi bi-x-circle-fill text-danger"></i>
+                }
+                @case ('NewIndicator') {
+                  <i class="bi bi-plus-circle-fill text-info"></i>
+                }
+                @case ('Reminder') {
+                  <i class="bi bi-clock-fill text-primary"></i>
+                }
+                @default {
+                  <i class="bi bi-bell-fill text-muted"></i>
+                }
+              }
+            </div>
+
+            <div class="notification-card__content">
+              <div class="notification-card__header">
+                <p class="notification-card__title">{{ notification.title }}</p>
+                <div class="notification-card__labels">
+                  <span
+                    class="badge badge-sm"
+                    [ngClass]="getPriorityClass(notification.priority)">
+                    {{ getPriorityDisplayName(notification.priority) }}
+                  </span>
+                  @if (!notification.isRead) {
+                    <span class="badge badge-sm badge-primary">Nuevo</span>
+                  }
+                </div>
               </div>
-              
-              <!-- Contenido -->
-              <div class="flex-grow-1">
-                <div class="d-flex justify-content-between align-items-start mb-1">
-                  <div class="fw-semibold notification-title">{{ notification.title }}</div>
-                  <div class="d-flex gap-1">
-                    <span 
-                      class="badge badge-sm" 
-                      [ngClass]="getPriorityClass(notification.priority)">
-                      {{ getPriorityDisplayName(notification.priority) }}
-                    </span>
-                    @if (!notification.isRead) {
-                      <span class="badge bg-primary badge-sm">Nuevo</span>
-                    }
-                  </div>
-                </div>
-                <div class="small text-muted notification-message mb-1">
-                  {{ notification.message }}
-                </div>
-                <div class="d-flex justify-content-between align-items-center">
-                  <small class="text-muted">
-                    <i class="bi bi-clock me-1"></i>
-                    {{ formatDate(notification.createdDate) }}
-                  </small>
-                  <div class="notification-actions">
-                    @if (!notification.isRead) {
-                      <button 
-                        class="btn btn-sm btn-outline-success me-1"
-                        (click)="markAsRead(notification.id)"
-                        title="Marcar como leída">
-                        <i class="bi bi-check"></i>
-                      </button>
-                    }
-                    <button 
-                      class="btn btn-sm btn-outline-danger"
-                      (click)="deleteNotification(notification.id)"
-                      title="Eliminar">
-                      <i class="bi bi-trash"></i>
+
+              <p class="notification-card__message">
+                {{ notification.message }}
+              </p>
+
+              <div class="notification-card__meta">
+                <span class="notification-card__time">
+                  <i class="bi bi-clock me-1"></i>
+                  {{ formatDate(notification.createdDate) }}
+                </span>
+                <div class="notification-card__actions">
+                  @if (!notification.isRead) {
+                    <button
+                      type="button"
+                      class="btn btn-outline-success"
+                      (click)="markAsRead(notification.id)"
+                      title="Marcar como leída">
+                      <i class="bi bi-check"></i>
                     </button>
-                  </div>
+                  }
+                  <button
+                    type="button"
+                    class="btn btn-outline-danger"
+                    (click)="deleteNotification(notification.id)"
+                    title="Eliminar">
+                    <i class="bi bi-trash"></i>
+                  </button>
                 </div>
               </div>
             </div>
-          </div>
-        </li>
-      }
-    }
-    
-    <li><hr class="dropdown-divider"></li>
-    
-    <!-- Footer con acciones -->
-    <li class="dropdown-item-text">
-      <div class="d-grid gap-2">
-        <a class="btn btn-primary btn-sm" routerLink="/notifications">
-          <i class="bi bi-list-ul me-1"></i>
-          Ver todas las notificaciones
-        </a>
-        @if (totalCount > 5) {
-          <small class="text-muted text-center">
-            Mostrando 5 de {{ totalCount }} notificaciones
-          </small>
+          </article>
         }
-      </div>
-    </li>
-  </ul>
+      }
+    </div>
+
+    <div class="notification-panel__divider"></div>
+
+    <div class="notification-panel__footer">
+      <a class="btn btn-primary w-100" routerLink="/notifications">
+        <i class="bi bi-list-ul me-2"></i>
+        Ver todas las notificaciones
+      </a>
+      @if (totalCount > 5) {
+        <p class="notification-panel__hint">
+          Mostrando 5 de {{ totalCount }} notificaciones
+        </p>
+      }
+    </div>
+  </div>
 </div>
