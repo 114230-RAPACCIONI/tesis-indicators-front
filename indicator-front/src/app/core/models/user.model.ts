@@ -172,45 +172,49 @@ export class UserDtoHelper {
   // Convierte enum a string legible
   static getGenderName(gender?: string): string | null {
     if (gender === undefined || gender === null) return null;
-    switch (gender) {
-      case 'Masculino':
-        return 'Masculino';
-      case 'Femenino':
-        return 'Femenino';
-      case 'Otro':
-        return 'Otro';
-      default:
-        return null;
-    }
+    const normalized = gender.trim().toLowerCase();
+    const mapping: Record<string, string> = {
+      masculino: 'Masculino',
+      hombre: 'Masculino',
+      male: 'Masculino',
+      femenino: 'Femenino',
+      mujer: 'Femenino',
+      female: 'Femenino',
+      otro: 'Otro',
+      other: 'Otro'
+    };
+    return mapping[normalized] ?? null;
   }
 
   static getDocumentTypeName(docType?: string): string | null {
     if (docType === undefined || docType === null) return null;
-    switch (docType) {
-      case 'DNI':
-        return 'DNI';
-      case 'Pasaporte':
-        return 'Pasaporte';
-      case 'Otro':
-        return 'Documento Extranjero';
-      default:
-        return null;
-    }
+    const normalized = docType.trim().toLowerCase();
+    const mapping: Record<string, string> = {
+      dni: 'DNI',
+      documento: 'DNI',
+      'documento nacional de identidad': 'DNI',
+      pasaporte: 'Pasaporte',
+      passport: 'Pasaporte',
+      otro: 'Otro',
+      other: 'Otro'
+    };
+    return mapping[normalized] ?? null;
   }
 
   static getShiftName(shift?: string): string | null {
     if (shift === undefined || shift === null) return null;
-    switch (shift) {
-      case 'Mañana':
-        return 'Mañana';
-      case 'Tarde':
-        return 'Tarde';
-      case 'Noche':
-        return 'Noche';
-      case 'Rotativo':
-        return 'Rotativo';
-      default:
-        return null;
-    }
+    const normalized = shift.trim().toLowerCase();
+    const mapping: Record<string, string> = {
+      mañana: 'Mañana',
+      manana: 'Mañana',
+      morning: 'Mañana',
+      tarde: 'Tarde',
+      afternoon: 'Tarde',
+      noche: 'Noche',
+      night: 'Noche',
+      rotativo: 'Rotativo',
+      rotating: 'Rotativo'
+    };
+    return mapping[normalized] ?? null;
   }
 }

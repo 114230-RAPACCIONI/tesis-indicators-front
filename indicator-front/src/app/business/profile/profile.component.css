@@ -246,3 +246,9 @@
 .card:hover .card-body::before {
   opacity: 1;
 }
+
+.profile-container .card-body::before,
+.profile-container .card:hover .card-body::before {
+  content: none;
+  opacity: 0;
+}

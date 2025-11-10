@@ -1,62 +1,52 @@
 <div [formGroup]="form" class="profile-container">
-  <!-- Header del perfil mejorado -->
-  <div class="profile-header bg-white border-0 shadow-sm p-4 rounded-3 mb-4">
-    <div class="row align-items-center">
-      <!-- Avatar y información principal -->
-      <div class="col-md-8">
-        <div class="d-flex align-items-center">
-          <!-- Avatar -->
-          <div class="profile-picture-container position-relative me-4">
+  <section class="profile-header bg-white border-0 shadow-sm p-4 rounded-3 mb-4">
+    <div class="row align-items-center gy-4">
+      <div class="col-lg-7">
+        <div class="d-flex align-items-center flex-wrap gap-3">
+          <div class="profile-picture-container position-relative">
             @if (imagePreview) {
-              <!-- Vista previa de nueva imagen -->
               <img [src]="imagePreview"
                    alt="Vista previa"
-                   class="profile-avatar rounded-circle border"
-                   style="object-fit: cover;">
-            } @else if (form.get('profilePicturePath')?.value) {
-              <!-- Foto existente -->
-              <img [src]="getProfileImageUrl(form.get('profilePicturePath')?.value)"
+                   class="profile-avatar rounded-circle border">
+            } @else if (getCurrentProfileImagePath()) {
+              <img [src]="getProfileImageUrl()"
                    alt="Foto de perfil"
-                   class="profile-avatar rounded-circle border"
-                   style="object-fit: cover;">
+                   class="profile-avatar rounded-circle border">
             } @else {
-              <!-- Placeholder cuando no hay foto -->
-              <div class="profile-avatar-placeholder rounded-circle bg-light border d-flex align-items-center justify-content-center"
-                   style="width: 120px; height: 120px;">
-                <i class="bi bi-person-fill text-secondary" style="font-size: 3rem;"></i>
+              <div class="profile-avatar-placeholder rounded-circle d-flex align-items-center justify-content-center">
+                <i class="bi bi-person-fill text-secondary fs-1" aria-hidden="true"></i>
               </div>
             }
 
-            <!-- Botón para cambiar foto (overlay) -->
-            <button type="button" 
-                    class="btn btn-primary btn-sm position-absolute bottom-0 end-0 rounded-circle"
-                    style="width: 35px; height: 35px; right: 5px;"
+            <button type="button"
+                    class="btn btn-primary btn-sm position-absolute bottom-0 end-0 rounded-circle d-flex align-items-center justify-content-center"
+                    style="width: 36px; height: 36px;"
                     (click)="triggerFileInput()"
                     title="Cambiar foto de perfil">
-              <i class="bi bi-camera-fill"></i>
+              <i class="bi bi-camera-fill" aria-hidden="true"></i>
+              <span class="visually-hidden">Cambiar foto de perfil</span>
             </button>
           </div>
 
-          <!-- Información principal -->
-          <div class="profile-info">
+          <div class="profile-info flex-grow-1">
             <h2 class="mb-2 fw-semibold text-dark">{{ userProfile ? userDtoHelper.getFullName(userProfile) : '' }}</h2>
             <div class="profile-contact-info">
               <p class="text-muted mb-2 d-flex align-items-center">
-                <i class="bi bi-person-circle me-2"></i>
-                {{ form.get('username')?.value }}
+                <i class="bi bi-person-circle me-2" aria-hidden="true"></i>
+                {{ getUsername() }}
               </p>
               <p class="mb-2 d-flex align-items-center">
-                <i class="bi bi-envelope me-2"></i>
-                {{ form.get('email')?.value }}
+                <i class="bi bi-envelope me-2" aria-hidden="true"></i>
+                {{ getEmail() }}
               </p>
-              @if (form.get('phoneNumber')?.value) {
+              @if (hasPhoneNumber()) {
                 <p class="mb-0 d-flex align-items-center">
-                  <i class="bi bi-telephone me-2"></i>
-                  {{ form.get('phoneNumber')?.value }}
+                  <i class="bi bi-telephone me-2" aria-hidden="true"></i>
+                  {{ getPhoneNumber() }}
                 </p>
               } @else {
                 <p class="mb-0 d-flex align-items-center text-muted">
-                  <i class="bi bi-telephone me-2"></i>
+                  <i class="bi bi-telephone me-2" aria-hidden="true"></i>
                   No especificado
                 </p>
               }
@@ -65,38 +55,32 @@
         </div>
       </div>
 
-      <!-- Información laboral resumida -->
-      <div class="col-md-4">
+      <div class="col-lg-5">
         <div class="card border-0 bg-light rounded-3 h-100">
           <div class="card-body p-4">
             <h6 class="card-title text-secondary mb-3 fw-semibold d-flex align-items-center">
-              <i class="bi bi-briefcase me-2"></i> Información Laboral
+              <i class="bi bi-briefcase me-2" aria-hidden="true"></i> Información Laboral
             </h6>
-            
-            <!-- Barra de progreso visual para el rol -->
             <div class="progress mb-3" style="height: 8px;">
-              <div class="progress-bar bg-primary" role="progressbar" style="width: 100%"></div>
+              <div class="progress-bar bg-primary" role="progressbar"></div>
             </div>
-            
             <div class="mb-3">
-              <span class="badge bg-primary bg-opacity-10 text-primary border border-primary border-opacity-25 px-3 py-2">
-                {{ form.get('roleId')?.value ? getRoleName(form.get('roleId')?.value) : 'No asignado' }}
+              <span class="badge bg-primary bg-opacity-10 text-white border border-primary border-opacity-25 px-3 py-2">
+                {{ getRoleDisplay() }}
               </span>
             </div>
-            
             <p class="mb-2 small text-muted">
               <strong>Ingreso:</strong>
-              @if (form.get('hireDate')?.value) {
-                {{ form.get('hireDate')?.value | date:'dd/MM/yyyy' }}
+              @if (getHireDate()) {
+                {{ getHireDate() | date:'dd/MM/yyyy' }}
               } @else {
                 <span class="text-muted">No especificado</span>
               }
             </p>
-            
-            @if (form.get('terminationDate')?.value) {
+            @if (getTerminationDate()) {
               <p class="mb-0 small text-muted">
                 <strong>Finalización:</strong>
-                {{ form.get('terminationDate')?.value | date:'dd/MM/yyyy' }}
+                {{ getTerminationDate() | date:'dd/MM/yyyy' }}
               </p>
             }
           </div>
@@ -104,43 +88,40 @@
       </div>
     </div>
 
-    <!-- Input de archivo oculto -->
-    <input type="file" 
+    <input type="file"
            id="profilePictureInput"
            class="d-none"
            accept="image/*"
            (change)="onFileSelected($event)">
 
-    <!-- Controles para foto seleccionada -->
     @if (selectedFile) {
       <div class="photo-controls mt-3">
-        <div class="d-flex gap-2 justify-content-center">
-          <button type="button" 
+        <div class="d-flex justify-content-center gap-2 flex-wrap">
+          <button type="button"
                   class="btn btn-success btn-sm"
                   (click)="uploadProfilePicture()"
                   [disabled]="isUploadingPhoto">
             @if (isUploadingPhoto) {
-              <span class="spinner-border spinner-border-sm me-1"></span>
+              <span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span>
               Subiendo...
             } @else {
-              <i class="bi bi-check-lg me-1"></i>
+              <i class="bi bi-check-lg me-1" aria-hidden="true"></i>
               Guardar
             }
           </button>
-          <button type="button" 
+          <button type="button"
                   class="btn btn-outline-secondary btn-sm"
                   (click)="cancelFileSelection()"
                   [disabled]="isUploadingPhoto">
-            <i class="bi bi-x-lg me-1"></i>
+            <i class="bi bi-x-lg me-1" aria-hidden="true"></i>
             Cancelar
           </button>
         </div>
-        <small class="text-muted d-block mt-1 text-center">{{ selectedFile.name }}</small>
+        <small class="text-muted d-block mt-2 text-center" aria-live="polite">{{ selectedFile.name }}</small>
       </div>
     }
-  </div>
+  </section>
 
-  <!-- Secciones de información mejoradas -->
   <div class="row g-4">
     <!-- Información Personal -->
     <div class="col-md-4">
@@ -159,8 +140,8 @@
           <div class="info-item">
             <label class="info-label">Fecha de nacimiento</label>
             <p class="info-value">
-                @if (form.get('birthDate')?.value) {
-                  {{ form.get('birthDate')?.value | date:'dd/MM/yyyy' }}
+                @if (getBirthDate()) {
+                  {{ getBirthDate() | date:'dd/MM/yyyy' }}
                   <span class="text-muted ms-1 small">({{ userProfile ? userDtoHelper.getAge(userProfile) : 0 }} años)</span>
                 } @else {
                 <span class="text-muted">No especificada</span>
@@ -171,16 +152,16 @@
           <div class="info-item">
             <label class="info-label">Género</label>
             <p class="info-value">
-              {{ userDtoHelper.getGenderName(form.get('gender')?.value) || 'No especificado' }}
+              {{ getGenderDisplay() }}
             </p>
           </div>
 
           <div class="info-item">
             <label class="info-label">Dirección</label>
             <p class="info-value">
-              @if (form.get('address')?.value) {
+              @if (hasAddress()) {
                 <i class="bi bi-geo-alt me-1 text-primary"></i>
-                {{ form.get('address')?.value }}
+                {{ getAddress() }}
               } @else {
                 <span class="text-muted">No especificada</span>
               }
@@ -202,15 +183,15 @@
           <div class="info-item">
             <label class="info-label">Tipo de documento</label>
             <p class="info-value">
-              {{ userDtoHelper.getDocumentTypeName(form.get('documentType')?.value) || 'No especificado' }}
+              {{ getDocumentTypeDisplay() }}
             </p>
           </div>
 
           <div class="info-item">
             <label class="info-label">DNI</label>
             <p class="info-value">
-              @if (form.get('dni')?.value) {
-                {{ form.get('dni')?.value }}
+              @if (getDni()) {
+                {{ getDni() }}
               } @else {
                 <span class="text-muted">No especificado</span>
               }
@@ -220,8 +201,8 @@
           <div class="info-item">
             <label class="info-label">CUIL</label>
             <p class="info-value">
-              @if (form.get('cuil')?.value) {
-                {{ form.get('cuil')?.value }}
+              @if (getCuil()) {
+                {{ getCuil() }}
               } @else {
                 <span class="text-muted">No especificado</span>
               }
@@ -231,8 +212,8 @@
           <div class="info-item">
             <label class="info-label">Matrícula profesional</label>
             <p class="info-value">
-              @if (form.get('professionalLicense')?.value) {
-                {{ form.get('professionalLicense')?.value }}
+              @if (getProfessionalLicense()) {
+                {{ getProfessionalLicense() }}
               } @else {
                 <span class="text-muted">No especificada</span>
               }
@@ -259,27 +240,27 @@
           <div class="info-item">
             <label class="info-label">Ingreso</label>
             <p class="info-value">
-              @if (form.get('hireDate')?.value) {
-                {{ form.get('hireDate')?.value | date:'dd/MM/yyyy' }}
+              @if (getHireDate()) {
+                {{ getHireDate() | date:'dd/MM/yyyy' }}
               } @else {
                 <span class="text-muted">No especificado</span>
               }
             </p>
           </div>
 
-          @if (form.get('terminationDate')?.value) {
+          @if (getTerminationDate()) {
             <div class="info-item">
               <label class="info-label">Finalización</label>
-              <p class="info-value">{{ form.get('terminationDate')?.value | date:'dd/MM/yyyy' }}</p>
+              <p class="info-value">{{ getTerminationDate() | date:'dd/MM/yyyy' }}</p>
             </div>
           }
 
           <div class="info-item">
             <label class="info-label">Estado</label>
             <p class="info-value">
-              <span class="badge border"
-                    [class]="form.get('isActive')?.value ? 'bg-success bg-opacity-10 text-success border-success border-opacity-25' : 'bg-danger bg-opacity-10 text-danger border-danger border-opacity-25'">
-                {{ form.get('isActive')?.value ? 'Activo' : 'Inactivo' }}
+              <span class="badge border "
+                    [ngClass]="getStatusBadgeClasses()">
+                {{ isActive() ? 'Activo' : 'Inactivo' }}
               </span>
             </p>
           </div>
@@ -305,8 +286,8 @@
             <div class="col-md-6 mb-3">
               <label class="info-label">Turno</label>
               <p class="info-value">
-                <span class="badge bg-info bg-opacity-10 text-info border border-info border-opacity-25">
-                  {{ userDtoHelper.getShiftName(form.get('shift')?.value) || 'No especificado' }}
+                <span class="badge bg-info bg-opacity-10 text-white border border-info border-opacity-25">
+                  {{ getShiftDisplay() }}
                 </span>
               </p>
             </div>
@@ -314,9 +295,9 @@
             <div class="col-md-6 mb-3">
               <label class="info-label">Hora de entrada</label>
               <p class="info-value">
-                @if (userProfile && userDtoHelper.formatEntryTime(userProfile)) {
+                @if (hasEntryTime() && getEntryTimeDisplay()) {
                   <i class="bi bi-clock-fill me-1 text-success"></i>
-                  {{ userDtoHelper.formatEntryTime(userProfile) }}
+                  {{ getEntryTimeDisplay() }}
                 } @else {
                   <span class="text-muted">No especificada</span>
                 }
@@ -326,9 +307,9 @@
             <div class="col-md-6 mb-3">
               <label class="info-label">Hora de salida</label>
               <p class="info-value">
-                @if (userProfile && userDtoHelper.formatExitTime(userProfile)) {
+                @if (hasExitTime() && getExitTimeDisplay()) {
                   <i class="bi bi-clock-fill me-1 text-danger"></i>
-                  {{ userDtoHelper.formatExitTime(userProfile) }}
+                  {{ getExitTimeDisplay() }}
                 } @else {
                   <span class="text-muted">No especificada</span>
                 }
@@ -348,10 +329,10 @@
           </h5>
         </div>
         <div class="card-body px-4 pt-0">
-          @if (userProfile && userDtoHelper.getAreaNames(userProfile).length > 0) {
+          @if (hasAreasAssigned()) {
             <div class="d-flex flex-wrap gap-2 mb-3">
-              @for (areaName of userDtoHelper.getAreaNames(userProfile); track $index) {
-                <span class="badge bg-warning bg-opacity-10 text-warning border border-warning border-opacity-25 px-3 py-2">
+              @for (areaName of getAreaNames(); track $index) {
+                <span class="badge bg-warning bg-opacity-10 text-white border border-warning border-opacity-25 px-3 py-2">
                   {{ areaName }}
                 </span>
               }
@@ -359,7 +340,7 @@
             <div class="p-3 bg-light rounded-3">
               <small class="text-muted">
                 <i class="bi bi-info-circle me-1"></i>
-                Total de áreas asignadas: <strong>{{ userDtoHelper.getAreaNames(userProfile).length }}</strong>
+                Total de áreas asignadas: <strong>{{ getTotalAreas() }}</strong>
               </small>
             </div>
           } @else {

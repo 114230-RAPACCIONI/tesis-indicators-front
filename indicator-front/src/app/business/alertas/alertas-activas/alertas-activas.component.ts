@@ -8,6 +8,7 @@ import { AreaService } from '../../../core/services/area.service';
 import { IndicatorService } from '../../../core/services/indicator.service';
 import { ToastService } from '../../../core/services/toast.service';
 import { LoadingService } from '../../../core/services/loading.service';
+import { PageHeaderComponent } from '../../../shared/components/page-header/page-header.component';
 
 interface Alerta {
   id: number;
@@ -34,7 +35,7 @@ interface ResumenAlertas {
 @Component({
   selector: 'app-alertas-activas',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, FormsModule],
+  imports: [CommonModule, ReactiveFormsModule, FormsModule, PageHeaderComponent],
   templateUrl: './alertas-activas.component.html',
   styleUrls: ['./alertas-activas.component.css']
 })
@@ -64,6 +65,7 @@ export class AlertasActivasComponent implements OnInit {
   totalPaginas = 1;
   alertasPorPagina = 10;
   totalAlertas = 0;
+  isLoading = false;
 
   // Ordenamiento
   ordenamientoActual: { campo: string; ascendente: boolean } = {
@@ -180,7 +182,7 @@ export class AlertasActivasComponent implements OnInit {
 
     // Obtener valores del formulario
     const formValues = this.filtrosForm.value;
-    
+
     // Convertir fecha desde
     let dateFrom: string | undefined;
     if (formValues.fechaDesde) {
@@ -263,17 +265,17 @@ export class AlertasActivasComponent implements OnInit {
           // Cargar resumen de TODAS las alertas (sin paginación)
           this.cargarResumenCompleto();
 
+          this.isLoading = false;
           this.loadingService.hide();
           this.toastService.showSuccess(`${this.totalAlertas} alertas cargadas exitosamente`);
-          console.log('✅ AlertasActivasComponent - cargarAlertas completado exitosamente (ALERTAS REALES)');
         } else {
-          console.error('❌ Respuesta del backend no exitosa:', response);
+          this.isLoading = false;
           this.loadingService.hide();
           this.toastService.showError(response.message || 'Error al cargar alertas');
         }
       },
       error: (error: any) => {
-        console.error('❌ Error al cargar alertas:', error);
+        this.isLoading = false;
         this.loadingService.hide();
         this.toastService.showError('Error al conectar con el servidor');
         // Fallback a datos simulados si hay error
@@ -297,10 +299,10 @@ export class AlertasActivasComponent implements OnInit {
       this.ordenamientoActual.campo = campo;
       this.ordenamientoActual.ascendente = false;
     }
-    
+
     // Resetear a primera página
     this.paginaActual = 1;
-    
+
     // Recargar alertas con nuevo ordenamiento
     this.cargarAlertas();
   }
@@ -518,14 +520,14 @@ export class AlertasActivasComponent implements OnInit {
    */
   getContadorPorSeveridad(severidad: string): number {
     if (!this.resumenAlertas) return 0;
-    
+
     const map: { [key: string]: number } = {
       'critica': this.resumenAlertas.criticas,
       'alta': this.resumenAlertas.altas,
       'media': this.resumenAlertas.medias,
       'baja': this.resumenAlertas.bajas
     };
-    
+
     return map[severidad] || 0;
   }
 
@@ -564,13 +566,13 @@ export class AlertasActivasComponent implements OnInit {
       'media': 'severity-medium',
       'baja': 'severity-low'
     };
-    
+
     const classList = [baseClass, severityClasses[severidad] || ''];
-    
+
     if (this.isSeveridadActiva(severidad)) {
       classList.push('active');
     }
-    
+
     return classList.filter(c => c).join(' ');
   }
 
@@ -584,7 +586,7 @@ export class AlertasActivasComponent implements OnInit {
       'media': '#ffc107',
       'baja': '#17a2b8'
     };
-    
+
     return colors[severidad] || '#6c757d';
   }
 
@@ -891,7 +893,7 @@ export class AlertasActivasComponent implements OnInit {
     this.alertService.escalateAlert(this.alertaSeleccionada.id, this.comentarioAccion).subscribe({
       next: (response: any) => {
         console.log('✅ Alerta escalada exitosamente:', response);
-        
+
         // Actualizar el estado en la lista local
         const alertaIndex = this.alertas.findIndex(a => a.id === this.alertaSeleccionada!.id);
         if (alertaIndex !== -1) {
@@ -931,7 +933,7 @@ export class AlertasActivasComponent implements OnInit {
     this.alertService.resolveAlert(this.alertaSeleccionada.id, this.justificacionResolucion, this.accionCorrectiva).subscribe({
       next: (response: any) => {
         console.log('✅ Alerta resuelta exitosamente:', response);
-        
+
         // Remover de la lista de alertas activas
         this.alertas = this.alertas.filter(a => a.id !== this.alertaSeleccionada!.id);
         this.alertasBackend = this.alertasBackend.filter(a => a.id !== this.alertaSeleccionada!.id);

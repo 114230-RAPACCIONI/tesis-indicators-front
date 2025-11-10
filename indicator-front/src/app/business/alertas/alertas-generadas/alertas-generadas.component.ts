@@ -8,12 +8,11 @@ import { Subject, interval } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { PageHeaderComponent } from '../../../shared/components/page-header/page-header.component';
 import { LoadingSkeletonComponent } from '../../../shared/components/loading-skeleton/loading-skeleton.component';
-import { LoadingSpinnerComponent } from '../../../shared/components/loading-spinner/loading-spinner.component';
 
 @Component({
   selector: 'app-alertas-generadas',
   standalone: true,
-  imports: [CommonModule, FormsModule, PageHeaderComponent, LoadingSkeletonComponent, LoadingSpinnerComponent],
+  imports: [CommonModule, FormsModule, PageHeaderComponent, LoadingSkeletonComponent],
   templateUrl: './alertas-generadas.component.html',
   styleUrls: ['./alertas-generadas.component.css']
 })
@@ -81,7 +80,7 @@ export class AlertasGeneradasComponent implements OnInit, OnDestroy {
         this.isLoading = false;
         if (response.success && response.data) {
           // Filtrar solo alertas generadas automáticamente (tipos específicos)
-          this.alertasGeneradas = response.data.filter((alert: AlertDto) => 
+          this.alertasGeneradas = response.data.filter((alert: AlertDto) =>
             this.tiposAlertaAuto.some(tipo => tipo.value === alert.type)
           );
           this.aplicarFiltros();
@@ -116,7 +115,7 @@ export class AlertasGeneradasComponent implements OnInit, OnDestroy {
     // Filtro por búsqueda de texto
     if (this.busquedaTexto && this.busquedaTexto.trim() !== '') {
       const texto = this.busquedaTexto.toLowerCase();
-      filtradas = filtradas.filter(alert => 
+      filtradas = filtradas.filter(alert =>
         alert.title?.toLowerCase().includes(texto) ||
         alert.message?.toLowerCase().includes(texto) ||
         alert.indicatorName?.toLowerCase().includes(texto) ||
@@ -133,7 +132,7 @@ export class AlertasGeneradasComponent implements OnInit, OnDestroy {
 
   toggleAutoRefresh(): void {
     this.autoRefresh = !this.autoRefresh;
-    
+
     if (this.autoRefresh) {
       // Iniciar auto-refresh
       interval(this.autoRefreshInterval)

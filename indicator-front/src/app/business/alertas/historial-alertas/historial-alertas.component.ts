@@ -10,6 +10,8 @@ import { AreaService } from '../../../core/services/area.service';
 import { IndicatorService } from '../../../core/services/indicator.service';
 import { catchError, map } from 'rxjs/operators';
 import { of } from 'rxjs';
+import { PageHeaderComponent } from '../../../shared/components/page-header/page-header.component';
+import { LoadingSkeletonComponent } from '../../../shared/components/loading-skeleton/loading-skeleton.component';
 
 // Usar las interfaces del servicio de alertas
 type AlertaHistorico = AlertDto;
@@ -35,7 +37,7 @@ interface DatosGraficoTendencias {
 @Component({
   selector: 'app-historial-alertas',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, FormsModule, LineChartComponent],
+  imports: [CommonModule, ReactiveFormsModule, FormsModule, LineChartComponent, PageHeaderComponent, LoadingSkeletonComponent],
   templateUrl: './historial-alertas.component.html',
   styleUrls: ['./historial-alertas.component.css']
 })
@@ -66,7 +68,8 @@ export class HistorialAlertasComponent implements OnInit {
   alertasPorPagina = 10;
   ordenamiento = 'fecha-desc';
   periodoGrafico = 'diario';
-  
+  isLoading = false;
+
   // Datos para el gráfico de líneas
   chartData: any = null;
   chartOptions: any = null;
@@ -170,14 +173,15 @@ export class HistorialAlertasComponent implements OnInit {
   }
 
   cargarHistorial(): void {
+    this.isLoading = true;
     this.loadingService.show();
-    
+
     // Mapear tipo de alerta
     let alertType: AlertType | undefined;
     if (this.filtrosForm.value.tipo && this.filtrosForm.value.tipo !== '') {
       alertType = this.filtrosForm.value.tipo as AlertType;
     }
-    
+
     const filters: AlertFilterDto = {
       dateFrom: this.filtrosForm.value.fechaInicio || undefined,
       dateTo: this.filtrosForm.value.fechaFin || undefined,
@@ -185,11 +189,11 @@ export class HistorialAlertasComponent implements OnInit {
       type: alertType,
       areaId: this.filtrosForm.value.area ? parseInt(this.filtrosForm.value.area) : undefined,
       indicatorId: this.filtrosForm.value.indicador ? parseInt(this.filtrosForm.value.indicador) : undefined,
-      isResolved: this.filtrosForm.value.estado === 'resuelta' ? true : 
-                  this.filtrosForm.value.estado === 'activa' ? false : 
+      isResolved: this.filtrosForm.value.estado === 'resuelta' ? true :
+                  this.filtrosForm.value.estado === 'activa' ? false :
                   this.filtrosForm.value.estado === '' ? undefined : undefined,
       searchText: this.filtrosForm.value.busquedaTexto || undefined,
-      orderBy: this.ordenamiento === 'fecha-desc' ? 'AlertDate' : 
+      orderBy: this.ordenamiento === 'fecha-desc' ? 'AlertDate' :
                this.ordenamiento === 'fecha-asc' ? 'AlertDate' :
                this.ordenamiento === 'severidad' ? 'Severity' :
                this.ordenamiento === 'area' ? 'AreaName' : 'AlertDate',
@@ -206,6 +210,7 @@ export class HistorialAlertasComponent implements OnInit {
     this.alertService.getAlertHistory(filters).pipe(
       catchError(error => {
         console.error('❌ Error cargando historial:', error);
+        this.isLoading = false;
         this.loadingService.hide();
         this.toastService.showError('Error al cargar el historial de alertas');
         // Retornar respuesta vacía en caso de error
@@ -223,17 +228,18 @@ export class HistorialAlertasComponent implements OnInit {
       })
     ).subscribe({
       next: (response: any) => {
+      this.isLoading = false;
       this.loadingService.hide();
       console.log('📡 Respuesta del backend:', response);
       console.log('📊 Estructura de response.data:', response?.data);
-      
+
       if (response && response.success && response.data) {
         // Verificar diferentes estructuras posibles de respuesta
         let alertas: any[] = [];
           let totalCount = 0;
         let totalPages = 1;
           let currentPage = 1;
-        
+
         if (response.data.data && Array.isArray(response.data.data)) {
             // Estructura: { data: { data: [...], totalPages: X, totalCount: X } }
           alertas = response.data.data;
@@ -251,13 +257,13 @@ export class HistorialAlertasComponent implements OnInit {
             totalCount = response.data.totalCount || 0;
             currentPage = response.data.page || 1;
         }
-        
+
           console.log('📋 Alertas extraídas:', alertas.length, 'alertas de', totalCount, 'totales');
-        
+
           this.historialAlertas = alertas;
           this.totalPaginas = totalPages;
           this.paginaActual = currentPage;
-          
+
           if (alertas.length > 0) {
           this.calcularEstadisticas();
           this.generarDatosGrafico();
@@ -330,12 +336,12 @@ export class HistorialAlertasComponent implements OnInit {
 
   reproducirAlerta(alerta: AlertaHistorico): void {
     this.loadingService.show('Reproduciendo alerta...');
-    
+
     // Simular la reproducción de la alerta
     setTimeout(() => {
       this.loadingService.hide();
       this.toastService.showSuccess(`Alerta "${alerta.title}" reproducida exitosamente`);
-      
+
       // Aquí se podría implementar la lógica real de reproducción
       // Por ejemplo, recrear la alerta con los mismos parámetros
       console.log('🔄 Reproduciendo alerta:', alerta);
@@ -365,10 +371,10 @@ export class HistorialAlertasComponent implements OnInit {
     const inicio = new Date(fechaCreacion);
     const fin = new Date(fechaResolucion);
     const diferencia = fin.getTime() - inicio.getTime();
-    
+
     const horas = Math.floor(diferencia / (1000 * 60 * 60));
     const minutos = Math.floor((diferencia % (1000 * 60 * 60)) / (1000 * 60));
-    
+
     if (horas > 0) {
       return `${horas}h ${minutos}m`;
     } else {
@@ -378,7 +384,7 @@ export class HistorialAlertasComponent implements OnInit {
 
   cargarDatosEjemplo(): void {
     console.log('📋 Cargando datos de ejemplo...');
-    
+
     // Generar datos de ejemplo basados en el formato del backend
     this.historialAlertas = [
       {
@@ -531,7 +537,7 @@ export class HistorialAlertasComponent implements OnInit {
       };
       return;
     }
-    
+
     const total = this.historialAlertas.length;
     const resueltas = this.historialAlertas.filter(a => a.isResolved).length;
     const escaladas = this.historialAlertas.filter(a => a.severity === AlertSeverity.Critical || a.severity === AlertSeverity.High).length;
@@ -543,7 +549,7 @@ export class HistorialAlertasComponent implements OnInit {
       return acc;
     }, {} as Record<string, number>);
 
-    const areaMasAfectada = Object.keys(areas).length > 0 
+    const areaMasAfectada = Object.keys(areas).length > 0
       ? Object.keys(areas).reduce((a, b) => areas[a] > areas[b] ? a : b)
       : 'Sin datos';
     const alertasAreaMasAfectada = areas[areaMasAfectada] || 0;
@@ -551,14 +557,14 @@ export class HistorialAlertasComponent implements OnInit {
     // Calcular tiempo promedio de resolución
     const alertasResueltas = this.historialAlertas.filter(a => a.isResolved && a.resolvedDate);
     let tiempoPromedioResolucion = 'N/A';
-    
+
     if (alertasResueltas.length > 0) {
       const tiemposResolucion = alertasResueltas.map(alerta => {
         const fechaCreacion = new Date(alerta.alertDate);
         const fechaResolucion = new Date(alerta.resolvedDate!);
         return fechaResolucion.getTime() - fechaCreacion.getTime();
       });
-      
+
       const tiempoPromedioMs = tiemposResolucion.reduce((sum, tiempo) => sum + tiempo, 0) / tiemposResolucion.length;
       const horas = Math.round(tiempoPromedioMs / (1000 * 60 * 60));
       tiempoPromedioResolucion = `${horas} horas`;
@@ -589,7 +595,7 @@ export class HistorialAlertasComponent implements OnInit {
       this.chartOptions = null;
       return;
     }
-    
+
     const periodos = this.obtenerPeriodosGrafico();
     const datos = this.calcularDatosReales(periodos);
 
@@ -704,12 +710,12 @@ export class HistorialAlertasComponent implements OnInit {
   private calcularDatosReales(periodos: string[]): number[] {
     const datos: number[] = [];
     const hoy = new Date();
-    
+
     for (let i = 0; i < periodos.length; i++) {
       let contador = 0;
       let fechaInicio: Date;
       let fechaFin: Date;
-      
+
       // Calcular el rango de fechas para este período
       switch (this.periodoGrafico) {
         case 'diario':
@@ -719,7 +725,7 @@ export class HistorialAlertasComponent implements OnInit {
           fechaFin = new Date(fechaInicio);
           fechaFin.setHours(23, 59, 59, 999);
           break;
-          
+
         case 'semanal':
           fechaInicio = new Date(hoy);
           fechaInicio.setDate(hoy.getDate() - ((periodos.length - 1 - i) * 7));
@@ -728,19 +734,19 @@ export class HistorialAlertasComponent implements OnInit {
           fechaFin.setDate(fechaFin.getDate() + 6);
           fechaFin.setHours(23, 59, 59, 999);
           break;
-          
+
         case 'mensual':
           fechaInicio = new Date(hoy.getFullYear(), hoy.getMonth() - (periodos.length - 1 - i), 1);
           fechaInicio.setHours(0, 0, 0, 0);
           fechaFin = new Date(fechaInicio.getFullYear(), fechaInicio.getMonth() + 1, 0);
           fechaFin.setHours(23, 59, 59, 999);
           break;
-          
+
         default:
           fechaInicio = new Date();
           fechaFin = new Date();
       }
-      
+
       // Contar alertas en este período
       for (const alerta of this.historialAlertas) {
         const fechaAlerta = new Date(alerta.alertDate);
@@ -748,10 +754,10 @@ export class HistorialAlertasComponent implements OnInit {
           contador++;
         }
       }
-      
+
       datos.push(contador);
     }
-    
+
     return datos;
   }
 

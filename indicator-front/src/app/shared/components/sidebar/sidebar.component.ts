@@ -481,26 +481,6 @@ export class SidebarComponent implements OnInit {
         description: 'Ver y editar información de tu perfil de usuario'
       },
       {
-        id: 'cambiar-password',
-        label: 'Cambiar Contraseña',
-        route: '/cambiar-password',
-        icon: 'bi-key-fill',
-        visible: true,
-        hasSubmenu: false,
-        expanded: false,
-        description: 'Cambiar tu contraseña de acceso al sistema'
-      },
-      {
-        id: 'preferencias',
-        label: 'Preferencias',
-        route: '/preferencias',
-        icon: 'bi-sliders',
-        visible: true,
-        hasSubmenu: false,
-        expanded: false,
-        description: 'Configurar tus preferencias personales del sistema'
-      },
-      {
         id: 'logout',
         label: 'Cerrar Sesión',
         route: '',

@@ -4,8 +4,8 @@ import {RoleService} from '../../core/services/role.service';
 import {AreaService} from '../../core/services/area.service';
 import {FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators} from '@angular/forms';
 import {RoleDto} from '../../core/models/role.model';
-import {DatePipe} from '@angular/common';
-import {UserDto, UserDtoHelper} from '../../core/models/user.model';
+import {DatePipe, NgClass} from '@angular/common';
+import {DocumentType, Gender, Shift, UserDto, UserDtoHelper} from '../../core/models/user.model';
 import { ToastService } from '../../core/services/toast.service';
 import { LoadingService } from '../../core/services/loading.service';
 import { UserService } from '../../core/services/user.service';
@@ -16,7 +16,8 @@ import { environment } from '../../../environmets/environment';
   imports: [
     DatePipe,
     FormsModule,
-    ReactiveFormsModule
+    ReactiveFormsModule,
+    NgClass
   ],
   templateUrl: './profile.component.html',
   styleUrl: './profile.component.css'
@@ -35,7 +36,7 @@ export class ProfileComponent  implements OnInit {
   areas: AreaDto[] = [];
 
   initialProfile: any = {};
-  
+
   // Variables para manejo de foto de perfil
   selectedFile?: File;
   imagePreview?: string;
@@ -105,14 +106,17 @@ export class ProfileComponent  implements OnInit {
   loadProfile() {
     this.userService.getOwnProfile().subscribe({
       next: (response: any) => {
+        if (!environment.production) {
+          console.log('[ProfileComponent] getOwnProfile response:', response);
+        }
         if (response.success && response.data) {
           this.userProfile = response.data;
           this.initialProfile = { ...response.data };
-          
+
           // Actualizar el formulario con los datos del perfil
           if (this.userProfile) {
             this.patchFormWithUser(this.userProfile);
-            
+
             // Actualizar localStorage con los datos actualizados
             localStorage.setItem('user', JSON.stringify(this.userProfile));
           }
@@ -140,27 +144,205 @@ export class ProfileComponent  implements OnInit {
       phoneNumber: user.phoneNumber ?? '',
       dni: user.dni ?? '',
       isActive: user.isActive,
-      gender: user.gender ?? null,
+      gender: this.mapGender(user.gender),
       birthDate: birthDateFormatted,
-      documentType: user.documentType ?? null,
+      documentType: this.mapDocumentType(user.documentType),
       cuil: user.cuil ?? '',
       hireDate: hireDateFormatted,
       terminationDate: terminationDateFormatted,
       professionalLicense: user.professionalLicense ?? '',
-      shift: user.shift ?? null,
+      shift: this.mapShift(user.shift),
       entryTime: user.entryTime ? user.entryTime.substring(0, 5) : '',
       exitTime: user.exitTime ? user.exitTime.substring(0, 5) : '',
       address: user.address ?? '',
       profilePicturePath: user.profilePicturePath ?? '',
-      roleId: user.role?.id ?? '',
+      roleId: user.role?.id ?? null,
       userAreas: userAreas
     });
 
+    if (!environment.production) {
+      console.log('[ProfileComponent] User profile assigned:', user);
+      console.log('[ProfileComponent] Form patched with values:', this.form.getRawValue());
+    }
+
     this.form.disable();
   }
-  getRoleName(roleId: number): string {
-    const role = this.roles?.find(r => r.id === roleId);
-    return role?.name || '';
+  getRoleName(roleId: number | string | null | undefined): string {
+    if (roleId === null || roleId === undefined) {
+      return this.userProfile?.role?.name || '';
+    }
+
+    const numericRoleId = Number(roleId);
+    const role = this.roles?.find(r => r.id === numericRoleId);
+    return role?.name || this.userProfile?.role?.name || '';
+  }
+
+  getFormValue(controlName: string): any {
+    const control = this.form.get(controlName);
+    if (!control) {
+      return null;
+    }
+
+    const value = control.value;
+    if (value === undefined || value === null || value === '') {
+      return null;
+    }
+
+    return value;
+  }
+
+  getUsername(): string {
+    return this.getFormValue('username') ?? this.userProfile?.username ?? '';
+  }
+
+  getEmail(): string {
+    return this.getFormValue('email') ?? this.userProfile?.email ?? '';
+  }
+
+  hasPhoneNumber(): boolean {
+    const phone = this.getPhoneNumber();
+    return !!phone && phone.trim() !== '';
+  }
+
+  getPhoneNumber(): string {
+    const value = this.getFormValue('phoneNumber');
+    if (value !== null) {
+      return value;
+    }
+    return this.userProfile?.phoneNumber ?? '';
+  }
+
+  getRoleDisplay(): string {
+    const roleId = this.getFormValue('roleId');
+    if (roleId !== null) {
+      return this.getRoleName(roleId) || 'No asignado';
+    }
+    return this.userProfile?.role?.name || 'No asignado';
+  }
+
+  getHireDate(): string | null {
+    const value = this.getFormValue('hireDate');
+    return value !== null ? value : (this.userProfile?.hireDate ?? null);
+  }
+
+  getTerminationDate(): string | null {
+    const value = this.getFormValue('terminationDate');
+    return value !== null ? value : (this.userProfile?.terminationDate ?? null);
+  }
+
+  getBirthDate(): string | null {
+    const value = this.getFormValue('birthDate');
+    return value !== null ? value : (this.userProfile?.birthDate ?? null);
+  }
+
+  getGenderDisplay(): string {
+    const formValue = this.getFormValue('gender');
+    const targetGender = formValue !== null ? formValue : (this.userProfile?.gender as any);
+    return UserDtoHelper.getGenderName(targetGender) || 'No especificado';
+  }
+
+  hasAddress(): boolean {
+    const address = this.getAddress();
+    return !!address && address.trim() !== '';
+  }
+
+  getAddress(): string {
+    const value = this.getFormValue('address');
+    if (value !== null) {
+      return value;
+    }
+    return this.userProfile?.address ?? '';
+  }
+
+  getDocumentTypeDisplay(): string {
+    const value = this.getFormValue('documentType');
+    const target = value !== null ? value : (this.userProfile?.documentType as any);
+    return UserDtoHelper.getDocumentTypeName(target) || 'No especificado';
+  }
+
+  getDni(): string | null {
+    const value = this.getFormValue('dni');
+    return value !== null ? value : (this.userProfile?.dni ?? null);
+  }
+
+  getCuil(): string | null {
+    const value = this.getFormValue('cuil');
+    return value !== null ? value : (this.userProfile?.cuil ?? null);
+  }
+
+  getProfessionalLicense(): string | null {
+    const value = this.getFormValue('professionalLicense');
+    return value !== null ? value : (this.userProfile?.professionalLicense ?? null);
+  }
+
+  isActive(): boolean {
+    const formValue = this.getFormValue('isActive');
+    if (formValue !== null) {
+      return !!formValue;
+    }
+    return !!this.userProfile?.isActive;
+  }
+
+  getStatusBadgeClasses(): string {
+    return this.isActive()
+      ? 'bg-success bg-opacity-10 text-white border-success border-opacity-25'
+      : 'bg-danger bg-opacity-10 text-white border-danger border-opacity-25';
+  }
+
+  getShiftDisplay(): string {
+    const rawValue = this.getFormValue('shift');
+    if (rawValue !== null) {
+      return UserDtoHelper.getShiftName(rawValue) || 'No especificado';
+    }
+    if (this.userProfile?.shift) {
+      return UserDtoHelper.getShiftName(this.userProfile.shift as any) || 'No especificado';
+    }
+    return 'No especificado';
+  }
+
+  hasEntryTime(): boolean {
+    return !!this.getEntryTimeDisplay();
+  }
+
+  getEntryTimeDisplay(): string | null {
+    const entryFromForm = this.getFormValue('entryTime');
+    if (entryFromForm) {
+      return entryFromForm;
+    }
+    if (this.userProfile) {
+      return UserDtoHelper.formatEntryTime(this.userProfile);
+    }
+    return null;
+  }
+
+  hasExitTime(): boolean {
+    return !!this.getExitTimeDisplay();
+  }
+
+  getExitTimeDisplay(): string | null {
+    const exitFromForm = this.getFormValue('exitTime');
+    if (exitFromForm) {
+      return exitFromForm;
+    }
+    if (this.userProfile) {
+      return UserDtoHelper.formatExitTime(this.userProfile);
+    }
+    return null;
+  }
+
+  hasAreasAssigned(): boolean {
+    return !!(this.userProfile && UserDtoHelper.getAreaNames(this.userProfile).length > 0);
+  }
+
+  getAreaNames(): string[] {
+    if (!this.userProfile) {
+      return [];
+    }
+    return UserDtoHelper.getAreaNames(this.userProfile);
+  }
+
+  getTotalAreas(): number {
+    return this.getAreaNames().length;
   }
 
   // =================== MÉTODOS PARA FOTOS DE PERFIL ===================
@@ -172,7 +354,7 @@ export class ProfileComponent  implements OnInit {
     const input = event.target as HTMLInputElement;
     if (input.files && input.files.length > 0) {
       const file = input.files[0];
-      
+
       // Validar tipo de archivo
       if (!this.isValidImageFile(file)) {
         this.toastService.error('Solo se permiten archivos de imagen (JPG, PNG, GIF)');
@@ -219,12 +401,12 @@ export class ProfileComponent  implements OnInit {
     }
 
     this.isUploadingPhoto = true;
-    
+
 
     this.userService.uploadProfilePicture(this.userProfile.id, this.selectedFile).subscribe({
       next: (response) => {
         this.isUploadingPhoto = false;
-        
+
         if (response.success && response.data) {
           // Actualizar la ruta de la foto en el formulario inmediatamente
           const imagePath = response.data;
@@ -243,7 +425,7 @@ export class ProfileComponent  implements OnInit {
 
           this.toastService.success(response.message || 'Foto de perfil actualizada exitosamente');
           this.clearFileSelection();
-          
+
           // Esperar un momento antes de recargar para asegurar que la BD se actualizó
           setTimeout(() => {
             this.loadProfile();
@@ -273,7 +455,7 @@ export class ProfileComponent  implements OnInit {
   private clearFileSelection(): void {
     this.selectedFile = undefined;
     this.imagePreview = undefined;
-    
+
     // Limpiar el input de archivo
     const fileInput = document.getElementById('profilePictureInput') as HTMLInputElement;
     if (fileInput) {
@@ -281,25 +463,34 @@ export class ProfileComponent  implements OnInit {
     }
   }
 
-  /**
-   * Obtiene la URL completa de la imagen de perfil
-   */
-  getProfileImageUrl(imagePath?: string): string {
-    if (!imagePath) return '';
-    
-    // Si ya es una URL completa, devolverla tal como está
-    if (imagePath.startsWith('http')) {
-      return imagePath;
+  getCurrentProfileImagePath(): string {
+    const formValue = this.form.get('profilePicturePath')?.value;
+
+    if (formValue && typeof formValue === 'string' && formValue.trim() !== '') {
+      return formValue.trim();
     }
-    
-    // Si es una ruta relativa, construir la URL completa
-    // La ruta viene del backend como "/profile-pictures/filename.jpg"
-    // Necesitamos construir la URL del servidor base
+
+    if (this.userProfile?.profilePicturePath) {
+      return this.userProfile.profilePicturePath;
+    }
+
+    return '';
+  }
+
+  getProfileImageUrl(imagePath?: string): string {
+    const targetPath = imagePath ?? this.getCurrentProfileImagePath();
+
+    if (!targetPath) {
+      return '';
+    }
+
+    if (targetPath.startsWith('http')) {
+      return targetPath;
+    }
+
     const baseUrl = environment.apiUrl || environment.indicatorApiUrl.replace('/api', '');
-    
-    // Remover el primer "/" si existe para evitar doble slash
-    const cleanPath = imagePath.startsWith('/') ? imagePath.substring(1) : imagePath;
-    
+    const cleanPath = targetPath.startsWith('/') ? targetPath.substring(1) : targetPath;
+
     return `${baseUrl}/${cleanPath}`;
   }
 
@@ -311,5 +502,93 @@ export class ProfileComponent  implements OnInit {
     if (fileInput) {
       fileInput.click();
     }
+  }
+
+  private mapGender(value: Gender | number | string | null | undefined): Gender | null {
+    if (value === null || value === undefined) {
+      return null;
+    }
+
+    if (typeof value === 'string') {
+      const normalized = value.trim().toLowerCase();
+      const mapping: Record<string, Gender> = {
+        masculino: 'Masculino',
+        hombre: 'Masculino',
+        male: 'Masculino',
+        femenino: 'Femenino',
+        mujer: 'Femenino',
+        female: 'Femenino',
+        otro: 'Otro',
+        other: 'Otro'
+      };
+      return mapping[normalized] ?? null;
+    }
+
+    const mapping: Record<number, Gender> = {
+      0: 'Masculino',
+      1: 'Femenino',
+      2: 'Otro'
+    };
+
+    return mapping[value] ?? null;
+  }
+
+  private mapDocumentType(value: DocumentType | number | string | null | undefined): DocumentType | null {
+    if (value === null || value === undefined) {
+      return null;
+    }
+
+    if (typeof value === 'string') {
+      const normalized = value.trim().toLowerCase();
+      const mapping: Record<string, DocumentType> = {
+        dni: 'DNI',
+        documento: 'DNI',
+        'documento nacional de identidad': 'DNI',
+        passport: 'Pasaporte',
+        pasaporte: 'Pasaporte',
+        other: 'Otro',
+        otro: 'Otro'
+      };
+      return mapping[normalized] ?? null;
+    }
+
+    const mapping: Record<number, DocumentType> = {
+      0: 'DNI',
+      1: 'Pasaporte',
+      2: 'Otro'
+    };
+
+    return mapping[value] ?? null;
+  }
+
+  private mapShift(value: Shift | number | string | null | undefined): Shift | null {
+    if (value === null || value === undefined) {
+      return null;
+    }
+
+    if (typeof value === 'string') {
+      const normalized = value.trim().toLowerCase();
+      const mapping: Record<string, Shift> = {
+        mañana: 'Mañana',
+        manana: 'Mañana',
+        morning: 'Mañana',
+        tarde: 'Tarde',
+        afternoon: 'Tarde',
+        noche: 'Noche',
+        night: 'Noche',
+        rotativo: 'Rotativo',
+        rotating: 'Rotativo'
+      };
+      return mapping[normalized] ?? null;
+    }
+
+    const mapping: Record<number, Shift> = {
+      0: 'Mañana',
+      1: 'Tarde',
+      2: 'Noche',
+      3: 'Rotativo'
+    };
+
+    return mapping[value] ?? null;
   }
 }

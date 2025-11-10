@@ -5,19 +5,11 @@
 
 <div class="container-fluid">
   <!-- Header Principal -->
-  <div class="row mb-4">
-    <div class="col-12">
-      <div class="header-principal d-flex align-items-center">
-        <div class="me-3">
-          <i class="bi bi-clock-history icono-principal"></i>
-        </div>
-        <div>
-          <h1 class="mb-1">Historial de Alertas</h1>
-          <p class="mb-0">Consulta el historial completo con análisis temporal y estadísticas detalladas</p>
-        </div>
-      </div>
-    </div>
-  </div>
+  <app-page-header
+    title="Historial de Alertas"
+    subtitle="Consulta el historial completo con análisis temporal y estadísticas detalladas"
+    icon="bi bi-clock-history">
+  </app-page-header>
 
   <!-- Filtros Avanzados -->
   <div class="row mb-4">
@@ -277,7 +269,11 @@
           </div>
         </div>
         <div class="card-body p-0">
-          @if (historialAlertas.length > 0) {
+          @if (isLoading) {
+            <div class="p-4">
+              <app-loading-skeleton type="table" [rows]="5" [columns]="6"></app-loading-skeleton>
+            </div>
+          } @else if (historialAlertas.length > 0) {
             <div class="list-group list-group-flush">
               @for (alerta of historialAlertas; track alerta.id) {
                 <div class="alerta-item" [ngClass]="'severidad-' + alerta.severity.toLowerCase()">
