@@ -489,3 +489,11 @@
   (close)="closeNotificationDetail()"
   (notificationUpdated)="onNotificationUpdated($event)">
 </app-notification-detail-modal>
+
+<!-- Confirmación de acciones -->
+<app-confirm-modal
+  [modalId]="confirmModalId"
+  [config]="confirmModalConfig"
+  (confirmed)="handleConfirmModal()"
+  (cancelled)="handleCancelModal()">
+</app-confirm-modal>

@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, Output, inject } from '@angular/core';
+import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { CommonModule } from '@angular/common';
 
 export interface ConfirmModalConfig {
@@ -8,6 +8,7 @@ export interface ConfirmModalConfig {
   cancelText?: string;
   confirmIcon?: string;
   cancelIcon?: string;
+  icon?: string;
   type?: 'danger' | 'warning' | 'info';
 }
 
@@ -19,6 +20,7 @@ export interface ConfirmModalConfig {
   styleUrls: ['./confirm-modal.component.css'],
 })
 export class ConfirmModalComponent {
+  @Input() modalId = 'confirmDeleteModal';
   @Input() config: ConfirmModalConfig = {
     title: '¿Confirmar acción?',
     message: '¿Estás seguro de que deseas realizar esta acción?',
@@ -38,5 +40,31 @@ export class ConfirmModalComponent {
 
   onCancel(): void {
     this.cancelled.emit();
+  }
+
+  get dialogIcon(): string {
+    if (this.config.icon) {
+      return this.config.icon;
+    }
+
+    switch (this.config.type) {
+      case 'warning':
+        return 'bi-exclamation-triangle-fill';
+      case 'info':
+        return 'bi-info-circle-fill';
+      default:
+        return 'bi-bell-fill';
+    }
+  }
+
+  get iconWrapperClass(): string {
+    switch (this.config.type) {
+      case 'warning':
+        return 'confirm-modal__icon-wrapper--warning';
+      case 'info':
+        return 'confirm-modal__icon-wrapper--info';
+      default:
+        return 'confirm-modal__icon-wrapper--danger';
+    }
   }
 }

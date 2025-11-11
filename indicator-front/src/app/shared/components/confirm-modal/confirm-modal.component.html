@@ -1,21 +1,22 @@
-<div class="modal fade" id="confirmDeleteModal" tabindex="-1" aria-labelledby="confirmDeleteLabel" aria-hidden="true">
+<div class="modal fade" [id]="modalId" tabindex="-1" [attr.aria-labelledby]="modalId + 'Label'" aria-hidden="true">
   <div class="modal-dialog modal-dialog-centered">
     <div class="modal-content">
       <div class="modal-body">
         <div class="text-center mb-4">
-          <div class="bg-danger bg-opacity-10 rounded-circle d-inline-flex align-items-center justify-content-center mb-3"
-               style="width: 80px; height: 80px;">
-            <i class="bi bi-exclamation-triangle-fill text-danger fs-1"></i>
+          <div
+            class="confirm-modal__icon-wrapper d-inline-flex align-items-center justify-content-center mb-3"
+            [ngClass]="iconWrapperClass">
+            <i class="bi fs-1" [class]="dialogIcon"></i>
           </div>
-          <h5 class="modal-title mb-2" id="confirmDeleteLabel">{{ config.title }}</h5>
+          <h5 class="modal-title mb-2" [id]="modalId + 'Label'">{{ config.title }}</h5>
           <p class="text-muted">{{ config.message }}</p>
         </div>
         <div class="d-flex justify-content-center gap-2">
-          <button type="button" class="btn btn-light" data-bs-dismiss="modal">
+          <button type="button" class="btn btn-light" data-bs-dismiss="modal" (click)="onCancel()">
             <i class="bi" [class]="config.cancelIcon || 'bi-x-circle'"></i>
             <span class="ms-2">{{ config.cancelText || 'Cancelar' }}</span>
           </button>
-          <button type="button" class="btn btn-danger" (click)="onConfirm()">
+          <button type="button" class="btn btn-danger" data-bs-dismiss="modal" (click)="onConfirm()">
             <i class="bi" [class]="config.confirmIcon || 'bi-trash3'"></i>
             <span class="ms-2">{{ config.confirmText || 'Eliminar' }}</span>
           </button>

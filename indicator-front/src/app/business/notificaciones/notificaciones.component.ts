@@ -9,11 +9,14 @@ import { ToastService } from '../../core/services/toast.service';
 import { LoadingService } from '../../core/services/loading.service';
 import { NotificationType, NotificationPriority } from '../../core/interfaces/notification-preference.interface';
 import { NotificationDetailModalComponent } from '../../shared/components/notification-detail-modal/notification-detail-modal.component';
+import { ConfirmModalComponent, ConfirmModalConfig } from '../../shared/components/confirm-modal/confirm-modal.component';
+
+declare const bootstrap: any;
 
 @Component({
   selector: 'app-notificaciones',
   standalone: true,
-  imports: [CommonModule, FormsModule, NotificationDetailModalComponent],
+  imports: [CommonModule, FormsModule, NotificationDetailModalComponent, ConfirmModalComponent],
   templateUrl: './notificaciones.component.html',
   styleUrls: ['./notificaciones.component.css']
 })
@@ -59,6 +62,22 @@ export class NotificacionesComponent implements OnInit, OnDestroy {
   // Enums para el template
   notificationTypes = NotificationType;
   notificationPriorities = NotificationPriority;
+
+  // Confirm modal
+  readonly confirmModalId = 'confirmNotificationsModal';
+  private readonly baseConfirmConfig: ConfirmModalConfig = {
+    title: 'Confirmar acción',
+    message: '¿Deseas continuar con esta operación?',
+    confirmText: 'Confirmar',
+    cancelText: 'Cancelar',
+    confirmIcon: 'bi-check-circle',
+    cancelIcon: 'bi-x-circle',
+    icon: 'bi-info-circle-fill',
+    type: 'info'
+  };
+  confirmModalConfig: ConfirmModalConfig = { ...this.baseConfirmConfig };
+  private confirmModalInstance: any;
+  private pendingConfirmAction: (() => Promise<void> | void) | null = null;
 
   private subscriptions: Subscription[] = [];
 
@@ -229,6 +248,46 @@ export class NotificacionesComponent implements OnInit, OnDestroy {
     this.totalCount = this.notifications.length;
   }
 
+  private openConfirmModal(config: ConfirmModalConfig, action: () => Promise<void> | void): void {
+    this.confirmModalConfig = { ...this.baseConfirmConfig, ...config };
+    this.pendingConfirmAction = action;
+
+    setTimeout(() => {
+      const modalElement = document.getElementById(this.confirmModalId);
+      if (!modalElement) {
+        return;
+      }
+
+      this.confirmModalInstance = bootstrap.Modal.getOrCreateInstance(modalElement, {
+        backdrop: 'static',
+        keyboard: false
+      });
+
+      modalElement.addEventListener(
+        'hidden.bs.modal',
+        () => {
+          this.pendingConfirmAction = null;
+        },
+        { once: true }
+      );
+
+      this.confirmModalInstance.show();
+    });
+  }
+
+  async handleConfirmModal(): Promise<void> {
+    const action = this.pendingConfirmAction;
+    this.pendingConfirmAction = null;
+
+    if (action) {
+      await action();
+    }
+  }
+
+  handleCancelModal(): void {
+    this.pendingConfirmAction = null;
+  }
+
   // Métodos públicos
   onPageChange(page: number): void {
     if (page >= 1 && page <= this.totalPages) {
@@ -349,10 +408,35 @@ export class NotificacionesComponent implements OnInit, OnDestroy {
   }
 
   deleteNotification(id: number): void {
-    if (confirm('¿Está seguro de que desea eliminar esta notificación?')) {
-      this.notificationService.deleteNotificationById(id);
-      this.toastService.success('Notificación eliminada');
-    }
+    this.openConfirmModal(
+      {
+        title: 'Eliminar notificación',
+        message: 'Esta notificación se eliminará de forma permanente. ¿Deseas continuar?',
+        confirmText: 'Eliminar',
+        cancelText: 'Cancelar',
+        confirmIcon: 'bi-trash3',
+        cancelIcon: 'bi-x-circle',
+        icon: 'bi-trash3-fill',
+        type: 'danger'
+      },
+      async () => {
+        try {
+          await this.notificationService.deleteNotificationById(id);
+
+          this.notifications = this.notifications.filter(n => n.id !== id);
+          this.filteredNotifications = this.filteredNotifications.filter(n => n.id !== id);
+          this.selectedNotifications = this.selectedNotifications.filter(selectedId => selectedId !== id);
+
+          this.applyFilters();
+          this.updateCounts();
+
+          this.toastService.success('Notificación eliminada');
+        } catch (error) {
+          console.error('Error eliminando notificación:', error);
+          this.toastService.error('Error al eliminar la notificación');
+        }
+      }
+    );
   }
 
   async deleteSelectedNotifications(): Promise<void> {
@@ -362,37 +446,40 @@ export class NotificacionesComponent implements OnInit, OnDestroy {
     }
 
     const count = this.selectedNotifications.length;
-    const confirmed = confirm(`¿Está seguro de que desea eliminar ${count} notificaciones?`);
-    
-    if (!confirmed) {
-      return;
-    }
 
-    this.loading = true;
+    this.openConfirmModal(
+      {
+        title: 'Eliminar notificaciones seleccionadas',
+        message: `Se eliminarán ${count} notificaciones seleccionadas. Esta acción no se puede deshacer.`,
+        confirmText: 'Eliminar',
+        cancelText: 'Cancelar',
+        confirmIcon: 'bi-trash3',
+        cancelIcon: 'bi-x-circle',
+        icon: 'bi-trash3-fill',
+        type: 'danger'
+      },
+      async () => {
+        this.loading = true;
 
-    try {
-      // Eliminar notificaciones usando el servicio
-      await this.notificationService.deleteMultipleNotifications(this.selectedNotifications);
-      
-      // Actualizar el estado local
-      this.notifications = this.notifications.filter(n => 
-        !this.selectedNotifications.includes(n.id)
-      );
-      
-      // Limpiar selección
-      this.selectedNotifications = [];
-      
-      // Actualizar filtros y contadores
-      this.applyFilters();
-      this.updateCounts();
-      
-      this.toastService.success(`${count} notificaciones eliminadas`);
-    } catch (error) {
-      console.error('Error deleting notifications:', error);
-      this.toastService.error('Error al eliminar notificaciones');
-    } finally {
-      this.loading = false;
-    }
+        try {
+          await this.notificationService.deleteMultipleNotificationsByIds(this.selectedNotifications);
+
+          this.notifications = this.notifications.filter(n => !this.selectedNotifications.includes(n.id));
+          this.filteredNotifications = this.filteredNotifications.filter(n => !this.selectedNotifications.includes(n.id));
+          this.selectedNotifications = [];
+
+          this.applyFilters();
+          this.updateCounts();
+
+          this.toastService.success(`${count} notificaciones eliminadas`);
+        } catch (error) {
+          console.error('Error deleting notifications:', error);
+          this.toastService.error('Error al eliminar notificaciones');
+        } finally {
+          this.loading = false;
+        }
+      }
+    );
   }
 
   toggleNotificationSelection(notificationId: number): void {
@@ -425,39 +512,43 @@ export class NotificacionesComponent implements OnInit, OnDestroy {
       return;
     }
 
-    const confirmed = confirm(`¿Está seguro de que desea marcar todas las ${unreadNotifications.length} notificaciones como leídas?`);
-    
-    if (!confirmed) {
-      return;
-    }
+    const unreadIds = unreadNotifications.map(n => n.id);
 
-    this.loading = true;
+    this.openConfirmModal(
+      {
+        title: 'Marcar todas como leídas',
+        message: `Se marcarán como leídas ${unreadNotifications.length} notificaciones. Podrás revisarlas en el historial cuando lo necesites.`,
+        confirmText: 'Marcar todas',
+        cancelText: 'Cancelar',
+        confirmIcon: 'bi-check-all',
+        cancelIcon: 'bi-x-circle',
+        icon: 'bi-envelope-open-fill',
+        type: 'info'
+      },
+      async () => {
+        this.loading = true;
 
-    try {
-      const unreadIds = unreadNotifications.map(n => n.id);
-      
-      // Marcar todas como leídas usando el servicio
-      await this.notificationService.markAllAsRead();
-      
-      // Actualizar el estado local
-      this.notifications = this.notifications.map(n => 
-        unreadIds.includes(n.id) ? { ...n, isRead: true } : n
-      );
-      
-      // Limpiar selección
-      this.selectedNotifications = [];
-      
-      // Actualizar filtros y contadores
-      this.applyFilters();
-      this.updateCounts();
-      
-      this.toastService.success(`${unreadIds.length} notificaciones marcadas como leídas`);
-    } catch (error) {
-      console.error('Error marking all notifications as read:', error);
-      this.toastService.error('Error al marcar todas las notificaciones como leídas');
-    } finally {
-      this.loading = false;
-    }
+        try {
+          await this.notificationService.markAllAsReadForUser();
+
+          this.notifications = this.notifications.map(n =>
+            unreadIds.includes(n.id) ? { ...n, isRead: true } : n
+          );
+
+          this.selectedNotifications = [];
+
+          this.applyFilters();
+          this.updateCounts();
+
+          this.toastService.success(`${unreadIds.length} notificaciones marcadas como leídas`);
+        } catch (error) {
+          console.error('Error marking all notifications as read:', error);
+          this.toastService.error('Error al marcar todas las notificaciones como leídas');
+        } finally {
+          this.loading = false;
+        }
+      }
+    );
   }
 
   async deleteAllNotifications(): Promise<void> {
@@ -466,39 +557,41 @@ export class NotificacionesComponent implements OnInit, OnDestroy {
       return;
     }
 
-    const confirmed = confirm(`¿Está seguro de que desea eliminar TODAS las ${this.filteredNotifications.length} notificaciones? Esta acción no se puede deshacer.`);
-    
-    if (!confirmed) {
-      return;
-    }
+    const allIds = this.filteredNotifications.map(n => n.id);
 
-    this.loading = true;
+    this.openConfirmModal(
+      {
+        title: 'Eliminar todas las notificaciones filtradas',
+        message: `Eliminarás ${allIds.length} notificaciones. Esta acción no se puede deshacer.`,
+        confirmText: 'Eliminar todas',
+        cancelText: 'Cancelar',
+        confirmIcon: 'bi-trash3',
+        cancelIcon: 'bi-x-circle',
+        icon: 'bi-trash3-fill',
+        type: 'danger'
+      },
+      async () => {
+        this.loading = true;
 
-    try {
-      const allIds = this.filteredNotifications.map(n => n.id);
-      
-      // Eliminar todas las notificaciones usando el servicio
-      await this.notificationService.deleteMultipleNotifications(allIds);
-      
-      // Actualizar el estado local
-      this.notifications = this.notifications.filter(n => 
-        !allIds.includes(n.id)
-      );
-      
-      // Limpiar selección
-      this.selectedNotifications = [];
-      
-      // Actualizar filtros y contadores
-      this.applyFilters();
-      this.updateCounts();
-      
-      this.toastService.success(`${allIds.length} notificaciones eliminadas`);
-    } catch (error) {
-      console.error('Error deleting all notifications:', error);
-      this.toastService.error('Error al eliminar todas las notificaciones');
-    } finally {
-      this.loading = false;
-    }
+        try {
+          await this.notificationService.deleteMultipleNotificationsByIds(allIds);
+
+          this.notifications = this.notifications.filter(n => !allIds.includes(n.id));
+          this.filteredNotifications = [];
+          this.selectedNotifications = [];
+
+          this.applyFilters();
+          this.updateCounts();
+
+          this.toastService.success(`${allIds.length} notificaciones eliminadas`);
+        } catch (error) {
+          console.error('Error deleting all notifications:', error);
+          this.toastService.error('Error al eliminar todas las notificaciones');
+        } finally {
+          this.loading = false;
+        }
+      }
+    );
   }
 
   // Métodos de utilidad para selección
