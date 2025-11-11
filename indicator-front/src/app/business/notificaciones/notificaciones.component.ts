@@ -289,6 +289,24 @@ export class NotificacionesComponent implements OnInit, OnDestroy {
   async markAsRead(notificationId: number): Promise<void> {
     try {
       await this.signalRService.markAsRead(notificationId);
+
+      let wasUnread = false;
+      this.notifications = this.notifications.map(notification => {
+        if (notification.id === notificationId) {
+          if (!notification.isRead) {
+            wasUnread = true;
+          }
+          return { ...notification, isRead: true, readDate: new Date().toISOString() };
+        }
+        return notification;
+      });
+
+      if (wasUnread) {
+        this.selectedNotifications = this.selectedNotifications.filter(id => id !== notificationId);
+        this.applyFilters();
+        this.updateCounts();
+      }
+
       this.toastService.success('Notificación marcada como leída');
     } catch (error) {
       console.error('Error marking notification as read:', error);

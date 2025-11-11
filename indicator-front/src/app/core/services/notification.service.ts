@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
-import { BehaviorSubject, Observable, Subject } from 'rxjs';
+import { BehaviorSubject, Observable, Subject, firstValueFrom } from 'rxjs';
+import { tap } from 'rxjs/operators';
 import { environment } from '../../../environmets/environment';
 import { NotificationType, NotificationPriority } from '../interfaces/notification-preference.interface';
 import { 
@@ -288,85 +289,95 @@ export class NotificationService {
     });
   }
 
-  markNotificationsAsRead(notificationIds: number[]) {
-    this.markAsRead(notificationIds).subscribe({
-      next: () => {
-        // Actualizar estado local
-        const currentNotifications = this.notificationsSubject.value;
-        const updatedNotifications = currentNotifications.map(n =>
-          notificationIds.includes(n.id) ? { ...n, isRead: true, readDate: new Date().toISOString() } : n
-        );
-        this.notificationsSubject.next(updatedNotifications);
+  async markNotificationsAsRead(notificationIds: number[]): Promise<void> {
+    if (!notificationIds || notificationIds.length === 0) {
+      return;
+    }
 
-        // Actualizar contador
-        const currentCount = this.unreadCountSubject.value;
-        const newCount = Math.max(0, currentCount - notificationIds.length);
-        this.unreadCountSubject.next(newCount);
-      },
-      error: (error) => {
-        console.error('Error marking notifications as read:', error);
-      }
-    });
+    await firstValueFrom(
+      this.markAsRead(notificationIds).pipe(
+        tap(() => {
+          const currentNotifications = this.notificationsSubject.value;
+          const unreadMarked = currentNotifications.filter(n => notificationIds.includes(n.id) && !n.isRead).length;
+
+          const updatedNotifications = currentNotifications.map(n =>
+            notificationIds.includes(n.id)
+              ? { ...n, isRead: true, readDate: new Date().toISOString() }
+              : n
+          );
+
+          this.notificationsSubject.next(updatedNotifications);
+
+          if (unreadMarked > 0) {
+            const currentCount = this.unreadCountSubject.value;
+            this.unreadCountSubject.next(Math.max(0, currentCount - unreadMarked));
+          }
+        })
+      )
+    );
   }
 
-  deleteNotificationById(id: number) {
-    this.deleteNotification(id).subscribe({
-      next: () => {
-        const currentNotifications = this.notificationsSubject.value;
-        const filteredNotifications = currentNotifications.filter(n => n.id !== id);
-        this.notificationsSubject.next(filteredNotifications);
+  async deleteNotificationById(id: number): Promise<void> {
+    await firstValueFrom(
+      this.deleteNotification(id).pipe(
+        tap(() => {
+          const currentNotifications = this.notificationsSubject.value;
+          const deletedNotification = currentNotifications.find(n => n.id === id);
+          const filteredNotifications = currentNotifications.filter(n => n.id !== id);
 
-        // Actualizar contador si la notificación no estaba leída
-        const deletedNotification = currentNotifications.find(n => n.id === id);
-        if (deletedNotification && !deletedNotification.isRead) {
-          const currentCount = this.unreadCountSubject.value;
-          this.unreadCountSubject.next(Math.max(0, currentCount - 1));
-        }
-      },
-      error: (error) => {
-        console.error('Error deleting notification:', error);
-      }
-    });
+          this.notificationsSubject.next(filteredNotifications);
+
+          if (deletedNotification && !deletedNotification.isRead) {
+            const currentCount = this.unreadCountSubject.value;
+            this.unreadCountSubject.next(Math.max(0, currentCount - 1));
+          }
+        })
+      )
+    );
   }
 
   // Métodos adicionales para gestión avanzada
-  markAllAsReadForUser() {
-    this.markAllAsRead().subscribe({
-      next: () => {
-        // Actualizar estado local
-        const currentNotifications = this.notificationsSubject.value;
-        const updatedNotifications = currentNotifications.map(n => ({
-          ...n,
-          isRead: true,
-          readDate: new Date().toISOString()
-        }));
-        this.notificationsSubject.next(updatedNotifications);
-        this.unreadCountSubject.next(0);
-      },
-      error: (error) => {
-        console.error('Error marking all notifications as read:', error);
-      }
-    });
+  async markAllAsReadForUser(): Promise<void> {
+    await firstValueFrom(
+      this.markAllAsRead().pipe(
+        tap(() => {
+          const currentNotifications = this.notificationsSubject.value;
+          const updatedNotifications = currentNotifications.map(n => ({
+            ...n,
+            isRead: true,
+            readDate: new Date().toISOString()
+          }));
+
+          this.notificationsSubject.next(updatedNotifications);
+          this.unreadCountSubject.next(0);
+        })
+      )
+    );
   }
 
-  deleteMultipleNotificationsByIds(ids: number[]) {
-    this.deleteMultipleNotifications(ids).subscribe({
-      next: () => {
-        const currentNotifications = this.notificationsSubject.value;
-        const filteredNotifications = currentNotifications.filter(n => !ids.includes(n.id));
-        this.notificationsSubject.next(filteredNotifications);
+  async deleteMultipleNotificationsByIds(ids: number[]): Promise<void> {
+    if (!ids || ids.length === 0) {
+      return;
+    }
 
-        // Actualizar contador
-        const deletedUnreadCount = currentNotifications.filter(n => 
-          ids.includes(n.id) && !n.isRead
-        ).length;
-        const currentCount = this.unreadCountSubject.value;
-        this.unreadCountSubject.next(Math.max(0, currentCount - deletedUnreadCount));
-      },
-      error: (error) => {
-        console.error('Error deleting multiple notifications:', error);
-      }
-    });
+    await firstValueFrom(
+      this.deleteMultipleNotifications(ids).pipe(
+        tap(() => {
+          const currentNotifications = this.notificationsSubject.value;
+          const deletedUnreadCount = currentNotifications.filter(n =>
+            ids.includes(n.id) && !n.isRead
+          ).length;
+
+          const filteredNotifications = currentNotifications.filter(n => !ids.includes(n.id));
+          this.notificationsSubject.next(filteredNotifications);
+
+          if (deletedUnreadCount > 0) {
+            const currentCount = this.unreadCountSubject.value;
+            this.unreadCountSubject.next(Math.max(0, currentCount - deletedUnreadCount));
+          }
+        })
+      )
+    );
   }
 
   // Métodos para obtener estadísticas

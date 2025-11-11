@@ -5,6 +5,7 @@ import { NotificationDto } from '../../../core/services/signalr.service';
 import { NotificationService } from '../../../core/services/notification.service';
 import { ToastService } from '../../../core/services/toast.service';
 import { NotificationType, NotificationPriority } from '../../../core/interfaces/notification-preference.interface';
+import { SignalRService } from '../../../core/services/signalr.service';
 
 @Component({
   selector: 'app-notification-detail-modal',
@@ -16,6 +17,7 @@ import { NotificationType, NotificationPriority } from '../../../core/interfaces
 export class NotificationDetailModalComponent {
   private readonly notificationService = inject(NotificationService);
   private readonly toastService = inject(ToastService);
+  private readonly signalRService = inject(SignalRService);
 
   @Input() notification: NotificationDto | null = null;
   @Input() isVisible = false;
@@ -43,17 +45,18 @@ export class NotificationDetailModalComponent {
 
     this.loading = true;
     try {
-      await this.notificationService.markNotificationsAsRead([this.notification.id]);
-      
-      // Actualizar la notificación localmente
       const updatedNotification = { ...this.notification, isRead: true };
-      this.notificationUpdated.emit(updatedNotification);
-      
-      this.toastService.success('Notificación marcada como leída');
+      await this.signalRService.markAsRead(this.notification.id);
+
+      setTimeout(() => {
+        this.notificationUpdated.emit(updatedNotification);
+        this.toastService.success('Notificación marcada como leída');
+        this.loading = false;
+        this.onClose();
+      }, 500);
     } catch (error) {
       console.error('Error marking notification as read:', error);
       this.toastService.error('Error al marcar notificación como leída');
-    } finally {
       this.loading = false;
     }
   }
