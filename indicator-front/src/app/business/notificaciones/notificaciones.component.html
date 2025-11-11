@@ -36,66 +36,54 @@
   </div>
 
   <!-- Estadísticas -->
-  <div class="row mb-4">
-    <div class="col-md-3">
-      <div class="card bg-primary text-white">
-        <div class="card-body">
-          <div class="d-flex align-items-center">
-            <div class="flex-grow-1">
-              <h6 class="card-title mb-1">Total</h6>
-              <h4 class="mb-0">{{ totalCount }}</h4>
-            </div>
-            <div class="fs-1">
-              <i class="bi bi-bell"></i>
-            </div>
-          </div>
+  <div class="row g-3 mb-4 notification-metrics">
+    <div class="col-sm-6 col-lg-3">
+      <article class="metric-card metric-card--primary">
+        <div class="metric-card__icon">
+          <i class="bi bi-bell"></i>
         </div>
-      </div>
+        <div class="metric-card__content">
+          <p class="metric-card__label">Total</p>
+          <p class="metric-card__value">{{ totalCount }}</p>
+          <span class="metric-card__hint">Historial completo</span>
+        </div>
+      </article>
     </div>
-    <div class="col-md-3">
-      <div class="card bg-warning text-white">
-        <div class="card-body">
-          <div class="d-flex align-items-center">
-            <div class="flex-grow-1">
-              <h6 class="card-title mb-1">No Leídas</h6>
-              <h4 class="mb-0">{{ unreadCount }}</h4>
-            </div>
-            <div class="fs-1">
-              <i class="bi bi-bell-fill"></i>
-            </div>
-          </div>
+    <div class="col-sm-6 col-lg-3">
+      <article class="metric-card metric-card--warning">
+        <div class="metric-card__icon">
+          <i class="bi bi-bell-fill"></i>
         </div>
-      </div>
+        <div class="metric-card__content">
+          <p class="metric-card__label">No leídas</p>
+          <p class="metric-card__value">{{ unreadCount }}</p>
+          <span class="metric-card__hint">Pendientes de revisar</span>
+        </div>
+      </article>
     </div>
-    <div class="col-md-3">
-      <div class="card bg-success text-white">
-        <div class="card-body">
-          <div class="d-flex align-items-center">
-            <div class="flex-grow-1">
-              <h6 class="card-title mb-1">Leídas</h6>
-              <h4 class="mb-0">{{ totalCount - unreadCount }}</h4>
-            </div>
-            <div class="fs-1">
-              <i class="bi bi-check-circle"></i>
-            </div>
-          </div>
+    <div class="col-sm-6 col-lg-3">
+      <article class="metric-card metric-card--success">
+        <div class="metric-card__icon">
+          <i class="bi bi-check-circle"></i>
         </div>
-      </div>
+        <div class="metric-card__content">
+          <p class="metric-card__label">Leídas</p>
+          <p class="metric-card__value">{{ totalCount - unreadCount }}</p>
+          <span class="metric-card__hint">Gestionadas correctamente</span>
+        </div>
+      </article>
     </div>
-    <div class="col-md-3">
-      <div class="card bg-info text-white">
-        <div class="card-body">
-          <div class="d-flex align-items-center">
-            <div class="flex-grow-1">
-              <h6 class="card-title mb-1">Filtradas</h6>
-              <h4 class="mb-0">{{ filteredNotifications.length }}</h4>
-            </div>
-            <div class="fs-1">
-              <i class="bi bi-funnel"></i>
-            </div>
-          </div>
+    <div class="col-sm-6 col-lg-3">
+      <article class="metric-card metric-card--info">
+        <div class="metric-card__icon">
+          <i class="bi bi-funnel"></i>
         </div>
-      </div>
+        <div class="metric-card__content">
+          <p class="metric-card__label">Filtradas</p>
+          <p class="metric-card__value">{{ filteredNotifications.length }}</p>
+          <span class="metric-card__hint">Coinciden con la búsqueda</span>
+        </div>
+      </article>
     </div>
   </div>
 
@@ -103,46 +91,48 @@
   @if (showFilters) {
     <div class="row mb-4">
       <div class="col-12">
-        <div class="card">
-          <div class="card-header">
-            <h6 class="mb-0">
-              <i class="bi bi-funnel me-2"></i>
+        <div class="card filter-card">
+          <div class="card-header filter-card__header">
+            <h6 class="mb-0 d-flex align-items-center gap-2">
+              <span class="filter-card__icon">
+                <i class="bi bi-funnel"></i>
+              </span>
               Filtros
             </h6>
           </div>
-          <div class="card-body">
+          <div class="card-body filter-card__body">
             <!-- Filtros rápidos -->
             <div class="mb-3">
               <label class="form-label">Filtros Rápidos</label>
               <div class="d-flex flex-wrap gap-2">
                 <button 
-                  class="btn btn-sm btn-outline-warning"
+                  class="btn btn-filter"
                   (click)="filterByUnread()"
                   [class.active]="filters.status === 'unread'">
                   <i class="bi bi-bell-fill me-1"></i>
                   No leídas
                 </button>
                 <button 
-                  class="btn btn-sm btn-outline-success"
+                  class="btn btn-filter"
                   (click)="filterByRead()"
                   [class.active]="filters.status === 'read'">
                   <i class="bi bi-check-circle me-1"></i>
                   Leídas
                 </button>
                 <button 
-                  class="btn btn-sm btn-outline-info"
+                  class="btn btn-filter"
                   (click)="filterByToday()">
                   <i class="bi bi-calendar-day me-1"></i>
                   Hoy
                 </button>
                 <button 
-                  class="btn btn-sm btn-outline-primary"
+                  class="btn btn-filter"
                   (click)="filterByWeek()">
                   <i class="bi bi-calendar-week me-1"></i>
                   Esta semana
                 </button>
                 <button 
-                  class="btn btn-sm btn-outline-secondary"
+                  class="btn btn-filter"
                   (click)="filterByMonth()">
                   <i class="bi bi-calendar-month me-1"></i>
                   Este mes
@@ -304,10 +294,13 @@
   <!-- Lista de notificaciones -->
   <div class="row">
     <div class="col-12">
-      <div class="card">
-        <div class="card-header d-flex justify-content-between align-items-center">
-          <div class="d-flex align-items-center gap-3">
-            <h6 class="mb-0">Notificaciones</h6>
+      <div class="card notification-card">
+        <div class="card-header notification-card__header">
+          <div class="notification-card__title d-flex align-items-center gap-3">
+            <h6 class="mb-0 d-flex align-items-center gap-2">
+              <i class="bi bi-layout-text-sidebar"></i>
+              Notificaciones
+            </h6>
             @if (filteredNotifications.length > 0) {
               <div class="form-check">
                 <input 
@@ -323,7 +316,7 @@
               </div>
             }
           </div>
-          <div class="d-flex gap-2">
+          <div class="notification-card__actions d-flex gap-2">
             <button 
               class="btn btn-sm btn-outline-primary"
               (click)="selectAllFilteredNotifications()"
@@ -358,7 +351,7 @@
             </div>
           </div>
         </div>
-        <div class="card-body p-0">
+        <div class="card-body notification-table">
           @if (loading) {
             <div class="text-center py-5">
               <div class="spinner-border text-primary" role="status">
@@ -373,75 +366,90 @@
               <p class="text-muted">No se encontraron notificaciones con los filtros aplicados.</p>
             </div>
           } @else {
-            <div class="list-group list-group-flush">
+            <div class="notification-table__header">
+              <span class="col-select">Seleccione</span>
+              <span class="col-title">Detalle</span>
+              <span class="col-meta">Etiquetas</span>
+              <span class="col-time">Fecha</span>
+              <span class="col-actions">Acciones</span>
+            </div>
+            <div class="notification-table__body" role="list">
               @for (notification of getPagedNotifications(); track notification.id) {
-                <div class="list-group-item list-group-item-action notification-item" 
-                     (click)="openNotificationDetail(notification)"
-                     style="cursor: pointer;">
-                  <div class="d-flex align-items-start">
-                    <div class="form-check me-3" (click)="$event.stopPropagation()">
+                <article 
+                  class="notification-row"
+                  role="listitem"
+                  (click)="openNotificationDetail(notification)"
+                  [class.notification-row--unread]="!notification.isRead">
+                  <div class="col-select" (click)="$event.stopPropagation()">
+                    <div class="form-check">
                       <input 
-                        class="form-check-input" 
-                        type="checkbox" 
+                        class="form-check-input"
+                        type="checkbox"
                         [checked]="selectedNotifications.includes(notification.id)"
                         (change)="toggleNotificationSelection(notification.id)">
                     </div>
-                    <div class="flex-grow-1">
-                      <div class="d-flex justify-content-between align-items-start mb-2">
-                        <h6 class="mb-1" [class.fw-bold]="!notification.isRead">
-                          {{ notification.title }}
-                        </h6>
-                        <div class="d-flex gap-2">
-                          <span 
-                            class="badge" 
-                            [ngClass]="getPriorityClass(notification.priority)">
-                            {{ getPriorityDisplayName(notification.priority) }}
-                          </span>
-                          @if (!notification.isRead) {
-                            <span class="badge bg-primary">Nuevo</span>
-                          }
-                        </div>
-                      </div>
-                      <p class="mb-2 text-muted">{{ notification.message }}</p>
-                      <div class="d-flex justify-content-between align-items-center">
-                        <div class="d-flex gap-3">
-                          <small class="text-muted">
-                            <i class="bi bi-tag me-1"></i>
-                            <span [ngClass]="getTypeClass(notification.type)">
-                              {{ getTypeDisplayName(notification.type) }}
-                            </span>
-                          </small>
-                          <small class="text-muted">
-                            <i class="bi bi-clock me-1"></i>
-                            {{ formatDate(notification.createdDate) }}
-                          </small>
-                        </div>
-                        <div class="d-flex gap-1" (click)="$event.stopPropagation()">
-                          @if (!notification.isRead) {
-                            <button 
-                              class="btn btn-sm btn-outline-success"
-                              (click)="markAsRead(notification.id)"
-                              title="Marcar como leída">
-                              <i class="bi bi-check"></i>
-                            </button>
-                          }
-                          <button 
-                            class="btn btn-sm btn-outline-danger"
-                            (click)="deleteNotification(notification.id)"
-                            title="Eliminar">
-                            <i class="bi bi-trash"></i>
-                          </button>
-                          <button 
-                            class="btn btn-sm btn-outline-info"
-                            (click)="openNotificationDetail(notification)"
-                            title="Ver detalles">
-                            <i class="bi bi-eye"></i>
-                          </button>
-                        </div>
+                  </div>
+
+                  <div class="col-title">
+                    <div class="notification-row__headline">
+                      <h6 class="notification-row__title" [class.notification-row__title--strong]="!notification.isRead">
+                        {{ notification.title }}
+                      </h6>
+                      <div class="notification-row__badges">
+                        <span
+                          class="badge badge-sm"
+                          [ngClass]="getPriorityClass(notification.priority)">
+                          {{ getPriorityDisplayName(notification.priority) }}
+                        </span>
+                        @if (!notification.isRead) {
+                          <span class="badge badge-sm badge-primary">Nuevo</span>
+                        }
                       </div>
                     </div>
+                    <p class="notification-row__message">
+                      {{ notification.message }}
+                    </p>
                   </div>
-                </div>
+
+                  <div class="col-meta">
+                    <span class="notification-row__type" [ngClass]="getTypeClass(notification.type)">
+                      <i class="bi bi-tag"></i>
+                      {{ getTypeDisplayName(notification.type) }}
+                    </span>
+                  </div>
+
+                  <div class="col-time">
+                    <span class="notification-row__time">
+                      <i class="bi bi-clock"></i>
+                      {{ formatDate(notification.createdDate) }}
+                    </span>
+                  </div>
+
+                  <div class="col-actions" (click)="$event.stopPropagation()">
+                    <div class="notification-row__actions">
+                      @if (!notification.isRead) {
+                        <button 
+                          class="btn btn-sm btn-outline-success"
+                          (click)="markAsRead(notification.id)"
+                          title="Marcar como leída">
+                          <i class="bi bi-check"></i>
+                        </button>
+                      }
+                      <button 
+                        class="btn btn-sm btn-outline-info"
+                        (click)="openNotificationDetail(notification)"
+                        title="Ver detalles">
+                        <i class="bi bi-eye"></i>
+                      </button>
+                      <button 
+                        class="btn btn-sm btn-outline-danger"
+                        (click)="deleteNotification(notification.id)"
+                        title="Eliminar">
+                        <i class="bi bi-trash"></i>
+                      </button>
+                    </div>
+                  </div>
+                </article>
               }
             </div>
           }
