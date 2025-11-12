@@ -69,7 +69,7 @@
                 </div>
               </div>
               <div class="message-content-new">
-                <p>{{ currentResponse.answer }}</p>
+                <div class="rich-answer" [innerHTML]="formatAnswer(currentResponse.answer)"></div>
                 @if (currentResponse.sources && currentResponse.sources.length > 0) {
                   <div class="sources-section-new">
                     <div class="sources-header-new">
@@ -135,7 +135,7 @@
                     </div>
                   </div>
                   <div class="message-content-new">
-                    <p>{{ chat.answer }}</p>
+                    <div class="rich-answer" [innerHTML]="formatAnswer(chat.answer)"></div>
                   </div>
                 </div>
               }

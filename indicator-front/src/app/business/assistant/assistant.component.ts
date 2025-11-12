@@ -5,6 +5,7 @@ import { Router } from '@angular/router';
 import { AssistantService, AskRequest, AssistantResponse, ChatHistory, AssistantSuggestion, LlmUsageSummary, LlmCostProjection } from '../../core/services/assistant.service';
 import { LoadingService } from '../../core/services/loading.service';
 import { ToastService } from '../../core/services/toast.service';
+import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 
 @Component({
   selector: 'app-assistant',
@@ -19,6 +20,7 @@ export class AssistantComponent implements OnInit {
   private readonly toastService = inject(ToastService);
   private readonly location = inject(Location);
   private readonly router = inject(Router);
+  private readonly sanitizer = inject(DomSanitizer);
 
   question: string = '';
   chatHistory: ChatHistory[] = [];
@@ -42,6 +44,53 @@ export class AssistantComponent implements OnInit {
     this.loadPopularQuestions();
     this.showHistory = false;
     this.loadChatHistory();
+  }
+
+  formatAnswer(answer: string | null | undefined): SafeHtml {
+    if (!answer) {
+      return this.sanitizer.bypassSecurityTrustHtml('');
+    }
+
+    const lines = answer
+      .split('\n')
+      .map(line => line.trim())
+      .filter(line => line.length > 0);
+
+    const htmlParts: string[] = [];
+    let listItems: string[] = [];
+
+    const flushList = () => {
+      if (listItems.length === 0) {
+        return;
+      }
+      const listHtml = `<ul>${listItems.map(item => `<li>${item}</li>`).join('')}</ul>`;
+      htmlParts.push(listHtml);
+      listItems = [];
+    };
+
+    const inlineFormat = (text: string) =>
+      text
+        .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+        .replace(/\*(.+?)\*/g, '<em>$1</em>');
+
+    for (const line of lines) {
+      if (/^[-*•]\s+/.test(line)) {
+        listItems.push(inlineFormat(line.replace(/^[-*•]\s+/, '')));
+        continue;
+      }
+
+      if (/^\d+\.\s+/.test(line)) {
+        listItems.push(inlineFormat(line.replace(/^\d+\.\s+/, '')));
+        continue;
+      }
+
+      flushList();
+      htmlParts.push(`<p>${inlineFormat(line)}</p>`);
+    }
+
+    flushList();
+
+    return this.sanitizer.bypassSecurityTrustHtml(htmlParts.join(''));
   }
 
   goBackOrDefault(defaultRoute: string = '/dashboard') {
