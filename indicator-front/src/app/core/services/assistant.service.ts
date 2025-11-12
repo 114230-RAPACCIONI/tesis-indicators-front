@@ -49,7 +49,7 @@ export interface TestConnectionResponse {
   timestamp: string;
 }
 
-export interface OpenAiUsageSummary {
+export interface LlmUsageSummary {
   date: string;
   totalRequests: number;
   totalInputTokens: number;
@@ -62,7 +62,7 @@ export interface OpenAiUsageSummary {
   costByEndpoint: { [key: string]: number };
 }
 
-export interface OpenAiCostProjection {
+export interface LlmCostProjection {
   projectionDays: number;
   projectedCost: number;
   averageDailyCost: number;
@@ -153,27 +153,27 @@ export class AssistantService {
     });
   }
 
-  // OpenAI Metrics endpoints
-  getOpenAiMetricsSummary(): Observable<ApiResponse<any>> {
-    return this.http.get<ApiResponse<any>>(`${this.baseUrl}/OpenAiMetrics/summary`, {
+  // Métricas del proveedor LLM
+  getLlmMetricsSummary(): Observable<ApiResponse<any>> {
+    return this.http.get<ApiResponse<any>>(`${this.baseUrl}/LlmMetrics/summary`, {
       headers: this.getHeaders()
     });
   }
 
-  getOpenAiMetricsToday(): Observable<ApiResponse<OpenAiUsageSummary>> {
-    return this.http.get<ApiResponse<OpenAiUsageSummary>>(`${this.baseUrl}/OpenAiMetrics/today`, {
+  getLlmMetricsToday(): Observable<ApiResponse<LlmUsageSummary>> {
+    return this.http.get<ApiResponse<LlmUsageSummary>>(`${this.baseUrl}/LlmMetrics/today`, {
       headers: this.getHeaders()
     });
   }
 
-  getOpenAiMetricsDaily(date: string): Observable<ApiResponse<OpenAiUsageSummary>> {
-    return this.http.get<ApiResponse<OpenAiUsageSummary>>(`${this.baseUrl}/OpenAiMetrics/daily/${date}`, {
+  getLlmMetricsDaily(date: string): Observable<ApiResponse<LlmUsageSummary>> {
+    return this.http.get<ApiResponse<LlmUsageSummary>>(`${this.baseUrl}/LlmMetrics/daily/${date}`, {
       headers: this.getHeaders()
     });
   }
 
-  getOpenAiCostProjection(days: number = 30): Observable<ApiResponse<OpenAiCostProjection>> {
-    return this.http.get<ApiResponse<OpenAiCostProjection>>(`${this.baseUrl}/OpenAiMetrics/costs/projection?days=${days}`, {
+  getLlmCostProjection(days: number = 30): Observable<ApiResponse<LlmCostProjection>> {
+    return this.http.get<ApiResponse<LlmCostProjection>>(`${this.baseUrl}/LlmMetrics/costs/projection?days=${days}`, {
       headers: this.getHeaders()
     });
   }

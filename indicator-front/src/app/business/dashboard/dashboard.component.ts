@@ -2104,7 +2104,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
   /**
    * Maneja la apertura del asistente IA
    */
-  onOpenAI(): void {
+  openAssistant(): void {
     this.router.navigate(['//asistente']);
   }
 }

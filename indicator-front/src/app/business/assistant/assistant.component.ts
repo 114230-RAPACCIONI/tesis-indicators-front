@@ -2,7 +2,7 @@ import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule, Location } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
-import { AssistantService, AskRequest, AssistantResponse, ChatHistory, AssistantSuggestion, OpenAiUsageSummary, OpenAiCostProjection } from '../../core/services/assistant.service';
+import { AssistantService, AskRequest, AssistantResponse, ChatHistory, AssistantSuggestion, LlmUsageSummary, LlmCostProjection } from '../../core/services/assistant.service';
 import { LoadingService } from '../../core/services/loading.service';
 import { ToastService } from '../../core/services/toast.service';
 
@@ -31,8 +31,8 @@ export class AssistantComponent implements OnInit {
 
   // New features
   showMetrics = false;
-  metricsData: OpenAiUsageSummary | null = null;
-  costProjection: OpenAiCostProjection | null = null;
+  metricsData: LlmUsageSummary | null = null;
+  costProjection: LlmCostProjection | null = null;
   generatingReport = false;
   reportContext: string = '';
   generatedReport: string = '';
@@ -374,7 +374,7 @@ export class AssistantComponent implements OnInit {
   }
 
   loadMetrics(): void {
-    this.assistantService.getOpenAiMetricsToday().subscribe({
+    this.assistantService.getLlmMetricsToday().subscribe({
       next: (response) => {
         if (response.success) {
           this.metricsData = response.data;
@@ -386,7 +386,7 @@ export class AssistantComponent implements OnInit {
       }
     });
 
-    this.assistantService.getOpenAiCostProjection(30).subscribe({
+    this.assistantService.getLlmCostProjection(30).subscribe({
       next: (response) => {
         if (response.success) {
           this.costProjection = response.data;
