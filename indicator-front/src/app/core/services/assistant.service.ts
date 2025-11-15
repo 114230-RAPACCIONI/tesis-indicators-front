@@ -3,10 +3,16 @@ import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environmets/environment';
 
+export interface ChatMessage {
+  role: 'user' | 'assistant';
+  content: string;
+}
+
 export interface AskRequest {
   question: string;
   context?: string;
   userId?: number;
+  messages?: ChatMessage[];
 }
 
 export interface AssistantResponse {
