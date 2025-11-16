@@ -12,15 +12,22 @@ export interface BenchmarkComparison {
   internationalAverage: number;
   internationalSource: string;
   internationalYear: number;
+  internationalYearsOld?: number; // Años de antigüedad del dato internacional
   nationalAverage: number;
   nationalSource: string;
+  nationalYear?: number; // Año del dato nacional
+  nationalYearsOld?: number; // Años de antigüedad del dato nacional
   regionalAverage: number;
   regionalScope: string;
+  regionalYear?: number; // Año del dato regional
+  regionalYearsOld?: number; // Años de antigüedad del dato regional
   variationVsInternational?: number;
   variationVsNational?: number;
   variationVsRegional?: number;
   status: string;
   lastUpdated: Date | string;
+  hasOutdatedData?: boolean; // Flag para indicar si algún dato es antiguo (>3 años)
+  outdatedDataWarning?: string; // Mensaje de advertencia si hay datos antiguos
 }
 
 export interface HealthIndicatorComparison {

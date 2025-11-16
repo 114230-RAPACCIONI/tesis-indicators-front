@@ -131,6 +131,11 @@
                   <div class="comparison-info">
                     <small class="text-muted">{{ benchmarkData.internationalSource }}</small>
                     <small class="text-muted">({{ benchmarkData.internationalYear }})</small>
+                    @if (benchmarkData.internationalYearsOld && benchmarkData.internationalYearsOld > 3) {
+                      <small class="badge bg-warning text-dark ms-1" title="Dato antiguo">
+                        Hace {{ benchmarkData.internationalYearsOld }} años
+                      </small>
+                    }
                   </div>
                   @if (benchmarkData.variationVsInternational !== null && benchmarkData.variationVsInternational !== undefined) {
                     <div class="variation-badge mt-2" [ngClass]="getVariationClass(benchmarkData.variationVsInternational)">
@@ -155,6 +160,11 @@
                   </div>
                   <div class="comparison-info">
                     <small class="text-muted">{{ benchmarkData.nationalSource }}</small>
+                    @if (benchmarkData.nationalYearsOld && benchmarkData.nationalYearsOld > 3) {
+                      <small class="badge bg-warning text-dark ms-1" title="Dato antiguo">
+                        Hace {{ benchmarkData.nationalYearsOld }} años
+                      </small>
+                    }
                   </div>
                   @if (benchmarkData.variationVsNational !== null && benchmarkData.variationVsNational !== undefined) {
                     <div class="variation-badge mt-2" [ngClass]="getVariationClass(benchmarkData.variationVsNational)">
@@ -179,6 +189,11 @@
                   </div>
                   <div class="comparison-info">
                     <small class="text-muted">{{ benchmarkData.regionalScope }}</small>
+                    @if (benchmarkData.regionalYearsOld && benchmarkData.regionalYearsOld > 3) {
+                      <small class="badge bg-warning text-dark ms-1" title="Dato antiguo">
+                        Hace {{ benchmarkData.regionalYearsOld }} años
+                      </small>
+                    }
                   </div>
                   @if (benchmarkData.variationVsRegional !== null && benchmarkData.variationVsRegional !== undefined) {
                     <div class="variation-badge mt-2" [ngClass]="getVariationClass(benchmarkData.variationVsRegional)">
@@ -190,6 +205,21 @@
             </div>
           }
         </div>
+
+        <!-- Alerta de datos antiguos -->
+        @if (benchmarkData.hasOutdatedData && benchmarkData.outdatedDataWarning) {
+          <div class="outdated-data-alert mt-3">
+            <div class="alert alert-warning d-flex align-items-center">
+              <i class="bi bi-exclamation-triangle-fill me-2 fs-5"></i>
+              <div>
+                <strong>Advertencia:</strong> {{ benchmarkData.outdatedDataWarning }}
+                <small class="d-block mt-1 text-muted">
+                  Las comparaciones pueden no reflejar la situación actual debido a la antigüedad de los datos de las fuentes externas.
+                </small>
+              </div>
+            </div>
+          </div>
+        }
 
         <!-- Footer Info -->
         <div class="results-footer">
