@@ -1211,11 +1211,14 @@ export class DashboardComponent implements OnInit, OnDestroy {
   }
 
   private loadCriticalIndicatorsData(): void {
+    console.log('🔍 Iniciando carga de indicadores críticos...');
     // Cargar indicadores críticos desde el backend con datos reales
     this.dashboardService.getCriticalIndicators().subscribe({
       next: (response) => {
+        console.log('📥 Respuesta recibida del backend para indicadores críticos:', response);
         if (response && response.success) {
           if (response.data && Array.isArray(response.data) && response.data.length > 0) {
+            console.log(`✅ Se encontraron ${response.data.length} indicadores críticos en el backend`);
             this.criticalIndicators = response.data.slice(0, 5).map(indicator => ({
               id: indicator.indicatorId,
               name: indicator.indicatorName,
@@ -1226,19 +1229,22 @@ export class DashboardComponent implements OnInit, OnDestroy {
               priority: this.mapAlertLevelToPriority(indicator.alertLevel),
               areaName: indicator.areaName
             }));
-            console.log('Indicadores críticos cargados desde el backend:', this.criticalIndicators.length, 'indicadores');
+            console.log('✅ Indicadores críticos cargados desde el backend:', this.criticalIndicators.length, 'indicadores');
+            console.log('📊 Datos de indicadores críticos:', this.criticalIndicators);
           } else {
             // No hay indicadores críticos - esto es normal si todos están dentro de los rangos
             this.criticalIndicators = [];
-            console.log('No se encontraron indicadores críticos. Todos los indicadores están dentro de los rangos normales.');
+            console.log('ℹ️ No se encontraron indicadores críticos. Todos los indicadores están dentro de los rangos normales.');
+            console.log('📋 Respuesta completa:', JSON.stringify(response, null, 2));
           }
         } else {
-          console.warn('Respuesta de indicadores críticos del backend no exitosa:', response);
+          console.warn('⚠️ Respuesta de indicadores críticos del backend no exitosa:', response);
           this.criticalIndicators = [];
         }
       },
       error: (error) => {
-        console.error('Error al cargar indicadores críticos desde el backend:', error);
+        console.error('❌ Error al cargar indicadores críticos desde el backend:', error);
+        console.error('❌ Detalles del error:', JSON.stringify(error, null, 2));
         this.criticalIndicators = [];
         // No mostrar error al usuario ya que es información no crítica
       }
