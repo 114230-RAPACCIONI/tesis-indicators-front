@@ -97,6 +97,12 @@ export class UserService {
     return this.http.post<ApiResponse<string>>(`${this.baseUrl}/user/${id}/upload-photo`, formData, { headers });
   }
 
+  deleteProfilePicture(id: number): Observable<ApiResponse<boolean>> {
+    return this.http.delete<ApiResponse<boolean>>(`${this.baseUrl}/user/${id}/delete-photo`, {
+      headers: this.getHeaders()
+    });
+  }
+
   assignAreas(id: number, areaIds: number[]): Observable<ApiResponse<UserDto>> {
     return this.http.post<ApiResponse<UserDto>>(`${this.baseUrl}/user/${id}/assign-areas`, { AreaIds: areaIds }, {
       headers: this.getHeaders()

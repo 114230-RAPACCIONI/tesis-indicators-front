@@ -7,6 +7,7 @@ import { Subject, takeUntil } from 'rxjs';
 import { NgClass } from '@angular/common';
 import { NotificationsComponent } from '../notifications/notifications.component';
 import { DomSanitizer } from '@angular/platform-browser';
+import {environment} from '../../../../environmets/environment';
 
 @Component({
   selector: 'app-header',
@@ -44,6 +45,16 @@ export class HeaderComponent implements OnInit, OnDestroy {
     this.loadUserProfile();
     this.initializeNotifications();
     this.initializeHelpContent();
+
+    // Escuchar cambios en el localStorage para actualizar el perfil
+    window.addEventListener('storage', () => {
+      this.loadUserProfile();
+    });
+
+    // También escuchar eventos personalizados para actualizar cuando se cambia la foto
+    window.addEventListener('profileUpdated', () => {
+      this.loadUserProfile();
+    });
   }
 
   ngOnDestroy(): void {
@@ -57,6 +68,27 @@ export class HeaderComponent implements OnInit, OnDestroy {
     if (userStr) {
       this.userProfile = JSON.parse(userStr);
     }
+  }
+
+  getProfileImageUrl(): string {
+    if (!this.userProfile?.profilePicturePath) {
+      return '';
+    }
+
+    const imagePath = this.userProfile.profilePicturePath;
+
+    if (imagePath.startsWith('http')) {
+      return imagePath;
+    }
+
+    const baseUrl = environment.apiUrl || environment.indicatorApiUrl.replace('/api', '');
+    const cleanPath = imagePath.startsWith('/') ? imagePath.substring(1) : imagePath;
+
+    return `${baseUrl}/${cleanPath}`;
+  }
+
+  hasProfilePicture(): boolean {
+    return !!this.userProfile?.profilePicturePath && this.userProfile.profilePicturePath.trim() !== '';
   }
 
   private initializeNotifications(): void {

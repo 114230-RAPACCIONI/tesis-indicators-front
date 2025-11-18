@@ -41,6 +41,7 @@ export class ProfileComponent  implements OnInit {
   selectedFile?: File;
   imagePreview?: string;
   isUploadingPhoto = false;
+  isDeletingPhoto = false;
 
   form: FormGroup = new FormGroup({
     id: new FormControl('', [Validators.required]),
@@ -426,6 +427,9 @@ export class ProfileComponent  implements OnInit {
           this.toastService.success(response.message || 'Foto de perfil actualizada exitosamente');
           this.clearFileSelection();
 
+          // Disparar evento para actualizar el header
+          window.dispatchEvent(new Event('profileUpdated'));
+
           // Esperar un momento antes de recargar para asegurar que la BD se actualizó
           setTimeout(() => {
             this.loadProfile();
@@ -502,6 +506,58 @@ export class ProfileComponent  implements OnInit {
     if (fileInput) {
       fileInput.click();
     }
+  }
+
+  /**
+   * Elimina la foto de perfil del usuario
+   */
+  deleteProfilePicture(): void {
+    if (!this.userProfile || !this.getCurrentProfileImagePath()) {
+      this.toastService.error('No hay foto de perfil para eliminar');
+      return;
+    }
+
+    if (!confirm('¿Estás seguro de que deseas eliminar tu foto de perfil?')) {
+      return;
+    }
+
+    this.isDeletingPhoto = true;
+
+    this.userService.deleteProfilePicture(this.userProfile.id).subscribe({
+      next: (response) => {
+        this.isDeletingPhoto = false;
+
+        if (response.success) {
+          // Limpiar la ruta de la foto en el formulario
+          this.form.patchValue({
+            profilePicturePath: ''
+          });
+
+          // Actualizar el usuario en localStorage
+          if (this.userProfile) {
+            this.userProfile.profilePicturePath = '';
+            localStorage.setItem('user', JSON.stringify(this.userProfile));
+          }
+
+          this.toastService.success(response.message || 'Foto de perfil eliminada exitosamente');
+
+          // Disparar evento para actualizar el header
+          window.dispatchEvent(new Event('profileUpdated'));
+
+          // Recargar el perfil para asegurar que se actualizó
+          setTimeout(() => {
+            this.loadProfile();
+          }, 500);
+        } else {
+          this.toastService.error(response.message || 'Error al eliminar la foto de perfil');
+        }
+      },
+      error: (error) => {
+        this.isDeletingPhoto = false;
+        const errorMessage = error?.error?.message || error?.message || error?.error?.Message || 'Error al eliminar la foto de perfil';
+        this.toastService.error(errorMessage);
+      }
+    });
   }
 
   private mapGender(value: Gender | number | string | null | undefined): Gender | null {

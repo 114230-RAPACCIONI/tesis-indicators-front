@@ -77,6 +77,7 @@ export interface CriticalIndicatorDto {
   trend: string;
   lastUpdated: string;
   alertLevel: string;
+  unit?: string;
 }
 
 export interface PredictionDataDto {

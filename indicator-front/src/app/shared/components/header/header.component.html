@@ -29,7 +29,13 @@
                 aria-expanded="false"
                 aria-label="Menú de usuario">
           <div class="user-avatar">
-            <i class="bi bi-person-circle fs-4"></i>
+            @if (hasProfilePicture()) {
+              <img [src]="getProfileImageUrl()" 
+                   alt="Foto de perfil" 
+                   class="user-avatar-img">
+            } @else {
+              <i class="bi bi-person-circle fs-4"></i>
+            }
           </div>
           <div class="d-none d-md-flex flex-column align-items-start">
             <span class="fw-bold" style="font-size: 0.8rem; line-height: 1.2;">{{ userProfile?.username }}</span>

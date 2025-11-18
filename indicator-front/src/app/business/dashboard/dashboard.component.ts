@@ -1214,26 +1214,33 @@ export class DashboardComponent implements OnInit, OnDestroy {
     // Cargar indicadores críticos desde el backend con datos reales
     this.dashboardService.getCriticalIndicators().subscribe({
       next: (response) => {
-        if (response && response.success && response.data) {
-          this.criticalIndicators = response.data.slice(0, 5).map(indicator => ({
-            id: indicator.indicatorId,
-            name: indicator.indicatorName,
-            value: Math.round(indicator.currentValue * 100) / 100, // Redondeo a 2 decimales
-            target: Math.round(indicator.targetValue * 100) / 100, // Redondeo a 2 decimales
-            unit: '%', // Asignar unidad por defecto
-            status: this.mapStatusToCriticalIndicator(indicator.status),
-            priority: this.mapAlertLevelToPriority(indicator.alertLevel),
-            areaName: indicator.areaName
-          }));
-          console.log('Indicadores críticos cargados desde el backend:', this.criticalIndicators.length, 'indicadores');
+        if (response && response.success) {
+          if (response.data && Array.isArray(response.data) && response.data.length > 0) {
+            this.criticalIndicators = response.data.slice(0, 5).map(indicator => ({
+              id: indicator.indicatorId,
+              name: indicator.indicatorName,
+              value: Math.round(indicator.currentValue * 100) / 100, // Redondeo a 2 decimales
+              target: Math.round(indicator.targetValue * 100) / 100, // Redondeo a 2 decimales
+              unit: indicator.unit || '%', // Usar unidad del indicador o '%' por defecto si no está disponible
+              status: this.mapStatusToCriticalIndicator(indicator.status),
+              priority: this.mapAlertLevelToPriority(indicator.alertLevel),
+              areaName: indicator.areaName
+            }));
+            console.log('Indicadores críticos cargados desde el backend:', this.criticalIndicators.length, 'indicadores');
+          } else {
+            // No hay indicadores críticos - esto es normal si todos están dentro de los rangos
+            this.criticalIndicators = [];
+            console.log('No se encontraron indicadores críticos. Todos los indicadores están dentro de los rangos normales.');
+          }
         } else {
-          console.warn('Respuesta de indicadores críticos del backend no exitosa o sin datos:', response);
+          console.warn('Respuesta de indicadores críticos del backend no exitosa:', response);
           this.criticalIndicators = [];
         }
       },
       error: (error) => {
         console.error('Error al cargar indicadores críticos desde el backend:', error);
         this.criticalIndicators = [];
+        // No mostrar error al usuario ya que es información no crítica
       }
     });
   }
