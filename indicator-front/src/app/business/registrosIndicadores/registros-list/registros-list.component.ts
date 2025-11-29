@@ -254,15 +254,54 @@ export class RegistrosListComponent implements OnInit, OnDestroy, AfterViewInit 
   }
 
   loadUsers(): void {
+    // Solo cargar usuarios si el usuario tiene permisos (admin o gestor)
+    // Para usuarios regulares, solo mostrar el usuario actual en los filtros
+    if (!this.authorizationService.isAdmin() && !this.authorizationService.isGestor()) {
+      // Usuario regular: solo mostrar su propio usuario
+      const currentUser = this.authorizationService.getCurrentUser();
+      if (currentUser) {
+        this.users = [currentUser];
+      } else {
+        this.users = [];
+      }
+      return;
+    }
+
+    // Admin o Gestor: cargar todos los usuarios (o usuarios filtrados por área)
     this.userService.getAllUsers().pipe(
       takeUntil(this.destroy$)
     ).subscribe({
       next: (response: any) => {
-        this.users = response.data || [];
+        const rawUsers = response.data || response.Data || [];
+        
+        // Si es gestor, filtrar usuarios por área
+        if (this.authorizationService.isGestor() && !this.authorizationService.isAdmin()) {
+          const userAreaIds = this.authorizationService.getUserAreaIds();
+          this.users = rawUsers.filter((user: any) => {
+            const userAreas = user.userAreas?.map((ua: any) => ua.area?.id) || [];
+            return userAreas.some((areaId: number) => userAreaIds.includes(areaId));
+          });
+        } else {
+          this.users = rawUsers;
+        }
       },
       error: (error: any) => {
-        console.error('Error al cargar usuarios:', error);
-        this.toastService.error('Error al cargar los usuarios');
+        // Si es un error 403 (Forbidden), no mostrar error ya que es esperado para usuarios sin permisos
+        if (error.status === 403) {
+          console.log('Usuario sin permisos para ver todos los usuarios, usando solo usuario actual');
+          const currentUser = this.authorizationService.getCurrentUser();
+          if (currentUser) {
+            this.users = [currentUser];
+          } else {
+            this.users = [];
+          }
+        } else {
+          console.error('Error al cargar usuarios:', error);
+          // Solo mostrar toast si no es un error de permisos
+          if (error.status !== 403) {
+            this.toastService.error('Error al cargar los usuarios');
+          }
+        }
       }
     });
   }
@@ -286,31 +325,130 @@ export class RegistrosListComponent implements OnInit, OnDestroy, AfterViewInit 
   }
 
   loadRecords(): void {
-    if (this.isLoading) return; // Evitar cargas duplicadas
+    if (this.isLoading) {
+      console.log('⏸️ loadRecords: Ya hay una carga en progreso, omitiendo...');
+      return; // Evitar cargas duplicadas
+    }
     
+    console.log('🔍 loadRecords: Iniciando carga de registros...');
     this.isLoading = true;
+    
     this.indicatorRecordsService.getAllIndicatorRecords().pipe(
       takeUntil(this.destroy$)
     ).subscribe({
       next: (response: any) => {
-        this.records = response.data || [];
+        console.log('📥 loadRecords: Respuesta recibida:', response);
+        
+        // Manejar respuesta exitosa o con datos válidos
+        const rawData = response.data || response.Data || [];
+        console.log(`📊 loadRecords: Datos sin filtrar: ${rawData.length} registros`);
+        
+        // Mostrar estructura del primer registro para debugging
+        if (rawData.length > 0) {
+          console.log('📋 loadRecords: Estructura del primer registro:', {
+            id: rawData[0].id,
+            indicatorId: rawData[0].indicatorId,
+            areaId: rawData[0].areaId,
+            hasIndicator: !!rawData[0].indicator,
+            indicatorAreaId: rawData[0].indicator?.areaId,
+            indicatorArea: rawData[0].indicator?.area,
+            indicatorAreaIdFromArea: rawData[0].indicator?.area?.id
+          });
+        }
+        
+        // Filtrar registros por área del usuario si no es admin
+        // Los registros se filtran por el área del indicador asociado
+        const isAdmin = this.authorizationService.isAdmin();
+        console.log(`👤 loadRecords: Usuario es admin: ${isAdmin}`);
+        
+        if (isAdmin) {
+          this.records = rawData;
+        } else {
+          this.records = this.filterRecordsByUserAreas(rawData);
+        }
+        
         this.totalCount = this.records.length;
         this.currentPage = 1;
         this.pageSize = 5;
+        
+        console.log(`📋 loadRecords: Aplicando filtros... Total: ${this.totalCount}`);
         this.applyUnifiedFilters();
+        
+        console.log(`✅ loadRecords: Filtros aplicados. Registros mostrados: ${this.displayedRecords.length}`);
         this.isLoading = false;
         
         // Forzar detección de cambios después de cargar datos
         setTimeout(() => {
           this.cdr.detectChanges();
+          console.log('🔄 loadRecords: Detección de cambios forzada');
         }, 0);
       },
       error: (error: any) => {
-        console.error('Error al cargar registros:', error);
-        this.toastService.error('Error al cargar los registros');
+        console.error('❌ loadRecords: Error al cargar registros:', error);
+        console.error('❌ loadRecords: Detalles del error:', {
+          status: error.status,
+          statusText: error.statusText,
+          message: error.message,
+          error: error.error
+        });
+        
+        // Solo mostrar error si realmente no hay datos
+        if (!error.error?.data && !error.error?.Data) {
+          console.error('❌ loadRecords: No hay datos en la respuesta de error');
+          this.toastService.error('Error al cargar los registros');
+          this.records = [];
+          this.totalCount = 0;
+          this.applyUnifiedFilters();
+        } else {
+          // Si hay datos en el error, intentar usarlos
+          console.log('⚠️ loadRecords: Hay datos en la respuesta de error, intentando usarlos...');
+          const errorData = error.error?.data || error.error?.Data || [];
+          console.log(`📊 loadRecords: Datos del error: ${errorData.length} registros`);
+          
+          const isAdmin = this.authorizationService.isAdmin();
+          if (isAdmin) {
+            this.records = errorData;
+          } else {
+            this.records = this.filterRecordsByUserAreas(errorData);
+          }
+          
+          this.totalCount = this.records.length;
+          console.log(`✅ loadRecords: Registros procesados del error: ${this.totalCount}`);
+          this.applyUnifiedFilters();
+        }
         this.isLoading = false;
       }
     });
+  }
+
+  /**
+   * Filtra registros por área del usuario basándose en el área del indicador asociado
+   */
+  private filterRecordsByUserAreas(records: any[]): any[] {
+    if (this.authorizationService.isAdmin()) {
+      return records;
+    }
+
+    const userAreaIds = this.authorizationService.getUserAreaIds();
+    console.log('🔍 filterRecordsByUserAreas: Filtrando registros por áreas del usuario:', userAreaIds);
+    console.log('📊 filterRecordsByUserAreas: Total de registros sin filtrar:', records.length);
+    
+    const filtered = records.filter(record => {
+      // El registro tiene un área del indicador (ahora viene directamente en AreaId)
+      const indicatorAreaId = record.areaId || record.indicator?.areaId || record.indicator?.area?.id;
+      const matches = indicatorAreaId && userAreaIds.includes(indicatorAreaId);
+      
+      if (!matches && indicatorAreaId) {
+        console.log(`❌ Registro filtrado: Área ${indicatorAreaId} no está en áreas del usuario`);
+      } else if (!indicatorAreaId) {
+        console.log(`⚠️ Registro sin área:`, record);
+      }
+      
+      return matches;
+    });
+    
+    console.log(`✅ filterRecordsByUserAreas: Registros después de filtrar: ${filtered.length}`);
+    return filtered;
   }
 
   updateDisplayedRecords(): void {

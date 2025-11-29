@@ -37,7 +37,9 @@
             <select class="filter-select"
                     [(ngModel)]="selectedArea"
                     (change)="onFilterChange()">
-              <option [value]="null">Todas las Áreas</option>
+              @if (authorizationService.isAdmin()) {
+                <option [value]="null">Todas las Áreas</option>
+              }
               @for (area of areas; track area.id) {
                 <option [value]="area.id">{{ area.name }}</option>
               }

@@ -19,6 +19,7 @@ import { CriticalIndicatorsComponent, CriticalIndicatorData } from '../../shared
 import { RecentActivityComponent, RecentActivityData } from '../../shared/components/recent-activity/recent-activity.component';
 import { AreaService } from '../../core/services/area.service';
 import { IndicatorRecordsService } from '../../core/services/indicator-records.service';
+import { AuthorizationService } from '../../core/services/authorization.service';
 import {HorizontalBarChartComponent} from '../../shared/components/horizontal-bar-chart/horizontal-bar-chart.component';
 
 Chart.register(...registerables);
@@ -293,10 +294,12 @@ export class DashboardComponent implements OnInit, OnDestroy {
   monitoredAreas = 0;
   averagePerformance = 0;
 
+  // Hacer authorizationService público para usar en el template
   constructor(
     private dashboardService: DashboardService,
     private areaService: AreaService,
     private indicatorRecordsService: IndicatorRecordsService,
+    public authorizationService: AuthorizationService,
     private router: Router
   ) {}
 
@@ -344,7 +347,16 @@ export class DashboardComponent implements OnInit, OnDestroy {
         try {
           // Validar datos recibidos
           this.kpis = Array.isArray(data.kpis) ? data.kpis : [];
-          this.areas = Array.isArray(data.areas?.data) ? data.areas.data : [];
+          
+          // Filtrar áreas según el rol del usuario
+          const allAreas = Array.isArray(data.areas?.data) ? data.areas.data : [];
+          this.areas = this.filterAreasByUserRole(allAreas);
+
+          // Si el usuario no es admin y solo tiene una área, seleccionarla automáticamente
+          if (!this.authorizationService.isAdmin() && this.areas.length === 1) {
+            this.selectedArea = this.areas[0].id;
+            console.log('Usuario con una sola área, seleccionada automáticamente:', this.areas[0].name);
+          }
 
           // Aplicar filtros a los datos cargados
           this.applyFilters();
@@ -1987,7 +1999,10 @@ export class DashboardComponent implements OnInit, OnDestroy {
         try {
           // Validar datos recibidos
           this.kpis = Array.isArray(data.kpis) ? data.kpis : [];
-          this.areas = Array.isArray(data.areas?.data) ? data.areas.data : [];
+          
+          // Filtrar áreas según el rol del usuario
+          const allAreas = Array.isArray(data.areas?.data) ? data.areas.data : [];
+          this.areas = this.filterAreasByUserRole(allAreas);
 
           // Aplicar filtros locales adicionales
           this.applyFilters();
@@ -2084,6 +2099,29 @@ export class DashboardComponent implements OnInit, OnDestroy {
     this.selectedPeriod = 'mes';
     this.selectedArea = null;
     this.selectedShift = 'todos';
+  }
+
+  /**
+   * Filtra las áreas disponibles según el rol del usuario
+   */
+  private filterAreasByUserRole(allAreas: any[]): any[] {
+    if (this.authorizationService.isAdmin()) {
+      // Admin ve todas las áreas
+      return allAreas;
+    }
+
+    // Usuarios no admin solo ven sus áreas asignadas
+    const userAreaIds = this.authorizationService.getUserAreaIds();
+    const filteredAreas = allAreas.filter(area => userAreaIds.includes(area.id));
+    
+    console.log('Áreas filtradas para usuario no admin:', {
+      totalAreas: allAreas.length,
+      userAreaIds: userAreaIds,
+      filteredAreas: filteredAreas.length,
+      areas: filteredAreas.map(a => a.name)
+    });
+
+    return filteredAreas;
   }
 
   /**

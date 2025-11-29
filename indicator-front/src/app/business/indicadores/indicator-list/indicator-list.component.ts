@@ -226,7 +226,12 @@ export class IndicatorListComponent implements OnInit, OnDestroy, AfterViewInit 
     ).subscribe({
       next: (response: any) => {
         const areasData = response.data || response.Data || [];
-        this.areas = areasData;
+        // Filtrar áreas según el rol del usuario
+        this.areas = this.authorizationService.isAdmin() 
+          ? areasData 
+          : areasData.filter((area: any) => 
+              this.authorizationService.getUserAreaIds().includes(area.id)
+            );
       },
       error: (error: any) => {
         console.error('Error al cargar áreas:', error);
@@ -239,28 +244,86 @@ export class IndicatorListComponent implements OnInit, OnDestroy, AfterViewInit 
   }
 
   loadIndicators(): void {
-    if (this.isLoading) return; // Evitar cargas duplicadas
+    if (this.isLoading) {
+      console.log('⏸️ loadIndicators: Ya hay una carga en progreso, omitiendo...');
+      return; // Evitar cargas duplicadas
+    }
     
+    console.log('🔍 loadIndicators: Iniciando carga de indicadores...');
     this.isLoading = true;
+    
     this.indicatorService.getAllIndicators().pipe(
       takeUntil(this.destroy$)
     ).subscribe({
       next: (response: any) => {
-        this.indicators = response.data || [];
+        console.log('📥 loadIndicators: Respuesta recibida:', response);
+        
+        // Manejar respuesta exitosa o con datos válidos
+        const rawData = response.data || response.Data || [];
+        console.log(`📊 loadIndicators: Datos sin filtrar: ${rawData.length} indicadores`);
+        
+        // Filtrar indicadores por área del usuario si no es admin
+        const isAdmin = this.authorizationService.isAdmin();
+        console.log(`👤 loadIndicators: Usuario es admin: ${isAdmin}`);
+        
+        if (isAdmin) {
+          this.indicators = rawData;
+        } else {
+          const userAreaIds = this.authorizationService.getUserAreaIds();
+          console.log(`🏥 loadIndicators: Áreas del usuario:`, userAreaIds);
+          this.indicators = this.authorizationService.filterIndicatorsByUserAreas(rawData);
+          console.log(`✅ loadIndicators: Indicadores filtrados: ${this.indicators.length} indicadores`);
+        }
+        
         this.totalCount = this.indicators.length;
         this.currentPage = 1;
         this.pageSize = 5;
+        
+        console.log(`📋 loadIndicators: Aplicando filtros... Total: ${this.totalCount}`);
         this.applyUnifiedFilters();
+        
+        console.log(`✅ loadIndicators: Filtros aplicados. Indicadores mostrados: ${this.displayedIndicators.length}`);
         this.isLoading = false;
         
         // Forzar detección de cambios después de cargar datos
         setTimeout(() => {
           this.cdr.detectChanges();
+          console.log('🔄 loadIndicators: Detección de cambios forzada');
         }, 0);
       },
       error: (error: any) => {
-        console.error('Error al cargar indicadores:', error);
-        this.toastService.error('Error al cargar los indicadores');
+        console.error('❌ loadIndicators: Error al cargar indicadores:', error);
+        console.error('❌ loadIndicators: Detalles del error:', {
+          status: error.status,
+          statusText: error.statusText,
+          message: error.message,
+          error: error.error
+        });
+        
+        // Solo mostrar error si realmente no hay datos
+        if (!error.error?.data && !error.error?.Data) {
+          console.error('❌ loadIndicators: No hay datos en la respuesta de error');
+          this.toastService.error('Error al cargar los indicadores');
+          this.indicators = [];
+          this.totalCount = 0;
+          this.applyUnifiedFilters();
+        } else {
+          // Si hay datos en el error, intentar usarlos
+          console.log('⚠️ loadIndicators: Hay datos en la respuesta de error, intentando usarlos...');
+          const errorData = error.error?.data || error.error?.Data || [];
+          console.log(`📊 loadIndicators: Datos del error: ${errorData.length} indicadores`);
+          
+          const isAdmin = this.authorizationService.isAdmin();
+          if (isAdmin) {
+            this.indicators = errorData;
+          } else {
+            this.indicators = this.authorizationService.filterIndicatorsByUserAreas(errorData);
+          }
+          
+          this.totalCount = this.indicators.length;
+          console.log(`✅ loadIndicators: Indicadores procesados del error: ${this.totalCount}`);
+          this.applyUnifiedFilters();
+        }
         this.isLoading = false;
       }
     });
