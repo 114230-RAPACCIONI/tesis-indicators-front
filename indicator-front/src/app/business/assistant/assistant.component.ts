@@ -39,6 +39,7 @@ export class AssistantComponent implements OnInit {
   suggestions: AssistantSuggestion[] = [];
   popularQuestions: string[] = [];
   loading = false;
+  loadingPopularQuestions = false;
   showSuggestions = true;
   lastResponse: AssistantResponse | null = null;
 
@@ -57,31 +58,32 @@ export class AssistantComponent implements OnInit {
     this.conversation = [];
     this.lastResponse = null;
     
-    // Cargar sugerencias y preguntas populares en paralelo
+    // Cargar datos de fallback inmediatamente para mostrar contenido de inmediato
+    this.loadFallbackSuggestions();
+    this.loadFallbackPopularQuestions();
+    
+    // Cargar sugerencias y preguntas populares en paralelo desde el servidor
+    this.loadingPopularQuestions = true;
     forkJoin({
       suggestions: this.assistantService.getSuggestions(),
       popularQuestions: this.assistantService.getPopularQuestions()
     }).subscribe({
       next: (results) => {
         // Procesar sugerencias
-        if (results.suggestions.success) {
+        if (results.suggestions.success && results.suggestions.data.length > 0) {
           this.suggestions = results.suggestions.data;
-        } else {
-          this.loadFallbackSuggestions();
         }
         
         // Procesar preguntas populares
-        if (results.popularQuestions.success) {
+        if (results.popularQuestions.success && results.popularQuestions.data.length > 0) {
           this.popularQuestions = results.popularQuestions.data;
-        } else {
-          this.loadFallbackPopularQuestions();
         }
+        this.loadingPopularQuestions = false;
       },
       error: (error) => {
         console.error('Error loading initial data:', error);
-        // Fallback a datos por defecto
-        this.loadFallbackSuggestions();
-        this.loadFallbackPopularQuestions();
+        // Mantener los datos de fallback que ya están cargados
+        this.loadingPopularQuestions = false;
       }
     });
   }
