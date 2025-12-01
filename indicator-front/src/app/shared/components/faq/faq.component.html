@@ -1,137 +1,168 @@
-<div class="container-fluid py-5">
-  <div class="container">
+<div class="faq-container">
+  <div class="faq-wrapper">
     <!-- Header -->
-    <div class="row mb-4">
-      <div class="col-12">
-        <div class="d-flex align-items-center mb-3">
-          <i class="bi bi-question-circle-fill text-primary me-3" style="font-size: 2.5rem;"></i>
-          <div>
-            <h1 class="h2 fw-bold mb-0">Preguntas Frecuentes</h1>
-            <p class="text-muted mb-0">Encuentra respuestas rápidas a tus consultas</p>
-          </div>
+    <div class="faq-header">
+      <div class="faq-header-content">
+        <div class="faq-icon-wrapper">
+          <svg width="48" height="48" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2" fill="none"/>
+            <path d="M9 9C9 7.89543 9.89543 7 11 7H13C14.1046 7 15 7.89543 15 9C15 10.1046 14.1046 11 13 11H12V13" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            <circle cx="12" cy="17" r="1" fill="currentColor"/>
+          </svg>
         </div>
-        <hr class="my-4">
+        <div class="faq-title-section">
+          <h1 class="faq-title">Preguntas Frecuentes</h1>
+          <p class="faq-subtitle">Encuentra respuestas rápidas a tus consultas</p>
+        </div>
       </div>
     </div>
 
     <!-- Búsqueda y Filtros -->
-    <div class="row mb-4">
-      <div class="col-lg-8 mx-auto">
-        <div class="card shadow-sm border-0">
-          <div class="card-body p-4">
-            <!-- Barra de búsqueda -->
-            <div class="mb-3">
-              <label for="searchInput" class="form-label fw-semibold">
-                <i class="bi bi-search me-2"></i>Buscar en las preguntas
-              </label>
-              <input 
-                type="text" 
-                id="searchInput"
-                class="form-control form-control-lg" 
-                placeholder="Escribe tu pregunta aquí..."
-                [(ngModel)]="searchQuery">
-            </div>
+    <div class="faq-filters">
+      <div class="faq-filters-card">
+        <!-- Barra de búsqueda -->
+        <div class="faq-search-group">
+          <label for="searchInput" class="faq-label">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="11" cy="11" r="8" stroke="currentColor" stroke-width="2"/>
+              <path d="m21 21-4.35-4.35" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+            Buscar en las preguntas
+          </label>
+          <div class="faq-input-wrapper">
+            <input 
+              type="text" 
+              id="searchInput"
+              class="faq-input" 
+              placeholder="Escribe tu pregunta aquí..."
+              [(ngModel)]="searchQuery">
+          </div>
+        </div>
 
-            <!-- Filtro por categoría -->
-            <div>
-              <label for="categorySelect" class="form-label fw-semibold">
-                <i class="bi bi-funnel me-2"></i>Filtrar por categoría
-              </label>
-              <select 
-                id="categorySelect"
-                class="form-select form-select-lg" 
-                [(ngModel)]="selectedCategory">
-                @for (category of categories; track category) {
-                  <option [value]="category">{{ getCategoryLabel(category) }}</option>
-                }
-              </select>
-            </div>
+        <!-- Filtro por categoría -->
+        <div class="faq-filter-group">
+          <label for="categorySelect" class="faq-label">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M3 6h18M7 12h10M11 18h2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+            Filtrar por categoría
+          </label>
+          <div class="faq-select-wrapper">
+            <select 
+              id="categorySelect"
+              class="faq-select" 
+              [(ngModel)]="selectedCategory">
+              @for (category of categories; track category) {
+                <option [value]="category">{{ getCategoryLabel(category) }}</option>
+              }
+            </select>
           </div>
         </div>
       </div>
     </div>
 
     <!-- Resultados -->
-    <div class="row">
-      <div class="col-lg-10 mx-auto">
-        @if (filteredFaqItems.length === 0) {
-          <div class="card shadow-sm border-0">
-            <div class="card-body text-center py-5">
-              <i class="bi bi-inbox text-muted" style="font-size: 4rem;"></i>
-              <h3 class="h5 mt-3 mb-2">No se encontraron resultados</h3>
-              <p class="text-muted">Intenta con otros términos de búsqueda o selecciona una categoría diferente.</p>
-            </div>
+    <div class="faq-results">
+      @if (filteredFaqItems.length === 0) {
+        <div class="faq-empty-state">
+          <div class="faq-empty-icon">
+            <svg width="64" height="64" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
           </div>
-        } @else {
-          <div class="card shadow-sm border-0">
-            <div class="card-body p-4">
-              <p class="text-muted mb-4">
-                <i class="bi bi-info-circle me-2"></i>
-                Se encontraron {{ filteredFaqItems.length }} pregunta(s)
-              </p>
+          <h3 class="faq-empty-title">No se encontraron resultados</h3>
+          <p class="faq-empty-text">Intenta con otros términos de búsqueda o selecciona una categoría diferente.</p>
+        </div>
+      } @else {
+        <div class="faq-results-card">
+          <div class="faq-results-header">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2"/>
+              <path d="M12 16v-4M12 8h.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+            <span>Se encontraron {{ filteredFaqItems.length }} pregunta(s)</span>
+          </div>
 
-              <!-- Acordeón de preguntas -->
-              <div class="accordion accordion-flush" id="faqAccordion">
-                @for (item of filteredFaqItems; track item.question; let i = $index) {
-                  <div class="accordion-item border rounded mb-3">
-                    <h2 class="accordion-header" [id]="'heading' + i">
-                      <button 
-                        class="accordion-button collapsed" 
-                        type="button" 
-                        [attr.data-bs-toggle]="'collapse'"
-                        [attr.data-bs-target]="'#collapse' + i"
-                        [attr.aria-expanded]="false"
-                        [attr.aria-controls]="'collapse' + i">
-                        <i class="bi bi-question-circle-fill text-primary me-3"></i>
-                        <span class="fw-semibold">{{ item.question }}</span>
-                      </button>
-                    </h2>
-                    <div 
-                      [id]="'collapse' + i" 
-                      class="accordion-collapse collapse" 
-                      [attr.aria-labelledby]="'heading' + i"
-                      data-bs-parent="#faqAccordion">
-                      <div class="accordion-body bg-light">
-                        <div class="d-flex align-items-start">
-                          <i class="bi bi-info-circle-fill text-info me-3 mt-1"></i>
-                          <div class="flex-grow-1">
-                            <p class="mb-0" [innerHTML]="item.answer"></p>
-                            <span class="badge bg-secondary mt-3">{{ getCategoryLabel(item.category) }}</span>
-                          </div>
-                        </div>
-                      </div>
+          <!-- Lista de preguntas -->
+          <div class="faq-items-list">
+            @for (item of filteredFaqItems; track item.question; let i = $index) {
+              <div class="faq-item" [class.expanded]="isExpanded(i)">
+                <button 
+                  class="faq-item-header" 
+                  type="button" 
+                  (click)="toggleItem(i)"
+                  [attr.aria-expanded]="isExpanded(i)">
+                  <div class="faq-item-icon">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                      <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2"/>
+                      <path d="M9 9C9 7.89543 9.89543 7 11 7H13C14.1046 7 15 7.89543 15 9C15 10.1046 14.1046 11 13 11H12V13" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                      <circle cx="12" cy="17" r="1" fill="currentColor"/>
+                    </svg>
+                  </div>
+                  <span class="faq-item-question">{{ item.question }}</span>
+                  <svg class="faq-item-chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </button>
+                @if (isExpanded(i)) {
+                  <div class="faq-item-content">
+                    <div class="faq-item-answer">
+                      <p [innerHTML]="item.answer"></p>
+                    </div>
+                    <div class="faq-item-category">
+                      <span class="faq-category-badge">{{ getCategoryLabel(item.category) }}</span>
                     </div>
                   </div>
                 }
               </div>
-            </div>
+            }
           </div>
-        }
-      </div>
+        </div>
+      }
     </div>
 
-    <!-- Sección de contacto adicional -->
-    <div class="row mt-4">
-      <div class="col-lg-10 mx-auto">
-        <div class="card bg-primary text-white shadow-sm border-0">
-          <div class="card-body p-4 text-center">
-            <i class="bi bi-envelope-heart" style="font-size: 3rem;"></i>
-            <h3 class="h5 mt-3 mb-2">¿Tienes alguna duda o quieres comunicarte con nosotros?</h3>
-            <p class="mb-3">
+    <!-- Navegación y acciones -->
+    <div class="faq-navigation">
+      <div class="faq-navigation-card">
+        <div class="faq-navigation-content">
+          <div class="faq-navigation-icon">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" stroke="currentColor" stroke-width="2"/>
+              <polyline points="22,6 12,13 2,6" stroke="currentColor" stroke-width="2"/>
+            </svg>
+          </div>
+          <div class="faq-navigation-text">
+            <h3 class="faq-navigation-title">¿Tienes alguna duda o quieres comunicarte con nosotros?</h3>
+            <p class="faq-navigation-subtitle">
               Si no encuentras la respuesta que buscas, no dudes en contactarnos. 
               Estamos aquí para ayudarte.
             </p>
-            <div class="d-flex gap-3 justify-content-center flex-wrap">
-              <button class="btn btn-light" routerLink="/terms">
-                <i class="bi bi-file-text me-2"></i>
-                Ver Términos y Condiciones
-              </button>
-              <button class="btn btn-outline-light" (click)="goBack()">
-                <i class="bi bi-arrow-left me-2"></i>
-                Volver
-              </button>
-            </div>
           </div>
+        </div>
+        <div class="faq-navigation-actions">
+          <button class="faq-nav-btn faq-nav-btn-primary" (click)="goToTerms()">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" stroke="currentColor" stroke-width="2"/>
+              <polyline points="14 2 14 8 20 8" stroke="currentColor" stroke-width="2"/>
+              <line x1="16" y1="13" x2="8" y2="13" stroke="currentColor" stroke-width="2"/>
+              <line x1="16" y1="17" x2="8" y2="17" stroke="currentColor" stroke-width="2"/>
+            </svg>
+            Ver Términos y Condiciones
+          </button>
+          <button class="faq-nav-btn faq-nav-btn-secondary" (click)="goToLogin()">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4" stroke="currentColor" stroke-width="2"/>
+              <polyline points="10 17 15 12 10 7" stroke="currentColor" stroke-width="2"/>
+              <line x1="15" y1="12" x2="3" y2="12" stroke="currentColor" stroke-width="2"/>
+            </svg>
+            Ir al Login
+          </button>
+          <button class="faq-nav-btn faq-nav-btn-outline" (click)="goBack()">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M19 12H5M12 19l-7-7 7-7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            Volver
+          </button>
         </div>
       </div>
     </div>

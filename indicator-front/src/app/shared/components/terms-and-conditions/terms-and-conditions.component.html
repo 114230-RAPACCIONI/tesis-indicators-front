@@ -1,179 +1,278 @@
-<div class="container-fluid py-5">
-  <div class="container">
+<div class="terms-container">
+  <div class="terms-wrapper">
     <!-- Header -->
-    <div class="row mb-4">
-      <div class="col-12">
-        <div class="d-flex align-items-center mb-3">
-          <i class="bi bi-file-text-fill text-primary me-3" style="font-size: 2.5rem;"></i>
-          <div>
-            <h1 class="h2 fw-bold mb-0">Términos y Condiciones</h1>
-            <p class="text-muted mb-0">Última actualización: {{ currentDate }}</p>
-          </div>
+    <div class="terms-header">
+      <div class="terms-header-content">
+        <div class="terms-icon-wrapper">
+          <svg width="48" height="48" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" stroke="currentColor" stroke-width="2"/>
+            <polyline points="14 2 14 8 20 8" stroke="currentColor" stroke-width="2"/>
+            <line x1="16" y1="13" x2="8" y2="13" stroke="currentColor" stroke-width="2"/>
+            <line x1="16" y1="17" x2="8" y2="17" stroke="currentColor" stroke-width="2"/>
+          </svg>
         </div>
-        <hr class="my-4">
+        <div class="terms-title-section">
+          <h1 class="terms-title">Términos y Condiciones</h1>
+          <p class="terms-subtitle">Última actualización: {{ currentDate }}</p>
+        </div>
       </div>
     </div>
 
     <!-- Contenido -->
-    <div class="row">
-      <div class="col-lg-10 mx-auto">
-        <div class="card shadow-sm border-0">
-          <div class="card-body p-5">
-            
-            <!-- Introducción -->
-            <section class="mb-5">
-              <h2 class="h4 fw-bold mb-3 text-primary">1. Generalidades</h2>
-              <p class="lead mb-3">
-                Bienvenido al <strong>Sistema de Indicadores Hospitalarios</strong> proporcionado por nuestra institución (la "Institución", "nosotros" o "nos"). 
-                Nos complace ofrecerle acceso al Servicio (como se define más abajo), sujeto a estos términos y condiciones 
-                (los "Términos de Servicio") y a la Política de Privacidad correspondiente.
-              </p>
-              <p>
-                Al acceder y utilizar el Servicio, usted expresa su consentimiento, acuerdo y entendimiento de los Términos de Servicio 
-                y la Política de Privacidad. Si no está de acuerdo con los Términos de Servicio o la Política de Privacidad, no utilice el Servicio.
-              </p>
-              <p>
-                Si utiliza el servicio está aceptando las modalidades operativas en vigencia descriptas más adelante, 
-                las declara conocer y aceptar, las que se habiliten en el futuro y en los términos y condiciones que a continuación se detallan.
-              </p>
-            </section>
+    <div class="terms-content">
+      <div class="terms-content-card">
+        <!-- Introducción -->
+        <section class="terms-section">
+          <div class="terms-section-header">
+            <div class="terms-section-number">1</div>
+            <h2 class="terms-section-title">Generalidades</h2>
+          </div>
+          <div class="terms-section-body">
+            <p class="terms-lead">
+              Bienvenido al <strong>Sistema de Indicadores Hospitalarios</strong> proporcionado por nuestra institución (la "Institución", "nosotros" o "nos").
+              Nos complace ofrecerle acceso al Servicio (como se define más abajo), sujeto a estos términos y condiciones
+              (los "Términos de Servicio") y a la Política de Privacidad correspondiente.
+            </p>
+            <p>
+              Al acceder y utilizar el Servicio, usted expresa su consentimiento, acuerdo y entendimiento de los Términos de Servicio
+              y la Política de Privacidad. Si no está de acuerdo con los Términos de Servicio o la Política de Privacidad, no utilice el Servicio.
+            </p>
+            <p>
+              Si utiliza el servicio está aceptando las modalidades operativas en vigencia descriptas más adelante,
+              las declara conocer y aceptar, las que se habiliten en el futuro y en los términos y condiciones que a continuación se detallan.
+            </p>
+          </div>
+        </section>
 
-            <!-- Operaciones Habilitadas -->
-            <section class="mb-5">
-              <h2 class="h4 fw-bold mb-3 text-primary">2. Operaciones Habilitadas</h2>
-              <p>
-                Las operaciones habilitadas son aquellas que estarán disponibles para los usuarios, quienes deberán cumplir 
-                los requisitos que se encuentren vigentes en su momento para operar el Servicio. Las mismas podrán ser 
-                ampliadas o restringidas por el proveedor, comunicándolo previamente con una antelación no menor a 60 días, 
-                y comprenden entre otras, sin que pueda entenderse taxativamente las que se indican a continuación:
-              </p>
-              <ul class="list-unstyled ms-4">
-                <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2"></i>Consulta y visualización de indicadores hospitalarios</li>
-                <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2"></i>Registro y actualización de datos de indicadores</li>
-                <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2"></i>Generación de reportes y análisis estadísticos</li>
-                <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2"></i>Gestión de alertas y notificaciones</li>
-                <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2"></i>Acceso al asistente virtual inteligente</li>
-              </ul>
-            </section>
+        <!-- Operaciones Habilitadas -->
+        <section class="terms-section">
+          <div class="terms-section-header">
+            <div class="terms-section-number">2</div>
+            <h2 class="terms-section-title">Operaciones Habilitadas</h2>
+          </div>
+          <div class="terms-section-body">
+            <p>
+              Las operaciones habilitadas son aquellas que estarán disponibles para los usuarios, quienes deberán cumplir
+              los requisitos que se encuentren vigentes en su momento para operar el Servicio. Las mismas podrán ser
+              ampliadas o restringidas por el proveedor, comunicándolo previamente con una antelación no menor a 60 días,
+              y comprenden entre otras, sin que pueda entenderse taxativamente las que se indican a continuación:
+            </p>
+            <ul class="terms-list">
+              <li>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2"/>
+                  <path d="M8 12l2 2 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                Consulta y visualización de indicadores hospitalarios
+              </li>
+              <li>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2"/>
+                  <path d="M8 12l2 2 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                Registro y actualización de datos de indicadores
+              </li>
+              <li>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2"/>
+                  <path d="M8 12l2 2 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                Generación de reportes y análisis estadísticos
+              </li>
+              <li>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2"/>
+                  <path d="M8 12l2 2 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                Gestión de alertas y notificaciones
+              </li>
+              <li>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2"/>
+                  <path d="M8 12l2 2 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                Acceso al asistente virtual inteligente
+              </li>
+            </ul>
+          </div>
+        </section>
 
-            <!-- Acceso y Uso -->
-            <section class="mb-5">
-              <h2 class="h4 fw-bold mb-3 text-primary">3. Acceso y Uso del Servicio</h2>
-              <p>
-                En ningún caso debe entenderse que la solicitud de un producto o servicio implica obligación alguna para el 
-                Acceso y uso del Servicio.
-              </p>
-              <p>
-                Para operar el Servicio se requerirá siempre que se trate de usuarios autorizados, quienes podrán acceder 
-                mediante cualquier dispositivo con conexión a la Red Internet. El usuario deberá proporcionar sus credenciales 
-                de acceso (usuario y contraseña), que serán provistas por la aplicación como requisito previo a la primera operación, 
-                en la forma que le sea requerida.
-              </p>
-              <p class="alert alert-warning mb-0">
-                <i class="bi bi-exclamation-triangle-fill me-2"></i>
-                <strong>Importante:</strong> La contraseña y todo o cualquier otro mecanismo adicional de autenticación personal 
-                provisto por el sistema tiene el carácter de secreto e intransferible, y por lo tanto asume las consecuencias de 
-                su divulgación a terceros, liberando a la Institución de toda responsabilidad que de ello se derive. 
-                En ningún caso el Sistema requerirá que le suministre la totalidad de los datos, ni enviará correos electrónicos 
+        <!-- Acceso y Uso -->
+        <section class="terms-section">
+          <div class="terms-section-header">
+            <div class="terms-section-number">3</div>
+            <h2 class="terms-section-title">Acceso y Uso del Servicio</h2>
+          </div>
+          <div class="terms-section-body">
+            <p>
+              En ningún caso debe entenderse que la solicitud de un producto o servicio implica obligación alguna para el
+              Acceso y uso del Servicio.
+            </p>
+            <p>
+              Para operar el Servicio se requerirá siempre que se trate de usuarios autorizados, quienes podrán acceder
+              mediante cualquier dispositivo con conexión a la Red Internet. El usuario deberá proporcionar sus credenciales
+              de acceso (usuario y contraseña), que serán provistas por la aplicación como requisito previo a la primera operación,
+              en la forma que le sea requerida.
+            </p>
+            <div class="terms-alert terms-alert-warning">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M12 9v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              <div>
+                <strong>Importante:</strong> La contraseña y todo o cualquier otro mecanismo adicional de autenticación personal
+                provisto por el sistema tiene el carácter de secreto e intransferible, y por lo tanto asume las consecuencias de
+                su divulgación a terceros, liberando a la Institución de toda responsabilidad que de ello se derive.
+                En ningún caso el Sistema requerirá que le suministre la totalidad de los datos, ni enviará correos electrónicos
                 requiriendo información personal alguna.
-              </p>
-            </section>
-
-            <!-- Costo del Servicio -->
-            <section class="mb-5">
-              <h2 class="h4 fw-bold mb-3 text-primary">4. Costo del Servicio</h2>
-              <p>
-                La Institución podrá cobrar comisiones por el mantenimiento y/o uso de este Servicio o los que en el futuro 
-                implemente, entendiéndose facultado expresamente para efectuar los correspondientes débitos en las cuentas 
-                correspondientes. En caso de cualquier modificación a la presente previsión, lo comunicará con al menos 60 días de antelación.
-              </p>
-            </section>
-
-            <!-- Vigencia -->
-            <section class="mb-5">
-              <h2 class="h4 fw-bold mb-3 text-primary">5. Vigencia</h2>
-              <p>
-                El Usuario podrá dejar sin efecto la relación que surja de la presente, en forma inmediata, sin otra responsabilidad 
-                que la derivada de los gastos originados hasta ese momento. Si el usuario incumpliera cualquiera de las obligaciones 
-                asumidas en su relación contractual con la Institución, o de los presentes Términos y Condiciones, la Institución 
-                podrá decretar la caducidad del presente Servicio en forma inmediata, sin que ello genere derecho a indemnización o 
-                compensación alguna.
-              </p>
-              <p>
-                La Institución podrá dejar sin efecto la relación que surja de la presente, con un preaviso mínimo de 60 días, 
-                sin otra responsabilidad.
-              </p>
-            </section>
-
-            <!-- Validez de Operaciones -->
-            <section class="mb-5">
-              <h2 class="h4 fw-bold mb-3 text-primary">6. Validez de Operaciones y Notificaciones</h2>
-              <p>
-                Los registros emitidos por la aplicación serán prueba suficiente de las operaciones cursadas por dicho canal. 
-                El usuario renuncia expresamente a cuestionar la idoneidad o habilidad de ese medio de prueba.
-              </p>
-              <p>
-                A los efectos del cumplimiento de disposiciones legales o contractuales, se otorga a las notificaciones por este 
-                medio el mismo alcance de las notificaciones mediante documento escrito.
-              </p>
-            </section>
-
-            <!-- Propiedad Intelectual -->
-            <section class="mb-5">
-              <h2 class="h4 fw-bold mb-3 text-primary">7. Propiedad Intelectual</h2>
-              <p>
-                El software en Argentina está protegido por la ley 11.723, que regula la propiedad intelectual y los derechos de 
-                autor de todos aquellos creadores de obras artísticas, literarias y científicas.
-              </p>
-              <p>
-                Todos los derechos de propiedad intelectual sobre el Sistema de Indicadores Hospitalarios, incluyendo pero no 
-                limitándose a su código fuente, diseño, estructura, funcionalidades, marcas, logos y documentación, pertenecen 
-                exclusivamente a la Institución.
-              </p>
-            </section>
-
-            <!-- Privacidad de la Información -->
-            <section class="mb-5">
-              <h2 class="h4 fw-bold mb-3 text-primary">8. Privacidad de la Información y Protección de Datos Personales</h2>
-              <p>
-                Para utilizar los Servicios ofrecidos por el Sistema, los Usuarios deberán facilitar determinados datos de carácter 
-                personal. Su información personal se procesa y almacena en servidores o medios magnéticos que mantienen altos estándares 
-                de seguridad y protección tanto física como tecnológica.
-              </p>
-              <p>
-                El derecho del usuario de una aplicación de software es decidir o autorizar de forma libre, previa, expresa e informada 
-                la recolección, uso o tratamiento de los datos personales, así como de conocer, actualizar, rectificar, suprimir o 
-                controlar lo que se hace con la información.
-              </p>
-              <p class="alert alert-info mb-0">
-                <i class="bi bi-info-circle-fill me-2"></i>
-                <strong>Gestión de Datos:</strong> Toda aplicación publicada y disponible tiene que incluir una forma de que el usuario, 
-                en caso de dejar de usar la aplicación, pueda gestionar la eliminación de sus datos personales, capturados por la misma, 
-                además de la desinstalación. Para mayor información sobre la privacidad de los Datos Personales y casos en los que será 
-                revelada la información personal, se pueden consultar nuestras políticas de privacidad.
-              </p>
-            </section>
-
-            <!-- Contacto -->
-            <section class="mb-4">
-              <h2 class="h4 fw-bold mb-3 text-primary">11. Contacto</h2>
-              <p>
-                Para cualquier consulta relacionada con estos Términos y Condiciones, puede contactarnos a través de los canales 
-                establecidos en la sección de "Preguntas Frecuentes" o "Contáctanos".
-              </p>
-            </section>
-
-            <!-- Botones de Acción -->
-            <div class="d-flex gap-3 mt-5 pt-4 border-top">
-              <button class="btn btn-primary" routerLink="/faq">
-                <i class="bi bi-question-circle me-2"></i>
-                Ver Preguntas Frecuentes
-              </button>
-              <button class="btn btn-outline-secondary" (click)="goBack()">
-                <i class="bi bi-arrow-left me-2"></i>
-                Volver
-              </button>
+              </div>
             </div>
+          </div>
+        </section>
+
+        <!-- Costo del Servicio -->
+        <section class="terms-section">
+          <div class="terms-section-header">
+            <div class="terms-section-number">4</div>
+            <h2 class="terms-section-title">Costo del Servicio</h2>
+          </div>
+          <div class="terms-section-body">
+            <p>
+              La Institución podrá cobrar comisiones por el mantenimiento y/o uso de este Servicio o los que en el futuro
+              implemente, entendiéndose facultado expresamente para efectuar los correspondientes débitos en las cuentas
+              correspondientes. En caso de cualquier modificación a la presente previsión, lo comunicará con al menos 60 días de antelación.
+            </p>
+          </div>
+        </section>
+
+        <!-- Vigencia -->
+        <section class="terms-section">
+          <div class="terms-section-header">
+            <div class="terms-section-number">5</div>
+            <h2 class="terms-section-title">Vigencia</h2>
+          </div>
+          <div class="terms-section-body">
+            <p>
+              El Usuario podrá dejar sin efecto la relación que surja de la presente, en forma inmediata, sin otra responsabilidad
+              que la derivada de los gastos originados hasta ese momento. Si el usuario incumpliera cualquiera de las obligaciones
+              asumidas en su relación contractual con la Institución, o de los presentes Términos y Condiciones, la Institución
+              podrá decretar la caducidad del presente Servicio en forma inmediata, sin que ello genere derecho a indemnización o
+              compensación alguna.
+            </p>
+            <p>
+              La Institución podrá dejar sin efecto la relación que surja de la presente, con un preaviso mínimo de 60 días,
+              sin otra responsabilidad.
+            </p>
+          </div>
+        </section>
+
+        <!-- Validez de Operaciones -->
+        <section class="terms-section">
+          <div class="terms-section-header">
+            <div class="terms-section-number">6</div>
+            <h2 class="terms-section-title">Validez de Operaciones y Notificaciones</h2>
+          </div>
+          <div class="terms-section-body">
+            <p>
+              Los registros emitidos por la aplicación serán prueba suficiente de las operaciones cursadas por dicho canal.
+              El usuario renuncia expresamente a cuestionar la idoneidad o habilidad de ese medio de prueba.
+            </p>
+            <p>
+              A los efectos del cumplimiento de disposiciones legales o contractuales, se otorga a las notificaciones por este
+              medio el mismo alcance de las notificaciones mediante documento escrito.
+            </p>
+          </div>
+        </section>
+
+        <!-- Propiedad Intelectual -->
+        <section class="terms-section">
+          <div class="terms-section-header">
+            <div class="terms-section-number">7</div>
+            <h2 class="terms-section-title">Propiedad Intelectual</h2>
+          </div>
+          <div class="terms-section-body">
+            <p>
+              El software en Argentina está protegido por la ley 11.723, que regula la propiedad intelectual y los derechos de
+              autor de todos aquellos creadores de obras artísticas, literarias y científicas.
+            </p>
+            <p>
+              Todos los derechos de propiedad intelectual sobre el Sistema de Indicadores Hospitalarios, incluyendo pero no
+              limitándose a su código fuente, diseño, estructura, funcionalidades, marcas, logos y documentación, pertenecen
+              exclusivamente a la Institución.
+            </p>
+          </div>
+        </section>
+
+        <!-- Privacidad de la Información -->
+        <section class="terms-section">
+          <div class="terms-section-header">
+            <div class="terms-section-number">8</div>
+            <h2 class="terms-section-title">Privacidad de la Información y Protección de Datos Personales</h2>
+          </div>
+          <div class="terms-section-body">
+            <p>
+              Para utilizar los Servicios ofrecidos por el Sistema, los Usuarios deberán facilitar determinados datos de carácter
+              personal. Su información personal se procesa y almacena en servidores o medios magnéticos que mantienen altos estándares
+              de seguridad y protección tanto física como tecnológica.
+            </p>
+            <p>
+              El derecho del usuario de una aplicación de software es decidir o autorizar de forma libre, previa, expresa e informada
+              la recolección, uso o tratamiento de los datos personales, así como de conocer, actualizar, rectificar, suprimir o
+              controlar lo que se hace con la información.
+            </p>
+            <div class="terms-alert terms-alert-info">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2"/>
+                <path d="M12 16v-4M12 8h.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              </svg>
+              <div>
+                <strong>Gestión de Datos:</strong> Toda aplicación publicada y disponible tiene que incluir una forma de que el usuario,
+                en caso de dejar de usar la aplicación, pueda gestionar la eliminación de sus datos personales, capturados por la misma,
+                además de la desinstalación. Para mayor información sobre la privacidad de los Datos Personales y casos en los que será
+                revelada la información personal, se pueden consultar nuestras políticas de privacidad.
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Contacto -->
+        <section class="terms-section">
+          <div class="terms-section-header">
+            <div class="terms-section-number">9</div>
+            <h2 class="terms-section-title">Contacto</h2>
+          </div>
+          <div class="terms-section-body">
+            <p>
+              Para cualquier consulta relacionada con estos Términos y Condiciones, puede contactarnos a través de los canales
+              establecidos en la sección de "Preguntas Frecuentes" o "Contáctanos".
+            </p>
+          </div>
+        </section>
+
+        <!-- Navegación y acciones -->
+        <div class="terms-navigation">
+          <div class="terms-navigation-actions">
+            <button class="terms-nav-btn terms-nav-btn-primary" (click)="goToFaq()">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2"/>
+                <path d="M9 9C9 7.89543 9.89543 7 11 7H13C14.1046 7 15 7.89543 15 9C15 10.1046 14.1046 11 13 11H12V13" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                <circle cx="12" cy="17" r="1" fill="currentColor"/>
+              </svg>
+              Ver Preguntas Frecuentes
+            </button>
+            <button class="terms-nav-btn terms-nav-btn-secondary" (click)="goToLogin()">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4" stroke="currentColor" stroke-width="2"/>
+                <polyline points="10 17 15 12 10 7" stroke="currentColor" stroke-width="2"/>
+                <line x1="15" y1="12" x2="3" y2="12" stroke="currentColor" stroke-width="2"/>
+              </svg>
+              Ir al Login
+            </button>
+            <button class="terms-nav-btn terms-nav-btn-outline" (click)="goBack()">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M19 12H5M12 19l-7-7 7-7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              Volver
+            </button>
           </div>
         </div>
       </div>

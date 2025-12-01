@@ -1,6 +1,6 @@
 import { Component } from '@angular/core';
 import { CommonModule, Location } from '@angular/common';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 
 interface FaqItem {
@@ -12,13 +12,16 @@ interface FaqItem {
 @Component({
   selector: 'app-faq',
   standalone: true,
-  imports: [CommonModule, RouterLink, FormsModule],
+  imports: [CommonModule, FormsModule],
   templateUrl: './faq.component.html',
   styleUrls: ['./faq.component.css']
 })
 export class FaqComponent {
   selectedCategory: string = 'todas';
   searchQuery: string = '';
+  expandedItems: Set<number> = new Set();
+
+  constructor(private location: Location, private router: Router) {}
 
   faqItems: FaqItem[] = [
     {
@@ -33,7 +36,7 @@ export class FaqComponent {
     },
     {
       question: '¿A qué dirección de correo me puedo contactar para hacer una sugerencia o reclamo?',
-      answer: 'Para sugerencias, reclamos o consultas técnicas, puedes contactar al equipo de soporte a través del formulario de contacto disponible en la sección "Contáctanos" o enviando un correo electrónico a soporte@indicadoreshospitalarios.com. Nuestro equipo responderá en un plazo máximo de 48 horas hábiles.',
+      answer: 'Para sugerencias, reclamos o consultas técnicas, puedes contactar al equipo de soporte a través del formulario de contacto disponible en la sección "Contáctanos" o enviando un correo electrónico a probandoindicadores@gmail.com. Nuestro equipo responderá en un plazo máximo de 48 horas hábiles.',
       category: 'contacto'
     },
     {
@@ -73,8 +76,6 @@ export class FaqComponent {
     }
   ];
 
-  constructor(private location: Location) {}
-
   get filteredFaqItems(): FaqItem[] {
     let filtered = this.faqItems;
 
@@ -86,8 +87,8 @@ export class FaqComponent {
     // Filtrar por búsqueda
     if (this.searchQuery.trim() !== '') {
       const query = this.searchQuery.toLowerCase();
-      filtered = filtered.filter(item => 
-        item.question.toLowerCase().includes(query) || 
+      filtered = filtered.filter(item =>
+        item.question.toLowerCase().includes(query) ||
         item.answer.toLowerCase().includes(query)
       );
     }
@@ -110,6 +111,26 @@ export class FaqComponent {
       'alertas': 'Alertas y Notificaciones'
     };
     return labels[category] || category;
+  }
+
+  toggleItem(index: number): void {
+    if (this.expandedItems.has(index)) {
+      this.expandedItems.delete(index);
+    } else {
+      this.expandedItems.add(index);
+    }
+  }
+
+  isExpanded(index: number): boolean {
+    return this.expandedItems.has(index);
+  }
+
+  goToLogin(): void {
+    this.router.navigate(['/login']);
+  }
+
+  goToTerms(): void {
+    this.router.navigate(['/terms']);
   }
 
   goBack(): void {
