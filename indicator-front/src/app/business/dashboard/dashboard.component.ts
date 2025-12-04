@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy } from '@angular/core';
+import { Component, OnInit, OnDestroy, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { NgClass } from '@angular/common';
@@ -300,7 +300,8 @@ export class DashboardComponent implements OnInit, OnDestroy {
     private areaService: AreaService,
     private indicatorRecordsService: IndicatorRecordsService,
     public authorizationService: AuthorizationService,
-    private router: Router
+    private router: Router,
+    private cdr: ChangeDetectorRef
   ) {}
 
   ngOnInit(): void {
@@ -384,14 +385,19 @@ export class DashboardComponent implements OnInit, OnDestroy {
           }
 
           this.loading = false;
+          
+          // Forzar detección de cambios para asegurar que la vista se actualice
+          this.cdr.detectChanges();
         } catch (error) {
           console.error('Error al procesar datos del dashboard:', error);
           this.handleDashboardError(error);
+          this.cdr.detectChanges();
         }
       },
       error: (error) => {
         console.error('Error crítico al cargar datos del dashboard:', error);
         this.handleDashboardError(error);
+        this.cdr.detectChanges();
       }
     });
   }
@@ -546,20 +552,25 @@ export class DashboardComponent implements OnInit, OnDestroy {
               };
 
               console.log('✅ Datos de rendimiento cargados desde el backend:', data.labels.length, 'áreas');
+              this.cdr.detectChanges();
             } else {
               console.warn('❌ Datos de rendimiento del backend tienen estructura inválida:', data);
+              this.cdr.detectChanges();
             }
           } else {
             console.warn('❌ Respuesta del backend no exitosa o sin datos:', response);
+            this.cdr.detectChanges();
           }
         } catch (error) {
           console.error('❌ Error al procesar datos de rendimiento del backend:', error);
+          this.cdr.detectChanges();
         }
       },
       error: (error) => {
         console.warn('❌ Error al cargar datos de rendimiento desde el backend, usando datos locales:', error);
         // Generar datos locales como fallback
         this.generatePerformanceData();
+        this.cdr.detectChanges();
       }
     });
   }
@@ -610,14 +621,17 @@ export class DashboardComponent implements OnInit, OnDestroy {
           }
           
           console.log('✅ Ranking de áreas cargado desde el backend:', this.areaRanking.length, 'áreas');
+          this.cdr.detectChanges();
         } else {
           console.warn('❌ Respuesta del backend no exitosa o sin datos:', response);
+          this.cdr.detectChanges();
         }
       },
       error: (error) => {
         console.warn('❌ Error al cargar ranking desde el backend, generando localmente:', error);
         // Fallback solo si falla el backend
         this.generateAreaRankingFallback();
+        this.cdr.detectChanges();
       }
     });
   }
@@ -666,6 +680,8 @@ export class DashboardComponent implements OnInit, OnDestroy {
       })
       .filter(area => area.score > 0)
       .sort((a, b) => b.score - a.score);
+    
+    this.cdr.detectChanges();
   }
 
   private getAreaColor(score: number): string {
@@ -719,6 +735,9 @@ export class DashboardComponent implements OnInit, OnDestroy {
             })
           };
           console.log('✅ Datos de tendencias normalizados y cargados desde el backend');
+          this.cdr.detectChanges();
+        } else {
+          this.cdr.detectChanges();
         }
       },
       error: (error) => {
@@ -728,6 +747,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
           labels: [],
           datasets: []
         };
+        this.cdr.detectChanges();
       }
     });
   }
@@ -998,8 +1018,10 @@ export class DashboardComponent implements OnInit, OnDestroy {
           console.log('✅ Datos de KPIs cargados desde el backend:', data);
           // Actualizar tiempo de última actualización
           this.currentTime = new Date().toLocaleTimeString();
+          this.cdr.detectChanges();
         } else {
           console.warn('❌ Respuesta de KPIs del backend no exitosa o sin datos:', response);
+          this.cdr.detectChanges();
         }
       },
       error: (error) => {
@@ -1016,6 +1038,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
             hoverOffset: 4
           }]
         };
+        this.cdr.detectChanges();
       }
     });
   }
@@ -1038,12 +1061,16 @@ export class DashboardComponent implements OnInit, OnDestroy {
             datasets: [efficiencyDataset] // Solo el dataset de eficiencia actual
           };
           console.log('Eficiencia por turno cargada desde el backend:', this.shiftEfficiencyData);
+          this.cdr.detectChanges();
+        } else {
+          this.cdr.detectChanges();
         }
       },
       error: (error) => {
         console.warn('Error al cargar eficiencia por turno desde el backend:', error);
         // Intentar cargar datos locales si el backend falla
         this.loadShiftEfficiencyFallback();
+        this.cdr.detectChanges();
       }
     });
   }
@@ -1061,6 +1088,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
         borderWidth: 2
       }]
     };
+    this.cdr.detectChanges();
   }
 
   private calculateShiftEfficiency(kpis: any[], shift: string): number {
@@ -1121,18 +1149,22 @@ export class DashboardComponent implements OnInit, OnDestroy {
               datasets: reorganizedDatasets
             };
             console.log('Comparación mensual cargada desde el backend:', this.monthlyComparisonData);
+            this.cdr.detectChanges();
           } else {
             console.warn('Datos de comparación mensual incompletos del backend');
             this.generateMonthlyComparisonFallback();
+            this.cdr.detectChanges();
           }
         } else {
           console.warn('Respuesta de comparación mensual no exitosa del backend');
           this.generateMonthlyComparisonFallback();
+          this.cdr.detectChanges();
         }
       },
       error: (error) => {
         console.warn('Error al cargar comparación mensual desde el backend:', error);
         this.generateMonthlyComparisonFallback();
+        this.cdr.detectChanges();
       }
     });
   }
@@ -1192,6 +1224,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
         }
       ]
     };
+    this.cdr.detectChanges();
   }
 
   private loadKpisPerformanceData(): void {
@@ -1220,6 +1253,9 @@ export class DashboardComponent implements OnInit, OnDestroy {
         };
       })
       .slice(0, 5);
+    
+    // Forzar detección de cambios
+    this.cdr.detectChanges();
   }
 
   private loadCriticalIndicatorsData(): void {
@@ -1243,21 +1279,25 @@ export class DashboardComponent implements OnInit, OnDestroy {
             }));
             console.log('✅ Indicadores críticos cargados desde el backend:', this.criticalIndicators.length, 'indicadores');
             console.log('📊 Datos de indicadores críticos:', this.criticalIndicators);
+            this.cdr.detectChanges();
           } else {
             // No hay indicadores críticos - esto es normal si todos están dentro de los rangos
             this.criticalIndicators = [];
             console.log('ℹ️ No se encontraron indicadores críticos. Todos los indicadores están dentro de los rangos normales.');
             console.log('📋 Respuesta completa:', JSON.stringify(response, null, 2));
+            this.cdr.detectChanges();
           }
         } else {
           console.warn('⚠️ Respuesta de indicadores críticos del backend no exitosa:', response);
           this.criticalIndicators = [];
+          this.cdr.detectChanges();
         }
       },
       error: (error) => {
         console.error('❌ Error al cargar indicadores críticos desde el backend:', error);
         console.error('❌ Detalles del error:', JSON.stringify(error, null, 2));
         this.criticalIndicators = [];
+        this.cdr.detectChanges();
         // No mostrar error al usuario ya que es información no crítica
       }
     });
@@ -1302,6 +1342,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
             userName: activity.userName
           }));
           console.log('Actividad reciente cargada desde el backend:', this.recentActivity.length, 'registros');
+          this.cdr.detectChanges();
         } else {
           console.warn('Respuesta de actividad reciente del backend no exitosa o sin datos:', response);
           this.recentActivity = [];

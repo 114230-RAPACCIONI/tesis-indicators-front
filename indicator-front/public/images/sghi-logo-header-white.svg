@@ -1,0 +1,37 @@
+<svg width="400" height="120" viewBox="0 0 400 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Logo completo para header: Versión blanca sobre fondo azul -->
+  
+  <!-- Símbolo: Cruz médica estilizada con gráfico de barras integrado -->
+  <g id="symbol">
+    <!-- Círculo de fondo (sutil, casi transparente) -->
+    <circle cx="60" cy="60" r="50" fill="#FFFFFF" opacity="0.1"/>
+    <circle cx="60" cy="60" r="42" fill="#FFFFFF" opacity="0.15"/>
+    
+    <!-- Cruz médica principal (blanca) -->
+    <rect x="45" y="30" width="30" height="60" rx="8" fill="#FFFFFF"/>
+    <rect x="25" y="45" width="70" height="30" rx="8" fill="#FFFFFF"/>
+    
+    <!-- Gráfico de barras integrado (representando indicadores) - en azul para contraste -->
+    <rect x="35" y="50" width="10" height="20" rx="2" fill="#2563EB" opacity="0.8"/>
+    <rect x="48" y="45" width="10" height="25" rx="2" fill="#3B82F6" opacity="0.8"/>
+    <rect x="61" y="40" width="10" height="30" rx="2" fill="#1D4ED8" opacity="0.8"/>
+    <rect x="74" y="50" width="10" height="20" rx="2" fill="#2563EB" opacity="0.8"/>
+    
+    <!-- Punto central (representando precisión) - en azul para contraste -->
+    <circle cx="60" cy="60" r="4" fill="#2563EB"/>
+  </g>
+  
+  <!-- Texto SGHI -->
+  <g id="text">
+    <text x="145" y="50" font-family="Arial, sans-serif" font-size="42" font-weight="700" fill="#FFFFFF" letter-spacing="2">
+      SGHI
+    </text>
+    <text x="130" y="75" font-family="Arial, sans-serif" font-size="14" font-weight="400" fill="#FFFFFF" opacity="0.9" letter-spacing="1">
+      Sistema de Gestión de
+    </text>
+    <text x="130" y="90" font-family="Arial, sans-serif" font-size="14" font-weight="400" fill="#FFFFFF" opacity="0.9" letter-spacing="1">
+      Indicadores Hospitalarios
+    </text>
+  </g>
+</svg>
+

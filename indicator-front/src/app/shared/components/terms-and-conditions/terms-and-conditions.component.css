@@ -38,6 +38,19 @@
   box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
 }
 
+.terms-logo-wrapper {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.terms-logo {
+  height: 50px;
+  width: auto;
+  max-width: 250px;
+}
+
 .terms-title-section {
   flex: 1;
 }

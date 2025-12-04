@@ -55,7 +55,17 @@ body, html {
   z-index: 2;
 }
 
-.login-split-logo svg {
+.login-split-logo svg,
+.login-split-logo img {
+  width: 100px;
+  height: 100px;
+  margin-bottom: 2rem;
+  display: block;
+  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.2));
+  animation: pulse 2s ease-in-out infinite;
+}
+
+.login-logo-icon {
   width: 100px;
   height: 100px;
   margin-bottom: 2rem;

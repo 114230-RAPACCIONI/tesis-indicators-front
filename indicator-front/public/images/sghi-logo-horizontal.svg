@@ -1,0 +1,36 @@
+<svg width="300" height="80" viewBox="0 0 300 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Logo horizontal compacto (para headers, navegación) -->
+  
+  <defs>
+    <linearGradient id="compactGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#2563EB;stop-opacity:1" />
+      <stop offset="50%" style="stop-color:#3B82F6;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#1D4ED8;stop-opacity:1" />
+    </linearGradient>
+  </defs>
+  
+  <!-- Símbolo compacto -->
+  <g id="compact-symbol">
+    <circle cx="40" cy="40" r="35" fill="url(#compactGradient)" opacity="0.1"/>
+    <circle cx="40" cy="40" r="30" fill="url(#compactGradient)" opacity="0.15"/>
+    
+    <rect x="30" y="20" width="20" height="40" rx="6" fill="url(#compactGradient)"/>
+    <rect x="18" y="30" width="44" height="20" rx="6" fill="url(#compactGradient)"/>
+    
+    <rect x="25" y="33" width="5" height="14" rx="1" fill="#FFFFFF" opacity="0.9"/>
+    <rect x="33" y="30" width="5" height="17" rx="1" fill="#FFFFFF" opacity="0.9"/>
+    <rect x="41" y="27" width="5" height="20" rx="1" fill="#FFFFFF" opacity="0.9"/>
+    <rect x="49" y="33" width="5" height="14" rx="1" fill="#FFFFFF" opacity="0.9"/>
+    
+    <circle cx="40" cy="40" r="3" fill="#FFFFFF"/>
+  </g>
+  
+  <!-- Texto SGHI compacto -->
+  <text x="85" y="35" font-family="Arial, sans-serif" font-size="32" font-weight="700" fill="url(#compactGradient)" letter-spacing="1.5">
+    SGHI
+  </text>
+  <text x="85" y="55" font-family="Arial, sans-serif" font-size="11" font-weight="400" fill="#64748B" letter-spacing="0.5">
+    Indicadores Hospitalarios
+  </text>
+</svg>
+

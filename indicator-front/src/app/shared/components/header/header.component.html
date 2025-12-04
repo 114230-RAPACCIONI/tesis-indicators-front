@@ -3,10 +3,7 @@
     <!-- Izquierda: Logo y nombre de la app -->
     <div class="d-flex align-items-center gap-3">
       <div class="header-logo d-flex align-items-center gap-2">
-        <div class="logo-icon-wrapper">
-          <i class="bi bi-hospital-fill"></i>
-        </div>
-        <span class="fw-bold app-title d-none d-md-block">Indicadores Hospitalarios</span>
+        <img src="/images/sghi-logo-header-white.svg" alt="SGHI Logo" class="header-logo-img" />
       </div>
     </div>
 
@@ -30,8 +27,8 @@
                 aria-label="Menú de usuario">
           <div class="user-avatar">
             @if (hasProfilePicture()) {
-              <img [src]="getProfileImageUrl()" 
-                   alt="Foto de perfil" 
+              <img [src]="getProfileImageUrl()"
+                   alt="Foto de perfil"
                    class="user-avatar-img">
             } @else {
               <i class="bi bi-person-circle fs-4"></i>
