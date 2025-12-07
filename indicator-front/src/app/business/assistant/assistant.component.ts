@@ -33,6 +33,7 @@ export class AssistantComponent implements OnInit {
   private readonly sanitizer = inject(DomSanitizer);
 
   @ViewChild('chatArea') chatArea?: ElementRef<HTMLDivElement>;
+  @ViewChild('reportContent') reportContent?: ElementRef<HTMLDivElement>;
 
   question: string = '';
   conversation: DisplayMessage[] = [];
@@ -622,8 +623,203 @@ export class AssistantComponent implements OnInit {
     }
   }
 
-  downloadReport(): void {
-    if (this.generatedReport) {
+  async downloadReport(): Promise<void> {
+    if (!this.generatedReport) {
+      return;
+    }
+
+    try {
+      this.toastService.info('Generando PDF...');
+
+      // Importar jsPDF dinámicamente
+      const { jsPDF } = await import('jspdf');
+      
+      const doc = new jsPDF({
+        orientation: 'portrait',
+        unit: 'mm',
+        format: 'a4'
+      });
+
+      const pageWidth = doc.internal.pageSize.getWidth();
+      const pageHeight = doc.internal.pageSize.getHeight();
+      const margin = 15;
+      const maxWidth = pageWidth - (margin * 2);
+      let yPosition = margin;
+
+      // Función para agregar nueva página si es necesario
+      const checkPageBreak = (requiredHeight: number) => {
+        if (yPosition + requiredHeight > pageHeight - margin) {
+          doc.addPage();
+          yPosition = margin;
+          return true;
+        }
+        return false;
+      };
+
+      // Título del documento
+      doc.setFontSize(20);
+      doc.setFont('helvetica', 'bold');
+      doc.setTextColor(26, 32, 44);
+      doc.text('Reporte de Indicadores Hospitalarios', margin, yPosition);
+      yPosition += 10;
+
+      // Fecha de generación
+      doc.setFontSize(10);
+      doc.setFont('helvetica', 'normal');
+      doc.setTextColor(100, 100, 100);
+      doc.text(`Generado el: ${new Date().toLocaleDateString('es-ES', { 
+        year: 'numeric', 
+        month: 'long', 
+        day: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit'
+      })}`, margin, yPosition);
+      yPosition += 8;
+
+      // Línea separadora
+      doc.setDrawColor(200, 200, 200);
+      doc.line(margin, yPosition, pageWidth - margin, yPosition);
+      yPosition += 8;
+
+      // Procesar el contenido del reporte
+      const lines = this.generatedReport.split('\n');
+      doc.setFontSize(11);
+      doc.setTextColor(45, 55, 72);
+
+      for (let i = 0; i < lines.length; i++) {
+        let line = lines[i].trim();
+        
+        if (!line) {
+          yPosition += 4;
+          checkPageBreak(4);
+          continue;
+        }
+
+        // Títulos
+        if (line.startsWith('# ')) {
+          checkPageBreak(15);
+          yPosition += 8;
+          doc.setFontSize(16);
+          doc.setFont('helvetica', 'bold');
+          doc.setTextColor(26, 32, 44);
+          const title = line.substring(2).replace(/\*\*/g, '');
+          doc.text(title, margin, yPosition);
+          yPosition += 10;
+          doc.setFontSize(11);
+          doc.setFont('helvetica', 'normal');
+          doc.setTextColor(45, 55, 72);
+          continue;
+        }
+
+        if (line.startsWith('## ')) {
+          checkPageBreak(12);
+          yPosition += 6;
+          doc.setFontSize(14);
+          doc.setFont('helvetica', 'bold');
+          doc.setTextColor(44, 82, 130);
+          const title = line.substring(3).replace(/\*\*/g, '');
+          doc.text(title, margin, yPosition);
+          yPosition += 8;
+          doc.setFontSize(11);
+          doc.setFont('helvetica', 'normal');
+          doc.setTextColor(45, 55, 72);
+          continue;
+        }
+
+        if (line.startsWith('### ')) {
+          checkPageBreak(10);
+          yPosition += 5;
+          doc.setFontSize(12);
+          doc.setFont('helvetica', 'bold');
+          doc.setTextColor(74, 85, 104);
+          const title = line.substring(4).replace(/\*\*/g, '');
+          doc.text(title, margin, yPosition);
+          yPosition += 7;
+          doc.setFontSize(11);
+          doc.setFont('helvetica', 'normal');
+          doc.setTextColor(45, 55, 72);
+          continue;
+        }
+
+        // Línea horizontal
+        if (line === '---' || line === '***') {
+          checkPageBreak(8);
+          yPosition += 3;
+          doc.setDrawColor(226, 232, 240);
+          doc.line(margin, yPosition, pageWidth - margin, yPosition);
+          yPosition += 6;
+          continue;
+        }
+
+        // Listas
+        if (line.startsWith('- ') || line.startsWith('* ') || line.match(/^\d+\.\s+/)) {
+          checkPageBreak(7);
+          
+          // Extraer el texto sin el marcador de lista
+          let listText = line.replace(/^[-*\d]+\.?\s+/, '');
+          
+          // Procesar markdown del texto
+          listText = listText.replace(/\*\*/g, ''); // Remover negritas
+          listText = listText.replace(/(?<!\*)\*(?!\*)([^*]+?)\*(?!\*)/g, '$1'); // Remover cursivas
+          listText = listText.replace(/`([^`]+)`/g, '$1'); // Remover código inline
+          
+          // Dividir texto si es muy largo
+          const wrapped = doc.splitTextToSize(listText, maxWidth - 15);
+          
+          for (let j = 0; j < wrapped.length; j++) {
+            if (j > 0) {
+              checkPageBreak(7);
+              yPosition += 5;
+            }
+            const bullet = j === 0 ? '• ' : '  ';
+            doc.setFont('helvetica', 'normal');
+            doc.text(bullet + wrapped[j], margin + 5, yPosition);
+          }
+          
+          yPosition += 6;
+          continue;
+        }
+
+        // Párrafos normales
+        checkPageBreak(7);
+        
+        // Procesar texto removiendo markdown pero manteniendo el contenido
+        let processedLine = line;
+        
+        // Remover markdown de código inline
+        processedLine = processedLine.replace(/`([^`]+)`/g, '$1');
+        
+        // Procesar negritas: remover los ** pero mantener el texto
+        processedLine = processedLine.replace(/\*\*/g, '');
+        
+        // Procesar cursivas: remover los * pero mantener el texto
+        processedLine = processedLine.replace(/(?<!\*)\*(?!\*)([^*]+?)\*(?!\*)/g, '$1');
+        
+        // Dividir texto largo en múltiples líneas
+        const wrappedText = doc.splitTextToSize(processedLine, maxWidth);
+        
+        for (let j = 0; j < wrappedText.length; j++) {
+          if (j > 0) {
+            checkPageBreak(7);
+            yPosition += 5;
+          }
+          
+          doc.setFont('helvetica', 'normal');
+          doc.text(wrappedText[j], margin, yPosition);
+        }
+        
+        yPosition += 6;
+      }
+
+      // Guardar el PDF
+      const fileName = `reporte_indicadores_${new Date().toISOString().split('T')[0]}.pdf`;
+      doc.save(fileName);
+      this.toastService.success('PDF descargado exitosamente');
+    } catch (error) {
+      console.error('Error al generar PDF:', error);
+      this.toastService.error('Error al generar el PDF. Descargando como texto...');
+      
+      // Fallback a descarga de texto
       const blob = new Blob([this.generatedReport], { type: 'text/plain' });
       const url = window.URL.createObjectURL(blob);
       const link = document.createElement('a');
@@ -631,7 +827,6 @@ export class AssistantComponent implements OnInit {
       link.download = `reporte_${new Date().toISOString().split('T')[0]}.txt`;
       link.click();
       window.URL.revokeObjectURL(url);
-      this.toastService.success('Reporte descargado');
     }
   }
 }
