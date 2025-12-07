@@ -135,6 +135,109 @@ export class AssistantComponent implements OnInit {
     return this.sanitizer.bypassSecurityTrustHtml(htmlParts.join(''));
   }
 
+  formatReport(report: string | null | undefined): SafeHtml {
+    if (!report) {
+      return this.sanitizer.bypassSecurityTrustHtml('');
+    }
+
+    const lines = report.split('\n');
+    const htmlParts: string[] = [];
+    let listItems: string[] = [];
+    let inCodeBlock = false;
+
+    const flushList = () => {
+      if (listItems.length > 0) {
+        const listHtml = `<ul class="mb-3">${listItems.map(item => `<li>${item}</li>`).join('')}</ul>`;
+        htmlParts.push(listHtml);
+        listItems = [];
+      }
+    };
+
+    const inlineFormat = (text: string): string => {
+      if (inCodeBlock) return text;
+      return text
+        .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+        .replace(/\*(.+?)\*/g, '<em>$1</em>')
+        .replace(/`(.+?)`/g, '<code class="bg-light px-1 rounded">$1</code>');
+    };
+
+    for (let i = 0; i < lines.length; i++) {
+      let line = lines[i];
+      const trimmedLine = line.trim();
+
+      // Saltar líneas vacías (pero no dentro de listas)
+      if (trimmedLine === '' && listItems.length === 0) {
+        continue;
+      }
+
+      // Code blocks
+      if (trimmedLine.startsWith('```')) {
+        inCodeBlock = !inCodeBlock;
+        if (inCodeBlock) {
+          flushList();
+          htmlParts.push('<pre class="bg-light p-3 rounded mb-3"><code>');
+        } else {
+          htmlParts.push('</code></pre>');
+        }
+        continue;
+      }
+
+      if (inCodeBlock) {
+        htmlParts[htmlParts.length - 1] += line + '\n';
+        continue;
+      }
+
+      // Headers
+      if (trimmedLine.startsWith('# ')) {
+        flushList();
+        htmlParts.push(`<h1 class="mt-4 mb-3">${inlineFormat(trimmedLine.substring(2))}</h1>`);
+        continue;
+      }
+      if (trimmedLine.startsWith('## ')) {
+        flushList();
+        htmlParts.push(`<h2 class="mt-4 mb-3 text-primary">${inlineFormat(trimmedLine.substring(3))}</h2>`);
+        continue;
+      }
+      if (trimmedLine.startsWith('### ')) {
+        flushList();
+        htmlParts.push(`<h3 class="mt-3 mb-2 text-secondary">${inlineFormat(trimmedLine.substring(4))}</h3>`);
+        continue;
+      }
+      if (trimmedLine.startsWith('#### ')) {
+        flushList();
+        htmlParts.push(`<h4 class="mt-3 mb-2">${inlineFormat(trimmedLine.substring(5))}</h4>`);
+        continue;
+      }
+
+      // Horizontal rule
+      if (trimmedLine === '---' || trimmedLine === '***') {
+        flushList();
+        htmlParts.push('<hr class="my-4">');
+        continue;
+      }
+
+      // List items
+      if (/^[-*•]\s+/.test(trimmedLine)) {
+        listItems.push(inlineFormat(trimmedLine.replace(/^[-*•]\s+/, '')));
+        continue;
+      }
+      if (/^\d+\.\s+/.test(trimmedLine)) {
+        listItems.push(inlineFormat(trimmedLine.replace(/^\d+\.\s+/, '')));
+        continue;
+      }
+
+      // Regular paragraphs
+      flushList();
+      if (trimmedLine.length > 0) {
+        htmlParts.push(`<p class="mb-2">${inlineFormat(trimmedLine)}</p>`);
+      }
+    }
+
+    flushList();
+
+    return this.sanitizer.bypassSecurityTrustHtml(htmlParts.join(''));
+  }
+
   goBackOrDefault(defaultRoute: string = '/dashboard') {
     if (window.history.length > 1) {
       this.location.back();
