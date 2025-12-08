@@ -870,13 +870,40 @@ export class DashboardComponent implements OnInit, OnDestroy {
       return;
     }
 
+    // Paleta de colores única para cada área (evita duplicación)
+    const areaColorPalette = [
+      'rgba(59, 130, 246, 0.8)',   // Azul
+      'rgba(16, 185, 129, 0.8)',   // Verde
+      'rgba(245, 158, 11, 0.8)',   // Amarillo/Naranja
+      'rgba(239, 68, 68, 0.8)',    // Rojo
+      'rgba(139, 92, 246, 0.8)',   // Morado
+      'rgba(6, 182, 212, 0.8)',    // Cian
+      'rgba(251, 191, 36, 0.8)',   // Amarillo claro
+      'rgba(236, 72, 153, 0.8)',   // Rosa
+      'rgba(34, 197, 94, 0.8)',    // Verde esmeralda
+      'rgba(249, 115, 22, 0.8)'    // Naranja
+    ];
+
+    const areaBorderColorPalette = [
+      '#3b82f6',   // Azul
+      '#10b981',   // Verde
+      '#f59e0b',   // Amarillo/Naranja
+      '#ef4444',   // Rojo
+      '#8b5cf6',   // Morado
+      '#06b6d4',   // Cian
+      '#fbbf24',   // Amarillo claro
+      '#ec4899',   // Rosa
+      '#22c55e',   // Verde esmeralda
+      '#f97316'    // Naranja
+    ];
+
     this.performanceData = {
       labels: performanceData.map(area => area.areaName),
       datasets: [{
         label: 'Rendimiento (%)',
         data: performanceData.map(area => area.performance),
-        backgroundColor: performanceData.map(area => this.getPerformanceColor(area.performance)),
-        borderColor: performanceData.map(area => this.getPerformanceBorderColor(area.performance)),
+        backgroundColor: performanceData.map((area, index) => areaColorPalette[index % areaColorPalette.length]),
+        borderColor: performanceData.map((area, index) => areaBorderColorPalette[index % areaBorderColorPalette.length]),
         borderWidth: 2,
         borderRadius: 8,
         borderSkipped: false,
@@ -894,8 +921,8 @@ export class DashboardComponent implements OnInit, OnDestroy {
       datasets: [{
         label: 'Rendimiento (%)',
         data: performanceData.map(area => area.performance),
-        backgroundColor: performanceData.map(area => this.getPerformanceColor(area.performance)),
-        borderColor: performanceData.map(area => this.getPerformanceBorderColor(area.performance)),
+        backgroundColor: performanceData.map((area, index) => areaColorPalette[index % areaColorPalette.length]),
+        borderColor: performanceData.map((area, index) => areaBorderColorPalette[index % areaBorderColorPalette.length]),
         borderWidth: 2,
         hoverOffset: 4 // Efecto hover para el pie chart
       }]
@@ -1447,17 +1474,85 @@ export class DashboardComponent implements OnInit, OnDestroy {
 
   getKpisOnTarget(): number {
     const kpisToCheck = this.filteredKpis.length > 0 ? this.filteredKpis : this.kpis;
-    return kpisToCheck.filter(kpi => kpi.goal > 0 && kpi.value >= kpi.goal).length;
+    return kpisToCheck.filter(kpi => {
+      if (!kpi.goal || kpi.goal <= 0 || kpi.value < 0) return false;
+      
+      const isLowerBetter = this.isLowerBetterIndicator(kpi.name);
+      
+      if (isLowerBetter) {
+        // Para indicadores "menor es mejor": está en meta si value <= goal
+        return kpi.value <= kpi.goal;
+      } else {
+        // Para indicadores "mayor es mejor": está en meta si value >= goal
+        return kpi.value >= kpi.goal;
+      }
+    }).length;
   }
 
   getKpisBelowTarget(): number {
     const kpisToCheck = this.filteredKpis.length > 0 ? this.filteredKpis : this.kpis;
-    return kpisToCheck.filter(kpi => kpi.goal > 0 && kpi.value < kpi.goal).length;
+    return kpisToCheck.filter(kpi => {
+      if (!kpi.goal || kpi.goal <= 0 || kpi.value < 0) return false;
+      
+      const isLowerBetter = this.isLowerBetterIndicator(kpi.name);
+      
+      if (isLowerBetter) {
+        // Para indicadores "menor es mejor": está bajo meta si value > goal
+        return kpi.value > kpi.goal;
+      } else {
+        // Para indicadores "mayor es mejor": está bajo meta si value < goal
+        return kpi.value < kpi.goal;
+      }
+    }).length;
   }
 
   getPositiveTrends(): number {
     const kpisToCheck = this.filteredKpis.length > 0 ? this.filteredKpis : this.kpis;
-    return kpisToCheck.filter(kpi => kpi.trend && !isNaN(parseFloat(kpi.trend.toString())) && parseFloat(kpi.trend.toString()) > 0).length;
+    
+    const positiveTrends = kpisToCheck.filter(kpi => {
+      // Verificar que el trend existe y es válido
+      if (kpi.trend === null || kpi.trend === undefined) {
+        return false;
+      }
+      
+      const trendStr = kpi.trend.toString().trim();
+      // Si el trend es 0, significa que no hay datos históricos para comparar
+      if (!trendStr || trendStr === '' || trendStr === '0' || trendStr === '0.0' || trendStr === '0.00') {
+        return false;
+      }
+      
+      const trendValue = parseFloat(trendStr);
+      if (isNaN(trendValue)) {
+        return false;
+      }
+      
+      // Determinar si el indicador es "menor es mejor"
+      const isLowerBetter = this.isLowerBetterIndicator(kpi.name);
+      
+      if (isLowerBetter) {
+        // Para indicadores "menor es mejor": una tendencia negativa (disminución) es positiva
+        // Ejemplo: tiempo de espera bajando es bueno
+        return trendValue < 0;
+      } else {
+        // Para indicadores "mayor es mejor": una tendencia positiva (aumento) es positiva
+        // Ejemplo: satisfacción subiendo es bueno
+        return trendValue > 0;
+      }
+    });
+    
+    return positiveTrends.length;
+  }
+
+  hasHistoricalData(): boolean {
+    const kpisToCheck = this.filteredKpis.length > 0 ? this.filteredKpis : this.kpis;
+    // Verificar si al menos un KPI tiene un trend diferente de 0
+    return kpisToCheck.some(kpi => {
+      if (!kpi.trend) return false;
+      const trendStr = kpi.trend.toString().trim();
+      if (!trendStr || trendStr === '0' || trendStr === '0.0' || trendStr === '0.00') return false;
+      const trendValue = parseFloat(trendStr);
+      return !isNaN(trendValue) && trendValue !== 0;
+    });
   }
 
   getKpiStatusClass(kpi: any): string {

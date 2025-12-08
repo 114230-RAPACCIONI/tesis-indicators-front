@@ -64,7 +64,27 @@
             <!-- Grid de Configuración -->
             <div class="config-grid-modern">
 
-              <!-- Indicador -->
+              <!-- Área (PRIMERO) -->
+              <div class="input-group-modern">
+                <div class="input-label-modern">
+                  <i class="bi bi-hospital"></i>
+                  <span>Área</span>
+                  <div class="input-hint-modern">Selecciona el área a analizar</div>
+                </div>
+                <div class="select-wrapper-modern">
+                  <select formControlName="area" class="config-select-modern">
+                    <option value="">Selecciona un área</option>
+                    @for (area of areas; track area.id) {
+                      <option [value]="area.id">{{ area.name }}</option>
+                    }
+                  </select>
+                  <div class="select-icon-modern">
+                    <i class="bi bi-chevron-down"></i>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Indicador (SEGUNDO - se carga dinámicamente según el área) -->
               <div class="input-group-modern">
                 <div class="input-label-modern">
                   <i class="bi bi-graph-up"></i>
@@ -72,13 +92,11 @@
                   <div class="input-hint-modern">Selecciona el indicador a analizar</div>
                 </div>
                 <div class="select-wrapper-modern">
-                  <select formControlName="indicador" class="config-select-modern">
-                    <option value="">Selecciona un indicador</option>
-                    <option value="tasa-cesareas">Tasa de Cesáreas</option>
-                    <option value="mortalidad-materna">Mortalidad Materna</option>
-                    <option value="ocupacion-uci">Ocupación UCI Neonatal</option>
-                    <option value="tasa-infeccion">Tasa de Infección</option>
-                    <option value="tiempo-estancia">Tiempo de Estancia</option>
+                  <select formControlName="indicador" class="config-select-modern" [disabled]="!configForm.get('area')?.value || indicadores.length === 0">
+                    <option value="">@if (configForm.get('area')?.value) { Selecciona un indicador } @else { Primero selecciona un área }</option>
+                    @for (indicador of indicadores; track indicador.id || $index) {
+                      <option [value]="indicador.id">{{ indicador.name }}</option>
+                    }
                   </select>
                   <div class="select-icon-modern">
                     <i class="bi bi-chevron-down"></i>
@@ -99,27 +117,6 @@
                     <option value="6">Últimos 6 meses</option>
                     <option value="12">Último año</option>
                     <option value="24">Últimos 2 años</option>
-                  </select>
-                  <div class="select-icon-modern">
-                    <i class="bi bi-chevron-down"></i>
-                  </div>
-                </div>
-              </div>
-
-              <!-- Área -->
-              <div class="input-group-modern">
-                <div class="input-label-modern">
-                  <i class="bi bi-hospital"></i>
-                  <span>Área (Opcional)</span>
-                  <div class="input-hint-modern">Filtrar por área específica</div>
-                </div>
-                <div class="select-wrapper-modern">
-                  <select formControlName="area" class="config-select-modern">
-                    <option value="">Todas las áreas</option>
-                    <option value="maternidad">Maternidad</option>
-                    <option value="neonatologia">Neonatología</option>
-                    <option value="uci">UCI Neonatal</option>
-                    <option value="quirurgico">Quirúrgico</option>
                   </select>
                   <div class="select-icon-modern">
                     <i class="bi bi-chevron-down"></i>

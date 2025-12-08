@@ -140,28 +140,32 @@ export class KpisMaternidadComponent implements OnInit {
   private createKpiCards(data: MaternalKpisDto): any[] {
     return [
       {
-        title: 'Tasa de Cesáreas',
+        id: 1,
+        name: 'Tasa de Cesáreas',
         value: `${data.cesareanRate}%`,
         description: 'Porcentaje de cesáreas sobre total de partos',
         icon: 'bi-heart-pulse',
         color: data.whoCompliant ? 'success' : 'warning',
-        trend: data.whoCompliant ? 'up' : 'down'
+        // No incluir trend ya que no hay datos históricos para calcular el cambio porcentual
+        // trend solo se muestra cuando hay datos históricos comparables
       },
       {
-        title: 'Mortalidad Materna',
+        id: 2,
+        name: 'Mortalidad Materna',
         value: `${data.mortalityRatePer100k} por 100k`,
         description: 'Tasa de mortalidad materna por 100,000 nacimientos',
         icon: 'bi-exclamation-triangle',
         color: data.riskLevel === 'Bajo' ? 'success' : data.riskLevel === 'Medio' ? 'warning' : 'danger',
-        trend: data.riskLevel === 'Bajo' ? 'up' : 'down'
+        // No incluir trend ya que no hay datos históricos para calcular el cambio porcentual
       },
       {
-        title: 'Cumplimiento OMS',
+        id: 3,
+        name: 'Cumplimiento OMS',
         value: data.whoStatus,
         description: 'Estado según estándares de la Organización Mundial de la Salud',
         icon: 'bi-check-circle',
         color: data.whoCompliant ? 'success' : 'danger',
-        trend: data.whoCompliant ? 'up' : 'down'
+        // No incluir trend ya que no hay datos históricos para calcular el cambio porcentual
       }
     ];
   }

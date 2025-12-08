@@ -152,9 +152,9 @@
 
 </div>
 
-<!-- Tabla estandarizada -->
+<!-- Tabla estandarizada - Desktop -->
 <div class="table-container">
-  <div class="table-responsive">
+  <div class="table-responsive d-none d-md-block">
     <table class="table table-hover">
       <thead class="table-light">
         <tr>
@@ -237,6 +237,86 @@
     </table>
   </div>
 
+  <!-- Cards para móviles -->
+  <div class="indicators-cards d-md-none">
+    @if (displayedIndicators.length === 0) {
+      <div class="empty-state text-center py-5">
+        <i class="bi bi-search text-muted" style="font-size: 3rem;"></i>
+        <p class="text-muted mt-3">No se encontraron indicadores</p>
+      </div>
+    } @else {
+      @for (indicator of displayedIndicators; track $index) {
+        <div class="indicator-card">
+          <div class="card-header-mobile">
+            <div class="card-number">{{ $index + 1 }}</div>
+            <div class="card-title-section">
+              <h5 class="card-title">{{ indicator.name }}</h5>
+              @if (indicator.description) {
+                <p class="card-description">{{ indicator.description }}</p>
+              }
+            </div>
+          </div>
+          
+          <div class="card-body-mobile">
+            <div class="card-info-row">
+              <div class="info-item">
+                <i class="bi bi-building text-primary"></i>
+                <span class="info-label">Área:</span>
+                @if (indicator.area.name) {
+                  <span class="badge bg-primary-subtle text-primary border border-primary-subtle">{{ indicator.area.name }}</span>
+                } @else {
+                  <span class="text-muted">-</span>
+                }
+              </div>
+              <div class="info-item">
+                <i class="bi bi-calendar-event text-secondary"></i>
+                <span class="info-label">Frecuencia:</span>
+                @if (indicator.frequency) {
+                  <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle">{{ measurementFrequencyLabels[indicator.frequency] || indicator.frequency }}</span>
+                } @else {
+                  <span class="text-muted">-</span>
+                }
+              </div>
+            </div>
+            
+            <div class="card-objective">
+              <span class="objective-label">Objetivo:</span>
+              @if (indicator.target !== undefined && indicator.target !== null) {
+                <span class="objective-value">{{ indicator.target }}</span>
+              } @else {
+                <span class="text-muted">-</span>
+              }
+            </div>
+            
+            <div class="card-actions">
+              <button class="btn btn-sm btn-outline-primary action-btn-mobile"
+                      [routerLink]="['/indicadores','ver', indicator.id]"
+                      title="Ver detalles"
+                      *appHasPermission="'viewIndicators'">
+                <i class="bi bi-eye me-1"></i>
+                Ver
+              </button>
+              <button class="btn btn-sm btn-outline-warning action-btn-mobile"
+                      [routerLink]="['/indicadores', 'editar', indicator.id]"
+                      title="Editar"
+                      *appHasPermission="'editIndicators'">
+                <i class="bi bi-pencil me-1"></i>
+                Editar
+              </button>
+              <button class="btn btn-sm btn-outline-danger action-btn-mobile"
+                      (click)="openDeleteModal(indicator.id!)"
+                      title="Eliminar"
+                      *appHasPermission="'deleteIndicators'">
+                <i class="bi bi-trash3 me-1"></i>
+                Eliminar
+              </button>
+            </div>
+          </div>
+        </div>
+      }
+    }
+  </div>
+
   <!-- Paginación mejorada -->
   <app-pagination
     [config]="paginationConfig"
@@ -249,5 +329,6 @@
 <!-- Modal de confirmación reutilizable -->
 <app-confirm-modal
   [config]="modalConfig"
-  (confirmed)="onConfirmDelete()">
+  (confirmed)="onConfirmDelete()"
+  (cancelled)="onCancelDelete()">
 </app-confirm-modal>

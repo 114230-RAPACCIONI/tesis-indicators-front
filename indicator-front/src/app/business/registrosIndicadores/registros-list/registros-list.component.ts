@@ -284,6 +284,12 @@ export class RegistrosListComponent implements OnInit, OnDestroy, AfterViewInit 
         } else {
           this.users = rawUsers;
         }
+        
+        // Re-mapear registros si ya están cargados
+        if (this.records.length > 0) {
+          this.records = this.mapRecordData(this.records);
+          this.applyUnifiedFilters();
+        }
       },
       error: (error: any) => {
         // Si es un error 403 (Forbidden), no mostrar error ya que es esperado para usuarios sin permisos
@@ -311,7 +317,21 @@ export class RegistrosListComponent implements OnInit, OnDestroy, AfterViewInit 
       takeUntil(this.destroy$)
     ).subscribe({
       next: (response: any) => {
-        this.indicators = response.data || [];
+        const rawIndicators = response.data || response.Data || [];
+        
+        // Filtrar indicadores por área del usuario si no es admin
+        const isAdmin = this.authorizationService.isAdmin();
+        if (isAdmin) {
+          this.indicators = rawIndicators;
+        } else {
+          this.indicators = this.authorizationService.filterIndicatorsByUserAreas(rawIndicators);
+        }
+        
+        // Re-mapear registros si ya están cargados
+        if (this.records.length > 0) {
+          this.records = this.mapRecordData(this.records);
+          this.applyUnifiedFilters();
+        }
       },
       error: (error: any) => {
         console.error('Error al cargar indicadores:', error);
@@ -348,13 +368,46 @@ export class RegistrosListComponent implements OnInit, OnDestroy, AfterViewInit 
           console.log('📋 loadRecords: Estructura del primer registro:', {
             id: rawData[0].id,
             indicatorId: rawData[0].indicatorId,
-            areaId: rawData[0].areaId,
-            hasIndicator: !!rawData[0].indicator,
-            indicatorAreaId: rawData[0].indicator?.areaId,
-            indicatorArea: rawData[0].indicator?.area,
-            indicatorAreaIdFromArea: rawData[0].indicator?.area?.id
+            userId: rawData[0].userId,
+            userFullName: rawData[0].userFullName,
+            hasUser: !!rawData[0].user,
+            user: rawData[0].user,
+            indicatorName: rawData[0].indicatorName,
+            hasIndicator: !!rawData[0].indicator
           });
         }
+        
+        // Mapear y enriquecer los datos de los registros
+        const mappedData = rawData.map((record: any) => {
+          // Si userFullName no está presente pero hay un objeto user, construirlo
+          if (!record.userFullName && record.user) {
+            const user = record.user;
+            record.userFullName = `${user.name || ''} ${user.lastName || ''}`.trim() || user.username || 'Usuario desconocido';
+          }
+          // Si aún no hay userFullName pero hay userId, intentar obtenerlo de la lista de usuarios
+          else if (!record.userFullName && record.userId && this.users.length > 0) {
+            const user = this.users.find(u => u.id === record.userId);
+            if (user) {
+              record.userFullName = `${user.name || ''} ${user.lastName || ''}`.trim() || user.username || 'Usuario desconocido';
+            } else {
+              record.userFullName = 'Usuario desconocido';
+            }
+          }
+          // Si aún no hay userFullName, establecer un valor por defecto
+          else if (!record.userFullName) {
+            record.userFullName = 'Usuario no especificado';
+          }
+
+          // Asegurar que indicatorName esté presente
+          if (!record.indicatorName && record.indicator) {
+            record.indicatorName = record.indicator.name || 'Indicador desconocido';
+          }
+          else if (!record.indicatorName) {
+            record.indicatorName = 'Indicador desconocido';
+          }
+
+          return record;
+        });
         
         // Filtrar registros por área del usuario si no es admin
         // Los registros se filtran por el área del indicador asociado
@@ -362,9 +415,9 @@ export class RegistrosListComponent implements OnInit, OnDestroy, AfterViewInit 
         console.log(`👤 loadRecords: Usuario es admin: ${isAdmin}`);
         
         if (isAdmin) {
-          this.records = rawData;
+          this.records = mappedData;
         } else {
-          this.records = this.filterRecordsByUserAreas(rawData);
+          this.records = this.filterRecordsByUserAreas(mappedData);
         }
         
         this.totalCount = this.records.length;
@@ -546,34 +599,52 @@ export class RegistrosListComponent implements OnInit, OnDestroy, AfterViewInit 
     return recordDateObj >= startDate && recordDateObj <= endDate;
   }
 
+  private mapRecordData(records: any[]): any[] {
+    return records.map((record: any) => {
+      // Mapear userFullName si no está presente
+      if (!record.userFullName && record.user) {
+        const user = record.user;
+        record.userFullName = `${user.name || ''} ${user.lastName || ''}`.trim() || user.username || 'Usuario desconocido';
+      }
+      else if (!record.userFullName && record.userId && this.users.length > 0) {
+        const user = this.users.find(u => u.id === record.userId);
+        if (user) {
+          record.userFullName = `${user.name || ''} ${user.lastName || ''}`.trim() || user.username || 'Usuario desconocido';
+        } else {
+          record.userFullName = 'Usuario desconocido';
+        }
+      }
+      else if (!record.userFullName) {
+        record.userFullName = 'Usuario no especificado';
+      }
+
+      // Asegurar que indicatorName esté presente
+      if (!record.indicatorName && record.indicator) {
+        record.indicatorName = record.indicator.name || 'Indicador desconocido';
+      }
+      else if (!record.indicatorName) {
+        record.indicatorName = 'Indicador desconocido';
+      }
+
+      return record;
+    });
+  }
+
   downloadPDF(): void {
+    // Usar los registros ya filtrados que se muestran en la tabla
+    if (this.filteredRecords.length === 0) {
+      this.toastService.warning('No hay registros para exportar');
+      return;
+    }
+
     this.toastService.info('Descargando PDF...');
 
-    this.indicatorRecordsService.getAllIndicatorRecords().subscribe({
-      next: (response: any) => {
-        this.toastService.clear();
-        const allRecords = response.data;
-        const filteredRecords = allRecords.filter((record: any) => {
-          // Aplicar los mismos filtros que en la tabla
-          const matchesSearch = !this.searchTerm ||
-            record.userFullName?.toLowerCase().includes(this.searchTerm.toLowerCase()) ||
-            record.indicatorName?.toLowerCase().includes(this.searchTerm.toLowerCase()) ||
-            record.total?.toString().includes(this.searchTerm);
-
-          const matchesUser = !this.selectedUser ||
-            record.userId?.toString() === this.selectedUser;
-
-          const matchesIndicator = !this.selectedIndicator ||
-            record.indicatorId?.toString() === this.selectedIndicator;
-
-          const matchesDate = !this.selectedDate ||
-            this.matchesDateFilter(record.recordDate, this.selectedDate);
-
-          const matchesDateRange = !this.selectedDateRange ||
-            this.matchesDateRangeFilter(record.recordDate, this.selectedDateRange);
-
-          return matchesSearch && matchesUser && matchesIndicator && matchesDate && matchesDateRange;
-        });
+    // Usar directamente los registros filtrados que ya están en memoria
+    const filteredRecords = this.filteredRecords.map(record => ({
+      ...record,
+      userFullName: record.userFullName || 'Usuario no especificado',
+      indicatorName: record.indicatorName || 'Indicador desconocido'
+    }));
 
         // Crear PDF usando jsPDF con import dinámico
         import('jspdf').then(({ jsPDF }) => {
@@ -585,17 +656,36 @@ export class RegistrosListComponent implements OnInit, OnDestroy, AfterViewInit 
             doc.text('Listado de Registros de Indicadores', 14, 22);
             doc.setFontSize(10);
             doc.text(`Generado el: ${new Date().toLocaleDateString('es-ES')}`, 14, 30);
+            
+            // Agregar información de filtros si existen
+            if (this.hasActiveFilters()) {
+              const filterInfo: string[] = [];
+              if (this.searchTerm) filterInfo.push(`Búsqueda: "${this.searchTerm}"`);
+              if (this.selectedUser) filterInfo.push(`Usuario: ${this.selectedUserLabel}`);
+              if (this.selectedIndicator) filterInfo.push(`Indicador: ${this.selectedIndicatorLabel}`);
+              if (this.selectedDate) filterInfo.push(`Fecha: ${this.selectedDateLabel}`);
+              if (this.selectedDateRange) filterInfo.push(`Rango: ${this.selectedDateRangeLabel}`);
+              
+              if (filterInfo.length > 0) {
+                doc.setFontSize(9);
+                doc.setTextColor(100, 100, 100);
+                doc.text(`Filtros aplicados: ${filterInfo.join(', ')}`, 14, 37);
+                doc.setTextColor(0, 0, 0);
+              }
+            }
 
+            const startY = this.hasActiveFilters() ? 45 : 35;
+            
             autoTable.default(doc, {
               head: [['#', 'Usuario', 'Indicador', 'Fecha', 'Valor']],
               body: filteredRecords.map((record: any, index: number) => [
                 index + 1,
-                record.userFullName || '',
-                record.indicatorName || '',
-                record.recordDate || '',
-                record.total || 0
+                record.userFullName || 'Usuario no especificado',
+                record.indicatorName || 'Indicador desconocido',
+                record.recordDate ? new Date(record.recordDate).toLocaleDateString('es-ES') : '',
+                record.total !== undefined && record.total !== null ? record.total : 0
               ]),
-              startY: 35,
+              startY: startY,
               styles: {
                 fontSize: 8,
                 cellPadding: 2
@@ -610,22 +700,22 @@ export class RegistrosListComponent implements OnInit, OnDestroy, AfterViewInit 
               }
             });
 
-            doc.save('registros-indicadores.pdf');
+            const filename = this.hasActiveFilters() 
+              ? `registros-indicadores-filtrados-${new Date().toISOString().split('T')[0]}.pdf`
+              : 'registros-indicadores.pdf';
+            doc.save(filename);
+            this.toastService.clear();
+            this.toastService.success(`PDF descargado correctamente${this.hasActiveFilters() ? ' (con filtros aplicados)' : ''}`);
           }).catch(error => {
+            this.toastService.clear();
             console.error('Error al cargar jspdf-autotable:', error);
             this.toastService.error('Error al generar el PDF');
           });
         }).catch(error => {
+          this.toastService.clear();
           console.error('Error al cargar jsPDF:', error);
           this.toastService.error('Error al generar el PDF');
         });
-      },
-      error: (error: any) => {
-        this.toastService.clear();
-        console.error('Error al descargar PDF:', error);
-        this.toastService.error('Error al generar el PDF');
-      }
-    });
   }
 
   downloadExcel(): void {
@@ -633,17 +723,46 @@ export class RegistrosListComponent implements OnInit, OnDestroy, AfterViewInit 
   }
 
   exportToExcel(): void {
+    // Usar los registros ya filtrados que se muestran en la tabla
+    if (this.filteredRecords.length === 0) {
+      this.toastService.warning('No hay registros para exportar');
+      return;
+    }
+
+    this.toastService.info('Exportando a Excel...');
     
-    this.indicatorRecordsService.getAllIndicatorRecords().subscribe({
-      next: (response: any) => {
-        const allRecords = response.data;
-        const excelData = allRecords.map((record: any, index: number) => [
-          index + 1,
-          record.userFullName || '',
-          record.indicatorName || '',
-          record.recordDate || '',
-          record.total || 0
-        ]);
+    // Usar directamente los registros filtrados que ya están en memoria
+    const filteredRecords = this.filteredRecords.map(record => ({
+      ...record,
+      userFullName: record.userFullName || 'Usuario no especificado',
+      indicatorName: record.indicatorName || 'Indicador desconocido'
+    }));
+    
+    // Agregar encabezados
+    const excelData: any[] = [
+      ['#', 'Usuario', 'Indicador', 'Fecha', 'Valor']
+    ];
+    
+    // Agregar información de filtros si existen (en una fila adicional)
+    if (this.hasActiveFilters()) {
+      const filterInfo: string[] = [];
+      if (this.searchTerm) filterInfo.push(`Búsqueda: "${this.searchTerm}"`);
+      if (this.selectedUser) filterInfo.push(`Usuario: ${this.selectedUserLabel}`);
+      if (this.selectedIndicator) filterInfo.push(`Indicador: ${this.selectedIndicatorLabel}`);
+      if (this.selectedDate) filterInfo.push(`Fecha: ${this.selectedDateLabel}`);
+      if (this.selectedDateRange) filterInfo.push(`Rango: ${this.selectedDateRangeLabel}`);
+      excelData.push(['Filtros aplicados:', filterInfo.join(', '), '', '', '']);
+      excelData.push([]); // Fila vacía para separar
+    }
+    
+    // Agregar los datos de los registros
+    excelData.push(...filteredRecords.map((record: any, index: number) => [
+      index + 1,
+      record.userFullName || 'Usuario no especificado',
+      record.indicatorName || 'Indicador desconocido',
+      record.recordDate ? new Date(record.recordDate).toLocaleDateString('es-ES') : '',
+      record.total !== undefined && record.total !== null ? record.total : 0
+    ]));
 
         // Crear workbook y worksheet
         const ws: XLSX.WorkSheet = XLSX.utils.aoa_to_sheet(excelData);
@@ -661,33 +780,65 @@ export class RegistrosListComponent implements OnInit, OnDestroy, AfterViewInit 
         ws['!cols'] = colWidths;
 
         // Guardar archivo
-        XLSX.writeFile(wb, 'registros-indicadores.xlsx');
-        this.toastService.success('Excel descargado correctamente');
-        
-      },
-      error: (error: any) => {
-        this.toastService.error('Error al exportar registros');
-        
-      }
-    });
+        const filename = this.hasActiveFilters() 
+          ? `registros-indicadores-filtrados-${new Date().toISOString().split('T')[0]}.xlsx`
+          : 'registros-indicadores.xlsx';
+        XLSX.writeFile(wb, filename);
+        this.toastService.clear();
+        this.toastService.success(`Excel descargado correctamente${this.hasActiveFilters() ? ' (con filtros aplicados)' : ''}`);
   }
 
   openDeleteModal(id: number): void {
     this.recordIdToDelete = id;
+    
+    // Abrir el modal usando Bootstrap
+    setTimeout(() => {
+      const modalElement = document.getElementById('confirmDeleteModal');
+      if (modalElement) {
+        const modalInstance = bootstrap.Modal.getOrCreateInstance(modalElement, {
+          backdrop: 'static',
+          keyboard: false
+        });
+        
+        // Limpiar el ID cuando el modal se cierre
+        modalElement.addEventListener('hidden.bs.modal', () => {
+          if (!this.recordIdToDelete || !document.querySelector('.modal.show')) {
+            this.recordIdToDelete = undefined;
+          }
+        }, { once: true });
+        
+        modalInstance.show();
+      }
+    }, 0);
+  }
+
+  onCancelDelete(): void {
+    // Limpiar el ID cuando se cancela
+    this.recordIdToDelete = undefined;
   }
 
   onConfirmDelete(): void {
     if (!this.recordIdToDelete) return;
 
+    // Cerrar el modal
+    const modalElement = document.getElementById('confirmDeleteModal');
+    if (modalElement) {
+      const modalInstance = bootstrap.Modal.getInstance(modalElement);
+      if (modalInstance) {
+        modalInstance.hide();
+      }
+    }
+
+    const idToDelete = this.recordIdToDelete;
     
-    this.indicatorRecordsService.deleteIndicatorRecord(this.recordIdToDelete).subscribe({
+    this.indicatorRecordsService.deleteIndicatorRecord(idToDelete).subscribe({
       next: (response: any) => {
         
         this.toastService.success('Registro eliminado correctamente');
 
         // Remover el registro de la lista local
-        this.records = this.records.filter(record => record.id !== this.recordIdToDelete);
-        this.filteredRecords = this.filteredRecords.filter(record => record.id !== this.recordIdToDelete);
+        this.records = this.records.filter(record => record.id !== idToDelete);
+        this.filteredRecords = this.filteredRecords.filter(record => record.id !== idToDelete);
 
         // Actualizar los registros mostrados
         this.updateDisplayedRecords();
@@ -700,6 +851,9 @@ export class RegistrosListComponent implements OnInit, OnDestroy, AfterViewInit 
 
         // Actualizar el contador total
         this.totalCount = Math.max(0, this.totalCount - 1);
+        
+        // Limpiar el ID después de eliminar
+        this.recordIdToDelete = undefined;
       },
       error: (error: any) => {
         console.error('Error al eliminar registro:', error);
@@ -715,6 +869,9 @@ export class RegistrosListComponent implements OnInit, OnDestroy, AfterViewInit 
         }
 
         this.toastService.error(errorMessage);
+        
+        // Limpiar el ID después del error
+        this.recordIdToDelete = undefined;
       }
     });
   }

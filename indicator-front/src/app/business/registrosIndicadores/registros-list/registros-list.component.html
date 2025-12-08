@@ -197,9 +197,9 @@
 
 </div>
 
-<!-- Tabla estandarizada -->
+<!-- Tabla estandarizada - Desktop -->
 <div class="table-container">
-  <div class="table-responsive">
+  <div class="table-responsive d-none d-md-block">
     <table class="table table-hover">
       <thead class="table-light">
         <tr>
@@ -217,7 +217,7 @@
             <td class="text-center">{{ $index + 1 }}</td>
             <td>
               <div class="d-flex flex-column">
-                <span class="fw-medium text-primary">{{ record.userFullName }}</span>
+                <span class="fw-medium text-primary">{{ record.userFullName || 'Usuario no especificado' }}</span>
               </div>
             </td>
             <td>
@@ -253,12 +253,6 @@
                         *appHasPermission="'editIndicators'">
                   <i class="bi bi-pencil"></i>
                 </button>
-                <button class="btn btn-sm btn-outline-danger rounded-circle action-btn"
-                        (click)="openDeleteModal(record.id!)"
-                        title="Eliminar"
-                        *appHasPermission="'deleteIndicatorRecords'">
-                  <i class="bi bi-trash3"></i>
-                </button>
               </div>
             </td>
           </tr>
@@ -277,6 +271,71 @@
     </table>
   </div>
 
+  <!-- Cards para móviles -->
+  <div class="records-cards d-md-none">
+    @if (displayedRecords.length === 0) {
+      <div class="empty-state text-center py-5">
+        <i class="bi bi-search text-muted" style="font-size: 3rem;"></i>
+        <p class="text-muted mt-3">No se encontraron registros</p>
+      </div>
+    } @else {
+      @for (record of displayedRecords; track $index) {
+        <div class="record-card">
+          <div class="card-header-mobile">
+            <div class="card-number">{{ $index + 1 }}</div>
+            <div class="card-title-section">
+              <h5 class="card-title">{{ record.indicatorName }}</h5>
+              <p class="card-user">
+                <i class="bi bi-person text-primary"></i>
+                {{ record.userFullName || 'Usuario no especificado' }}
+              </p>
+            </div>
+          </div>
+          
+          <div class="card-body-mobile">
+            <div class="card-info-row">
+              <div class="info-item">
+                <i class="bi bi-calendar-event text-secondary"></i>
+                <span class="info-label">Fecha:</span>
+                @if (record.recordDate) {
+                  <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle">{{ record.recordDate | date:'dd/MM/yyyy' }}</span>
+                } @else {
+                  <span class="text-muted">-</span>
+                }
+              </div>
+            </div>
+            
+            <div class="card-value">
+              <span class="value-label">Valor:</span>
+              @if (record.total !== undefined && record.total !== null) {
+                <span class="value-number">{{ record.total }}</span>
+              } @else {
+                <span class="text-muted">-</span>
+              }
+            </div>
+            
+            <div class="card-actions">
+              <button class="btn btn-sm btn-outline-primary action-btn-mobile"
+                      [routerLink]="['/registro-indicador','ver', record.id]"
+                      title="Ver detalles"
+                      *appHasPermission="'viewIndicatorRecords'">
+                <i class="bi bi-eye me-1"></i>
+                Ver
+              </button>
+              <button class="btn btn-sm btn-outline-warning action-btn-mobile"
+                      [routerLink]="['/registro-indicador', 'editar', record.id]"
+                      title="Editar"
+                      *appHasPermission="'editIndicators'">
+                <i class="bi bi-pencil me-1"></i>
+                Editar
+              </button>
+            </div>
+          </div>
+        </div>
+      }
+    }
+  </div>
+
   <!-- Paginación mejorada -->
   <app-pagination
     [config]="paginationConfig"
@@ -287,4 +346,8 @@
 </div>
 
 <!-- Modal de confirmación reutilizable -->
-<app-confirm-modal [config]="modalConfig" (confirmed)="onConfirmDelete()"></app-confirm-modal>
+<app-confirm-modal 
+  [config]="modalConfig" 
+  (confirmed)="onConfirmDelete()"
+  (cancelled)="onCancelDelete()">
+</app-confirm-modal>

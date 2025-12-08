@@ -68,6 +68,10 @@
   color: #F39C12;
 }
 
+.kpi-trend.trend-hidden {
+  display: none;
+}
+
 .kpi-value {
   font-size: 2rem;
   font-weight: 700;

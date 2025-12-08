@@ -10,10 +10,12 @@
     <div class="kpi-icon" [class]="getKpiColorClass(kpi)">
       <i class="bi" [class]="kpi.icon || 'bi-graph-up'"></i>
     </div>
-    <div class="kpi-trend" [class]="getTrendClass(kpi.trend)">
-      <i class="bi" [class]="getTrendIcon(kpi.trend)"></i>
-      <span>{{ getTrendText(kpi.trend) }}</span>
-    </div>
+    @if (hasTrend(kpi.trend)) {
+      <div class="kpi-trend" [class]="getTrendClass(kpi.trend)">
+        <i class="bi" [class]="getTrendIcon(kpi.trend)"></i>
+        <span>{{ getTrendText(kpi.trend) }}</span>
+      </div>
+    }
   </div>
   
   <div class="kpi-value">{{ kpi.value }}</div>

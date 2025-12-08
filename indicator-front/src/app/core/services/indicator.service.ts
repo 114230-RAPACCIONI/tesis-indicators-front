@@ -2,13 +2,7 @@ import { Injectable } from '@angular/core';
 import { HttpClient, HttpHeaders, HttpParams, HttpStatusCode } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environmets/environment';
-import { IndicatorDto, IndicatorCreateDto, IndicatorUpdateDto } from '../models/indicator.model';
-
-interface ApiResponse<T> {
-  data: T;
-  message: string;
-  success: boolean;
-}
+import { IndicatorDto, IndicatorCreateDto, IndicatorUpdateDto, ApiResponse } from '../models/indicator.model';
 
 interface PagedResult<T> {
   items: T[];

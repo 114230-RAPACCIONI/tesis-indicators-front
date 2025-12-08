@@ -5,6 +5,10 @@ import { BarChartComponent } from '../../../shared/components/bar-chart/bar-char
 import { ToastService } from '../../../core/services/toast.service';
 import { LoadingService } from '../../../core/services/loading.service';
 import { TrendsService, TrendAnalysisRequest, TrendAnalysis } from '../../../core/services/trends.service';
+import { AreaService } from '../../../core/services/area.service';
+import { IndicatorService } from '../../../core/services/indicator.service';
+import { AreaDto } from '../../../core/models/area.model';
+import { IndicatorDto } from '../../../core/models/indicator.model';
 import { ChartData, ChartOptions } from 'chart.js';
 
 interface PuntoInflexion {
@@ -53,13 +57,18 @@ export class TendenciasTemporalesComponent implements OnInit {
   private toastService = inject(ToastService);
   private loadingService = inject(LoadingService);
   private trendsService = inject(TrendsService);
+  private areaService = inject(AreaService);
+  private indicatorService = inject(IndicatorService);
 
   configForm = new FormGroup({
+    area: new FormControl<string>('', [Validators.required]),
     indicador: new FormControl<string>('', [Validators.required]),
     periodo: new FormControl<string>('12', [Validators.required]),
-    area: new FormControl<string>(''),
     tipoTendencia: new FormControl<string>('completo', [Validators.required])
   });
+
+  areas: AreaDto[] = [];
+  indicadores: IndicatorDto[] = [];
 
   resultados: ResultadosTendencias | null = null;
   chartData: ChartData<'bar'> | null = null;
@@ -80,7 +89,52 @@ export class TendenciasTemporalesComponent implements OnInit {
   };
 
   ngOnInit(): void {
-    // Inicializar formulario sin datos hardcodeados
+    this.cargarAreas();
+    
+    // Cuando se selecciona un área, cargar los indicadores de esa área
+    this.configForm.get('area')?.valueChanges.subscribe(areaId => {
+      if (areaId) {
+        this.cargarIndicadoresPorArea(areaId);
+        // Limpiar el indicador seleccionado cuando cambia el área
+        this.configForm.get('indicador')?.setValue('');
+      } else {
+        this.indicadores = [];
+        this.configForm.get('indicador')?.setValue('');
+      }
+    });
+  }
+
+  private cargarAreas(): void {
+    this.areaService.getAllAreas().subscribe({
+      next: (response) => {
+        if (response.success && response.data) {
+          this.areas = response.data;
+        }
+      },
+      error: (error) => {
+        console.error('Error al cargar áreas:', error);
+        this.toastService.showError('Error al cargar las áreas');
+      }
+    });
+  }
+
+  private cargarIndicadoresPorArea(areaId: string): void {
+    this.indicatorService.getAllIndicators().subscribe({
+      next: (response) => {
+        if (response.success && response.data) {
+          // Filtrar indicadores por el área seleccionada y que estén activos
+          const areaIdNum = parseInt(areaId);
+          this.indicadores = response.data.filter(ind => 
+            ind.area?.id === areaIdNum && ind.isActive !== false
+          );
+        }
+      },
+      error: (error) => {
+        console.error('Error al cargar indicadores:', error);
+        this.toastService.showError('Error al cargar los indicadores');
+        this.indicadores = [];
+      }
+    });
   }
 
   analizarTendencias(): void {
@@ -91,9 +145,9 @@ export class TendenciasTemporalesComponent implements OnInit {
     // Llamada real al servicio del backend
     const config = this.configForm.value;
     const request: TrendAnalysisRequest = {
-      indicatorId: this.getIndicatorId(config.indicador!),
+      indicatorId: parseInt(config.indicador!),
       period: config.periodo!,
-      areaId: config.area ? this.getAreaId(config.area) : undefined,
+      areaId: config.area ? parseInt(config.area) : undefined,
       analysisType: config.tipoTendencia!
     };
 
@@ -122,17 +176,23 @@ export class TendenciasTemporalesComponent implements OnInit {
   }
 
   limpiarConfiguracion(): void {
-    this.configForm.reset();
+    this.configForm.reset({
+      area: '',
+      indicador: '',
+      periodo: '12',
+      tipoTendencia: 'completo'
+    });
+    this.indicadores = [];
     this.resultados = null;
     this.chartData = null;
   }
 
   private generarResultadosSimulados(): ResultadosTendencias {
-    const indicador = this.configForm.value.indicador;
+    const indicadorId = this.configForm.value.indicador;
     const periodo = parseInt(this.configForm.value.periodo!);
     
     // Generar datos simulados basados en el indicador seleccionado
-    const datos = this.generarDatosSimulados(indicador!, periodo);
+    const datos = this.generarDatosSimulados(indicadorId!, periodo);
     
     // Calcular tendencia general
     const tendenciaGeneral = this.calcularTendenciaGeneral(datos);
@@ -140,24 +200,24 @@ export class TendenciasTemporalesComponent implements OnInit {
     const confianza = this.calcularConfianza(datos);
     
     // Generar puntos de inflexión
-    const puntosInflexion = this.generarPuntosInflexion(datos, indicador!);
+    const puntosInflexion = this.generarPuntosInflexion(datos, indicadorId!);
     
     // Generar estacionalidad (solo para análisis completo)
     const estacionalidad = this.configForm.value.tipoTendencia === 'completo' || 
                           this.configForm.value.tipoTendencia === 'estacional' 
-                          ? this.generarEstacionalidad(indicador!) : undefined;
+                          ? this.generarEstacionalidad(indicadorId!) : undefined;
     
     // Generar predicción (solo para análisis completo o predicción)
     const prediccion = this.configForm.value.tipoTendencia === 'completo' || 
                       this.configForm.value.tipoTendencia === 'prediccion'
-                      ? this.generarPrediccion(datos, indicador!) : undefined;
+                      ? this.generarPrediccion(datos, indicadorId!) : undefined;
     
     // Generar recomendaciones
-    const recomendaciones = this.generarRecomendaciones(tendenciaGeneral, velocidadCambio, indicador!);
+    const recomendaciones = this.generarRecomendaciones(tendenciaGeneral, velocidadCambio, indicadorId!);
     
     return {
       tendenciaGeneral,
-      descripcionTendencia: this.generarDescripcionTendencia(tendenciaGeneral, velocidadCambio, indicador!),
+      descripcionTendencia: this.generarDescripcionTendencia(tendenciaGeneral, velocidadCambio, indicadorId!),
       velocidadCambio,
       confianza,
       puntosInflexion,
@@ -167,33 +227,35 @@ export class TendenciasTemporalesComponent implements OnInit {
     };
   }
 
-  private generarDatosSimulados(indicador: string, periodo: number): number[] {
+  private generarDatosSimulados(indicadorId: string, periodo: number): number[] {
     const datos: number[] = [];
     let valorBase = 0;
     let tendencia = 0;
     
-    // Configurar valores base según el indicador
-    switch (indicador) {
-      case 'tasa-cesareas':
-        valorBase = 25;
-        tendencia = -0.5; // Tendencia decreciente
-        break;
-      case 'mortalidad-materna':
-        valorBase = 150;
-        tendencia = -2; // Tendencia decreciente
-        break;
-      case 'ocupacion-uci':
-        valorBase = 75;
-        tendencia = 0.3; // Tendencia creciente
-        break;
-      case 'tasa-infeccion':
-        valorBase = 5;
-        tendencia = -0.1; // Tendencia decreciente
-        break;
-      case 'tiempo-estancia':
-        valorBase = 3.5;
-        tendencia = -0.05; // Tendencia decreciente
-        break;
+    // Obtener el indicador para determinar valores base
+    const indicador = this.indicadores.find(ind => ind.id?.toString() === indicadorId);
+    const nombreIndicador = indicador?.name?.toLowerCase() || '';
+    
+    // Configurar valores base según el nombre del indicador
+    if (nombreIndicador.includes('cesárea') || nombreIndicador.includes('cesarea')) {
+      valorBase = 25;
+      tendencia = -0.5; // Tendencia decreciente
+    } else if (nombreIndicador.includes('mortalidad')) {
+      valorBase = 150;
+      tendencia = -2; // Tendencia decreciente
+    } else if (nombreIndicador.includes('ocupación') || nombreIndicador.includes('ocupacion')) {
+      valorBase = 75;
+      tendencia = 0.3; // Tendencia creciente
+    } else if (nombreIndicador.includes('infección') || nombreIndicador.includes('infeccion')) {
+      valorBase = 5;
+      tendencia = -0.1; // Tendencia decreciente
+    } else if (nombreIndicador.includes('tiempo') || nombreIndicador.includes('estancia')) {
+      valorBase = 3.5;
+      tendencia = -0.05; // Tendencia decreciente
+    } else {
+      // Valores por defecto
+      valorBase = 50;
+      tendencia = 0;
     }
     
     // Generar datos con tendencia y ruido
@@ -243,7 +305,7 @@ export class TendenciasTemporalesComponent implements OnInit {
     return Math.max(60, Math.min(95, r2 * 100)); // Mínimo 60%, máximo 95%
   }
 
-  private generarPuntosInflexion(datos: number[], indicador: string): PuntoInflexion[] {
+  private generarPuntosInflexion(datos: number[], indicadorId: string): PuntoInflexion[] {
     const puntos: PuntoInflexion[] = [];
     const fechas = this.generarFechas(datos.length);
     
@@ -261,7 +323,7 @@ export class TendenciasTemporalesComponent implements OnInit {
         puntos.push({
           fecha: fechas[i],
           valor: actual,
-          descripcion: this.generarDescripcionPuntoInflexion(indicador, cambioAnterior, cambioSiguiente)
+          descripcion: this.generarDescripcionPuntoInflexion(indicadorId, cambioAnterior, cambioSiguiente)
         });
       }
     }
@@ -269,19 +331,28 @@ export class TendenciasTemporalesComponent implements OnInit {
     return puntos.slice(0, 3); // Máximo 3 puntos
   }
 
-  private generarEstacionalidad(indicador: string): Estacionalidad {
-    const patrones = {
-      'tasa-cesareas': { patron: 'Mensual', fuerza: 'Moderada', periodo: '12 meses' },
-      'mortalidad-materna': { patron: 'Trimestral', fuerza: 'Débil', periodo: '4 trimestres' },
-      'ocupacion-uci': { patron: 'Semanal', fuerza: 'Fuerte', periodo: '52 semanas' },
-      'tasa-infeccion': { patron: 'Mensual', fuerza: 'Moderada', periodo: '12 meses' },
-      'tiempo-estancia': { patron: 'Bimestral', fuerza: 'Débil', periodo: '6 bimestres' }
-    };
+  private generarEstacionalidad(indicadorId: string): Estacionalidad {
+    // Obtener el indicador para determinar el patrón
+    const indicador = this.indicadores.find(ind => ind.id?.toString() === indicadorId);
+    const nombreIndicador = indicador?.name?.toLowerCase() || '';
     
-    return patrones[indicador as keyof typeof patrones] || { patron: 'No detectado', fuerza: 'N/A', periodo: 'N/A' };
+    // Patrones basados en el nombre del indicador
+    if (nombreIndicador.includes('cesárea') || nombreIndicador.includes('cesarea')) {
+      return { patron: 'Mensual', fuerza: 'Moderada', periodo: '12 meses' };
+    } else if (nombreIndicador.includes('mortalidad')) {
+      return { patron: 'Trimestral', fuerza: 'Débil', periodo: '4 trimestres' };
+    } else if (nombreIndicador.includes('ocupación') || nombreIndicador.includes('ocupacion')) {
+      return { patron: 'Semanal', fuerza: 'Fuerte', periodo: '52 semanas' };
+    } else if (nombreIndicador.includes('infección') || nombreIndicador.includes('infeccion')) {
+      return { patron: 'Mensual', fuerza: 'Moderada', periodo: '12 meses' };
+    } else if (nombreIndicador.includes('tiempo') || nombreIndicador.includes('estancia')) {
+      return { patron: 'Bimestral', fuerza: 'Débil', periodo: '6 bimestres' };
+    }
+    
+    return { patron: 'No detectado', fuerza: 'N/A', periodo: 'N/A' };
   }
 
-  private generarPrediccion(datos: number[], indicador: string): Prediccion {
+  private generarPrediccion(datos: number[], indicadorId: string): Prediccion {
     const ultimoValor = datos[datos.length - 1];
     const tendencia = this.calcularTendenciaGeneral(datos);
     
@@ -302,7 +373,7 @@ export class TendenciasTemporalesComponent implements OnInit {
     };
   }
 
-  private generarRecomendaciones(tendencia: string, velocidadCambio: number, indicador: string): Recomendacion[] {
+  private generarRecomendaciones(tendencia: string, velocidadCambio: number, indicadorId: string): Recomendacion[] {
     const recomendaciones: Recomendacion[] = [];
     
     // Recomendaciones basadas en la tendencia
@@ -320,50 +391,43 @@ export class TendenciasTemporalesComponent implements OnInit {
       });
     }
     
-    // Recomendaciones específicas por indicador
-    switch (indicador) {
-      case 'tasa-cesareas':
-        if (tendencia === 'ascendente') {
-          recomendaciones.push({
-            titulo: 'Revisar Protocolos de Parto',
-            descripcion: 'Evaluar criterios de indicación de cesáreas y promover partos vaginales cuando sea seguro.',
-            prioridad: 'media'
-          });
-        }
-        break;
-      case 'mortalidad-materna':
-        if (tendencia === 'ascendente') {
-          recomendaciones.push({
-            titulo: 'Urgente: Revisión de Protocolos',
-            descripcion: 'Implementar medidas inmediatas para reducir la mortalidad materna.',
-            prioridad: 'alta'
-          });
-        }
-        break;
-      case 'ocupacion-uci':
-        if (tendencia === 'ascendente') {
-          recomendaciones.push({
-            titulo: 'Capacidad UCI',
-            descripcion: 'Evaluar la necesidad de expandir la capacidad de UCI neonatal.',
-            prioridad: 'media'
-          });
-        }
-        break;
+    // Obtener el indicador para recomendaciones específicas
+    const indicador = this.indicadores.find(ind => ind.id?.toString() === indicadorId);
+    const nombreIndicador = indicador?.name?.toLowerCase() || '';
+    
+    // Recomendaciones específicas por tipo de indicador
+    if (nombreIndicador.includes('cesárea') || nombreIndicador.includes('cesarea')) {
+      if (tendencia === 'ascendente') {
+        recomendaciones.push({
+          titulo: 'Revisar Protocolos de Parto',
+          descripcion: 'Evaluar criterios de indicación de cesáreas y promover partos vaginales cuando sea seguro.',
+          prioridad: 'media'
+        });
+      }
+    } else if (nombreIndicador.includes('mortalidad')) {
+      if (tendencia === 'ascendente') {
+        recomendaciones.push({
+          titulo: 'Urgente: Revisión de Protocolos',
+          descripcion: 'Implementar medidas inmediatas para reducir la mortalidad materna.',
+          prioridad: 'alta'
+        });
+      }
+    } else if (nombreIndicador.includes('ocupación') || nombreIndicador.includes('ocupacion')) {
+      if (tendencia === 'ascendente') {
+        recomendaciones.push({
+          titulo: 'Capacidad UCI',
+          descripcion: 'Evaluar la necesidad de expandir la capacidad de UCI neonatal.',
+          prioridad: 'media'
+        });
+      }
     }
     
     return recomendaciones;
   }
 
-  private generarDescripcionTendencia(tendencia: string, velocidadCambio: number, indicador: string): string {
-    const indicadorNombres = {
-      'tasa-cesareas': 'Tasa de Cesáreas',
-      'mortalidad-materna': 'Mortalidad Materna',
-      'ocupacion-uci': 'Ocupación UCI Neonatal',
-      'tasa-infeccion': 'Tasa de Infección',
-      'tiempo-estancia': 'Tiempo de Estancia'
-    };
-    
-    const nombre = indicadorNombres[indicador as keyof typeof indicadorNombres] || indicador;
+  private generarDescripcionTendencia(tendencia: string, velocidadCambio: number, indicadorId: string): string {
+    const indicador = this.indicadores.find(ind => ind.id?.toString() === indicadorId);
+    const nombre = indicador?.name || `Indicador ${indicadorId}`;
     
     if (tendencia === 'ascendente') {
       return `La ${nombre} muestra una tendencia creciente del ${Math.abs(velocidadCambio).toFixed(1)}% en el período analizado.`;
@@ -374,7 +438,7 @@ export class TendenciasTemporalesComponent implements OnInit {
     }
   }
 
-  private generarDescripcionPuntoInflexion(indicador: string, cambioAnterior: number, cambioSiguiente: number): string {
+  private generarDescripcionPuntoInflexion(indicadorId: string, cambioAnterior: number, cambioSiguiente: number): string {
     if (cambioAnterior > 0 && cambioSiguiente < 0) {
       return 'Pico máximo detectado';
     } else if (cambioAnterior < 0 && cambioSiguiente > 0) {
@@ -399,16 +463,16 @@ export class TendenciasTemporalesComponent implements OnInit {
   }
 
   private crearGraficoTendencias(): void {
-    const indicador = this.configForm.value.indicador!;
+    const indicadorId = this.configForm.value.indicador!;
     const periodo = parseInt(this.configForm.value.periodo!);
-    const datos = this.generarDatosSimulados(indicador, periodo);
+    const datos = this.generarDatosSimulados(indicadorId, periodo);
     const fechas = this.generarFechas(periodo);
     
     this.chartData = {
       labels: fechas,
       datasets: [
         {
-          label: this.obtenerNombreIndicador(indicador),
+          label: this.obtenerNombreIndicador(indicadorId),
           data: datos,
           backgroundColor: 'rgba(59, 130, 246, 0.8)',
           borderColor: 'rgba(59, 130, 246, 1)',
@@ -418,43 +482,13 @@ export class TendenciasTemporalesComponent implements OnInit {
     };
   }
 
-  private obtenerNombreIndicador(indicador: string): string {
-    const nombres = {
-      'tasa-cesareas': 'Tasa de Cesáreas (%)',
-      'mortalidad-materna': 'Mortalidad Materna (por 100k)',
-      'ocupacion-uci': 'Ocupación UCI (%)',
-      'tasa-infeccion': 'Tasa de Infección (%)',
-      'tiempo-estancia': 'Tiempo de Estancia (días)'
-    };
-    
-    return nombres[indicador as keyof typeof nombres] || indicador;
+  private obtenerNombreIndicador(indicadorId: string): string {
+    const indicador = this.indicadores.find(ind => ind.id?.toString() === indicadorId);
+    return indicador ? indicador.name : `Indicador ${indicadorId}`;
   }
 
   // =================== MÉTODOS AUXILIARES PARA INTEGRACIÓN REAL ===================
 
-  private getIndicatorId(indicador: string): number {
-    // Mapeo de indicadores a IDs reales (cuando esté disponible)
-    const indicatorMap: { [key: string]: number } = {
-      'tasa-cesareas': 1,
-      'mortalidad-materna': 2,
-      'ocupacion-uci': 3,
-      'tasa-infeccion': 4,
-      'tiempo-estancia': 5
-    };
-    return indicatorMap[indicador] || 1;
-  }
-
-  private getAreaId(area: string): number {
-    // Mapeo de áreas a IDs reales (cuando esté disponible)
-    const areaMap: { [key: string]: number } = {
-      'maternidad': 1,
-      'neonatologia': 2,
-      'uci': 3,
-      'quirurgico': 4,
-      'ambulatorio': 5
-    };
-    return areaMap[area] || 1;
-  }
 
   private mapearResultadosServidor(data: TrendAnalysis): any {
     return {
