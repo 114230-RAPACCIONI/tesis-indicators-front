@@ -7,11 +7,8 @@
         <p class="text-muted">Datos de Salud Global - Fuente: OMS (WHO)</p>
       </div>
       <div class="header-actions">
-        <button class="btn btn-outline-primary" (click)="goToBenchmarking()">
+        <button class="btn btn-outline-primary header-btn" (click)="goToBenchmarking()">
           <i class="bi bi-graph-up-arrow"></i> Benchmarking de Indicadores
-        </button>
-        <button class="btn btn-outline-success" (click)="goToNacional()">
-          <i class="bi bi-flag"></i> Comparativa Nacional
         </button>
       </div>
     </div>
@@ -21,12 +18,12 @@
   <div class="filters-card">
     <div class="card border-0 shadow-sm">
       <div class="card-body">
-        <div class="row g-3 align-items-end">
+        <div class="row g-3">
           <div class="col-md-6">
             <label class="form-label fw-bold">Año Inicial</label>
-            <input 
-              type="number" 
-              class="form-control" 
+            <input
+              type="number"
+              class="form-control"
               [(ngModel)]="startYear"
               (change)="loadWhoData()"
               [min]="2000"
@@ -34,13 +31,13 @@
             <small class="text-muted">Datos desde este año hasta el presente</small>
           </div>
 
-          <div class="col-md-6">
-            <button class="btn btn-primary" (click)="loadWhoData()" [disabled]="loading">
+          <div class="col-md-6 d-flex align-items-start">
+            <button class="btn btn-primary btn-align-input" (click)="loadWhoData()" [disabled]="loading">
               @if (loading) {
-                <span class="spinner-border spinner-border-sm me-2"></span>
+                <span class="spinner-border spinner-border-sm"></span>
                 Cargando...
               } @else {
-                <i class="bi bi-arrow-clockwise me-2"></i>
+                <i class="bi bi-arrow-clockwise"></i>
                 Actualizar Datos
               }
             </button>
@@ -78,7 +75,7 @@
           </div>
           <div class="indicators-buttons">
             @for (indicator of indicatorKeys; track indicator) {
-              <button 
+              <button
                 type="button"
                 class="indicator-btn"
                 [class.active]="selectedIndicator === indicator"
@@ -169,7 +166,7 @@
                     </tr>
                   </thead>
                   <tbody>
-                    @for (item of getSelectedIndicatorData(); track $index) {
+                    @for (item of displayedData; track item.year) {
                       <tr>
                         <td class="text-center fw-bold year-cell">{{ item.year }}</td>
                         <td class="text-center country-cell">{{ item.country }}</td>
@@ -178,15 +175,27 @@
                         <td class="text-center source-cell">{{ item.source }}</td>
                       </tr>
                     }
+                    @if (displayedData.length === 0 && !loading) {
+                      <tr>
+                        <td colspan="5" class="text-center py-4">
+                          <div class="alert alert-info mb-0">
+                            <i class="bi bi-info-circle me-2"></i>
+                            No hay datos disponibles para este indicador.
+                          </div>
+                        </td>
+                      </tr>
+                    }
                   </tbody>
                 </table>
               </div>
 
-              @if (getSelectedIndicatorData().length === 0) {
-                <div class="alert alert-info mb-0">
-                  <i class="bi bi-info-circle me-2"></i>
-                  No hay datos disponibles para este indicador.
-                </div>
+              <!-- Paginación -->
+              @if (getSelectedIndicatorData().length > 0) {
+                <app-pagination
+                  [config]="paginationConfig"
+                  (pageChange)="onPageChange($event)"
+                  (pageSizeChange)="onPageSizeChange($event)">
+                </app-pagination>
               }
             </div>
           </div>

@@ -231,13 +231,13 @@ export class SidebarComponent implements OnInit {
             icon: 'bi-graph-up-arrow',
             visible: true
           },
-          {
-            id: 'benchmarking-nacional',
-            label: 'Datos Nacionales',
-            route: '/benchmarking/nacional',
-            icon: 'bi-flag',
-            visible: true
-          },
+          // {
+          //   id: 'benchmarking-nacional',
+          //   label: 'Datos Nacionales',
+          //   route: '/benchmarking/nacional',
+          //   icon: 'bi-flag',
+          //   visible: true
+          // },
           {
             id: 'benchmarking-internacional',
             label: 'Datos Internacionales',
@@ -283,13 +283,13 @@ export class SidebarComponent implements OnInit {
             icon: 'bi-clock-history',
             visible: true
           },
-          {
-            id: 'configuracion-alertas',
-            label: 'Configuración de Alertas',
-            route: '/alertas/configuracion',
-            icon: 'bi-gear-fill',
-            visible: isAdmin
-          }
+          // {
+          //   id: 'configuracion-alertas',
+          //   label: 'Configuración de Alertas',
+          //   route: '/alertas/configuracion',
+          //   icon: 'bi-gear-fill',
+          //   visible: isAdmin
+          // }
         ]
       },
 
@@ -415,49 +415,49 @@ export class SidebarComponent implements OnInit {
       },
 
       // SECCIÓN CONFIGURACIÓN
-      {
-        id: 'section-configuracion',
-        label: 'CONFIGURACIÓN',
-        route: '',
-        icon: '',
-        visible: isAdmin,
-        hasSubmenu: false,
-        expanded: false,
-        isSectionTitle: true
-      },
-      {
-        id: 'configuracion',
-        label: 'Configuración del Sistema',
-        route: '/configuracion',
-        icon: 'bi-gear-fill',
-        visible: isAdmin,
-        hasSubmenu: true,
-        expanded: false,
-        description: 'Configurar parámetros y ajustes del sistema',
-        submenu: [
-          {
-            id: 'configuracion-general',
-            label: 'Configuración General',
-            route: '/configuracion/general',
-            icon: 'bi-sliders',
-            visible: isAdmin
-          },
-          {
-            id: 'backup-restauracion',
-            label: 'Backup y Restauración',
-            route: '/configuracion/backup',
-            icon: 'bi-cloud-arrow-up-fill',
-            visible: isAdmin
-          },
-          {
-            id: 'logs-sistema',
-            label: 'Logs del Sistema',
-            route: '/configuracion/logs',
-            icon: 'bi-journal-text',
-            visible: isAdmin
-          }
-        ]
-      },
+      // {
+      //   id: 'section-configuracion',
+      //   label: 'CONFIGURACIÓN',
+      //   route: '',
+      //   icon: '',
+      //   visible: isAdmin,
+      //   hasSubmenu: false,
+      //   expanded: false,
+      //   isSectionTitle: true
+      // },
+      // {
+      //   id: 'configuracion',
+      //   label: 'Configuración del Sistema',
+      //   route: '/configuracion',
+      //   icon: 'bi-gear-fill',
+      //   visible: isAdmin,
+      //   hasSubmenu: true,
+      //   expanded: false,
+      //   description: 'Configurar parámetros y ajustes del sistema',
+      //   submenu: [
+      //     {
+      //       id: 'configuracion-general',
+      //       label: 'Configuración General',
+      //       route: '/configuracion/general',
+      //       icon: 'bi-sliders',
+      //       visible: isAdmin
+      //     },
+      //     {
+      //       id: 'backup-restauracion',
+      //       label: 'Backup y Restauración',
+      //       route: '/configuracion/backup',
+      //       icon: 'bi-cloud-arrow-up-fill',
+      //       visible: isAdmin
+      //     },
+      //     {
+      //       id: 'logs-sistema',
+      //       label: 'Logs del Sistema',
+      //       route: '/configuracion/logs',
+      //       icon: 'bi-journal-text',
+      //       visible: isAdmin
+      //     }
+      //   ]
+      // },
 
       // SECCIÓN CUENTA
       {

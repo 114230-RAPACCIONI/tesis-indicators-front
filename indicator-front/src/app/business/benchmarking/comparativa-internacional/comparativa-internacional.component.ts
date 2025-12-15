@@ -1,9 +1,12 @@
-import { Component, OnInit, ViewChild, ElementRef } from '@angular/core';
+import { Component, OnInit, OnDestroy, ViewChild, ElementRef, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { Chart, registerables } from 'chart.js';
+import { Subject, takeUntil, finalize } from 'rxjs';
 import { ExternalBenchmarkService } from '../../../core/services/external-benchmark.service';
+import { LoadingService } from '../../../core/services/loading.service';
+import { PaginationComponent, PaginationConfig } from '../../../shared/components/pagination/pagination.component';
 import { WhoBenchmarkData, HealthIndicatorComparison } from '../../../core/models/benchmark.model';
 
 Chart.register(...registerables);
@@ -11,11 +14,11 @@ Chart.register(...registerables);
 @Component({
   selector: 'app-comparativa-internacional',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, PaginationComponent],
   templateUrl: './comparativa-internacional.component.html',
   styleUrls: ['./comparativa-internacional.component.css']
 })
-export class ComparativaInternacionalComponent implements OnInit {
+export class ComparativaInternacionalComponent implements OnInit, OnDestroy {
   @ViewChild('chartCanvas', { static: false }) chartCanvas!: ElementRef<HTMLCanvasElement>;
 
   // Datos
@@ -31,13 +34,43 @@ export class ComparativaInternacionalComponent implements OnInit {
   error: string | null = null;
   chart: Chart | null = null;
 
+  // Paginación
+  displayedData: HealthIndicatorComparison[] = [];
+  paginationConfig: PaginationConfig = {
+    currentPage: 1,
+    pageSize: 10,
+    totalCount: 0,
+    pageSizeOptions: [10, 25, 50, 100]
+  };
+
+  // Para manejar la destrucción del componente
+  private destroy$ = new Subject<void>();
+
   constructor(
     private benchmarkService: ExternalBenchmarkService,
-    private router: Router
+    private router: Router,
+    private loadingService: LoadingService,
+    private cdr: ChangeDetectorRef
   ) {}
 
   ngOnInit(): void {
+    // Limpiar cualquier estado de loading que pueda haber quedado de navegaciones anteriores
+    this.loadingService.clearAll();
     this.loadWhoData();
+  }
+
+  ngOnDestroy(): void {
+    // Cancelar todas las suscripciones
+    this.destroy$.next();
+    this.destroy$.complete();
+    
+    // Destruir el gráfico si existe
+    if (this.chart) {
+      this.chart.destroy();
+    }
+    
+    // Asegurar que no queden estados de loading activos
+    this.loadingService.clearAll();
   }
 
   /**
@@ -47,7 +80,13 @@ export class ComparativaInternacionalComponent implements OnInit {
     this.loading = true;
     this.error = null;
 
-    this.benchmarkService.getWhoHealthBenchmark(this.startYear).subscribe({
+    this.benchmarkService.getWhoHealthBenchmark(this.startYear).pipe(
+      takeUntil(this.destroy$),
+      finalize(() => {
+        this.loading = false;
+        this.cdr.detectChanges();
+      })
+    ).subscribe({
       next: (data) => {
         this.benchmarkData = data;
         this.indicatorKeys = Object.keys(data);
@@ -56,15 +95,18 @@ export class ComparativaInternacionalComponent implements OnInit {
           this.selectedIndicator = this.indicatorKeys[0];
         }
         
-        this.loading = false;
-        
+        // Actualizar datos paginados si hay un indicador seleccionado
         if (this.selectedIndicator) {
+          this.updateDisplayedData();
           setTimeout(() => this.createChart(), 100);
         }
+        
+        this.cdr.detectChanges();
       },
       error: (err) => {
+        console.error('Error al cargar datos de WHO:', err);
         this.error = 'Error al cargar datos de WHO: ' + err.message;
-        this.loading = false;
+        this.cdr.detectChanges();
       }
     });
   }
@@ -74,7 +116,10 @@ export class ComparativaInternacionalComponent implements OnInit {
    */
   selectIndicator(indicator: string): void {
     this.selectedIndicator = indicator;
+    this.paginationConfig.currentPage = 1; // Resetear a primera página
+    this.updateDisplayedData();
     setTimeout(() => this.createChart(), 100);
+    this.cdr.detectChanges();
   }
 
   /**
@@ -157,6 +202,40 @@ export class ComparativaInternacionalComponent implements OnInit {
   }
 
   /**
+   * Actualiza los datos paginados según la configuración actual
+   */
+  updateDisplayedData(): void {
+    const allData = this.getSelectedIndicatorData();
+    // Ordenar por año descendente (más reciente primero)
+    const sortedData = [...allData].sort((a, b) => b.year - a.year);
+    
+    this.paginationConfig.totalCount = sortedData.length;
+    
+    const startIndex = (this.paginationConfig.currentPage - 1) * this.paginationConfig.pageSize;
+    const endIndex = startIndex + this.paginationConfig.pageSize;
+    this.displayedData = sortedData.slice(startIndex, endIndex);
+  }
+
+  /**
+   * Maneja el cambio de página
+   */
+  onPageChange(page: number): void {
+    this.paginationConfig.currentPage = page;
+    this.updateDisplayedData();
+    this.cdr.detectChanges();
+  }
+
+  /**
+   * Maneja el cambio de tamaño de página
+   */
+  onPageSizeChange(pageSize: number): void {
+    this.paginationConfig.pageSize = pageSize;
+    this.paginationConfig.currentPage = 1;
+    this.updateDisplayedData();
+    this.cdr.detectChanges();
+  }
+
+  /**
    * Calcula estadísticas del indicador
    */
   getIndicatorStats() {
@@ -186,13 +265,5 @@ export class ComparativaInternacionalComponent implements OnInit {
     this.router.navigate(['/benchmarking/nacional']);
   }
 
-  /**
-   * Destruye el gráfico
-   */
-  ngOnDestroy(): void {
-    if (this.chart) {
-      this.chart.destroy();
-    }
-  }
 }
 

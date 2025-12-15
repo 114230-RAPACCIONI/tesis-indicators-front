@@ -7,9 +7,6 @@
         <p class="text-muted">Compara tus indicadores con promedios nacionales e internacionales</p>
       </div>
       <div class="header-actions">
-        <button class="btn btn-outline-primary" (click)="goToNacional()">
-          <i class="bi bi-flag"></i> Comparativa Nacional
-        </button>
         <button class="btn btn-outline-info" (click)="goToInternacional()">
           <i class="bi bi-globe"></i> Comparativa Internacional
         </button>
@@ -41,9 +38,9 @@
           <!-- Valor Interno -->
           <div class="col-md-4">
             <label class="form-label fw-bold">Valor Interno</label>
-            <input 
-              type="number" 
-              class="form-control" 
+            <input
+              type="number"
+              class="form-control"
               [(ngModel)]="internalValue"
               [placeholder]="'Ingrese ' + (getSelectedIndicatorInfo()?.unit || 'valor')"
               min="0">
@@ -64,8 +61,8 @@
 
         <!-- Botones de Acción -->
         <div class="action-buttons mt-4">
-          <button 
-            class="btn btn-primary btn-lg" 
+          <button
+            class="btn btn-primary btn-lg"
             (click)="searchBenchmark()"
             [disabled]="loading || !internalValue">
             @if (loading) {
@@ -76,8 +73,8 @@
               Buscar Comparativa
             }
           </button>
-          <button 
-            class="btn btn-outline-secondary btn-lg" 
+          <button
+            class="btn btn-outline-secondary btn-lg"
             (click)="reset()"
             [disabled]="loading">
             <i class="bi bi-arrow-counterclockwise"></i> Resetear
