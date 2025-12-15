@@ -36,7 +36,6 @@ export class SignalRService {
     try {
       const token = localStorage.getItem('token');
       if (!token) {
-        console.warn('No token available for SignalR connection');
         return;
       }
 
@@ -48,7 +47,6 @@ export class SignalRService {
       this.setupEventHandlers();
 
       await this.hubConnection.start();
-      console.log('✅ SignalR connected successfully');
 
       // Suscribirse al grupo de usuario
       const user = this.authService.getUser();
@@ -59,7 +57,7 @@ export class SignalRService {
         await this.loadInitialNotifications();
       }
     } catch (error) {
-      console.error('Error connecting to SignalR:', error);
+      // Error silencioso - las notificaciones se cargan desde NotificationService
     }
   }
 
@@ -81,11 +79,9 @@ export class SignalRService {
         // Actualizar contador de no leídas
         const unreadCount = notifications.filter(n => !n.isRead).length;
         this.unreadCountSubject.next(unreadCount);
-        
-        console.log(`📬 Cargadas ${notifications.length} notificaciones (${unreadCount} no leídas)`);
       }
     } catch (error) {
-      console.error('Error loading initial notifications:', error);
+      // Error silencioso
     }
   }
 
@@ -131,7 +127,7 @@ export class SignalRService {
       try {
         await this.hubConnection.invoke('MarkNotificationAsRead', notificationId);
       } catch (error) {
-        console.error('Error marking notification as read:', error);
+        // Error silencioso
       }
     }
   }

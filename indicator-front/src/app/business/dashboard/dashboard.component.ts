@@ -332,14 +332,12 @@ export class DashboardComponent implements OnInit, OnDestroy {
       kpis: this.dashboardService.getKpis().pipe(
         // Manejo de errores específico para KPIs
         catchError(error => {
-          console.error('Error al cargar KPIs:', error);
           return of([]); // Devolver array vacío en caso de error
         })
       ),
       areas: this.areaService.getAllAreas().pipe(
         // Manejo de errores específico para áreas
         catchError(error => {
-          console.error('Error al cargar áreas:', error);
           return of({ data: [] }); // Devolver estructura vacía
         })
       )
@@ -356,7 +354,6 @@ export class DashboardComponent implements OnInit, OnDestroy {
           // Si el usuario no es admin y solo tiene una área, seleccionarla automáticamente
           if (!this.authorizationService.isAdmin() && this.areas.length === 1) {
             this.selectedArea = this.areas[0].id;
-            console.log('Usuario con una sola área, seleccionada automáticamente:', this.areas[0].name);
           }
 
           // Aplicar filtros a los datos cargados
@@ -369,9 +366,6 @@ export class DashboardComponent implements OnInit, OnDestroy {
           this.averagePerformance = parseFloat(this.getAveragePerformance());
 
           // Validar que tenemos datos suficientes
-          if (this.kpis.length === 0) {
-            console.warn('No se encontraron KPIs para mostrar en el dashboard');
-          }
 
           // Cargar datos de gráficos dinámicos
           this.loadChartData();
@@ -389,13 +383,11 @@ export class DashboardComponent implements OnInit, OnDestroy {
           // Forzar detección de cambios para asegurar que la vista se actualice
           this.cdr.detectChanges();
         } catch (error) {
-          console.error('Error al procesar datos del dashboard:', error);
           this.handleDashboardError(error);
           this.cdr.detectChanges();
         }
       },
       error: (error) => {
-        console.error('Error crítico al cargar datos del dashboard:', error);
         this.handleDashboardError(error);
         this.cdr.detectChanges();
       }
@@ -403,24 +395,15 @@ export class DashboardComponent implements OnInit, OnDestroy {
   }
 
   private calculateKpisBelowTarget(): number {
-    console.log('🔍 DashboardComponent - calculateKpisBelowTarget iniciado');
-    
     const kpisToCheck = this.filteredKpis.length > 0 ? this.filteredKpis : this.kpis;
-    console.log('📊 KPIs a verificar:', {
-      filteredKpis: this.filteredKpis.length,
-      allKpis: this.kpis.length,
-      kpisToCheck: kpisToCheck.length
-    });
     
     if (!kpisToCheck || kpisToCheck.length === 0) {
-      console.log('⚠️ No hay KPIs para verificar, retornando 0');
       return 0;
     }
 
     const kpisBelowTarget = kpisToCheck.filter(kpi => {
       // Validar que el KPI tenga datos válidos
       if (!kpi || kpi.goal <= 0 || kpi.value < 0) {
-        console.log('⚠️ KPI inválido:', { name: kpi?.name, goal: kpi?.goal, value: kpi?.value });
         return false;
       }
 
@@ -428,27 +411,14 @@ export class DashboardComponent implements OnInit, OnDestroy {
       const performance = Math.min((kpi.value / kpi.goal) * 100, 100);
       const isBelowTarget = performance < 80;
       
-      if (isBelowTarget) {
-        console.log('📉 KPI bajo objetivo detectado:', {
-          name: kpi.name,
-          value: kpi.value,
-          goal: kpi.goal,
-          performance: performance.toFixed(2) + '%'
-        });
-      }
-      
       return isBelowTarget;
     }).length;
 
-    console.log('✅ calculateKpisBelowTarget completado - KPIs bajo objetivo:', kpisBelowTarget);
     return kpisBelowTarget;
   }
 
   private handleDashboardError(error: any): void {
     this.loading = false;
-
-    // Mostrar mensaje de error al usuario
-    console.error('Error en el dashboard:', error);
 
     // Opcional: Mostrar notificación de error al usuario
     // this.notificationService.showError('Error al cargar el dashboard. Por favor, recarga la página.');
@@ -465,58 +435,21 @@ export class DashboardComponent implements OnInit, OnDestroy {
   }
 
   private loadPerformanceChartFromBackend(): void {
-    console.log('🔍 DashboardComponent - loadPerformanceChartFromBackend iniciado');
     
     // Obtener datos de rendimiento desde el backend
     this.dashboardService.getPerformanceChartData().subscribe({
       next: (response) => {
         try {
-          console.log('📡 Respuesta del backend (performance chart):', response);
-          
           // Validar respuesta del backend
           if (response && response.success && response.data) {
             const data = response.data;
-            
-            console.log('📊 Datos de rendimiento recibidos del backend:', {
-              labels: data.labels,
-              data: data.data,
-              backgroundColors: data.backgroundColors,
-              maxValue: Math.max(...data.data),
-              minValue: Math.min(...data.data)
-            });
 
             // Validar estructura de datos
             if (Array.isArray(data.labels) && Array.isArray(data.data) && Array.isArray(data.backgroundColors)) {
               // Normalizar datos para que estén en rango 0-100%
               const normalizedData = data.data.map((value: number) => {
-                const normalizedValue = this.normalizePercentage(value);
-                if (value > 100) {
-                  console.log(`🔄 Normalizando valor ${value}% -> ${normalizedValue}%`);
-                }
-                return normalizedValue;
+                return this.normalizePercentage(value);
               });
-              
-              // Verificar si había valores que superaban 100%
-              const valuesOver100 = data.data.filter((value: number) => value > 100);
-              if (valuesOver100.length > 0) {
-                console.warn('⚠️ VALORES NORMALIZADOS (superaban 100%):', {
-                  originalValues: valuesOver100,
-                  normalizedValues: valuesOver100.map((value: number) => this.normalizePercentage(value)),
-                  areas: valuesOver100.map((value: number) => ({
-                    area: data.labels[data.data.indexOf(value)],
-                    original: value,
-                    normalized: this.normalizePercentage(value)
-                  }))
-                });
-              }
-              
-              // Mostrar TODOS los valores para debug del rendimiento por área
-              console.log('📊 TODOS LOS VALORES DE RENDIMIENTO POR ÁREA:', data.labels.map((label: string, index: number) => ({
-                area: label,
-                original: data.data[index],
-                normalized: normalizedData[index],
-                diferencia: data.data[index] - normalizedData[index]
-              })));
               
               // Usar datos normalizados del backend
               this.performanceData = {
@@ -551,23 +484,18 @@ export class DashboardComponent implements OnInit, OnDestroy {
                 }]
               };
 
-              console.log('✅ Datos de rendimiento cargados desde el backend:', data.labels.length, 'áreas');
               this.cdr.detectChanges();
             } else {
-              console.warn('❌ Datos de rendimiento del backend tienen estructura inválida:', data);
               this.cdr.detectChanges();
             }
           } else {
-            console.warn('❌ Respuesta del backend no exitosa o sin datos:', response);
             this.cdr.detectChanges();
           }
         } catch (error) {
-          console.error('❌ Error al procesar datos de rendimiento del backend:', error);
           this.cdr.detectChanges();
         }
       },
       error: (error) => {
-        console.warn('❌ Error al cargar datos de rendimiento desde el backend, usando datos locales:', error);
         // Generar datos locales como fallback
         this.generatePerformanceData();
         this.cdr.detectChanges();
@@ -576,28 +504,13 @@ export class DashboardComponent implements OnInit, OnDestroy {
   }
 
   private loadAreaRankingFromBackend(): void {
-    console.log('🔍 DashboardComponent - loadAreaRankingFromBackend iniciado');
-    
     // Cargar ranking desde el backend (TODO dinámico)
     this.dashboardService.getAreaRanking(this.selectedPeriod).subscribe({
       next: (response) => {
-        console.log('📡 Respuesta del backend (area ranking):', response);
-        
         if (response && response.success && response.data) {
           this.areaRanking = response.data.map((area: any) => {
-            console.log(`📊 Procesando área del ranking:`, {
-              areaName: area.areaName,
-              score: area.score,
-              change: area.change,
-              totalIndicators: area.totalIndicators,
-              activeAlerts: area.activeAlerts
-            });
-            
             // Normalizar score para que esté en rango 0-100%
             const normalizedScore = this.normalizePercentage(area.score || 0);
-            if ((area.score || 0) > 100) {
-              console.log(`🔄 Normalizando score ${area.score}% -> ${normalizedScore}% para área ${area.areaName}`);
-            }
             
             return {
               areaId: area.areaId,
@@ -610,25 +523,12 @@ export class DashboardComponent implements OnInit, OnDestroy {
             };
           });
           
-          // Verificar si había scores que superaban 100%
-          const originalScoresOver100 = response.data.filter((area: any) => area.score > 100);
-          if (originalScoresOver100.length > 0) {
-            console.warn('⚠️ SCORES NORMALIZADOS EN RANKING (superaban 100%):', originalScoresOver100.map((area: any) => ({
-              area: area.areaName,
-              originalScore: area.score + '%',
-              normalizedScore: this.normalizePercentage(area.score) + '%'
-            })));
-          }
-          
-          console.log('✅ Ranking de áreas cargado desde el backend:', this.areaRanking.length, 'áreas');
           this.cdr.detectChanges();
         } else {
-          console.warn('❌ Respuesta del backend no exitosa o sin datos:', response);
           this.cdr.detectChanges();
         }
       },
       error: (error) => {
-        console.warn('❌ Error al cargar ranking desde el backend, generando localmente:', error);
         // Fallback solo si falla el backend
         this.generateAreaRankingFallback();
         this.cdr.detectChanges();
@@ -664,9 +564,6 @@ export class DashboardComponent implements OnInit, OnDestroy {
         // Normalizar score para que esté en rango 0-100%
         const rawScore = Math.round(avgScore * 10) / 10; // Redondear a 1 decimal
         const normalizedScore = this.normalizePercentage(rawScore);
-        if (rawScore > 100) {
-          console.log(`🔄 Normalizando score fallback ${rawScore}% -> ${normalizedScore}% para área ${stats.name}`);
-        }
         
         return {
           areaId: index + 1,
@@ -710,13 +607,8 @@ export class DashboardComponent implements OnInit, OnDestroy {
           this.trendData = {
             labels: data.labels || [],
             datasets: (data.datasets || []).map((dataset: any) => {
-              console.log(`📈 Procesando dataset de tendencias: ${dataset.label}`);
               const normalizedData = dataset.data.map((value: number) => {
-                const normalized = this.normalizePercentage(value);
-                if (value > 100) {
-                  console.log(`🔄 Normalizando tendencia ${dataset.label}: ${value}% -> ${normalized}%`);
-                }
-                return normalized;
+                return this.normalizePercentage(value);
               });
               
               return {
@@ -734,14 +626,12 @@ export class DashboardComponent implements OnInit, OnDestroy {
               };
             })
           };
-          console.log('✅ Datos de tendencias normalizados y cargados desde el backend');
           this.cdr.detectChanges();
         } else {
           this.cdr.detectChanges();
         }
       },
       error: (error) => {
-        console.warn('Error al cargar tendencias desde el backend:', error);
         // Sin datos si el backend falla
         this.trendData = {
           labels: [],
@@ -753,17 +643,9 @@ export class DashboardComponent implements OnInit, OnDestroy {
   }
 
   private generatePerformanceData(): void {
-    console.log('🔍 DashboardComponent - generatePerformanceData iniciado');
-    
     // Generar datos de rendimiento basados en KPIs reales por área
     const areaPerformance = new Map<string, { total: number, count: number, name: string, validKpis: number }>();
     const kpisToProcess = this.filteredKpis.length > 0 ? this.filteredKpis : this.kpis;
-
-    console.log('📊 KPIs a procesar para rendimiento:', {
-      filteredKpis: this.filteredKpis.length,
-      allKpis: this.kpis.length,
-      kpisToProcess: kpisToProcess.length
-    });
 
     kpisToProcess.forEach((kpi, index) => {
       const areaName = kpi.areaName || 'Sin Área';
@@ -774,14 +656,6 @@ export class DashboardComponent implements OnInit, OnDestroy {
 
       // Validar que el KPI tenga valores válidos
       if (kpi.goal > 0 && kpi.value >= 0) {
-        console.log(`📈 Procesando KPI ${index + 1}:`, {
-          name: kpi.name,
-          value: kpi.value,
-          goal: kpi.goal,
-          areaName: areaName,
-          ratio: (kpi.value / kpi.goal).toFixed(3)
-        });
-
         // Para indicadores donde "menor es mejor" (como tiempo de espera, tasas de error)
         // el rendimiento se calcula como (objetivo / valor actual) * 100
         // Para indicadores donde "mayor es mejor" (como satisfacción, eficiencia)
@@ -796,37 +670,20 @@ export class DashboardComponent implements OnInit, OnDestroy {
         if (isLowerBetter) {
           // Para indicadores donde menor es mejor, invertir el cálculo
           performance = ratio <= 1 ? 100 : Math.round(Math.max(0, (2 - ratio) * 100));
-          console.log(`  🔽 Indicador "menor es mejor": ratio=${ratio.toFixed(3)}, performance=${performance}%`);
         } else {
           // Para indicadores donde mayor es mejor
           performance = Math.round(Math.min(100, ratio * 100));
-          console.log(`  🔼 Indicador "mayor es mejor": ratio=${ratio.toFixed(3)}, performance=${performance}%`);
         }
 
         stats.total += performance;
         stats.count++;
         stats.validKpis++;
-        
-        console.log(`  ✅ KPI agregado al área ${areaName}: performance=${performance}%, total acumulado=${stats.total}`);
-      } else {
-        console.log(`  ⚠️ KPI inválido omitido:`, {
-          name: kpi.name,
-          value: kpi.value,
-          goal: kpi.goal,
-          reason: kpi.goal <= 0 ? 'goal <= 0' : 'value < 0'
-        });
       }
     });
 
     const performanceData = Array.from(areaPerformance.entries())
       .map(([areaName, stats]) => {
         const avgPerformance = stats.count > 0 ? Math.round(stats.total / stats.count) : 0;
-        console.log(`📊 Área ${stats.name}:`, {
-          totalPerformance: stats.total,
-          count: stats.count,
-          validKpis: stats.validKpis,
-          averagePerformance: avgPerformance + '%'
-        });
         return {
           areaName: stats.name,
           performance: avgPerformance,
@@ -835,12 +692,6 @@ export class DashboardComponent implements OnInit, OnDestroy {
       })
       .filter(area => area.validKpis > 0) // Solo áreas con KPIs válidos
       .sort((a, b) => b.performance - a.performance);
-
-    console.log('📈 Datos de rendimiento finales:', performanceData.map(p => ({
-      area: p.areaName,
-      performance: p.performance + '%',
-      validKpis: p.validKpis
-    })));
 
     // Si no hay datos válidos, mostrar mensaje
     if (performanceData.length === 0) {
@@ -982,21 +833,11 @@ export class DashboardComponent implements OnInit, OnDestroy {
   }
 
   private loadKpisChartDataFromBackend(): void {
-    console.log('🔍 DashboardComponent - loadKpisChartDataFromBackend iniciado');
-    
     // Cargar datos de alertas desde el backend
     this.dashboardService.getAlertsChartData().subscribe({
       next: (response) => {
-        console.log('📡 Respuesta del backend (alerts chart data):', response);
-        
         if (response && response.success && response.data) {
           const data = response.data;
-          
-          console.log('📊 Datos de alertas recibidos:', {
-            labels: data.labels,
-            data: data.data,
-            backgroundColors: data.backgroundColors
-          });
           
           // Crear datos para gráfico de barras (mantener compatibilidad)
           this.kpisChartData = {
@@ -1036,23 +877,14 @@ export class DashboardComponent implements OnInit, OnDestroy {
           }]
         };
 
-        console.log('📈 Datos del pie chart de KPIs:', {
-          filteredLabels,
-          filteredData,
-          filteredColors
-        });
-          
-          console.log('✅ Datos de KPIs cargados desde el backend:', data);
           // Actualizar tiempo de última actualización
           this.currentTime = new Date().toLocaleTimeString();
           this.cdr.detectChanges();
         } else {
-          console.warn('❌ Respuesta de KPIs del backend no exitosa o sin datos:', response);
           this.cdr.detectChanges();
         }
       },
       error: (error) => {
-        console.warn('❌ Error al cargar datos de KPIs desde el backend:', error);
         // Fallback con datos vacíos
         this.kpisPieData = {
           labels: ['Sin datos'],
@@ -1087,14 +919,12 @@ export class DashboardComponent implements OnInit, OnDestroy {
             labels: cleanLabels,
             datasets: [efficiencyDataset] // Solo el dataset de eficiencia actual
           };
-          console.log('Eficiencia por turno cargada desde el backend:', this.shiftEfficiencyData);
           this.cdr.detectChanges();
         } else {
           this.cdr.detectChanges();
         }
       },
       error: (error) => {
-        console.warn('Error al cargar eficiencia por turno desde el backend:', error);
         // Intentar cargar datos locales si el backend falla
         this.loadShiftEfficiencyFallback();
         this.cdr.detectChanges();
@@ -1104,7 +934,6 @@ export class DashboardComponent implements OnInit, OnDestroy {
 
   private loadShiftEfficiencyFallback(): void {
     // Usar datos realistas basados en el seeder
-    console.log('Usando datos de fallback para eficiencia por turno');
     this.shiftEfficiencyData = {
       labels: ['Mañana', 'Tarde', 'Noche'],
       datasets: [{
@@ -1175,21 +1004,17 @@ export class DashboardComponent implements OnInit, OnDestroy {
               labels: backendData.labels,
               datasets: reorganizedDatasets
             };
-            console.log('Comparación mensual cargada desde el backend:', this.monthlyComparisonData);
             this.cdr.detectChanges();
           } else {
-            console.warn('Datos de comparación mensual incompletos del backend');
             this.generateMonthlyComparisonFallback();
             this.cdr.detectChanges();
           }
         } else {
-          console.warn('Respuesta de comparación mensual no exitosa del backend');
           this.generateMonthlyComparisonFallback();
           this.cdr.detectChanges();
         }
       },
       error: (error) => {
-        console.warn('Error al cargar comparación mensual desde el backend:', error);
         this.generateMonthlyComparisonFallback();
         this.cdr.detectChanges();
       }
@@ -1286,14 +1111,11 @@ export class DashboardComponent implements OnInit, OnDestroy {
   }
 
   private loadCriticalIndicatorsData(): void {
-    console.log('🔍 Iniciando carga de indicadores críticos...');
     // Cargar indicadores críticos desde el backend con datos reales
     this.dashboardService.getCriticalIndicators().subscribe({
       next: (response) => {
-        console.log('📥 Respuesta recibida del backend para indicadores críticos:', response);
         if (response && response.success) {
           if (response.data && Array.isArray(response.data) && response.data.length > 0) {
-            console.log(`✅ Se encontraron ${response.data.length} indicadores críticos en el backend`);
             this.criticalIndicators = response.data.slice(0, 5).map(indicator => ({
               id: indicator.indicatorId,
               name: indicator.indicatorName,
@@ -1304,25 +1126,18 @@ export class DashboardComponent implements OnInit, OnDestroy {
               priority: this.mapAlertLevelToPriority(indicator.alertLevel),
               areaName: indicator.areaName
             }));
-            console.log('✅ Indicadores críticos cargados desde el backend:', this.criticalIndicators.length, 'indicadores');
-            console.log('📊 Datos de indicadores críticos:', this.criticalIndicators);
             this.cdr.detectChanges();
           } else {
             // No hay indicadores críticos - esto es normal si todos están dentro de los rangos
             this.criticalIndicators = [];
-            console.log('ℹ️ No se encontraron indicadores críticos. Todos los indicadores están dentro de los rangos normales.');
-            console.log('📋 Respuesta completa:', JSON.stringify(response, null, 2));
             this.cdr.detectChanges();
           }
         } else {
-          console.warn('⚠️ Respuesta de indicadores críticos del backend no exitosa:', response);
           this.criticalIndicators = [];
           this.cdr.detectChanges();
         }
       },
       error: (error) => {
-        console.error('❌ Error al cargar indicadores críticos desde el backend:', error);
-        console.error('❌ Detalles del error:', JSON.stringify(error, null, 2));
         this.criticalIndicators = [];
         this.cdr.detectChanges();
         // No mostrar error al usuario ya que es información no crítica
@@ -1368,15 +1183,12 @@ export class DashboardComponent implements OnInit, OnDestroy {
             recordDate: activity.recordDate,
             userName: activity.userName
           }));
-          console.log('Actividad reciente cargada desde el backend:', this.recentActivity.length, 'registros');
           this.cdr.detectChanges();
         } else {
-          console.warn('Respuesta de actividad reciente del backend no exitosa o sin datos:', response);
           this.recentActivity = [];
         }
       },
       error: (error) => {
-        console.error('Error al cargar actividad reciente desde el backend:', error);
         this.recentActivity = [];
       }
     });
@@ -1405,69 +1217,33 @@ export class DashboardComponent implements OnInit, OnDestroy {
 
   // Métodos para KPIs mejorados
   getAveragePerformance(): string {
-    console.log('🔍 DashboardComponent - getAveragePerformance iniciado');
-    
     const kpisToCheck = this.filteredKpis.length > 0 ? this.filteredKpis : this.kpis;
-    console.log('📊 KPIs a verificar para promedio:', {
-      filteredKpis: this.filteredKpis.length,
-      allKpis: this.kpis.length,
-      kpisToCheck: kpisToCheck.length
-    });
     
     if (!kpisToCheck || kpisToCheck.length === 0) {
-      console.log('⚠️ No hay KPIs para calcular promedio, retornando 0');
       return '0';
     }
 
     const validKpis = kpisToCheck.filter(kpi => {
       // Validar que el KPI tenga datos válidos
-      const isValid = kpi &&
+      return kpi &&
              kpi.goal > 0 &&
              kpi.value >= 0 &&
              !isNaN(kpi.goal) &&
              !isNaN(kpi.value);
-      
-      if (!isValid) {
-        console.log('⚠️ KPI inválido para promedio:', {
-          name: kpi?.name,
-          value: kpi?.value,
-          goal: kpi?.goal
-        });
-      }
-      
-      return isValid;
     });
 
-    console.log(`📈 KPIs válidos para promedio: ${validKpis.length} de ${kpisToCheck.length}`);
-
     if (validKpis.length === 0) {
-      console.log('⚠️ No hay KPIs válidos para calcular promedio, retornando 0');
       return '0';
     }
 
     const totalPerformance = validKpis.reduce((sum, kpi) => {
       const rawPerformance = (kpi.value / kpi.goal) * 100;
       const limitedPerformance = Math.round(Math.min(100, Math.max(0, rawPerformance))); // Limitar entre 0 y 100 y redondear
-      
-      console.log(`📊 KPI "${kpi.name}":`, {
-        value: kpi.value,
-        goal: kpi.goal,
-        ratio: (kpi.value / kpi.goal).toFixed(3),
-        rawPerformance: rawPerformance.toFixed(1) + '%',
-        limitedPerformance: limitedPerformance + '%'
-      });
-      
       return sum + limitedPerformance;
     }, 0);
 
     const average = totalPerformance / validKpis.length;
     const result = isNaN(average) ? '0' : Math.round(average).toString();
-    
-    console.log('✅ Promedio de rendimiento calculado:', {
-      totalPerformance: totalPerformance.toFixed(1),
-      validKpisCount: validKpis.length,
-      average: result + '%'
-    });
     
     return result;
   }
@@ -2095,12 +1871,6 @@ export class DashboardComponent implements OnInit, OnDestroy {
    * Maneja el cambio de filtros
    */
   onFilterChange(): void {
-    console.log('Filtros cambiados:', {
-      period: this.selectedPeriod,
-      area: this.selectedArea,
-      shift: this.selectedShift
-    });
-
     // Recargar datos desde el backend con los filtros aplicados
     this.loadDashboardDataWithFilters();
   }
@@ -2117,7 +1887,6 @@ export class DashboardComponent implements OnInit, OnDestroy {
     // Cargar áreas (sin filtros)
     const areasObservable = this.areaService.getAllAreas().pipe(
       catchError(error => {
-        console.error('Error al cargar áreas:', error);
         return of({ data: [] });
       })
     );
@@ -2125,7 +1894,6 @@ export class DashboardComponent implements OnInit, OnDestroy {
     forkJoin({
       kpis: kpisObservable.pipe(
         catchError(error => {
-          console.error('Error al cargar KPIs:', error);
           return of([]);
         })
       ),
@@ -2162,12 +1930,10 @@ export class DashboardComponent implements OnInit, OnDestroy {
 
           this.loading = false;
         } catch (error) {
-          console.error('Error al procesar datos del dashboard:', error);
           this.handleDashboardError(error);
         }
       },
       error: (error) => {
-        console.error('Error crítico al cargar datos del dashboard:', error);
         this.handleDashboardError(error);
       }
     });
@@ -2197,8 +1963,6 @@ export class DashboardComponent implements OnInit, OnDestroy {
 
       return true;
     });
-
-    console.log(`Filtros aplicados: ${this.filteredKpis.length} de ${this.kpis.length} KPIs`);
   }
 
   /**
@@ -2224,7 +1988,6 @@ export class DashboardComponent implements OnInit, OnDestroy {
    * Maneja la actualización de datos
    */
   onRefreshData(): void {
-    console.log('Actualizando datos del dashboard...');
     this.loadDashboardData();
   }
 
@@ -2249,13 +2012,6 @@ export class DashboardComponent implements OnInit, OnDestroy {
     // Usuarios no admin solo ven sus áreas asignadas
     const userAreaIds = this.authorizationService.getUserAreaIds();
     const filteredAreas = allAreas.filter(area => userAreaIds.includes(area.id));
-    
-    console.log('Áreas filtradas para usuario no admin:', {
-      totalAreas: allAreas.length,
-      userAreaIds: userAreaIds,
-      filteredAreas: filteredAreas.length,
-      areas: filteredAreas.map(a => a.name)
-    });
 
     return filteredAreas;
   }
@@ -2264,7 +2020,6 @@ export class DashboardComponent implements OnInit, OnDestroy {
    * Maneja la exportación de datos
    */
   onExportData(): void {
-    console.log('Exportando datos del dashboard...');
     // Aquí implementarías la lógica de exportación
     // Por ejemplo: generar PDF, Excel, etc.
 

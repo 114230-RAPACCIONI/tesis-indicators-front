@@ -26,6 +26,7 @@ export class HeaderComponent implements OnInit, OnDestroy {
   notificationsCount = 0;
   helpContent: HelpContent;
   private destroy$ = new Subject<void>();
+  private pollingInterval: any;
 
   // Evento para comunicar con el layout
   @Output() sidebarToggle = new EventEmitter<void>();
@@ -45,6 +46,7 @@ export class HeaderComponent implements OnInit, OnDestroy {
     this.loadUserProfile();
     this.initializeNotifications();
     this.initializeHelpContent();
+    this.startNotificationPolling();
 
     // Escuchar cambios en el localStorage para actualizar el perfil
     window.addEventListener('storage', () => {
@@ -60,7 +62,23 @@ export class HeaderComponent implements OnInit, OnDestroy {
   ngOnDestroy(): void {
     this.destroy$.next();
     this.destroy$.complete();
+    this.stopNotificationPolling();
     this.notificationService.disconnect();
+  }
+
+  private startNotificationPolling(): void {
+    // Actualizar notificaciones cada 30 segundos
+    this.pollingInterval = setInterval(() => {
+      this.notificationService.loadNotifications();
+      this.notificationService.loadUnreadCount();
+    }, 30000); // 30 segundos
+  }
+
+  private stopNotificationPolling(): void {
+    if (this.pollingInterval) {
+      clearInterval(this.pollingInterval);
+      this.pollingInterval = null;
+    }
   }
 
   private loadUserProfile(): void {

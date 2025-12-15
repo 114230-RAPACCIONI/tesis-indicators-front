@@ -26,8 +26,10 @@ export class NotificationsComponent implements OnInit, OnDestroy {
   private subscriptions: Subscription[] = [];
 
   ngOnInit(): void {
+    // Cargar notificaciones inmediatamente al iniciar desde NotificationService
+    this.loadNotifications();
+    // Inicializar SignalR para actualizaciones en tiempo real (en segundo plano)
     this.initializeSignalR();
-    this.subscribeToNotifications();
   }
 
   ngOnDestroy(): void {
@@ -37,25 +39,34 @@ export class NotificationsComponent implements OnInit, OnDestroy {
   private async initializeSignalR(): Promise<void> {
     try {
       await this.signalRService.startConnection();
+      // Suscribirse a SignalR solo para actualizaciones en tiempo real
+      this.subscribeToSignalRUpdates();
     } catch (error) {
-      console.error('Error initializing SignalR:', error);
-      this.toastService.error('Error al conectar con las notificaciones');
+      // Error silencioso - las notificaciones ya se cargaron desde NotificationService
     }
   }
 
-  private subscribeToNotifications(): void {
-    // Suscribirse a las notificaciones
+  private subscribeToSignalRUpdates(): void {
+    // Suscribirse a SignalR solo para recibir nuevas notificaciones en tiempo real
+    // No sobrescribir los datos cargados desde NotificationService
     const notificationsSub = this.signalRService.notifications$.subscribe(
       notifications => {
-        this.notifications = notifications.slice(0, 5); // Mostrar solo las 5 más recientes
-        this.totalCount = notifications.length;
+        // Solo actualizar si SignalR tiene más notificaciones que las actuales (nuevas llegaron)
+        if (notifications && notifications.length > this.totalCount) {
+          this.notifications = notifications.slice(0, 5);
+          this.totalCount = notifications.length;
+          // Recalcular contador de no leídas
+          this.unreadCount = notifications.filter(n => !n.isRead).length;
+        }
       }
     );
 
-    // Suscribirse al contador de no leídas
     const unreadCountSub = this.signalRService.unreadCount$.subscribe(
       count => {
-        this.unreadCount = count;
+        // Solo actualizar si SignalR tiene un valor válido y es mayor (nuevas notificaciones llegaron)
+        if (count !== null && count !== undefined && count > this.unreadCount) {
+          this.unreadCount = count;
+        }
       }
     );
 
@@ -69,8 +80,12 @@ export class NotificationsComponent implements OnInit, OnDestroy {
       this.notifications = this.notifications.map(n =>
         n.id === notificationId ? { ...n, isRead: true } : n
       );
+      // Actualizar contador
+      if (this.unreadCount > 0) {
+        this.unreadCount--;
+      }
     } catch (error) {
-      console.error('Error marking notification as read:', error);
+      // Error silencioso
     }
   }
 
@@ -156,6 +171,31 @@ export class NotificationsComponent implements OnInit, OnDestroy {
       case 'Low': return 'Baja';
       default: return priority;
     }
+  }
+
+  private loadNotifications(): void {
+    this.loading = true;
+    // Cargar notificaciones y contador de no leídas
+    this.notificationService.loadNotifications();
+    this.notificationService.loadUnreadCount();
+    
+    // Suscribirse a las notificaciones del servicio
+    const serviceNotificationsSub = this.notificationService.notifications$.subscribe(
+      notifications => {
+        this.notifications = notifications.slice(0, 5); // Mostrar solo las 5 más recientes
+        this.totalCount = notifications.length;
+        this.loading = false;
+      }
+    );
+
+    // Suscribirse al contador de no leídas del servicio
+    const serviceUnreadCountSub = this.notificationService.unreadCount$.subscribe(
+      count => {
+        this.unreadCount = count;
+      }
+    );
+
+    this.subscriptions.push(serviceNotificationsSub, serviceUnreadCountSub);
   }
 
   refreshNotifications(): void {

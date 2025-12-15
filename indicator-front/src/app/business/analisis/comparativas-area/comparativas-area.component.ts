@@ -41,6 +41,25 @@ interface ResultadosComparativa {
   recomendaciones: Recomendacion[];
 }
 
+/**
+ * Componente para comparativas de áreas
+ * 
+ * IMPORTANTE - Nota sobre el modelo de datos:
+ * En el modelo actual, cada indicador pertenece a UNA SOLA área (relación muchos-a-uno).
+ * Sin embargo, este componente permite comparar múltiples áreas con un solo indicador.
+ * 
+ * Esto funciona de la siguiente manera:
+ * - El backend debe buscar registros del mismo TIPO de indicador en diferentes áreas
+ * - Por ejemplo: Si se selecciona "Tasa de Cesáreas", el sistema buscará este indicador
+ *   (o indicadores similares) en cada una de las áreas seleccionadas
+ * - La comparación se hace sobre el VALOR del indicador en cada área, no sobre el indicador mismo
+ * 
+ * Alternativamente, si el modelo permite que el mismo indicador tenga registros en múltiples áreas
+ * (a través de una relación muchos-a-muchos o registros asociados), entonces la comparación
+ * es directa: se comparan los valores del mismo indicador medido en diferentes áreas.
+ * 
+ * NOTA: Actualmente el backend retorna datos simulados (ver ComparisonServiceImpl.cs en el backend)
+ */
 @Component({
   selector: 'app-comparativas-area',
   standalone: true,
@@ -86,16 +105,25 @@ export class ComparativasAreaComponent implements OnInit {
   }
 
   generarComparativa(): void {
-    if (this.configForm.invalid) return;
-
-    // Verificar que al menos una área esté seleccionada
-    const areasSeleccionadas = this.obtenerAreasSeleccionadas();
-    if (areasSeleccionadas.length < 2) {
-      this.toastService.showError('Selecciona al menos 2 áreas para comparar');
+    if (this.configForm.invalid) {
+      this.toastService.showError('Por favor completa todos los campos requeridos');
       return;
     }
 
-    
+    // Verificar que al menos 2 áreas estén seleccionadas
+    const areasSeleccionadas = this.obtenerAreasSeleccionadas();
+    if (areasSeleccionadas.length < 2) {
+      this.toastService.showError('Debes seleccionar al menos 2 áreas para realizar la comparación');
+      return;
+    }
+
+    // Verificar que se haya seleccionado un indicador
+    if (!this.configForm.value.indicador) {
+      this.toastService.showError('Debes seleccionar un indicador para comparar');
+      return;
+    }
+
+    this.loadingService.show();
 
     // Llamada real al servicio del backend
     const config = this.configForm.value;
@@ -109,6 +137,7 @@ export class ComparativasAreaComponent implements OnInit {
     // Llamada real al servicio de comparativas
     this.comparisonService.compareAreas(request).subscribe({
       next: (response) => {
+        this.loadingService.hide();
         if (response.success && response.data) {
           this.resultados = this.mapearResultadosServidor(response.data);
           this.crearGraficoComparativa();
@@ -116,16 +145,15 @@ export class ComparativasAreaComponent implements OnInit {
         } else {
           throw new Error(response.message || 'Error en la comparación de áreas');
         }
-        
       },
       error: (error) => {
+        this.loadingService.hide();
         console.error('Error en comparativa de áreas:', error);
-        this.toastService.showError('Error al generar comparativa. Usando datos simulados.');
+        this.toastService.showError('Error al generar comparativa desde el servidor. Usando datos simulados.');
         
         // Fallback a datos simulados
         this.resultados = this.generarResultadosSimulados(areasSeleccionadas);
         this.crearGraficoComparativa();
-        
       }
     });
   }
@@ -479,72 +507,104 @@ export class ComparativasAreaComponent implements OnInit {
 
   private getAreaIds(areas: string[]): number[] {
     // Mapeo de áreas a IDs reales (cuando esté disponible)
+    // Nota: Normalizamos los nombres para el mapeo
     const areaMap: { [key: string]: number } = {
       'maternidad': 1,
+      'neonatología': 2,
       'neonatologia': 2,
+      'uci neonatal': 3,
       'uci': 3,
+      'quirúrgico': 4,
       'quirurgico': 4,
       'ambulatorio': 5,
       'pediatria': 6,
       'cardiologia': 7,
       'oncologia': 8
     };
-    return areas.map(area => areaMap[area] || 1);
+    
+    return areas.map(area => {
+      const normalizedArea = area.toLowerCase().trim();
+      return areaMap[normalizedArea] || areaMap[area.toLowerCase()] || 1;
+    });
   }
 
-  private mapearResultadosServidor(data: AreaComparison): any {
+  /**
+   * Traduce estados del backend (en inglés) al español para la interfaz
+   */
+  private traducirEstado(estado: string): 'excelente' | 'bueno' | 'regular' | 'mejorable' {
+    const estadoNormalizado = estado.toLowerCase().trim();
+    
+    const traducciones: { [key: string]: 'excelente' | 'bueno' | 'regular' | 'mejorable' } = {
+      'excellent': 'excelente',
+      'good': 'bueno',
+      'average': 'regular',
+      'needs_improvement': 'mejorable',
+      'needs improvement': 'mejorable',
+      // También soporta estados ya en español (por si acaso)
+      'excelente': 'excelente',
+      'bueno': 'bueno',
+      'regular': 'regular',
+      'mejorable': 'mejorable'
+    };
+    
+    return traducciones[estadoNormalizado] || 'regular';
+  }
+
+  /**
+   * Traduce prioridades del backend al español
+   */
+  private traducirPrioridad(prioridad: string): 'alta' | 'media' | 'baja' {
+    const prioridadNormalizada = prioridad.toLowerCase().trim();
+    
+    const traducciones: { [key: string]: 'alta' | 'media' | 'baja' } = {
+      'high': 'alta',
+      'medium': 'media',
+      'low': 'baja',
+      // También soporta prioridades ya en español
+      'alta': 'alta',
+      'media': 'media',
+      'baja': 'baja'
+    };
+    
+    return traducciones[prioridadNormalizada] || 'media';
+  }
+
+  private mapearResultadosServidor(data: AreaComparison): ResultadosComparativa {
     return {
-      indicador: data.indicator,
-      periodo: data.period,
-      unidad: data.unit,
       mejorArea: {
         nombre: data.bestArea.name,
-        valor: data.bestArea.value,
-        areaId: data.bestArea.areaId
+        valor: data.bestArea.value
       },
       areaOportunidad: {
         nombre: data.opportunityArea.name,
-        valor: data.opportunityArea.value,
-        areaId: data.opportunityArea.areaId
+        valor: data.opportunityArea.value
       },
       variabilidad: data.variability,
       descripcionVariabilidad: data.variabilityDescription,
+      unidad: data.unit,
+      // Mapear y traducir estados del ranking
       ranking: data.ranking.map(area => ({
-        areaId: area.areaId,
         nombre: area.areaName,
         valor: area.value,
         desviacion: area.deviation,
-        estado: area.status,
-        tendencia: area.trend,
-        objetivo: area.target,
-        rendimiento: area.performance
+        estado: this.traducirEstado(area.status)
       })),
+      // Mapear brechas y traducir tipo si es necesario
       brechas: data.gaps.map(gap => ({
         titulo: gap.title,
         valor: gap.value,
-        tipo: gap.type,
+        tipo: gap.type === 'positive' ? 'positiva' : 'negativa',
         descripcion: gap.description,
         area1: gap.area1,
-        area2: gap.area2,
-        impacto: gap.impact
+        area2: gap.area2
       })),
+      // Mapear recomendaciones y traducir prioridades
       recomendaciones: data.recommendations.map(rec => ({
-        areaId: rec.areaId,
-        nombreArea: rec.areaName,
-        prioridad: rec.priority,
+        area: rec.areaName,
+        prioridad: this.traducirPrioridad(rec.priority),
         descripcion: rec.description,
-        acciones: rec.actions,
-        mejoraEsperada: rec.expectedImprovement,
-        plazo: rec.timeframe
-      })),
-      resumen: {
-        totalAreas: data.summary.totalAreas,
-        sobreObjetivo: data.summary.aboveTarget,
-        bajoObjetivo: data.summary.belowTarget,
-        rendimientoPromedio: data.summary.averagePerformance,
-        mejorRendimiento: data.summary.bestPerformance,
-        peorRendimiento: data.summary.worstPerformance
-      }
+        acciones: rec.actions || []
+      }))
     };
   }
 }
