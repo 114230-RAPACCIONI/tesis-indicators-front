@@ -673,6 +673,32 @@ small.text-muted {
 }
 
 /* ================================================
+   ESTADO DE CARGA
+   ================================================ */
+.loading-state {
+  background: white;
+  border-radius: var(--radio-xl);
+  padding: 4rem 2rem;
+  box-shadow: var(--sombra-media);
+  margin-top: 2rem;
+  animation: fadeIn 0.3s ease-out;
+}
+
+.loading-state .spinner-border {
+  border-width: 0.25rem;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ================================================
    ALERTAS
    ================================================ */
 .alert {

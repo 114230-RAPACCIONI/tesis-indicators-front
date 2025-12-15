@@ -35,11 +35,15 @@ export class LayoutComponent implements AfterViewInit, OnDestroy {
   public sidebarCollapsed = false;
 
   constructor(private cdr: ChangeDetectorRef) {
-    // Escuchar cambios de navegación para forzar detección de cambios
+    // Escuchar cambios de navegación para forzar detección de cambios y limpiar loading
     this.router.events.pipe(
       filter(event => event instanceof NavigationEnd),
       takeUntil(this.destroy$)
     ).subscribe(() => {
+      // Limpiar cualquier estado de loading que pueda haber quedado de navegaciones anteriores
+      // Esto asegura que al navegar a un componente, no haya loadings activos
+      this.loadingService.clearAll();
+      
       // Forzar detección de cambios después de la navegación
       setTimeout(() => {
         this.cdr.detectChanges();

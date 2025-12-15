@@ -94,6 +94,19 @@
     </div>
   </div>
 
+  <!-- Estado de Carga -->
+  @if (loading) {
+    <div class="loading-state">
+      <div class="text-center py-5">
+        <div class="spinner-border text-primary" style="width: 3rem; height: 3rem;" role="status">
+          <span class="visually-hidden">Cargando...</span>
+        </div>
+        <p class="mt-3 text-muted fw-semibold">Buscando datos de comparación...</p>
+        <small class="text-muted">Esto puede tardar unos segundos</small>
+      </div>
+    </div>
+  }
+
   <!-- Resultado de Benchmarking -->
   @if (hasSearched && !loading) {
     @if (benchmarkData) {
@@ -102,9 +115,12 @@
         <div class="internal-value-card">
           <div class="card border-0 shadow">
             <div class="card-body text-center">
-              <h6 class="text-muted mb-2">Tu Valor</h6>
-              <h2 class="display-4 mb-2">{{ benchmarkData.internalValue }}</h2>
+              <h6 class="text-muted mb-2">TU VALOR</h6>
+              <h2 class="display-4 mb-2">{{ formatNumber(benchmarkData.internalValue) }}</h2>
               <span class="indicator-label">{{ getSelectedIndicatorInfo()?.label }}</span>
+              @if (getSelectedIndicatorInfo()?.unit) {
+                <small class="text-white-50 d-block mt-1">{{ getSelectedIndicatorInfo()?.unit }}</small>
+              }
               <div class="mt-3">
                 <span [ngClass]="['status-badge', getStatusClass(benchmarkData.status)]">
                   <i [class]="getStatusIcon(benchmarkData.status)"></i>
@@ -126,7 +142,7 @@
                 </div>
                 <div class="card-body">
                   <div class="comparison-value">
-                    {{ benchmarkData.internationalAverage }}
+                    {{ formatNumber(benchmarkData.internationalAverage) }}
                   </div>
                   <div class="comparison-info">
                     <small class="text-muted">{{ benchmarkData.internationalSource }}</small>
@@ -156,7 +172,7 @@
                 </div>
                 <div class="card-body">
                   <div class="comparison-value">
-                    {{ benchmarkData.nationalAverage }}
+                    {{ formatNumber(benchmarkData.nationalAverage) }}
                   </div>
                   <div class="comparison-info">
                     <small class="text-muted">{{ benchmarkData.nationalSource }}</small>
@@ -185,7 +201,7 @@
                 </div>
                 <div class="card-body">
                   <div class="comparison-value">
-                    {{ benchmarkData.regionalAverage }}
+                    {{ formatNumber(benchmarkData.regionalAverage) }}
                   </div>
                   <div class="comparison-info">
                     <small class="text-muted">{{ benchmarkData.regionalScope }}</small>

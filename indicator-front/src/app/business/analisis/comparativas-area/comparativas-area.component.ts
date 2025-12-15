@@ -102,6 +102,8 @@ export class ComparativasAreaComponent implements OnInit {
 
   ngOnInit(): void {
     // Inicializar formulario sin datos hardcodeados
+    // Limpiar cualquier estado de loading que pueda haber quedado de navegaciones anteriores
+    this.loadingService.clearAll();
   }
 
   generarComparativa(): void {

@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
-import { Observable, catchError, map, of } from 'rxjs';
+import { Observable, catchError, map, of, timeout, throwError } from 'rxjs';
 import { environment } from '../../../environmets/environment';
 import {
   ApiResponse,
@@ -36,9 +36,17 @@ export class ExternalBenchmarkService {
       `${this.apiUrl}/comparison/${indicatorType}`,
       { params }
     ).pipe(
+      timeout(30000), // Timeout de 30 segundos
       map(response => response.success ? response.data : null),
       catchError(error => {
         console.error('Error al obtener benchmark:', error);
+        
+        // Si es un error de timeout, lanzamos un error específico
+        if (error.name === 'TimeoutError' || error.message?.includes('timeout')) {
+          return throwError(() => new Error('La solicitud tardó demasiado. Por favor, intente nuevamente.'));
+        }
+        
+        // Para otros errores, retornamos null para mantener compatibilidad
         return of(null);
       })
     );
