@@ -894,18 +894,12 @@ export class AlertasActivasComponent implements OnInit {
       next: (response: any) => {
         console.log('✅ Alerta escalada exitosamente:', response);
 
-        // Actualizar el estado en la lista local
-        const alertaIndex = this.alertas.findIndex(a => a.id === this.alertaSeleccionada!.id);
-        if (alertaIndex !== -1) {
-          this.alertas[alertaIndex].estado = 'escalada';
-        }
-
         this.loadingService.hide();
         this.toastService.showSuccess('Alerta escalada exitosamente');
         this.cerrarModalGestion();
 
-        // Actualizar resumen sin recargar toda la página
-        this.cargarResumenCompleto();
+        // Recargar alertas desde el backend para obtener la nueva severidad actualizada
+        this.cargarAlertas();
       },
       error: (error: any) => {
         console.error('❌ Error al escalar alerta:', error);
