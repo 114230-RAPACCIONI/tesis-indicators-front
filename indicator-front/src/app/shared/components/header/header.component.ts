@@ -6,6 +6,7 @@ import { HelpService, HelpContent } from '../../../core/services/help.service';
 import { Subject, takeUntil } from 'rxjs';
 import { NgClass } from '@angular/common';
 import { NotificationsComponent } from '../notifications/notifications.component';
+import { AlertsComponent } from '../alerts/alerts.component';
 import { DomSanitizer } from '@angular/platform-browser';
 import {environment} from '../../../../environmets/environment';
 
@@ -15,7 +16,8 @@ import {environment} from '../../../../environmets/environment';
   imports: [
     NgClass,
     RouterLink,
-    NotificationsComponent
+    NotificationsComponent,
+    AlertsComponent
   ],
   styleUrls: ['./header.component.css']
 })

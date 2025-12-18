@@ -1,0 +1,117 @@
+<div class="dropdown alert-center">
+  <button
+    type="button"
+    class="alert-trigger"
+    title="Alertas"
+    aria-label="Alertas"
+    data-bs-toggle="dropdown"
+    aria-expanded="false"
+    aria-haspopup="true">
+    <span class="alert-trigger__icon">
+      <i class="bi bi-exclamation-triangle" [ngClass]="{ 'text-danger': activeCount > 0 }"></i>
+    </span>
+    @if (activeCount > 0) {
+      <span class="alert-trigger__badge">
+        {{ activeCount > 99 ? '99+' : activeCount }}
+      </span>
+    }
+  </button>
+
+  <div class="dropdown-menu dropdown-menu-end alert-panel">
+    <div class="alert-panel__header">
+      <div>
+        <p class="alert-panel__title">Alertas Críticas</p>
+        <p class="alert-panel__subtitle">
+          {{ activeCount }} crítica{{ activeCount !== 1 ? 's' : '' }} activa{{ activeCount !== 1 ? 's' : '' }}
+          @if (totalCount > activeCount) {
+            <span class="text-muted">({{ totalCount }} total)</span>
+          }
+        </p>
+      </div>
+      <div class="alert-panel__toolbar">
+        <button
+          type="button"
+          class="btn-icon"
+          (click)="refreshAlerts()"
+          [disabled]="loading"
+          title="Actualizar">
+          <i class="bi bi-arrow-clockwise" [class.is-rotating]="loading"></i>
+        </button>
+      </div>
+    </div>
+
+    <div class="alert-panel__divider"></div>
+
+    <div class="alert-panel__body" role="list">
+      @if (loading) {
+        <div class="alert-panel__state">
+          <div class="spinner-border text-danger" role="status">
+            <span class="visually-hidden">Cargando...</span>
+          </div>
+          <p class="alert-panel__state-text">Cargando alertas...</p>
+        </div>
+      } @else if (alerts.length === 0) {
+        <div class="alert-panel__state">
+          <i class="bi bi-shield-check text-success"></i>
+          <p class="alert-panel__state-text">No hay alertas críticas activas</p>
+        </div>
+      } @else {
+        @for (alert of alerts; track alert.id) {
+          <article
+            class="alert-card"
+            role="listitem"
+            [class.alert-card--critical]="alert.severity === 'Critical'">
+            <div class="alert-card__icon">
+              <i class="bi" [ngClass]="getTypeIcon(alert.type)" [ngClass]="getTypeClass(alert.type)"></i>
+            </div>
+
+            <div class="alert-card__content">
+              <div class="alert-card__header">
+                <p class="alert-card__title">{{ alert.title }}</p>
+                <div class="alert-card__labels">
+                  <span
+                    class="badge badge-sm"
+                    [ngClass]="getSeverityClass(alert.severity)">
+                    {{ getSeverityDisplayName(alert.severity) }}
+                  </span>
+                </div>
+              </div>
+
+              <p class="alert-card__message">
+                {{ alert.message }}
+              </p>
+
+              @if (alert.indicatorName) {
+                <p class="alert-card__indicator">
+                  <i class="bi bi-graph-up me-1"></i>
+                  Indicador: {{ alert.indicatorName }}
+                </p>
+              }
+
+              <div class="alert-card__meta">
+                <span class="alert-card__time">
+                  <i class="bi bi-clock me-1"></i>
+                  {{ formatDate(alert.alertDate) }}
+                </span>
+              </div>
+            </div>
+          </article>
+        }
+      }
+    </div>
+
+    <div class="alert-panel__divider"></div>
+
+    <div class="alert-panel__footer">
+      <a class="btn btn-danger w-100" routerLink="/alertas/activas">
+        <i class="bi bi-exclamation-triangle me-2"></i>
+        Ver todas las alertas
+      </a>
+      @if (activeCount > 5) {
+        <p class="alert-panel__hint">
+          Mostrando 5 de {{ activeCount }} alertas críticas
+        </p>
+      }
+    </div>
+  </div>
+</div>
