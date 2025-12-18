@@ -1637,6 +1637,27 @@ input:disabled {
   margin-bottom: 1rem;
 }
 
+.metrics-empty {
+  text-align: center;
+  padding: 3rem;
+  color: #718096;
+}
+
+.metrics-empty i {
+  font-size: 3rem;
+  margin-bottom: 1rem;
+  display: block;
+}
+
+.metrics-empty p {
+  font-size: 1.1rem;
+  margin-bottom: 0.5rem;
+}
+
+.metrics-empty .small {
+  font-size: 0.9rem;
+}
+
 /* Report Generation Section */
 .report-generation-section {
   padding: 0 1rem;

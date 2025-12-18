@@ -22,14 +22,16 @@
         </div>
       </div>
       <div class="header-actions">
-        <button class="btn btn-outline-light btn-sm" (click)="toggleMetrics()" title="Ver métricas de uso">
-          <i class="bi bi-graph-up"></i>
-          Métricas
-        </button>
-        <button class="btn btn-outline-light btn-sm" (click)="testConnection()" title="Test de conexión">
-          <i class="bi bi-plug"></i>
-          Test
-        </button>
+        @if (isAdmin) {
+          <button class="btn btn-outline-light btn-sm" (click)="toggleMetrics()" title="Ver métricas de uso">
+            <i class="bi bi-graph-up"></i>
+            Métricas
+          </button>
+          <button class="btn btn-outline-light btn-sm" (click)="testConnection()" title="Test de conexión">
+            <i class="bi bi-plug"></i>
+            Test
+          </button>
+        }
         <button class="btn btn-outline-danger btn-sm" (click)="clearChatHistory()" [disabled]="conversation.length === 0">
           <i class="bi bi-trash3"></i>
           Limpiar
@@ -257,64 +259,78 @@
         </div>
 
         <div class="metrics-body">
-          @if (metricsData) {
-            <div class="metrics-grid">
-              <div class="metric-card">
-                <div class="metric-icon"><i class="bi bi-chat-dots"></i></div>
-                <div class="metric-content">
-                  <div class="metric-value">{{ metricsData.totalRequests || 0 }}</div>
-                  <div class="metric-label">Consultas Totales</div>
-                </div>
-              </div>
-
-              <div class="metric-card">
-                <div class="metric-icon"><i class="bi bi-cpu"></i></div>
-                <div class="metric-content">
-                  <div class="metric-value">{{ (metricsData.totalInputTokens || 0) + (metricsData.totalOutputTokens || 0) }}</div>
-                  <div class="metric-label">Tokens Usados</div>
-                </div>
-              </div>
-
-              <div class="metric-card">
-                <div class="metric-icon"><i class="bi bi-currency-dollar"></i></div>
-                <div class="metric-content">
-                  <div class="metric-value">${{ (metricsData.totalCost || 0).toFixed(4) }}</div>
-                  <div class="metric-label">Costo Total</div>
-                </div>
-              </div>
-
-              <div class="metric-card">
-                <div class="metric-icon"><i class="bi bi-lightning-charge"></i></div>
-                <div class="metric-content">
-                  <div class="metric-value">{{ metricsData.cachedRequests || 0 }}</div>
-                  <div class="metric-label">Respuestas en Caché</div>
-                </div>
-              </div>
-            </div>
-
-            @if (costProjection) {
-              <div class="cost-projection">
-                <h4><i class="bi bi-graph-up-arrow"></i> Proyección de Costos (30 días)</h4>
-                <div class="projection-grid">
-                  <div class="projection-item">
-                    <span class="projection-label">Costo Proyectado:</span>
-                    <span class="projection-value">${{ (costProjection.projectedCost || 0).toFixed(2) }}</span>
-                  </div>
-                  <div class="projection-item">
-                    <span class="projection-label">Promedio Diario:</span>
-                    <span class="projection-value">${{ (costProjection.averageDailyCost || 0).toFixed(4) }}</span>
-                  </div>
-                  <div class="projection-item">
-                    <span class="projection-label">Tasa de Caché:</span>
-                    <span class="projection-value">{{ (costProjection.cacheHitRate || 0).toFixed(1) }}%</span>
-                  </div>
-                </div>
-              </div>
-            }
-          } @else {
+          @if (loading && !metricsData) {
             <div class="metrics-loading">
               <i class="bi bi-hourglass-split"></i>
               <p>Cargando métricas...</p>
+            </div>
+          } @else if (metricsData) {
+            @if (metricsData.totalRequests === 0) {
+              <div class="metrics-empty">
+                <i class="bi bi-info-circle text-info"></i>
+                <p class="mb-0">No hay métricas registradas aún</p>
+                <p class="text-muted small">Las métricas se generan cuando se usa el asistente</p>
+              </div>
+            } @else {
+              <div class="metrics-grid">
+                <div class="metric-card">
+                  <div class="metric-icon"><i class="bi bi-chat-dots"></i></div>
+                  <div class="metric-content">
+                    <div class="metric-value">{{ metricsData.totalRequests || 0 }}</div>
+                    <div class="metric-label">Consultas Totales</div>
+                  </div>
+                </div>
+
+                <div class="metric-card">
+                  <div class="metric-icon"><i class="bi bi-cpu"></i></div>
+                  <div class="metric-content">
+                    <div class="metric-value">{{ (metricsData.totalInputTokens || 0) + (metricsData.totalOutputTokens || 0) }}</div>
+                    <div class="metric-label">Tokens Usados</div>
+                  </div>
+                </div>
+
+                <div class="metric-card">
+                  <div class="metric-icon"><i class="bi bi-currency-dollar"></i></div>
+                  <div class="metric-content">
+                    <div class="metric-value">${{ (metricsData.totalCost || 0).toFixed(4) }}</div>
+                    <div class="metric-label">Costo Total</div>
+                  </div>
+                </div>
+
+                <div class="metric-card">
+                  <div class="metric-icon"><i class="bi bi-lightning-charge"></i></div>
+                  <div class="metric-content">
+                    <div class="metric-value">{{ metricsData.cachedRequests || 0 }}</div>
+                    <div class="metric-label">Respuestas en Caché</div>
+                  </div>
+                </div>
+              </div>
+
+              @if (costProjection) {
+                <div class="cost-projection">
+                  <h4><i class="bi bi-graph-up-arrow"></i> Proyección de Costos (30 días)</h4>
+                  <div class="projection-grid">
+                    <div class="projection-item">
+                      <span class="projection-label">Costo Proyectado:</span>
+                      <span class="projection-value">${{ (costProjection.projectedCost || 0).toFixed(2) }}</span>
+                    </div>
+                    <div class="projection-item">
+                      <span class="projection-label">Promedio Diario:</span>
+                      <span class="projection-value">${{ (costProjection.averageDailyCost || 0).toFixed(4) }}</span>
+                    </div>
+                    <div class="projection-item">
+                      <span class="projection-label">Tasa de Caché:</span>
+                      <span class="projection-value">{{ (costProjection.cacheHitRate || 0).toFixed(1) }}%</span>
+                    </div>
+                  </div>
+                </div>
+              }
+            }
+          } @else {
+            <div class="metrics-empty">
+              <i class="bi bi-exclamation-triangle text-warning"></i>
+              <p class="mb-0">No se pudieron cargar las métricas</p>
+              <p class="text-muted small">Por favor intenta nuevamente</p>
             </div>
           }
         </div>

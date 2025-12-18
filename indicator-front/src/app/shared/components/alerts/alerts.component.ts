@@ -24,12 +24,15 @@ export class AlertsComponent implements OnInit, OnDestroy {
   loading = false;
   private subscriptions: Subscription[] = [];
   private refreshInterval?: Subscription;
+  private isLoadingAlerts = false; // Flag para evitar múltiples llamadas simultáneas
 
   ngOnInit(): void {
     this.loadAlerts();
-    // Refrescar alertas cada 30 segundos
-    this.refreshInterval = interval(30000).subscribe(() => {
-      this.loadAlerts();
+    // Refrescar alertas cada 2 minutos (120 segundos) para reducir carga
+    this.refreshInterval = interval(120000).subscribe(() => {
+      if (!this.isLoadingAlerts) {
+        this.loadAlerts();
+      }
     });
   }
 
@@ -41,6 +44,12 @@ export class AlertsComponent implements OnInit, OnDestroy {
   }
 
   private loadAlerts(): void {
+    // Evitar múltiples llamadas simultáneas
+    if (this.isLoadingAlerts) {
+      return;
+    }
+
+    this.isLoadingAlerts = true;
     this.loading = true;
     
     // Obtener área del usuario si no es admin
@@ -69,13 +78,19 @@ export class AlertsComponent implements OnInit, OnDestroy {
           this.totalCount = 0;
         }
         this.loading = false;
+        this.isLoadingAlerts = false;
       },
       error: (error) => {
         console.error('Error al cargar alertas:', error);
+        // Si es rate limit, no mostrar error pero esperar más tiempo
+        if (error.status === 429) {
+          console.warn('Rate limit alcanzado, esperando antes de reintentar...');
+        }
         this.alerts = [];
         this.activeCount = 0;
         this.totalCount = 0;
         this.loading = false;
+        this.isLoadingAlerts = false;
       }
     });
   }
@@ -154,10 +169,8 @@ export class AlertsComponent implements OnInit, OnDestroy {
   }
 
   refreshAlerts(): void {
-    this.loading = true;
+    // Forzar recarga ignorando el flag
+    this.isLoadingAlerts = false;
     this.loadAlerts();
-    setTimeout(() => {
-      this.loading = false;
-    }, 1000);
   }
 }

@@ -69,11 +69,12 @@ export class HeaderComponent implements OnInit, OnDestroy {
   }
 
   private startNotificationPolling(): void {
-    // Actualizar notificaciones cada 30 segundos
+    // Actualizar notificaciones cada 2 minutos (120 segundos) para reducir carga
+    // SignalR ya maneja las actualizaciones en tiempo real, así que el polling es solo backup
     this.pollingInterval = setInterval(() => {
       this.notificationService.loadNotifications();
       this.notificationService.loadUnreadCount();
-    }, 30000); // 30 segundos
+    }, 120000); // 120 segundos (2 minutos)
   }
 
   private stopNotificationPolling(): void {

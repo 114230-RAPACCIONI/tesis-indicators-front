@@ -5,6 +5,7 @@ import { Router } from '@angular/router';
 import { AssistantService, AskRequest, AssistantResponse, ChatHistory, AssistantSuggestion, LlmUsageSummary, LlmCostProjection, ChatMessage } from '../../core/services/assistant.service';
 import { LoadingService } from '../../core/services/loading.service';
 import { ToastService } from '../../core/services/toast.service';
+import { AuthorizationService } from '../../core/services/authorization.service';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import { forkJoin } from 'rxjs';
 
@@ -31,6 +32,7 @@ export class AssistantComponent implements OnInit {
   private readonly location = inject(Location);
   private readonly router = inject(Router);
   private readonly sanitizer = inject(DomSanitizer);
+  private readonly authorizationService = inject(AuthorizationService);
 
   @ViewChild('chatArea') chatArea?: ElementRef<HTMLDivElement>;
   @ViewChild('reportContent') reportContent?: ElementRef<HTMLDivElement>;
@@ -51,10 +53,14 @@ export class AssistantComponent implements OnInit {
   generatingReport = false;
   reportContext: string = '';
   generatedReport: string = '';
+  isAdmin = false;
 
   private readonly maxContextMessages = 12;
 
   ngOnInit(): void {
+    // Verificar si el usuario es admin
+    this.isAdmin = this.authorizationService.isAdmin();
+    
     // Inicializar conversación vacía (sin historial)
     this.conversation = [];
     this.lastResponse = null;
@@ -539,7 +545,11 @@ export class AssistantComponent implements OnInit {
 
   toggleMetrics(): void {
     this.showMetrics = !this.showMetrics;
-    if (this.showMetrics && !this.metricsData) {
+    // Siempre cargar métricas cuando se abre el modal
+    if (this.showMetrics) {
+      // Resetear datos para forzar recarga
+      this.metricsData = null;
+      this.costProjection = null;
       this.loadMetrics();
     }
   }
@@ -549,26 +559,59 @@ export class AssistantComponent implements OnInit {
   }
 
   loadMetrics(): void {
+    if (!this.isAdmin) {
+      this.toastService.warning('Solo los administradores pueden ver las métricas');
+      this.showMetrics = false;
+      return;
+    }
+
+    this.loading = true;
+    console.log('🔍 Cargando métricas... isAdmin:', this.isAdmin);
+
     this.assistantService.getLlmMetricsToday().subscribe({
       next: (response) => {
+        console.log('📊 Respuesta de métricas:', response);
+        this.loading = false;
         if (response.success) {
           this.metricsData = response.data;
+          console.log('✅ Métricas cargadas:', this.metricsData);
+        } else {
+          console.error('❌ Error en respuesta:', response.message);
+          this.toastService.error(response.message || 'Error al cargar métricas');
+          this.metricsData = null;
         }
       },
       error: (error) => {
-        console.error('Error loading metrics:', error);
-        this.toastService.error('Error al cargar métricas');
+        this.loading = false;
+        console.error('❌ Error loading metrics:', error);
+        console.error('Error completo:', {
+          status: error.status,
+          statusText: error.statusText,
+          message: error.message,
+          error: error.error
+        });
+        if (error.status === 403 || error.status === 401) {
+          this.toastService.error('No tienes permisos para ver las métricas');
+          this.showMetrics = false;
+        } else if (error.status === 0) {
+          this.toastService.error('No se pudo conectar con el servidor');
+        } else {
+          this.toastService.error(`Error al cargar métricas: ${error.error?.message || error.message || 'Error desconocido'}`);
+        }
+        this.metricsData = null;
       }
     });
 
     this.assistantService.getLlmCostProjection(30).subscribe({
       next: (response) => {
+        console.log('💰 Respuesta de proyección:', response);
         if (response.success) {
           this.costProjection = response.data;
         }
       },
       error: (error) => {
-        console.error('Error loading cost projection:', error);
+        console.error('❌ Error loading cost projection:', error);
+        // No mostrar error para la proyección, es opcional
       }
     });
   }
@@ -598,6 +641,8 @@ export class AssistantComponent implements OnInit {
 
   testConnection(): void {
     this.loading = true;
+    this.toastService.info('Probando conexión con el asistente...');
+    
     this.assistantService.testConnection().subscribe({
       next: (response) => {
         this.toastService.success(`Test exitoso: ${response.status}`);
@@ -605,7 +650,13 @@ export class AssistantComponent implements OnInit {
       },
       error: (error) => {
         console.error('Error testing connection:', error);
-        this.toastService.error('Error en la conexión con el asistente');
+        if (error.status === 403 || error.status === 401) {
+          this.toastService.error('No tienes permisos para realizar el test');
+        } else if (error.status === 0) {
+          this.toastService.error('No se pudo conectar con el servidor');
+        } else {
+          this.toastService.error(`Error en la conexión: ${error.message || 'Error desconocido'}`);
+        }
       },
       complete: () => {
         this.loading = false;
