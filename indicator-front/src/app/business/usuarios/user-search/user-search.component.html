@@ -71,7 +71,7 @@
   <div class="user-result">
     <div class="avatar">
       @if (user.profilePicturePath) {
-        <img [src]="user.profilePicturePath" alt="Foto de perfil">
+        <img [src]="getProfileImageUrl()" alt="Foto de perfil">
       } @else {
         <div class="placeholder">{{ (user.name.charAt(0) || '') + (user.lastName.charAt(0) || '') }}</div>
       }

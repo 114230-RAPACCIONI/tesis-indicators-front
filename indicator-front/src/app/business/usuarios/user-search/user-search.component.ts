@@ -7,6 +7,7 @@ import { ToastService } from '../../../core/services/toast.service';
 import {BadgeComponent} from '../../../shared/components/badges/badges.component';
 import {Router, RouterLink} from '@angular/router';
 import { LoadingService } from '../../../core/services/loading.service';
+import {environment} from '../../../../environmets/environment';
 
 @Component({
   selector: 'app-user-search',
@@ -31,7 +32,7 @@ export class UserSearchComponent {
 
   onSearch(): void {
     if (this.searchForm.valid) {
-      
+
       this.user = null;
       this.searched = false;
 
@@ -39,7 +40,7 @@ export class UserSearchComponent {
 
       this.userService.getUserByEmail(email!).subscribe({
         next: (response) => {
-          
+
           if (response.success && response.data) {
             this.user = response.data;
             this.searched = true;
@@ -50,7 +51,7 @@ export class UserSearchComponent {
           }
         },
         error: (error) => {
-          
+
           this.searched = true;
           console.error('Error al buscar usuario:', error);
         }
@@ -64,5 +65,27 @@ export class UserSearchComponent {
     } else {
       this.router.navigate([defaultRoute]);
     }
+  }
+
+  /**
+   * Construye la URL completa de la imagen de perfil
+   */
+  getProfileImageUrl(): string {
+    if (!this.user?.profilePicturePath) {
+      return '';
+    }
+
+    const imagePath = this.user.profilePicturePath;
+
+    // Si ya es una URL completa (http/https), retornarla directamente
+    if (imagePath.startsWith('http')) {
+      return imagePath;
+    }
+
+    // Construir la URL completa usando el baseUrl del API
+    const baseUrl = environment.apiUrl || environment.indicatorApiUrl.replace('/api', '');
+    const cleanPath = imagePath.startsWith('/') ? imagePath.substring(1) : imagePath;
+
+    return `${baseUrl}/${cleanPath}`;
   }
 }
